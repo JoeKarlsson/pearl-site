@@ -55,16 +55,18 @@ export type Series = {
   note?: string;
   cover: string;
   images: string[];
+  // where to buy or commission work like this, shown on the series page and in its detail view
+  shop?: { href: string; label: string };
 };
 
 export const series: Series[] = [
   { slug: 'dirty-kiss', title: 'dirty kiss', group: 'poetry', note: 'collected poems', cover: '/kit/dirty-kiss-1.jpg', images: range('dirty-kiss', 7) },
   { slug: 'blackout-poems', title: 'blackout poems', group: 'poetry', cover: '/kit/self-shelf-8.jpg', images: [...range('blackout-poems', 10), '/kit/self-shelf-4.jpg', '/kit/self-shelf-6.jpg', '/kit/self-shelf-8.jpg'] },
-  { slug: 'portraits', title: 'portraits', group: 'photography', cover: '/kit/portraits-5.jpg', images: range('portraits', 10) },
-  { slug: 'film-photos', title: 'black and white film photos from 2019-2022', group: 'photography', cover: '/kit/film-photos-4.jpg', images: range('film-photos', 10) },
-  { slug: 'color-film', title: 'color film', group: 'photography', cover: '/kit/film-ferris-wheel.jpg', images: ['/kit/film-ferris-wheel.jpg', '/kit/film-cheese-curds.jpg', '/kit/film-crop-art-show.jpg', '/kit/film-state-fair.jpg'] },
+  { slug: 'portraits', title: 'portraits', group: 'photography', cover: '/kit/portraits-5.jpg', images: range('portraits', 10), shop: { href: '/shop#shoots', label: 'book a shoot' } },
+  { slug: 'film-photos', title: 'black and white film photos from 2019-2022', group: 'photography', cover: '/kit/film-photos-4.jpg', images: range('film-photos', 10), shop: { href: '/shop#shoots', label: 'book a shoot' } },
+  { slug: 'color-film', title: 'color film', group: 'photography', cover: '/kit/film-ferris-wheel.jpg', images: ['/kit/film-ferris-wheel.jpg', '/kit/film-cheese-curds.jpg', '/kit/film-crop-art-show.jpg', '/kit/film-state-fair.jpg'], shop: { href: '/shop#shoots', label: 'book a shoot' } },
   { slug: 'collages', title: 'collages', group: 'art', cover: '/kit/collages-1.jpg', images: [...range('collages', 10), '/kit/collage-flower-bw.webp'] },
-  { slug: 'digital-illustrations', title: 'digital illustrations', group: 'art', cover: '/kit/digital-illustrations-3.jpg', images: [...range('digital-illustrations', 10), '/kit/illustration-pug.jpg'] },
+  { slug: 'digital-illustrations', title: 'digital illustrations', group: 'art', cover: '/kit/digital-illustrations-3.jpg', images: [...range('digital-illustrations', 10), '/kit/illustration-pug.jpg'], shop: { href: '/shop/custom-pet-portrait', label: 'order a custom pet portrait' } },
   { slug: 'sketchbook', title: 'sketchbook', group: 'art', cover: '/kit/sketchbook-red-figure.jpg', images: ['/kit/sketchbook-red-figure.jpg', ...range('sketchbook', 10)] },
   { slug: 'self-shelf', title: 'self/shelf exhibit', group: 'art', cover: '/kit/self-shelf-1.jpg', images: ['/kit/self-shelf-1.jpg', '/kit/self-shelf-2.jpg', '/kit/self-shelf-3.jpg', '/kit/self-shelf-5.jpg', '/kit/self-shelf-7.jpg', '/kit/self-shelf-9.jpg', '/kit/self-shelf-10.jpg'] },
   { slug: 'large-works', title: 'larger pieces', group: 'art', cover: '/kit/large-works-2.jpg', images: range('large-works', 2) },
