@@ -24,7 +24,7 @@ const sites = [
     <p>Four clickable sites. Each has a home, about, my work (with a page per series), shop (with a page per product), postcards, bibliography and contact. Same content in all four, so you're comparing the look and the feel of clicking around.</p>
     <ol>
       {sites.map(([id, letter, name, line]) => (
-        <li><a href={`/${id}/`}><span>{letter}</span> {name}</a><p>{line}</p></li>
+        <li><a href={`/${id}`}><span>{letter}</span> {name}</a><p>{line}</p></li>
       ))}
     </ol>
   </main>
