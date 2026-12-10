@@ -9,7 +9,7 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
 ---
-<Layout title={p.title} current="shop">
+<Layout title={p.title} current="shop" description={`${p.title}, ${p.price}, from Pearl Monroe.`}>
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">

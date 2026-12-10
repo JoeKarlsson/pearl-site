@@ -5,7 +5,7 @@ import StickerField from '../../components/StickerField.astro';
 import { bibliography } from '../../data/site';
 const half = Math.ceil(bibliography.books.length / 2);
 ---
-<Layout title="bibliography" current="bibliography">
+<Layout title="bibliography" current="bibliography" description={`${bibliography.title}: ${bibliography.books.length} books Pearl Monroe reads and recommends.`}>
   <h1 class="page-title on-red">bibliography</h1>
   <section class="spread biblio">
     <div class="page graph">

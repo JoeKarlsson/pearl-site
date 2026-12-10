@@ -5,7 +5,7 @@ import StickerField from '../../components/StickerField.astro';
 import PostcardExample from '../../components/b/PostcardExample.astro';
 import { site, postcards } from '../../data/site';
 ---
-<Layout title="postcards" current="postcards">
+<Layout title="postcards" current="postcards" description={`${postcards.label}: ${postcards.prompt}`}>
   <section class="spread post">
     <div class="page">
       <Sticker name="starGold" x="calc(100% - 80px)" y="-40px" size="96px" rotate={-14} />

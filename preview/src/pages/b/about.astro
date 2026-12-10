@@ -4,7 +4,7 @@ import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
 import { site, about } from '../../data/site';
 ---
-<Layout title="about" current="about">
+<Layout title="about" current="about" description={about.intro}>
   <section class="spread about">
     <div class="page graph">
       <Sticker name="starGold" x="calc(100% - 100px)" y="-36px" size="104px" rotate={10} />

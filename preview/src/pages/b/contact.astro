@@ -6,7 +6,7 @@ import Deco from '../../components/b/Deco.astro';
 import Cut from '../../components/b/Cut.astro';
 import { site, about, contact } from '../../data/site';
 ---
-<Layout title="contact" current="contact">
+<Layout title="contact" current="contact" description={contact.offer}>
   <section class="spread contact-spread">
     <div class="page">
       <Deco name="bow-velvet-red" x="calc(100% - 150px)" y="-50px" w="150px" r={-10} />

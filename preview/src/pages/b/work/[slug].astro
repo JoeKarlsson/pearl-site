@@ -19,7 +19,7 @@ const pairs: string[][] = [];
 for (let i = 0; i < s.images.length; i += 2) pairs.push(s.images.slice(i, i + 2));
 const flip = s.slug === 'sketchbook';
 ---
-<Layout title={s.title} current="work">
+<Layout title={s.title} current="work" description={`${s.title}${s.note ? `, ${s.note}` : ''}: ${s.images.length} pieces by Pearl Monroe.`}>
   <p class="cap" style="margin:0 0 6px"><a href="/b/work">my work</a> / {group.title}</p>
   <h1 class="page-title on-red">{s.title}</h1>
   {s.note && <p class="lede" style="margin:-6px 0 28px">{s.note}</p>}

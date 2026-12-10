@@ -120,8 +120,10 @@ h1.on-red { color: #fff; }
 .foot-card .place { margin: 18px 0 0; font-size: 15px; }
 
 @media (max-width: 760px) {
-  .spread { grid-template-columns: 1fr; }
-  .spread::after { display: none; }
+  /* on a phone each spread is a top-bound notepad: the same spiral, across the top */
+  .spread { grid-template-columns: 1fr; margin-top: 30px; }
+  .spread::after { top: -24px; bottom: auto; left: 0; right: 0; width: auto; height: 48px; transform: none;
+    background: url(/kit/ref/spiral-h.png) center / auto 48px repeat-x; }
   .page:first-child { border-radius: 14px 14px 3px 3px; padding-right: clamp(22px, 3.4vw, 48px); }
   .page:nth-child(2) { border-radius: 3px 3px 14px 14px; padding-left: clamp(22px, 3.4vw, 48px); }
   .page:only-child { border-radius: 14px; }
@@ -166,3 +168,6 @@ h1.on-red { color: #fff; }
   .topnav a { font-size: 20px; }
   .sheet h2.group { font-size: clamp(24px, 7vw, 34px); }
 }
+
+/* phones: a one-page spread is a notepad too */
+@media (max-width: 760px) { .spread.single::after { display: block; } }

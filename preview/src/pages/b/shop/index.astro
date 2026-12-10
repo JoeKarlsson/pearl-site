@@ -2,13 +2,13 @@
 import Layout from '../../../components/b/Layout.astro';
 import Sticker from '../../../components/Sticker.astro';
 import StickerField from '../../../components/StickerField.astro';
-import { products } from '../../../data/site';
+import { site, products } from '../../../data/site';
 const things = products.filter((p) => p.action === 'buy');
 const shoots = products.filter((p) => p.action === 'book');
 const tilts = [-2, 1.5, -1, 2.5, -1.5, 1];
 const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
 ---
-<Layout title="shop" current="shop">
+<Layout title="shop" current="shop" description={`Zines, downloads, commissions and photo shoots from Pearl Monroe, ${site.place}.`}>
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">
