@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { coveredText } from './covered-text.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const htmlFiles = (dir) => readdirSync(dir).flatMap((f) => {
@@ -28,6 +29,11 @@ test.describe('every built page', () => {
       expect(html.match(/<h1[\s>]/g)?.length, `${path} h1 count`).toBe(1);
       const image = new URL(meta(html, 'property', 'og:image')).pathname;
       expect(existsSync(join(dist, image)), `${path} og:image ${image}`).toBe(true);
+      const sameTab = [...html.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].map((m) => m[0]).filter((a) => !/target="_blank"/.test(a));
+      expect(sameTab, `${path}: links to other sites open in a new tab`).toEqual([]);
+      // Joe: prices only on a product's own page, once
+      const prices = html.match(/>(from )?\$\d+</g) ?? [];
+      expect(prices.length, `${path}: prices shown`).toBe(path.startsWith('/shop/') ? 1 : 0);
     }
     for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');
     const titles = indexable.map((p) => p.html.match(/<title>([^<]+)/)[1]);
@@ -50,6 +56,20 @@ for (const path of sitemap) {
     }
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+  });
+}
+
+// Joe: "Some of the collage elements are covering up important text". Desktop and phone come from
+// the projects; 740 is a tablet, or a laptop at 130% zoom, where the desk switches layout.
+for (const path of sitemap) {
+  test(`${path}: no decoration sits on text`, async ({ page }, info) => {
+    if (info.project.name === 'desktop') await page.setViewportSize({ width: 740, height: 900 });
+    await page.goto(path, { waitUntil: 'networkidle' });
+    expect(await coveredText(page)).toEqual([]);
+    if (info.project.name === 'desktop') {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      expect(await coveredText(page)).toEqual([]);
+    }
   });
 }
 

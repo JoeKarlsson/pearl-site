@@ -1,34 +1,22 @@
 ---
 // Home: her desk (the typewriter holds her hello, the tools are the way in), then the notebook
-// that turns a page per series as you scroll, stamps for the shop, and the art/wish postcard.
-// Heaps of her fabric blobs fill the margins on wide screens, like her blob sheet.
+// that turns a page per series as you scroll, the shop shelf, and the art/wish postcard.
+// The margin collage (Scatter, in the layout) is the page's one collage; it steps aside while
+// the notebook is pinned, so that screen holds still, with a few pieces hanging off the book's corners.
 import Layout from '../components/Layout.astro';
 import PersonLd from '../components/PersonLd.astro';
-import Deco from '../components/Deco.astro';
 import Cut from '../components/Cut.astro';
 import Desk from '../components/Desk.astro';
 import FlipBook from '../components/FlipBook.astro';
-import BlobHeap from '../components/BlobHeap.astro';
 import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import { site, about } from '../data/site';
 ---
-<Layout title={site.name}>
+<Layout title={site.name} collageRows={50}>
   <PersonLd />
-  <BlobHeap x="-210px" y="40px" w="250px" set={0} />
-  <BlobHeap x="calc(100% - 50px)" y="380px" w="230px" set={1} flip />
   <Desk />
 
   <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
-    <BlobHeap slot="stage" x="-200px" y="calc(50% - 160px)" w="200px" set={2} />
-    <BlobHeap slot="stage" x="calc(100% - 20px)" y="calc(50% - 60px)" w="190px" set={0} flip />
-    <div slot="stage" class="around" aria-hidden="true">
-      <Deco name="bow-velvet-red" x="-2%" y="calc(9vh - 60px)" w="150px" r={-18} settle={false} drift={-0.05} spin={0.01} z={45} />
-      <Deco name="tape-polka-black" x="58%" y="calc(9vh - 26px)" w="170px" r={4} settle={false} z={45} />
-      <Deco name="star-gold-big" x="94%" y="calc(91vh - 90px)" w="110px" r={14} settle={false} drift={0.06} spin={-0.02} z={45} />
-      <Deco name="blob-31" x="-5%" y="calc(91vh - 110px)" w="130px" r={10} settle={false} drift={0.08} spin={0.02} z={45} />
-      <Deco name="shell" x="40%" y="calc(91vh - 50px)" w="90px" r={-10} settle={false} z={45} />
-    </div>
     <div class="home-about">
       <h2>about</h2>
       <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" sizes="(max-width: 760px) 60vw, 25vw" />
@@ -39,18 +27,6 @@ import { site, about } from '../data/site';
     </div>
   </FlipBook>
 
-  <div class="strip" aria-hidden="true">
-    <Deco name="blob-31" x="2%" y="40px" w="150px" r={-8} />
-    <Deco name="shell" x="14%" y="30px" w="120px" r={-8} />
-    <Deco name="blob-26" x="27%" y="70px" w="90px" r={14} />
-    <Deco name="bow-velvet-wine" x="38%" y="10px" w="170px" r={6} />
-    <Deco name="blob-10" x="56%" y="50px" w="110px" r={-20} />
-    <Deco name="pearl-heart" x="66%" y="40px" w="90px" r={-10} />
-    <Deco name="blob-40" x="76%" y="20px" w="130px" r={10} />
-    <Deco name="flower-crystal-pink" x="88%" y="60px" w="100px" r={16} />
-  </div>
-
-  <BlobHeap x="-235px" y="calc(100% - 900px)" w="220px" set={1} />
   <ShopShelf />
   <WishCard />
 </Layout>
@@ -59,13 +35,10 @@ import { site, about } from '../data/site';
   /* the notebook rises to meet the desk; while pinned it sits 9vh down the screen anyway */
   .desk { margin-bottom: 0; }
   [data-book-live] .book { margin-top: -7vh; }
-  /* pieces tucked around the notebook's edges, over the paper; only while it's pinned and turning */
-  .around { display: none; }
-  [data-book-live] .around { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+  /* a few pieces hanging off the pinned notebook's corners, still with it; only while it's pinned and turning */
   .home-about h2 { margin-bottom: 10px; }
   .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
   .home-about p { margin: 0 0 12px; font-size: 0.9375rem; }
   .home-about .hi { font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.45; }
-  .strip { position: relative; height: 200px; overflow: hidden; }
   @media (max-width: 760px) { .home-about .self { float: none; margin: 0 auto 16px; width: 70%; } }
 </style>

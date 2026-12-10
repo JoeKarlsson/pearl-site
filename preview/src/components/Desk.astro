@@ -65,9 +65,10 @@ const prints = [
     .obj:hover > img, .obj:hover .photo, .obj:focus-visible > img, .obj:focus-visible .photo { translate: 0 -6px; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
   }
 
-  /* phone: the typewriter on top, the tools in two rows under it */
+  /* phone: the typewriter on top, the tools in two rows under it. Capped and centred, so a tablet
+     (or a laptop zoomed in) gets the phone desk framed by the margin collage, not one twice the size */
   @media (max-width: 760px) {
-    .desk { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; }
+    .desk { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 44px 18px; max-width: 500px; margin-inline: auto; }
     .desk > .deco { display: none; }
     .machine { grid-area: auto; grid-column: 1 / -1; width: 94%; }
     .sheet-in { width: 88%; padding: 22px 22px 14cqi; }
@@ -76,5 +77,6 @@ const prints = [
     .obj { position: relative; inset: auto; width: auto; }
     .obj > img { width: 100%; }
     .slip { font-size: 0.9375rem; }
+    .obj .photo .t { width: 64%; }
   }
 </style>

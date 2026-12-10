@@ -4,6 +4,7 @@ import PersonLd from '../components/PersonLd.astro';
 import Sticker from '../components/Sticker.astro';
 import StickerField from '../components/StickerField.astro';
 import Photo from '../components/Photo.astro';
+import Deco from '../components/Deco.astro';
 import { site, about } from '../data/site';
 ---
 <Layout title="about" current="about" description={about.intro}>
@@ -28,6 +29,8 @@ import { site, about } from '../data/site';
 
   <section class="spread about">
     <div class="page">
+      <Deco name="blob-22" x="4%" y="calc(100% - 150px)" w="120px" r={-12} settle={false} drift={0.04} z={0} />
+      <Deco name="pearl-blob" x="80%" y="24px" w="54px" settle={false} z={0} />
       <div class="taped">
         <img class="tape" src="/kit/tape-gingham.webp" alt="" aria-hidden="true" />
         <Photo class="work" src="/kit/sketchbook-red-figure.jpg" sizes="(max-width: 760px) 90vw, 45vw" alt="A sketchbook page: a painted figure in a red hat on a red ground" />

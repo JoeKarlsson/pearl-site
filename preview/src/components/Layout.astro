@@ -6,8 +6,9 @@ import Scatter from './Scatter.astro';
 import scrapbookUrl from '../scripts/scrapbook.js?url';
 import { existsSync } from 'node:fs';
 import { site, nav } from '../data/site';
-interface Props { title: string; current?: string; description?: string; noindex?: boolean }
-const { title, current, description = site.tagline, noindex = false } = Astro.props;
+// collageRows: how far down the margin collage runs (Scatter), for pages longer than most
+interface Props { title: string; current?: string; description?: string; noindex?: boolean; collageRows?: number }
+const { title, current, description = site.tagline, noindex = false, collageRows } = Astro.props;
 // in the build, pathnames end in .html (build.format 'file') and home is /index.html; served URLs don't
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 // the share card made for this page by scripts/og-cards.mjs (/work/sketchbook -> og/work-sketchbook.jpg);
@@ -59,7 +60,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
 </head>
 <body>
   <div class="wrap">
-    <Scatter />
+    <Scatter rows={collageRows} />
     <header class="site-head">
       <a class="bar" href="/" aria-label={`${site.name}, home`}>
         <span class="name">PEARL MONROE</span>
@@ -86,8 +87,8 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
         </ul>
         <ul>
           <li><a href={`mailto:${site.email}`}>email</a></li>
-          <li><a href={site.instagram}>instagram</a></li>
-          <li><a href={site.pinterest}>pinterest</a></li>
+          <li><a href={site.instagram} target="_blank" rel="noopener">instagram</a></li>
+          <li><a href={site.pinterest} target="_blank" rel="noopener">pinterest</a></li>
         </ul>
       </div>
       <p class="place">{site.place}</p>

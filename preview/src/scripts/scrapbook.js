@@ -70,7 +70,21 @@ if (!still && (drifters.length || books.length)) {
   function ask() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
-  if (books.length) root.setAttribute('data-book-live', '');
+  if (books.length) {
+    root.setAttribute('data-book-live', '');
+    // the margin collage steps aside beside the pinned notebook, so that screen holds still
+    const pieces = [...document.querySelectorAll('.scatter .piece')];
+    const clearBesideBooks = () => {
+      const bands = books.map((b) => { const r = b.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+      const tops = pieces.map((el) => { const r = el.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+      pieces.forEach((el, i) => {
+        const [top, bottom] = tops[i];
+        el.style.visibility = bands.some(([a, b]) => bottom > a && top < b) ? 'hidden' : '';
+      });
+    };
+    clearBesideBooks();
+    addEventListener('resize', clearBesideBooks);
+  }
   // Tab into a page that isn't face up: scroll the book to where that page lies open
   for (const book of books) book.addEventListener('focusin', (ev) => {
     if (!matchMedia('(min-width: 761px)').matches) return;
