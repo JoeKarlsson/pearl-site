@@ -1,17 +1,20 @@
 ---
-// The page's margins: a few bows and gems down both sides, behind the content. Started as "I want
-// them everywhere"; then "the tchotchkes may be too much... make them sparser- just bows and gems"
-// (Joe, 2026-12-10). One piece a side every ROW px, alternating between by the page and out
+// The page's margins: a few bows, gems and pearls down both sides, behind the content. Started as
+// "I want them everywhere"; then "make them sparser- just bows and gems", then "put pearls in the
+// margins too... I like the sparseness" (Joe, 2026-12-10). One piece a side every ROW px, alternating between by the page and out
 // toward the screen edge. Picked from the page's path: each page its own mix, the same every
 // visit. About one in three drifts with the scroll (src/scripts/scrapbook.js), which also hides
 // pieces beside the notebook while it's pinned, so that screen holds still.
 import Deco from './Deco.astro';
 interface Props { rows?: number }
 const { rows = 30 } = Astro.props;
-const ROW = 300; // px between pieces on a side; the layer clips at the page's end
+const ROW = 220; // px between pieces on a side; the layer clips at the page's end
 
 const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
-const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow'];
+const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow', 'flower-crystal', 'flower-crystal-pink', 'sequin'];
+const pearls = ['pearl-blob', 'pearl-heart', 'star-pearl', 'star-pearl-small', 'stars-pearl-pair'];
+// kind: [share, smallest px, largest px]
+const kinds = [[bows, 0.4, 110, 170], [gems, 0.35, 50, 90], [pearls, 0.25, 40, 80]] as const;
 
 let seed = [...Astro.url.pathname].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
@@ -20,16 +23,17 @@ const between = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo));
 
 const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math.ceil(rows / 2) }, (_, row) => {
   const slot = (row + (side === 'r' ? 1 : 0)) % 2 ? 'out' : 'in';
-  const bow = rand() < 0.5;
+  let roll = rand();
+  const [list, , lo, hi] = kinds.find(([, share]) => (roll -= share) < 0) ?? kinds[0];
   return {
     side, slot,
     // percent of the margin, from the page's edge outward
     edge: slot === 'in' ? between(-4, 26) : between(42, 74),
     y: row * ROW * 2 + (side === 'r' ? ROW : 0) + between(-60, 60),
-    w: bow ? between(110, 170) : between(50, 80),
+    w: between(lo, hi),
     r: between(-30, 30),
     drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
-    name: bow ? pick(bows) : pick(gems),
+    name: pick(list),
   };
 }));
 ---
