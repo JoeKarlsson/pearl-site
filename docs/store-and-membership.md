@@ -44,11 +44,32 @@ Etsy is shown with the 20¢ listing, 6.5% transaction and 3% + 25¢ processing f
 - Fits ongoing patrons, not one-off buyers. Ko-fi memberships do the same job at 5% or 0%.
 - Worth adding only if her audience already lives on Patreon.
 
+## Paying on the site itself (checked 2026-12-10)
+
+Instead of Ko-fi, Buy can go straight to a checkout. What she pays per sale, card fee included:
+
+| Option | Monthly | $5 zine | $25 print | $200 shoot | Notes |
+|---|---|---|---|---|---|
+| Ko-fi free (for comparison) | $0 | $0.70 | $2.28 | $16.10 | Delivers downloads, has memberships |
+| **Stripe Payment Links** | $0 | $0.45 | $1.03 | $6.10 | Collects address, shipping rates, quantity, sell-out limit; optional Stripe Tax +0.5%. No file delivery |
+| Stripe cart via a small Cloudflare Worker | $0 | $0.45 | $1.03 | $6.10 | Multi-item orders; 1-2 days of work |
+| Square Free | $0 | $0.47 | $1.13 | $6.90 | Own storefront, not her pages; digital sent by hand; Square Appointments Free takes deposits |
+| Venmo business | $0 | $0.20 | $0.58 | $3.90 | App to app, everything manual |
+| Payhip Free | $0 | $0.70 | $2.28 | $16.10 | Delivers downloads |
+| Ecwid Starter | $5 | $0.45+ | $1.03+ | n/a | 10 products, no digital on Starter |
+
+- **Stripe Payment Links**: she makes each product's link in the Stripe dashboard or app and pastes it into the CMS. For the PDF, the link redirects to `/download?session={CHECKOUT_SESSION_ID}`, where a small Worker checks the payment and serves the file from R2. No gift-card feature; a pay-what-you-want link plus a code she sends by hand works.
+- **Shoot deposits**: Cal.com Free collects a Stripe payment at booking, on the same Stripe account. Calendly needs a $10/seat/mo plan for payments.
+- **PayPal**: about 3.49% + a fixed fee (not verified, PayPal blocked fetches). Buyer protection excludes services and intangibles, a weak spot for shoots and the PDF.
+- Not verified: whether Cal.com takes a cut of paid bookings; Square gift card costs.
+
+Sources: stripe.com/pricing, docs.stripe.com/payment-links/customize, docs.stripe.com/payment-links/post-payment, stripe.com/tax/pricing, developers.cloudflare.com/workers/platform/pricing, squareup.com/us/en/online-store/plans, venmo.com/resources/our-fees, payhip.com/pricing, ecwid.com/pricing, bigcartel.com/pricing, cal.com/pricing, cal.com/help/bookings/paid-bookings, calendly.com/pricing.
+
 ## Other options
 
 | Option | Cost | Use for |
 |---|---|---|
-| Stripe Payment Links | 2.9% + 30¢, $0/mo | Big physical items, if she outgrows Ko-fi. No automatic download delivery |
+| Stripe Payment Links | 2.9% + 30¢, $0/mo | See above: the cheapest checkout on her own site |
 | Fourthwall | Free, 0% on physical | Print-on-demand photo prints, if she ever stops shipping herself |
 | Payhip | Free, 5% | Digital-only alternative |
 | Venmo or PayPal link | Free between friends; goods and services fees apply to sales | Quick deposits; no record of what was bought |
@@ -59,7 +80,7 @@ Ruled out:
 - Lemon Squeezy: closing March 31, 2027, with no new sign-ups.
 - Snipcart: $20/mo minimum.
 - Gumroad: 10% + 50¢, with a $100 minimum payout.
-- Big Cartel: free plan product cap unverified, about 5.
+- Big Cartel: free plan is 5 products and no digital; Platinum $15/mo.
 
 ## Shoots and booking
 
