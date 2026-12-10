@@ -1,10 +1,11 @@
 ---
 // Her postcard project as a postcard: the art/wish prompt written in the message space.
 import Deco from './Deco.astro';
+import Cutout from './Cutout.astro';
 import { postcards } from '../data/site';
 ---
 <section class="card-big project">
-  <img class="back" src="/kit/ref/postcard-back-2.webp" width="1231" height="811" alt="" aria-hidden="true" />
+  <Cutout class="back" src="/kit/ref/postcard-back-2.webp" fallback="600px" aria-hidden="true" />
   <div class="msg">
     <h2>{postcards.label}</h2>
     <p>{postcards.prompt}</p>

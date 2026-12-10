@@ -1,6 +1,7 @@
 ---
 // One of Pearl's collage stickers, pinned anywhere inside a positioned parent.
 // <Sticker name="pearl" x="80%" y="-20px" size="90px" rotate={-8} />
+import Cutout from './Cutout.astro';
 import { stickers } from '../data/site';
 interface Props {
   name: keyof typeof stickers;
@@ -12,15 +13,14 @@ interface Props {
 }
 const { name, x = '0', y = '0', size = '80px', rotate = 0, behind = false } = Astro.props;
 ---
-<img
+<Cutout
   class="sticker"
   src={stickers[name]}
-  alt=""
+  fallback={/^\d+px$/.test(size) ? size : '480px'}
   aria-hidden="true"
-  loading="lazy"
   style={`left:${x};top:${y};width:${size};rotate:${rotate}deg;z-index:${behind ? 0 : 2}`}
 />
-<style>
+<style is:global>
   .sticker { position: absolute; height: auto; pointer-events: none; max-width: none; }
   @media (max-width: 600px) { .sticker { scale: 0.7; } }
 </style>

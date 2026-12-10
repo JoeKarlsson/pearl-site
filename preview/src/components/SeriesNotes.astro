@@ -1,6 +1,7 @@
 ---
 // The left-hand notebook page for one series: its name and link, then two more of its pictures
 // pasted in (one cut into a blob, one taped down) with a few fabric blobs, like her blob sheet.
+import Cutout from './Cutout.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
@@ -29,7 +30,7 @@ const flip = i % 2 === 1;
     {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={cutSrc} shape={shapes[i % shapes.length]} sizes="(max-width: 760px) 45vw, 22vw" /></a>}
     {tapedSrc && (
       <a class="mini-print" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true">
-        <img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" />
+        <Cutout class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} fallback="200px" />
         <Photo src={tapedSrc} sizes="(max-width: 760px) 45vw, 22vw" />
       </a>
     )}

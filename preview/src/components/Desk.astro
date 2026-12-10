@@ -3,6 +3,7 @@
 // (scissors to collage, camera to photography, postcard to postcards, lips to about).
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
+import Cutout from './Cutout.astro';
 import { site, about } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 const tools = [
@@ -12,7 +13,6 @@ const tools = [
   { img: 'lips', label: 'about me', href: '/about', x: 74, y: 60, w: 21, r: -6 },
 ];
 const typewriter = await sizeOf('/kit/ref/typewriter.webp');
-const toolSizes = await Promise.all(tools.map((t) => sizeOf(`/kit/ref/${t.img}.webp`)));
 const prints = [
   { src: '/kit/blackout-poems-1.jpg', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 58, w: 12, r: -7, tape: 'tape-grid' },
   { src: '/kit/sketchbook-red-figure.jpg', label: 'sketchbook', href: '/work/sketchbook', x: 63, y: 40, w: 12, r: 6, tape: 'tape-polka-black' },
@@ -26,15 +26,15 @@ const prints = [
     </div>
     <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} fetchpriority="high" alt="" aria-hidden="true" />
   </div>
-  {tools.map((t, i) => (
+  {tools.map((t) => (
     <a class="obj" href={t.href} style={`--x:${t.x}%;--y:${t.y}%;--w:${t.w}%;--r:${t.r}deg`}>
-      <img src={`/kit/ref/${t.img}.webp`} width={toolSizes[i].width} height={toolSizes[i].height} alt="" />
+      <Cutout src={`/kit/ref/${t.img}.webp`} fallback="320px" />
       <span class="slip">{t.label}</span>
     </a>
   ))}
   {prints.map((p) => (
     <a class="obj print" href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg`}>
-      <span class="photo"><img class="t" src={`/kit/ref/${p.tape}.webp`} alt="" aria-hidden="true" /><Photo src={p.src} sizes="(max-width: 760px) 40vw, 15vw" /></span>
+      <span class="photo"><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={p.src} sizes="(max-width: 760px) 40vw, 15vw" /></span>
       <span class="slip">{p.label}</span>
     </a>
   ))}

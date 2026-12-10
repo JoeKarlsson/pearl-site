@@ -1,4 +1,5 @@
 ---
+import Cutout from '../../components/Cutout.astro';
 import Layout from '../../components/Layout.astro';
 import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
@@ -22,7 +23,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
           <div class="good" style={`--tilt:${tilts[i % tilts.length]}deg`}>
             <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
               <div class="taped">
-                <img class={i % 2 ? 'tape r' : 'tape'} src="/kit/tape-strip.webp" alt="" aria-hidden="true" />
+                <Cutout class={i % 2 ? 'tape r' : 'tape'} src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
                 {p.image ? <Photo class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} sizes="(max-width: 760px) 90vw, 30vw" priority={i === 0} eager={i < 3} /> : <div class="missing">photo needed</div>}
               </div>
             </a>

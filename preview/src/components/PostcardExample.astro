@@ -4,6 +4,7 @@
 import Cut from './Cut.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
+import Cutout from './Cutout.astro';
 import { site, series } from '../data/site';
 interface Props { side: 'front' | 'back' }
 const { side } = Astro.props;
@@ -22,7 +23,7 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
 ) : (
   <figure class="pc-example back">
     <div class="pc-card">
-      <img class="pc-back" src="/kit/ref/postcard-back-2.webp" alt="" />
+      <Cutout class="pc-back" src="/kit/ref/postcard-back-2.webp" fallback="480px" />
       <p class="pc-to">{site.name}<br />{site.poBox ?? 'PO BOX [needed]'}<br />{site.place}</p>
       <span class="pc-stamp" aria-hidden="true"><Photo src={series.find((s) => s.slug === 'portraits')!.cover} sizes="120px" /></span>
       <p class="pc-note">your name, and where to find your work, if you'd like</p>

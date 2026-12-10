@@ -153,5 +153,13 @@ test.describe('speed', () => {
         .map((img) => img.getAttribute('src')));
       expect(unsized).toEqual([]);
     });
+
+    test(`${path}: collage pieces offer their smaller copies`, async ({ page }) => {
+      await page.goto(path);
+      // the typewriter is the home page's largest picture, loaded at once, so it can't size itself with sizes="auto"
+      const fullSizeOnly = await page.locator('img[src^="/kit/ref/"]:not(.typewriter):not([srcset]), img.sticker:not([srcset])')
+        .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')));
+      expect(fullSizeOnly).toEqual([]);
+    });
   }
 });

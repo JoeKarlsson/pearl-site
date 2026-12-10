@@ -1,6 +1,7 @@
 ---
 // My work: the contents page, then her notebook: one spread per kind of work. Left page: the series, each a link with
 // its count. Right page: their covers pasted in, the first cut into a blob, the rest taped down.
+import Cutout from '../../components/Cutout.astro';
 import Layout from '../../components/Layout.astro';
 import Deco from '../../components/Deco.astro';
 import Cut from '../../components/Cut.astro';
@@ -33,7 +34,7 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
           <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1" aria-hidden="true"><Cut src={first.cover} shape={shapes[gi % shapes.length]} sizes="(max-width: 760px) 50vw, 30vw" /></a>
           {rest.slice(0, 4).map((s, i) => (
             <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
-              <img class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} alt="" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />
+              <Cutout class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />
             </a>
           ))}
           <Deco name={['blob-17', 'blob-38', 'blob-10', 'blob-26'][gi % 4]} x="6%" y="70%" w="18%" r={gi * 30} settle={false} drift={0.05} />

@@ -3,6 +3,7 @@
 //   node scripts/photo-variants.mjs
 // Pearl's uploads will come from Storyblok's image service instead, which resizes on request.
 import { readdirSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
 
 const sharp = createRequire(new URL('../preview/package.json', import.meta.url))('sharp');
@@ -18,6 +19,23 @@ for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|webp)$/i.test(f))) {
     const dest = `${out}${name}-${w}.webp`;
     if (existsSync(dest)) continue;
     await sharp(kit + file).resize({ width: w }).webp({ quality: 78 }).toFile(dest);
+    made++;
+  }
+}
+// Collage pieces, the stickers in kit/ and the cutouts in kit/ref/, are shown 40-250 px wide, so they also get
+// 240 and 480 px copies for the srcset that data/cutout.ts builds. Their originals stay untouched as the full size.
+const pieces = [
+  ...readdirSync(kit).filter((f) => /\.webp$/i.test(f)),
+  ...readdirSync(`${kit}ref`).filter((f) => /\.webp$/i.test(f)).map((f) => `ref/${f}`),
+];
+for (const file of pieces) {
+  const name = file.replace(/\.\w+$/, '');
+  const { width } = await sharp(kit + file).metadata();
+  for (const w of [240, 480].filter((x) => x < width)) {
+    const dest = `${out}${name}-${w}.webp`;
+    if (existsSync(dest)) continue;
+    mkdirSync(dirname(dest), { recursive: true });
+    await sharp(kit + file).resize({ width: w }).webp({ quality: 82 }).toFile(dest);
     made++;
   }
 }

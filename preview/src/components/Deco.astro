@@ -2,15 +2,15 @@
 // A cutout from Pearl's reference sheets (public/kit/ref), placed inside a positioned parent.
 // settle: presses onto the page when it scrolls in. drift: moves against the scroll at that rate.
 // spin: turns with the scroll too, in degrees per pixel, on top of its own turn r.
+import Cutout from './Cutout.astro';
 interface Props { name: string; x?: string; y?: string; w?: string; r?: number; settle?: boolean; drift?: number; spin?: number; z?: number; class?: string }
 const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, spin, z = 2, class: cls = '' } = Astro.props;
 ---
-<img
+<Cutout
   class={`deco ${cls}`}
   src={`/kit/ref/${name}.webp`}
-  alt=""
+  fallback={/^\d+px$/.test(w) ? w : '480px'}
   aria-hidden="true"
-  loading="lazy"
   data-settle={settle ? '' : undefined}
   data-drift={drift}
   data-spin={spin}
