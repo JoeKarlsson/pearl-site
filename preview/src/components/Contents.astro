@@ -3,6 +3,7 @@
 // (Joe's pick, DECISIONS.md 2026-12-10). Hovering or focusing a line pins its cover beside the list,
 // whole (scrapbook.js, [data-contents]); on a phone each line carries its own small cover instead.
 import Photo from './Photo.astro';
+import Cutout from './Cutout.astro';
 import { series, groups } from '../data/site';
 const first = series.find((s) => s.group === groups[0].id)!;
 ---
@@ -28,7 +29,7 @@ const first = series.find((s) => s.group === groups[0].id)!;
       ))}
     </div>
     <figure class="peek" aria-hidden="true">
-      <img class="tape" src="/kit/ref/tape-pink.webp" alt="" />
+      <Cutout class="tape" src="/kit/ref/tape-pink.webp" fallback="120px" />
       <Photo src={first.cover} sizes="320px" eager />
       <figcaption>{first.title}</figcaption>
     </figure>
