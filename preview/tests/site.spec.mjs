@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { coveredText } from './covered-text.mjs';
+import { coveredText, coveredWork } from './covered-text.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const htmlFiles = (dir) => readdirSync(dir).flatMap((f) => {
@@ -59,16 +59,19 @@ for (const path of sitemap) {
   });
 }
 
-// Joe: "Some of the collage elements are covering up important text". Desktop and phone come from
+// Joe: "Some of the collage elements are covering up important text", and tape never covers the work;
+// Pearl: no collage over the pieces. Desktop and phone come from
 // the projects; 740 is a tablet, or a laptop at 130% zoom, where the desk switches layout.
 for (const path of sitemap) {
-  test(`${path}: no decoration sits on text`, async ({ page }, info) => {
+  test(`${path}: no decoration sits on text or on her work`, async ({ page }, info) => {
     if (info.project.name === 'desktop') await page.setViewportSize({ width: 740, height: 900 });
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(await coveredText(page)).toEqual([]);
+    expect(await coveredWork(page)).toEqual([]);
     if (info.project.name === 'desktop') {
       await page.setViewportSize({ width: 1440, height: 900 });
       expect(await coveredText(page)).toEqual([]);
+      expect(await coveredWork(page)).toEqual([]);
     }
   });
 }

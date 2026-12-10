@@ -1,19 +1,24 @@
-// Finds text that a decoration (sticker, cutout, tape, scatter piece, typewriter) sits on top of.
-// Decorations ignore the pointer, so hit-testing at a point finds what's under them. Per screen,
-// one pass keeps the points where the text itself is the top thing (text on a notebook page that
-// hasn't turned yet is under another page, not covered by a decoration); a second pass, with
-// hit-testing turned on for decorations only, reports the ones a decoration sits on.
+// Finds text, and pieces of Pearl's work, that a decoration (sticker, cutout, tape, scatter piece,
+// typewriter) sits on top of. Decorations ignore the pointer, so hit-testing at a point finds what's
+// under them. Per screen, one pass keeps the points where the target itself is the top thing (text
+// on a notebook page that hasn't turned yet is under another page, not covered by a decoration); a
+// second pass, with hit-testing turned on for decorations only, reports the ones a decoration sits on.
 export const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
+// Her pieces: series tiles and product photos. Tape may hold an edge, so only the inner 60% counts.
+export const WORK = '.tiles img, img.work';
 
-export async function coveredText(page) {
+export const coveredText = (page) => covered(page, 'text');
+export const coveredWork = (page) => covered(page, 'work');
+
+async function covered(page, mode) {
   await page.addStyleTag({ content: `html.probe-decorations :is(${DECORATION}), html.probe-decorations :is(${DECORATION}) * { pointer-events: auto !important; }` });
-  return page.evaluate(async (DECORATION) => {
+  return page.evaluate(async ({ DECORATION, WORK, mode }) => {
     const found = new Map();
     const height = document.documentElement.scrollHeight;
-    for (let y = 0; y < height; y += innerHeight * 0.8) {
-      scrollTo(0, y);
-      await new Promise(requestAnimationFrame);
-      const visible = [];
+    const onScreen = (r) => r.top >= 0 && r.bottom <= innerHeight;
+    // [{ label, owner, x, y }]: points on the screen where a target should be the top thing
+    const textPoints = () => {
+      const points = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: (n) => n.data.trim() && !n.parentElement.closest(`[aria-hidden="true"], ${DECORATION}, script, style, dialog`)
           ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
@@ -22,25 +27,35 @@ export async function coveredText(page) {
         const range = document.createRange();
         range.selectNodeContents(n);
         for (const r of range.getClientRects()) {
-          if (r.width < 4 || r.top < 0 || r.bottom > innerHeight) continue;
-          for (const fx of [0.2, 0.5, 0.8]) {
-            const x = r.left + r.width * fx, py = r.top + r.height / 2;
-            const hit = document.elementFromPoint(x, py);
-            if (hit && n.parentElement.contains(hit)) visible.push({ n, x, py });
-          }
+          if (r.width < 4 || !onScreen(r)) continue;
+          for (const fx of [0.2, 0.5, 0.8]) points.push({ label: n.data.trim().slice(0, 40), owner: n.parentElement, x: r.left + r.width * fx, y: r.top + r.height / 2 });
         }
       }
+      return points;
+    };
+    const workPoints = () => [...document.querySelectorAll(WORK)].flatMap((img) => {
+      const r = img.getBoundingClientRect();
+      if (r.width < 4 || !onScreen(r)) return [];
+      const label = img.currentSrc.split('/').pop();
+      return [0.2, 0.5, 0.8].flatMap((fx) => [0.2, 0.5, 0.8].map((fy) => ({ label, owner: img, x: r.left + r.width * fx, y: r.top + r.height * fy })));
+    });
+    for (let y = 0; y < height; y += innerHeight * 0.8) {
+      scrollTo(0, y);
+      await new Promise(requestAnimationFrame);
+      const visible = (mode === 'text' ? textPoints() : workPoints()).filter(({ owner, x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+        return hit && owner.contains(hit);
+      });
       document.documentElement.classList.add('probe-decorations');
-      for (const { n, x, py } of visible) {
-        const deco = document.elementFromPoint(x, py)?.closest(DECORATION);
+      for (const { label, x, y } of visible) {
+        const deco = document.elementFromPoint(x, y)?.closest(DECORATION);
         if (!deco) continue;
-        const text = n.data.trim().slice(0, 40);
         const by = deco.getAttribute('src')?.split('/').pop() || deco.className;
-        found.set(`${text} | ${by}`, { text, by });
+        found.set(`${label} | ${by}`, { [mode]: label, by });
       }
       document.documentElement.classList.remove('probe-decorations');
     }
     scrollTo(0, 0);
     return [...found.values()];
-  }, DECORATION);
+  }, { DECORATION, WORK, mode });
 }

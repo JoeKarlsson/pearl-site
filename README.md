@@ -29,5 +29,14 @@ npm run pull-assets
 ```sh
 cd preview
 npm install
-npm run deploy   # builds, then uploads to Cloudflare Workers (needs `npx wrangler login` once)
+npm run deploy   # builds, tests, then uploads to Cloudflare Workers (needs `npx wrangler login` once)
 ```
+
+## Tests
+
+```sh
+cd preview
+npm test   # builds, serves it with wrangler dev, and runs Playwright at desktop and phone sizes
+```
+
+`tests/site.spec.mjs` checks every page: metadata, axe, no sideways scroll, nothing decorative over text or Pearl's work, image weight. `tests/decisions.spec.mjs` pins the verdicts in `DECISIONS.md`; when a verdict changes, change its test. GitHub Actions runs both on every push and pull request, and keeps a trace of any failure as the `test-results` artifact.
