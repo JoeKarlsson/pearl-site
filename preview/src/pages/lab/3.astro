@@ -3,6 +3,7 @@
 // blobs tucked behind them, drifting at their own speeds as the page scrolls.
 import Layout from '../../components/b/Layout.astro';
 import Deco from '../../components/lab/Deco.astro';
+import Cut from '../../components/lab/Cut.astro';
 import { site, about, series, products } from '../../data/site';
 const shown = ['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled'].map((s) => series.find((x) => x.slug === s)!);
 const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
@@ -22,9 +23,7 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
       <Deco name="blob-28" x="62%" y="58%" w="40%" r={8} settle={false} drift={0.1} z={0} />
       <Deco name="blob-41" x="74%" y="-2%" w="16%" r={12} settle={false} drift={-0.2} z={3} />
       <Deco name="blob-27" x="4%" y="78%" w="9%" settle={false} drift={0.22} z={3} />
-      <div class="cut" style="--shape:url(/kit/ref/blob-35.webp)">
-        <img src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
-      </div>
+      <Cut src={site.portrait} shape="blob-35" alt="Pearl in a white eyelet dress, holding a red apple" />
     </div>
   </section>
 
@@ -36,7 +35,7 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
           <a href={`/b/work/${s.slug}`}>
             <span class="tuck">
               <Deco name={behind[i]} x={i % 2 ? '58%' : '-14%'} y={i % 3 ? '52%' : '-8%'} w="52%" r={i * 23} settle={false} drift={i % 2 ? 0.08 : -0.08} z={0} />
-              <span class="cut" style={`--shape:url(/kit/ref/${shapes[i]}.webp)`}><img src={s.cover} alt="" loading="lazy" /></span>
+              <Cut src={s.cover} shape={shapes[i]} />
             </span>
             <span class="name">{s.title}</span>
           </a>
@@ -53,7 +52,7 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
         <li style={`--tilt:${[3, -3, 2][i]}deg`}>
           <a href={`/b/shop/${p.slug}`}>
             <span class="tuck">
-              <span class="cut whole" style={`--shape:url(/kit/ref/${shapes[(i + 2) % shapes.length]}.webp)`}><img src={p.image!} alt="" loading="lazy" /></span>
+              <Cut src={p.image!} shape={shapes[(i + 2) % shapes.length]} whole />
               <span class="tag"><Deco name="pearl-blob" x="0" y="0" w="100%" settle={false} z={0} /><span>{p.price}</span></span>
             </span>
             <span class="name">{p.title}</span>
@@ -68,9 +67,7 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
     <div class="b-art">
       <Deco name="blob-42" x="56%" y="-4%" w="42%" r={20} settle={false} drift={-0.1} z={0} />
       <Deco name="blob-44" x="-6%" y="62%" w="30%" r={-12} settle={false} drift={0.12} z={0} />
-      <div class="cut" style="--shape:url(/kit/ref/blob-06.webp)">
-        <img src={site.selfPortrait} width="1050" height="1400" alt="Pearl on a stool, photographing herself in a mirror, black and white" loading="lazy" />
-      </div>
+      <Cut src={site.selfPortrait} shape="blob-06" alt="Pearl on a stool, photographing herself in a mirror, black and white" />
     </div>
     <div class="b-words">
       <h2>about</h2>
@@ -83,10 +80,6 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
 </Layout>
 
 <style is:global>
-  /* a photo cut into one of her blob shapes */
-  .cut { display: block; position: relative; z-index: 1; mask: var(--shape) center / 100% 100% no-repeat; }
-  .cut img { width: 100%; height: 100%; object-fit: cover; }
-  .cut.whole img { object-fit: contain; background: #fff; }
 
   .b-hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(20px, 4vw, 60px); align-items: center; margin: 0 0 clamp(50px, 8vw, 110px); }
   .b-hero .page-title { color: #fff; font-size: clamp(48px, 7vw, 104px); }
@@ -106,7 +99,7 @@ const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'
   .tuck { position: relative; display: block; aspect-ratio: 4 / 5; }
   .tuck > .cut { position: absolute; inset: 0; rotate: var(--tilt); }
   .pile .name { display: block; margin: 16px 0 0; font-size: 20px; text-decoration: underline; text-underline-offset: 4px; }
-  .tag { position: absolute; right: -4%; bottom: 2%; width: 34%; aspect-ratio: 1; z-index: 2; display: grid; place-items: center; font-size: clamp(18px, 2vw, 24px); }
+  .tag { position: absolute; right: -16%; bottom: -4%; width: 34%; aspect-ratio: 1; z-index: 2; display: grid; place-items: center; font-size: clamp(18px, 2vw, 24px); }
   .tag > .deco { inset: 0; height: 100%; object-fit: contain; }
   .tag > span { position: relative; z-index: 1; }
   .b-hero.about { grid-template-columns: 1.1fr 1fr; }

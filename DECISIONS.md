@@ -12,3 +12,5 @@
 - 2026-12-10: Previews Pearl will see speak to her directly, as a brainstorm for her ("your site"), never "her Canva site". Joe.
 - 2026-12-10: Pearl likes the scrapbook binder (B) most and sent reference sheets (stickers, fabric blobs, postcards, notebooks, tape). Build B out further: animated sections, her references cut out and worked into the site, "more animated, more unique, cleaner". Map the kit first, then "like five options" as mockups. Joe.
 - 2026-12-10: The scrapbook binder (B) is spiral bound, not a ring binder: "can we change the binder to be spiral bound instead?", like the notebooks in the reference images. Joe.
+- 2026-12-10: Every reference sheet Pearl sent (stickers, blobs, postcards, notebooks, tape) is licensed and made by her: "they're all licensed and made by her everything's good to go". Safe to use on the live site. Joe.
+- 2026-12-10: Joe previews changes locally before anything deploys to Pearl's preview ("I want to preview it first"). Joe.

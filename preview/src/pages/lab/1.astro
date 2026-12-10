@@ -11,7 +11,7 @@ const tapes = ['tape-cream', 'tape-pink', 'tape-grid', 'tape-polka-black', 'tape
 <Layout title="Option 1, binder refined">
   <section class="spread hero">
     <div class="page">
-      <Deco name="bow-velvet-red" x="-40px" y="-46px" w="190px" r={-14} settle={false} />
+      <Deco name="bow-velvet-red" x="-40px" y="-60px" w="160px" r={-14} settle={false} />
       <h1 class="page-title">{about.hello}</h1>
       <div class="held">
         <img class="t" src="/kit/ref/tape-clear.webp" alt="" aria-hidden="true" />
@@ -112,13 +112,12 @@ const tapes = ['tape-cream', 'tape-pink', 'tape-grid', 'tape-polka-black', 'tape
   .good .held .work { aspect-ratio: 4 / 5; object-fit: contain; background: #fff; outline: 1px solid #e6e1d6; }
   .strip { position: relative; height: 200px; overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
-    /* design-ok: opacity is the fade-in start of the tape motion, not a see-through color */
-    [data-lab-ready] .held .t[data-settle]:not(.in) { opacity: .001; translate: -50% -14px; }
-    [data-lab-ready] .held .t[data-settle] { transition: opacity .2s ease-out, translate .38s cubic-bezier(.22, 1, .36, 1); }
+    [data-lab-armed] .held .t[data-settle]:not(.in) { scale: 1.1; rotate: -10deg; }
+    [data-lab-ready] .held .t[data-settle] { transition: scale .38s cubic-bezier(.22, 1, .36, 1), rotate .38s cubic-bezier(.22, 1, .36, 1); }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .good .held, .covers .held { transition: transform .2s ease-out; }
-    .good:hover .held, .covers a:hover .held { transform: rotate(0deg); }
+    .good .held, .covers .held { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+    .good:has(a:is(:hover, :focus-visible)) .held, .covers a:is(:hover, :focus-visible) .held { transform: rotate(0deg); }
   }
   @media (max-width: 760px) { .page.bleed > img:not(.deco) { border-radius: 0; } }
 </style>

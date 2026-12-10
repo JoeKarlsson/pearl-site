@@ -110,7 +110,7 @@ h1.on-red { color: #fff; }
 .foot-card .name { font-family: var(--stamp); font-size: 30px; margin: 0 0 26px; line-height: 1.2; }
 .foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 16px; }
 .foot-cols ul { list-style: none; margin: 0; padding: 0; }
-.foot-cols a { display: inline-block; padding: 10px 0; }
+.foot-cols a { display: inline-block; padding: 10px 0; min-width: 44px; }
 .foot-card .place { margin: 18px 0 0; font-size: 15px; }
 
 @media (max-width: 760px) {

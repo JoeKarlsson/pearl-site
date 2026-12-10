@@ -1,0 +1,37 @@
+---
+// Shop items as postage stamps: her photo, scalloped edge, the price as the stamp's value.
+// Sits on the red table: the scallops are dots the color of what's behind.
+import { products } from '../../data/site';
+interface Props { title: string; count?: number }
+const { title, count = 4 } = Astro.props;
+const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, count);
+---
+<section class="mail">
+  <h2>{title}</h2>
+  <ul class="stamps">
+    {goods.map((p, i) => (
+      <li style={`--tilt:${[2, -1.5, 1, -2.5][i % 4]}deg`}>
+        <a href={`/b/shop/${p.slug}`}>
+          <span class="stamp"><img src={p.image!} alt="" loading="lazy" /><span class="denom">{p.price}</span></span>
+          <span class="name">{p.title}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <a class="more on-red" href="/b/shop">the whole shop, and shoots</a>
+</section>
+<style is:global>
+  .mail { margin: 0 0 clamp(50px, 8vw, 100px); }
+  .mail h2 { color: #fff; }
+  /* a stamp: white paper with a scalloped edge cut by dots the color of the table */
+  .stamp { position: relative; display: block; background: #fff; padding: 7%; }
+  .stamp::before { content: ""; position: absolute; inset: -4px; border: 8px dotted var(--red); pointer-events: none; }
+  .stamp img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; }
+  .stamps { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 46px 34px; }
+  .stamps li { rotate: var(--tilt); }
+  .stamps a { display: block; text-decoration: none; }
+  .denom { position: absolute; right: -2%; top: -2%; padding: 2px 8px; background: #fff; font-family: var(--stamp); font-size: 24px; }
+  .stamps .name { display: block; margin: 16px 0 0; font-size: 17px; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; }
+  .more.on-red { font-size: 19px; }
+  @media (max-width: 600px) { .stamp::before { border-width: 6px; inset: -3px; } }
+</style>

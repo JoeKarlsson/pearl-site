@@ -1,0 +1,46 @@
+---
+// Version two: the strongest move from each option as one scrapbook, one motion per section.
+// Desk (hover lift) -> notebook with blob-cut covers (page turn) -> stamps (settle) -> postcard.
+import Layout from '../../components/b/Layout.astro';
+import Deco from '../../components/lab/Deco.astro';
+import Cut from '../../components/lab/Cut.astro';
+import Desk from '../../components/lab/Desk.astro';
+import FlipBook from '../../components/lab/FlipBook.astro';
+import Stamps from '../../components/lab/Stamps.astro';
+import WishCard from '../../components/lab/WishCard.astro';
+import { site, about } from '../../data/site';
+---
+<Layout title="Version two">
+  <Desk />
+
+  <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']} cut>
+    <div class="v2-about">
+      <h2>about</h2>
+      <Cut src={site.selfPortrait} shape="blob-06" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="v2-self" />
+      <p class="v2-hi">{about.hello} {about.intro}</p>
+      <p>{about.soldAt}</p>
+      <a class="more" href="/b/about">more about me</a>
+      <p class="hint" aria-hidden="true">scroll to turn the pages</p>
+    </div>
+  </FlipBook>
+
+  <div class="strip" aria-hidden="true">
+    <Deco name="shell" x="8%" y="30px" w="130px" r={-8} />
+    <Deco name="bow-velvet-wine" x="34%" y="10px" w="170px" r={6} />
+    <Deco name="pearl-heart" x="62%" y="40px" w="90px" r={-10} />
+    <Deco name="flower-crystal-pink" x="82%" y="20px" w="110px" r={16} />
+  </div>
+
+  <Stamps title="stamps for sale" />
+  <WishCard />
+  <script is:inline src="/lab/lab.js" defer></script>
+</Layout>
+
+<style is:global>
+  .v2-about h2 { margin-bottom: 10px; }
+  .v2-about .v2-self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
+  .v2-about p { margin: 0 0 12px; font-size: 15px; }
+  .v2-about .v2-hi { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; }
+  .strip { position: relative; height: 180px; overflow: hidden; }
+  @media (max-width: 760px) { .v2-about .v2-self { float: none; margin: 0 auto 16px; width: 70%; } }
+</style>

@@ -3,44 +3,12 @@
 // are the way in (scissors to collage, camera to photography, postcard to postcards, lips to about).
 import Layout from '../../components/b/Layout.astro';
 import Deco from '../../components/lab/Deco.astro';
-import { site, about, series, products } from '../../data/site';
-const tools = [
-  { img: 'scissors', label: 'collage', href: '/b/work/collages', x: 3, y: 6, w: 27, r: -18 },
-  { img: 'camera-super8', label: 'photography', href: '/b/work/portraits', x: 2, y: 52, w: 23, r: 8 },
-  { img: 'postcard-back-1', label: 'the postcard project', href: '/b/postcards', x: 72, y: 5, w: 26, r: 5 },
-  { img: 'lips', label: 'about me', href: '/b/about', x: 74, y: 60, w: 21, r: -6 },
-];
-const prints = [
-  { src: '/kit/blackout-poems-1.jpg', label: 'blackout poems', href: '/b/work/blackout-poems', x: 23, y: 58, w: 12, r: -7, tape: 'tape-grid' },
-  { src: '/kit/sketchbook-red-figure.jpg', label: 'sketchbook', href: '/b/work/sketchbook', x: 63, y: 40, w: 12, r: 6, tape: 'tape-polka-black' },
-];
+import Desk from '../../components/lab/Desk.astro';
+import { products } from '../../data/site';
 const shopFrom = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
 ---
 <Layout title="Option 4, desk">
-  <section class="desk" aria-label="my desk">
-    <div class="sheet-in">
-      <h1>{about.hello}</h1>
-      <p>{site.tagline}</p>
-    </div>
-    <img class="typewriter" src="/kit/ref/typewriter.webp" alt="" aria-hidden="true" />
-    {tools.map((t) => (
-      <a class="obj" href={t.href} style={`--x:${t.x}%;--y:${t.y}%;--w:${t.w}%;--r:${t.r}deg`}>
-        <img src={`/kit/ref/${t.img}.webp`} alt="" />
-        <span class="slip">{t.label}</span>
-      </a>
-    ))}
-    {prints.map((p) => (
-      <a class="obj print" href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg`}>
-        <span class="photo"><img class="t" src={`/kit/ref/${p.tape}.webp`} alt="" aria-hidden="true" /><img src={p.src} alt="" /></span>
-        <span class="slip">{p.label}</span>
-      </a>
-    ))}
-    <Deco name="bow-velvet-wine" x="28%" y="2%" w="11%" r={-20} settle={false} />
-    <Deco name="pearl-blob" x="66%" y="26%" w="4%" settle={false} />
-    <Deco name="stars-pearl-pair" x="26%" y="40%" w="6%" r={10} settle={false} />
-    <Deco name="gem-pink-oval" x="88%" y="44%" w="4%" r={-18} settle={false} />
-    <Deco name="sequin" x="60%" y="86%" w="4%" settle={false} />
-  </section>
+  <Desk />
 
   <section class="spread single">
     <div class="page graph">
@@ -62,37 +30,5 @@ const shopFrom = products.filter((p) => p.action === 'buy' && p.image).slice(0, 
 </Layout>
 
 <style is:global>
-  .desk { position: relative; aspect-ratio: 16 / 10; margin: 10px 0 clamp(50px, 8vw, 100px); container-type: inline-size; }
-  /* the paper fed into the typewriter; its bottom edge sits behind the roller */
-  .sheet-in { position: absolute; left: 36%; top: 1%; width: 28%; height: 50%; background: #fff; padding: 2.2cqi 2.2cqi 0; z-index: 1; }
-  .sheet-in h1 { font-family: var(--stamp); font-weight: 400; font-size: 3.6cqi; line-height: 1; margin: 0 0 1.2cqi; }
-  .sheet-in p { font-size: 1.5cqi; line-height: 1.5; margin: 0; }
-  .typewriter { position: absolute; left: 31%; top: 33%; width: 38%; z-index: 2; pointer-events: none; }
-  .obj { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: 3; text-decoration: none; display: block; }
-  .obj > img, .obj .photo { display: block; rotate: var(--r); }
-  .obj .photo { position: relative; background: #fff; padding: 6%; }
-  .obj .photo > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
-  .obj .photo .t { position: absolute; width: 80%; top: -10%; left: 10%; rotate: 4deg; }
-  /* design-ok: one light source over the desk; the tools sit on it */
-  .desk .obj > img, .desk .typewriter, .obj .photo { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
-  .slip { display: inline-block; margin: 8px 0 0 6%; padding: 4px 10px; background: #fff; font-size: clamp(14px, 1.3cqi, 18px); text-decoration: underline; text-underline-offset: 3px; rotate: -2deg; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .obj > img, .obj .photo { transition: translate .22s cubic-bezier(.22, 1, .36, 1), filter .22s cubic-bezier(.22, 1, .36, 1); }
-    /* design-ok: the same desk light; a lifted tool casts a longer, softer shadow */
-    .obj:hover > img, .obj:hover .photo, .obj:focus-visible > img, .obj:focus-visible .photo { translate: 0 -6px; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
-  }
   .spread.single .goods { margin-bottom: 20px; }
-
-  /* phone: the typewriter on top, the tools in two rows under it */
-  @media (max-width: 760px) {
-    .desk { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 18px; }
-    .desk > .deco { display: none; }
-    .sheet-in { position: relative; inset: auto; grid-column: 1 / -1; width: 86%; height: auto; justify-self: center; padding: 22px 22px 40px; margin-bottom: -26%; }
-    .sheet-in h1 { font-size: 40px; }
-    .sheet-in p { font-size: 17px; }
-    .typewriter { position: relative; inset: auto; grid-column: 1 / -1; width: 90%; justify-self: center; }
-    .obj { position: relative; inset: auto; width: auto; }
-    .obj > img { width: 100%; }
-    .slip { font-size: 15px; }
-  }
 </style>

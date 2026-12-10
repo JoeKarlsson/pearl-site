@@ -2,71 +2,21 @@
 // Option 2, flip book: the home page is her notebook lying open; scrolling turns the pages,
 // one series per spread. Phone and reduced motion: the same pages, stacked.
 import Layout from '../../components/b/Layout.astro';
-import Deco from '../../components/lab/Deco.astro';
-import { site, about, series, products } from '../../data/site';
-const shown = ['collages', 'blackout-poems', 'portraits', 'sketchbook', 'upcycled'].map((s) => series.find((x) => x.slug === s)!);
+import FlipBook from '../../components/lab/FlipBook.astro';
+import { site, about, products } from '../../data/site';
+const shown = ['collages', 'blackout-poems', 'portraits', 'sketchbook', 'upcycled'];
 const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
-// leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
-const leaves = [null, ...shown];
 ---
 <Layout title="Option 2, flip book">
-  <section class="book" data-book>
-    <div class="stage">
-      <div class="nb">
-        <div class="half left">
-          <h1 class="page-title">{about.hello}</h1>
-          <div class="held">
-            <img class="t" src="/kit/ref/tape-pink.webp" alt="" aria-hidden="true" />
-            <img class="work" src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
-          </div>
-          <p class="lede">{site.tagline}</p>
-          <p class="hint" aria-hidden="true">scroll to turn the pages</p>
-        </div>
-        <div class="half right">
-          {leaves.map((s, i) => (
-            <div class="leaf" style={`z-index:${10 + leaves.length - i}`}>
-              <div class="face front">
-                {s === null ? (
-                  <div class="title-page graph">
-                    <Deco name="bow-velvet-red" x="50%" y="8%" w="46%" r={-6} settle={false} class="mid" />
-                    <h2>my work</h2>
-                    <p>{shown.length} of my series, one page each</p>
-                    <Deco name="flower-crystal-pink" x="10%" y="70%" w="22%" r={14} settle={false} />
-                    <Deco name="gem-ruby" x="72%" y="74%" w="12%" r={-10} settle={false} />
-                  </div>
-                ) : (
-                  <img class="cover" src={s.cover} alt="" loading="lazy" />
-                )}
-              </div>
-              {i < shown.length && (
-                <div class="face back">
-                  <p class="kicker">{shown[i].group}</p>
-                  <h3>{shown[i].title}</h3>
-                  {shown[i].note && <p>{shown[i].note}</p>}
-                  <a class="more" href={`/b/work/${shown[i].slug}`}>see all {shown[i].images.length}</a>
-                  <Deco name={['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yellow', 'pearl-heart'][i]} x="62%" y="64%" w="26%" r={[8, 0, -12, 10, -6][i]} settle={false} />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+  <FlipBook slugs={shown}>
+    <h1 class="page-title">{about.hello}</h1>
+    <div class="held">
+      <img class="t" src="/kit/ref/tape-pink.webp" alt="" aria-hidden="true" />
+      <img class="work" src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
     </div>
-  </section>
-
-  <div class="stacked">
-    {shown.map((s, i) => (
-      <section class="spread">
-        <div class="page">
-          <p class="kicker">{s.group}</p>
-          <h2>{s.title}</h2>
-          {s.note && <p>{s.note}</p>}
-          <a class="more" href={`/b/work/${s.slug}`}>see all {s.images.length}</a>
-        </div>
-        <div class="page bleed"><img src={s.cover} alt="" loading="lazy" /></div>
-      </section>
-    ))}
-  </div>
+    <p class="lede">{site.tagline}</p>
+    <p class="hint" aria-hidden="true">scroll to turn the pages</p>
+  </FlipBook>
 
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
@@ -88,49 +38,9 @@ const leaves = [null, ...shown];
 </Layout>
 
 <style is:global>
-  .book { position: relative; margin: 0 0 60px; }
-  .stage { display: grid; place-items: center; }
-  .nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  /* design-ok: the one shadow on the page; the notebook lifts off the table */
-  .nb { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
-  .nb::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 80px; translate: -50% 0; z-index: 40;
-    background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; }
-  .half { position: relative; min-width: 0; isolation: isolate; }
-  .half.right { z-index: 1; }
-  .half.left { background: var(--paper); border-radius: 14px 3px 3px 14px; padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
   .half.left .page-title { font-size: clamp(36px, 4.4vw, 60px); }
   .half.left .held { position: relative; width: min(100%, 300px); }
   .half.left .held .work { width: 100%; height: auto; }
   .half.left .t { position: absolute; width: 140px; top: -20px; left: 50%; translate: -50% 0; rotate: 3deg; z-index: 2; }
   .half.left .lede { font-size: clamp(17px, 1.6vw, 21px); }
-  .hint { display: none; margin: 18px 0 0; font-size: 14px; }
-  .face { background: var(--paper); border-radius: 3px 14px 14px 3px; overflow: hidden; position: relative; }
-  .face.back { padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
-  .face .cover { width: 100%; height: 100%; object-fit: cover; }
-  .title-page { position: relative; height: 100%; min-height: 420px; display: grid; place-content: center; text-align: center; padding: 30px; }
-  .title-page h2 { margin: 30% 0 8px; }
-  .deco.mid { translate: -50% 0; }
-  .face.back h3 { font-family: var(--stamp); font-weight: 400; font-size: clamp(32px, 3.4vw, 50px); line-height: 1.05; margin: 0 0 14px; }
-
-  .kicker { margin: 0 0 4px; font-size: 15px; }
-  /* stacked: the notebook shows only its first page; the series follow as spreads */
-  .nb { grid-template-columns: 1fr; margin-bottom: 40px; }
-  .nb::after, .half.right { display: none; }
-  .half.left { border-radius: 14px; }
-
-  /* turning: one notebook pinned while the section scrolls past */
-  @media (min-width: 761px) {
-    [data-book-live] .book { height: 560vh; }
-    [data-book-live] .nb { grid-template-columns: 1fr 1fr; margin: 0; }
-    [data-book-live] .nb::after { display: block; }
-    [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
-    [data-book-live] .stacked { display: none; }
-    [data-book-live] .stage { position: sticky; top: 0; height: 100vh; perspective: 2400px; }
-    [data-book-live] .nb { height: min(82vh, 760px); }
-    [data-book-live] .hint { display: block; }
-    [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; }
-    [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
-    [data-book-live] .face { position: absolute; inset: 0; backface-visibility: hidden; }
-    [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }
-  }
 </style>

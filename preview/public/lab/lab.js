@@ -11,12 +11,13 @@ if (still || !('IntersectionObserver' in window)) {
 } else {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { rootMargin: '0px 0px -12% 0px' });
+  });
   settlers.forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
     else io.observe(el);
   });
+  root.setAttribute('data-lab-armed', '');
   root.getBoundingClientRect();
   requestAnimationFrame(() => root.setAttribute('data-lab-ready', ''));
 }
@@ -40,22 +41,28 @@ if (!still && (drifters.length || books.length)) {
       const p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
       const leaves = [...book.querySelectorAll('.leaf')];
       const turns = leaves.length - 1;
-      let turned = 0;
       leaves.forEach((leaf, i) => {
         const t = i < turns ? Math.min(Math.max(p * turns * 1.08 - i, 0), 1) : 0;
         // ease-in-out on each turn, so a page lifts, travels and lands
         const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         leaf.style.transform = `rotateY(${(-180 * e).toFixed(2)}deg)`;
         leaf.style.zIndex = e > .5 ? 10 + i : 10 + leaves.length - i;
-        if (e > .5) turned = i + 1;
+        // a masked cover keeps catching clicks through backface-visibility; a turned front has no links, so hide it
+        leaf.querySelector('.front').style.visibility = e > .5 ? 'hidden' : '';
       });
-      // only the back page lying face up on top can take focus; the rest are hidden or covered
-      leaves.forEach((leaf, i) => { const back = leaf.querySelector('.back'); if (back) back.inert = i !== turned - 1; });
     }
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
   if (books.length) root.setAttribute('data-book-live', '');
+  // Tab into a page that isn't face up: scroll the book to where that page lies open
+  for (const book of books) book.addEventListener('focusin', (ev) => {
+    const leaf = ev.target.closest('.leaf');
+    if (!leaf || !matchMedia('(min-width: 761px)').matches) return;
+    const leaves = [...book.querySelectorAll('.leaf')];
+    const p = (leaves.indexOf(leaf) + 1) / ((leaves.length - 1) * 1.08);
+    scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
+  });
   frame();
 }
