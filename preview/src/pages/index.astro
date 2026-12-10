@@ -2,10 +2,10 @@
 import '../styles/base.css';
 import Sticker from '../components/Sticker.astro';
 const sites = [
-  ['a', 'A', 'Her Canva site, built out', 'Her draft as a real site: the red, the italic index, the binder pages, plus a shop.'],
-  ['b', 'B', 'Scrapbook binder', 'Every page a binder spread; work taped and pinned, the shop a clipboard order sheet.'],
-  ['c', 'C', 'Card catalog', 'An old library: her bibliography is the spine, every series and product a catalog card.'],
-  ['f', 'F', 'Mail art', 'Postcards and envelopes from her postcard project; every piece has a front and a back.'],
+  ['a', 'A', 'Your red, built out', 'The red pages, italic index and binder spreads you\'ve been making, grown into a whole site with a shop.'],
+  ['b', 'B', 'Scrapbook binder', 'Every page is a binder spread. Your work is taped and pinned, and the shop is a clipboard order sheet.'],
+  ['c', 'C', 'Card catalog', 'An old library. Your bibliography is the spine, and every series and product gets a catalog card.'],
+  ['f', 'F', 'Mail art', 'Postcards and envelopes, from your postcard project. Every piece has a front and a back.'],
 ];
 ---
 <!doctype html>
@@ -13,15 +13,16 @@ const sites = [
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pearl Monroe, round 2</title>
+  <title>Pearl, four ideas for your site</title>
   <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
 </head>
 <body>
   <main>
     <Sticker name="pearl" x="calc(100% - 120px)" y="20px" size="96px" />
     <Sticker name="starGold" x="calc(100% - 210px)" y="110px" size="70px" rotate={14} />
-    <h1>Pearl Monroe, round 2</h1>
-    <p>Four clickable sites. Each has a home, about, my work (with a page per series), shop (with a page per product), postcards, bibliography and contact. Same content in all four, so you're comparing the look and the feel of clicking around.</p>
+    <h1>Pearl, four ideas for your site</h1>
+    <p>Each one is a whole site you can click around: home, about, my work, shop, postcards, bibliography and contact. They all use your words, your work and your fonts, so only the look changes. Pick the one that feels most like you, or tell me the bits you love from each.</p>
+    <p>Dashed boxes mark things I still need from you, like your email and some product photos.</p>
     <ol>
       {sites.map(([id, letter, name, line]) => (
         <li><a href={`/${id}`}><span>{letter}</span> {name}</a><p>{line}</p></li>

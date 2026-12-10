@@ -9,3 +9,4 @@
 - 2026-12-09: Round 1 verdict: "I like A B C and F the most." "You can skip E. I don't like that one." D was not picked. Next round: clickable multi-page sites for A, B, C and F, "with navigation, like a header and a footer, and multiple pages, and that kind of nest out", like her Squarespace site. All of them get "more of those like whimsical" elements, "like the pearls and the stars", sections that "just have things on them". Joe.
 - 2026-12-10: Pearl picks the direction herself from a shared preview ("I'm gonna have to let my girlfriend decide"). Joe.
 - 2026-12-10: Repo is private on GitHub (JoeKarlsson/pearl-site); previews deploy to Joe's free personal Cloudflare account. Joe.
+- 2026-12-10: Previews Pearl will see speak to her directly, as a brainstorm for her ("your site"), never "her Canva site". Joe.
