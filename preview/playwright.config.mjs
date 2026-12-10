@@ -1,14 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Runs against `wrangler dev` on the built site, so the Worker's real headers, redirects and 404s are tested.
+// Each worktree serves its own build: reusing a server already on the port would test another checkout.
+const port = process.env.PORT ?? 8799;
+
+// Runs against `wrangler dev` on the built site (`npm test` builds first: the specs read dist/ as they load), so the Worker's real headers, redirects and 404s are tested.
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   // a failure leaves a trace (DOM, network, screenshots) in test-results/; CI uploads it
-  use: { baseURL: 'http://localhost:8799', trace: 'retain-on-failure' },
-  webServer: { command: 'npm run build && npx wrangler dev --port 8799', url: 'http://localhost:8799/', reuseExistingServer: true, timeout: 120_000 },
+  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  webServer: { command: `npx wrangler dev --port ${port}`, url: `http://localhost:${port}/`, reuseExistingServer: false, timeout: 120_000 },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

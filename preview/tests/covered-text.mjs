@@ -35,9 +35,11 @@ async function covered(page, mode) {
     };
     const workPoints = () => [...document.querySelectorAll(WORK)].flatMap((img) => {
       const r = img.getBoundingClientRect();
-      if (r.width < 4 || !onScreen(r)) return [];
+      if (r.width < 4) return [];
       const label = img.currentSrc.split('/').pop();
-      return [0.2, 0.5, 0.8].flatMap((fx) => [0.2, 0.5, 0.8].map((fy) => ({ label, owner: img, x: r.left + r.width * fx, y: r.top + r.height * fy })));
+      // a piece taller than the screen is checked in parts, a screen at a time
+      return [0.2, 0.5, 0.8].flatMap((fx) => [0.2, 0.5, 0.8].map((fy) => ({ label, owner: img, x: r.left + r.width * fx, y: r.top + r.height * fy })))
+        .filter((p) => p.y >= 0 && p.y <= innerHeight);
     });
     for (let y = 0; y < height; y += innerHeight * 0.8) {
       scrollTo(0, y);
