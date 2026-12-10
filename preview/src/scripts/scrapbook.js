@@ -110,11 +110,18 @@ if (gallery && viewer) {
   let at = 0;
   const show = (i) => {
     at = (i + links.length) % links.length;
+    // the tile's WebP srcset, not the link's original JPEG (kept for no-JS and open-in-new-tab)
+    const tile = links[at].querySelector('img');
+    img.srcset = tile.srcset;
     img.src = links[at].href;
-    img.alt = links[at].querySelector('img').alt;
+    img.alt = tile.alt;
     count.textContent = `${at + 1} of ${links.length}`;
     // fetch the neighbours now, so previous and next don't flash an empty frame
-    for (const n of [at - 1, at + 1]) new Image().src = links[(n + links.length) % links.length].href;
+    for (const n of [at - 1, at + 1]) {
+      const next = new Image();
+      next.sizes = '100vw';
+      next.srcset = links[(n + links.length) % links.length].querySelector('img').srcset;
+    }
   };
   links.forEach((a, i) => a.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through

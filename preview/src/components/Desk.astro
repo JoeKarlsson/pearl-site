@@ -4,12 +4,15 @@
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import { site, about } from '../data/site';
+import { sizeOf } from '../data/imageSize';
 const tools = [
   { img: 'scissors', label: 'collage', href: '/work/collages', x: 3, y: 6, w: 27, r: -18 },
   { img: 'camera-super8', label: 'photography', href: '/work/portraits', x: 2, y: 52, w: 23, r: 8 },
   { img: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 72, y: 5, w: 26, r: 5 },
   { img: 'lips', label: 'about me', href: '/about', x: 74, y: 60, w: 21, r: -6 },
 ];
+const typewriter = await sizeOf('/kit/ref/typewriter.webp');
+const toolSizes = await Promise.all(tools.map((t) => sizeOf(`/kit/ref/${t.img}.webp`)));
 const prints = [
   { src: '/kit/blackout-poems-1.jpg', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 58, w: 12, r: -7, tape: 'tape-grid' },
   { src: '/kit/sketchbook-red-figure.jpg', label: 'sketchbook', href: '/work/sketchbook', x: 63, y: 40, w: 12, r: 6, tape: 'tape-polka-black' },
@@ -21,11 +24,11 @@ const prints = [
       <h1>{about.hello}</h1>
       <p>{site.tagline}</p>
     </div>
-    <img class="typewriter" src="/kit/ref/typewriter.webp" alt="" aria-hidden="true" />
+    <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} fetchpriority="high" alt="" aria-hidden="true" />
   </div>
-  {tools.map((t) => (
+  {tools.map((t, i) => (
     <a class="obj" href={t.href} style={`--x:${t.x}%;--y:${t.y}%;--w:${t.w}%;--r:${t.r}deg`}>
-      <img src={`/kit/ref/${t.img}.webp`} alt="" />
+      <img src={`/kit/ref/${t.img}.webp`} width={toolSizes[i].width} height={toolSizes[i].height} alt="" />
       <span class="slip">{t.label}</span>
     </a>
   ))}

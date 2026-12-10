@@ -24,14 +24,14 @@ const group = groups.find((g) => g.id === s.group)!;
     {s.images.map((src, i) => (
       <li>
         <a href={src} aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
-          <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} />
+          <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} eager={i < 4} />
         </a>
       </li>
     ))}
   </ul>
 
   <dialog class="viewer" aria-label={s.title}>
-    <img alt="" />
+    <img sizes="100vw" alt="" />
     <p class="count" aria-live="polite"></p>
     <form method="dialog"><button class="close" aria-label="close">close</button></form>
     {s.shop && <a class="shop-link" href={s.shop.href}>{s.shop.label}</a>}

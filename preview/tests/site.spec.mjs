@@ -91,7 +91,8 @@ test('a series opens a piece in the detail view and steps through', async ({ pag
   await expect(viewer.locator('.count')).toHaveText('3 of 10');
   await page.keyboard.press('ArrowRight');
   await expect(viewer.locator('.count')).toHaveText('4 of 10');
-  await expect(viewer.locator('img')).toHaveAttribute('src', /portraits-4\.jpg$/);
+  await expect(viewer.locator('img')).toHaveJSProperty('complete', true);
+  expect(await viewer.locator('img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(/portraits-4-\d+\.webp$/);
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(page.locator('.tiles a').nth(3)).toBeFocused();
@@ -113,10 +114,8 @@ test('the 404 offers the closest page for a typo, and nothing for nonsense', asy
   await expect(page.locator('[data-closest]')).toBeHidden();
 });
 
-test.describe('speed on a phone', () => {
-  test.skip(() => test.info().project.name !== 'phone', 'phone budget');
-
-  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/contact', '/postcards']) {
+test.describe('speed', () => {
+  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/dreamy-headshots', '/contact', '/postcards']) {
     test(`${path}: the largest picture isn't lazy, and images stay under 1.5 MB`, async ({ page }) => {
       let imageBytes = 0;
       page.on('response', async (r) => {
@@ -129,6 +128,15 @@ test.describe('speed on a phone', () => {
       }).observe({ type: 'largest-contentful-paint', buffered: true })));
       if (lcp) expect(lcp.loading, `LCP ${lcp.src}`).not.toBe('lazy');
       expect(imageBytes, 'image bytes').toBeLessThan(1.5 * 1024 * 1024);
+    });
+
+    test(`${path}: pictures in the flow reserve their space`, async ({ page }) => {
+      await page.goto(path);
+      const unsized = await page.locator('img').evaluateAll((imgs) => imgs
+        .filter((img) => !['absolute', 'fixed'].includes(getComputedStyle(img).position))
+        .filter((img) => !(img.getAttribute('width') && img.getAttribute('height')) && getComputedStyle(img).aspectRatio === 'auto')
+        .map((img) => img.getAttribute('src')));
+      expect(unsized).toEqual([]);
     });
   }
 });

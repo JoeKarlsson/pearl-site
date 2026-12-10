@@ -23,7 +23,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
               <div class="taped">
                 <img class={i % 2 ? 'tape r' : 'tape'} src="/kit/tape-strip.webp" alt="" aria-hidden="true" />
-                {p.image ? <Photo class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} sizes="(max-width: 760px) 90vw, 30vw" priority={i === 0} /> : <div class="missing">photo needed</div>}
+                {p.image ? <Photo class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} sizes="(max-width: 760px) 90vw, 30vw" priority={i === 0} eager={i < 3} /> : <div class="missing">photo needed</div>}
               </div>
             </a>
             <h3><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
