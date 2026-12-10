@@ -17,6 +17,7 @@ const href = (path: string) => `/b/${path}`;
 </head>
 <body>
   <div class="wrap">
+    {Astro.slots.has('head') ? <slot name="head" /> : (
     <header class="site-head">
       <a class="logo" href="/b" aria-label={`${site.name}, home`}>pearl monroe</a>
       <nav aria-label="main">
@@ -28,6 +29,7 @@ const href = (path: string) => `/b/${path}`;
       </nav>
       <div class="tabrule"></div>
     </header>
+    )}
     <main>
       <slot />
     </main>

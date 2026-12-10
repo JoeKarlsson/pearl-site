@@ -1,12 +1,17 @@
 ---
 // Her notebook lying open; scrolling turns one page per series (public/lab/lab.js, [data-book]).
 // The left page is the slot. cut: covers are cut into blob shapes on graph paper instead of full bleed.
+// collage: every other cover is cut, the rest taped down whole, and each left page gets SeriesNotes.
 // Phones and reduced motion get the same series as stacked spreads.
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
+import SeriesNotes from './SeriesNotes.astro';
 import { series } from '../../data/site';
-interface Props { slugs: string[]; cut?: boolean }
-const { slugs, cut = false } = Astro.props;
+interface Props { slugs: string[]; cut?: boolean; collage?: boolean }
+const { slugs, cut = false, collage = false } = Astro.props;
+// collage keeps blobs to every other page; the others are taped whole (Joe: not blobs on everything)
+const cutAt = (i: number) => cut || (collage && i % 2 === 0);
+const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
 const shown = slugs.map((s) => series.find((x) => x.slug === s)!);
 // leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
 const leaves = [null, ...shown];
@@ -16,6 +21,7 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
 ---
 <section class="book" data-book style={`--turns:${shown.length}`}>
   <div class="stage">
+    <slot name="stage" />
     <div class="nb">
       <div class="half left"><slot /></div>
       <div class="half right">
@@ -30,10 +36,14 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
                   <Deco name="flower-crystal-pink" x="10%" y="70%" w="22%" r={14} settle={false} />
                   <Deco name="gem-ruby" x="72%" y="74%" w="12%" r={-10} settle={false} />
                 </div>
-              ) : cut ? (
+              ) : cutAt(i - 1) ? (
                 <div class="cut-page graph">
                   <Deco name={behind[(i - 1) % behind.length]} x={i % 2 ? '52%' : '4%'} y={i % 2 ? '54%' : '6%'} w="44%" r={i * 23} settle={false} z={0} />
                   <Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} />
+                </div>
+              ) : collage ? (
+                <div class="taped-page graph">
+                  <span class="taped"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></span>
                 </div>
               ) : (
                 <img class="cover" src={s.cover} alt="" loading="lazy" />
@@ -41,11 +51,13 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
             </div>
             {i < shown.length && (
               <div class="face back">
+                {collage ? <SeriesNotes s={shown[i]} i={i} /> : <>
                 <p class="kicker">{shown[i].group}</p>
                 <h3>{shown[i].title}</h3>
                 {shown[i].note && <p>{shown[i].note}</p>}
                 <a class="more" href={`/b/work/${shown[i].slug}`}>see all {shown[i].images.length}</a>
                 <Deco name={marks[i % marks.length]} x="62%" y="64%" w="26%" r={[8, 0, -12, 10, -6, 4][i % 6]} settle={false} />
+                </>}
               </div>
             )}
           </div>
@@ -59,13 +71,17 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
   {shown.map((s, i) => (
     <section class="spread">
       <div class="page">
+        {collage ? <SeriesNotes s={s} i={i} heading="h2" /> : <>
         <p class="kicker">{s.group}</p>
         <h2>{s.title}</h2>
         {s.note && <p>{s.note}</p>}
         <a class="more" href={`/b/work/${s.slug}`}>see all {s.images.length}</a>
+        </>}
       </div>
-      {cut ? (
+      {cutAt(i) ? (
         <div class="page graph cut-page"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></div>
+      ) : collage ? (
+        <div class="page graph taped-page"><span class="taped"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></span></div>
       ) : (
         <div class="page bleed"><img src={s.cover} alt="" loading="lazy" /></div>
       )}
@@ -75,7 +91,7 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
 
 <style is:global>
   .book { position: relative; margin: 0 0 60px; }
-  .stage { display: grid; place-items: center; }
+  .stage { position: relative; display: grid; place-items: center; }
   .nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   /* design-ok: the one shadow on the page; the notebook lifts off the table */
   .nb { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
@@ -95,6 +111,10 @@ const marks = ['stars-pearl-pair', 'sequin', 'star-chrome-small', 'heart-gem-yel
   .hint { display: none; margin: 18px 0 0; font-size: 14px; }
   .cut-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 8%; }
   .cut-page > .cut { width: 78%; aspect-ratio: 4 / 5; }
+  .taped-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 10%; }
+  .taped { position: relative; width: 74%; background: #fff; padding: 12px 12px 40px; rotate: 3deg; }
+  .taped > img:not(.t) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .taped .t { position: absolute; left: 50%; top: -20px; width: 56%; translate: -50% 0; rotate: -5deg; z-index: 2; }
 
   /* stacked: the notebook shows only its first page; the series follow as spreads */
   .nb { grid-template-columns: 1fr; margin-bottom: 40px; }

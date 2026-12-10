@@ -1,4 +1,6 @@
-/* B: scrapbook binder. Her ring binder open on the red table; work taped and pinned; captions typed. */
+/* B: scrapbook notebook. Her spiral notebook open on the red table; work taped and pinned; captions typed. */
+/* clip on html too: with html visible, body's overflow moves to the viewport and the body itself stops clipping */
+html { overflow-x: clip; }
 body { background: var(--red); color: var(--ink); font-family: var(--type); font-size: 17px; line-height: 1.6; overflow-x: clip; }
 a { color: inherit; text-underline-offset: 4px; }
 .wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 56px); }

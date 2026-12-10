@@ -1,0 +1,65 @@
+---
+// Round three: version two pulled together. Her desk on top, the notebook whose left pages are
+// collages of each series, blob heaps in the margins like her blob sheet. One page per header option.
+import Layout from '../../../components/b/Layout.astro';
+import NavHead, { type NavKind } from '../../../components/lab/NavHead.astro';
+import Deco from '../../../components/lab/Deco.astro';
+import Cut from '../../../components/lab/Cut.astro';
+import Desk from '../../../components/lab/Desk.astro';
+import FlipBook from '../../../components/lab/FlipBook.astro';
+import BlobHeap from '../../../components/lab/BlobHeap.astro';
+import Stamps from '../../../components/lab/Stamps.astro';
+import WishCard from '../../../components/lab/WishCard.astro';
+import { site, about } from '../../../data/site';
+
+export function getStaticPaths() {
+  return (['oyster', 'tape', 'blobs', 'pad'] as NavKind[]).map((nav) => ({ params: { nav } }));
+}
+const nav = Astro.params.nav as NavKind;
+---
+<Layout title="Round three">
+  <NavHead slot="head" kind={nav} />
+
+  <BlobHeap x="-210px" y="40px" w="250px" set={0} />
+  <BlobHeap x="calc(100% - 50px)" y="380px" w="230px" set={1} flip />
+  <Desk />
+
+  <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']} collage>
+    <BlobHeap slot="stage" x="-200px" y="calc(50% - 160px)" w="200px" set={2} />
+    <BlobHeap slot="stage" x="calc(100% - 20px)" y="calc(50% - 60px)" w="190px" set={0} flip />
+    <div class="v2-about">
+      <h2>about</h2>
+      <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="v2-self" />
+      <p class="v2-hi">{about.hello} {about.intro}</p>
+      <p>{about.soldAt}</p>
+      <a class="more" href="/b/about">more about me</a>
+      <p class="hint" aria-hidden="true">scroll to turn the pages</p>
+    </div>
+  </FlipBook>
+
+  <div class="strip" aria-hidden="true">
+    <Deco name="blob-31" x="2%" y="40px" w="150px" r={-8} />
+    <Deco name="shell" x="14%" y="30px" w="120px" r={-8} />
+    <Deco name="blob-26" x="27%" y="70px" w="90px" r={14} />
+    <Deco name="bow-velvet-wine" x="38%" y="10px" w="170px" r={6} />
+    <Deco name="blob-10" x="56%" y="50px" w="110px" r={-20} />
+    <Deco name="pearl-heart" x="66%" y="40px" w="90px" r={-10} />
+    <Deco name="blob-40" x="76%" y="20px" w="130px" r={10} />
+    <Deco name="flower-crystal-pink" x="88%" y="60px" w="100px" r={16} />
+  </div>
+
+  <BlobHeap x="-190px" y="calc(100% - 900px)" w="220px" set={1} />
+  <Stamps title="stamps for sale" />
+  <WishCard />
+  <script is:inline src="/lab/lab.js" defer></script>
+</Layout>
+
+<style is:global>
+  main { position: relative; }
+  .v2-about h2 { margin-bottom: 10px; }
+  .v2-about .v2-self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
+  .v2-about p { margin: 0 0 12px; font-size: 15px; }
+  .v2-about .v2-hi { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; }
+  .strip { position: relative; height: 200px; overflow: hidden; }
+  @media (max-width: 760px) { .v2-about .v2-self { float: none; margin: 0 auto 16px; width: 70%; } }
+</style>
