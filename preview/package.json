@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && playwright test && wrangler deploy",
     "test": "playwright test"
   },
   "dependencies": {
