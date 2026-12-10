@@ -1,6 +1,6 @@
 ---
-// The shop on the home page: a few things she sells, each taped down by its border with a paper
-// price tag, then the way into the whole shop. Says "shop" plainly (Joe: "stamps for sale" read as
+// The shop on the home page: a few things she sells, each taped down by its border, then the
+// way into the whole shop. Prices live only on each product's page (Joe). Says "shop" plainly (Joe: "stamps for sale" read as
 // something else).
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
@@ -15,7 +15,6 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
       <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
         <a href={`/shop/${p.slug}`}>
           <span class="mat"><img class="t" src={`/kit/ref/${tapes[i]}.webp`} alt="" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
-          <span class="tag">{p.price}</span>
           <span class="name">{p.title}</span>
           <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>
         </a>
@@ -23,7 +22,7 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
     ))}
   </ul>
   <a class="more on-red" href="/shop">everything in the shop</a>
-  <Deco name="bow-orange" x="-3%" y="-20px" w="110px" r={-14} />
+  <Deco name="bow-orange" x="calc(100% - 90px)" y="-20px" w="110px" r={-14} />
   <Deco name="gem-pink-oval" x="88%" y="calc(100% - 60px)" w="60px" r={20} />
 </section>
 <style is:global>
@@ -33,7 +32,6 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
   .shelf li { rotate: var(--tilt); }
   @media (max-width: 600px) {
     .shelf ul { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
-    .shelf .tag { font-size: 1.25rem; }
     .shelf .name { font-size: 0.9375rem; }
     .shelf > .deco:first-of-type { translate: 0 -40px; }
   }
@@ -42,9 +40,6 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
   .shelf .mat { position: relative; display: block; background: #fff; rotate: 0deg; padding: 14% 10px 10px; }
   .shelf .mat > img:not(.t) { width: 100%; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
   .shelf .mat .t { position: absolute; left: 50%; top: 0; width: 56%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
-  /* a paper price tag tucked under the card, so it never sits on the art */
-  .shelf .tag { position: relative; display: inline-block; margin: 14px 0 0 -6px; padding: 6px 14px 6px 22px; background: var(--paper); font-family: var(--stamp); font-size: 1.625rem; rotate: -4deg;
-    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
   .shelf .name { display: block; margin: 14px 0 2px; font-size: 1.125rem; line-height: 1.35; color: var(--ink); }
   .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 1rem; }
   .shelf a:hover .verb, .shelf a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }

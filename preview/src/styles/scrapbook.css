@@ -38,6 +38,10 @@ h1.on-red { color: #fff; }
 .graph { background-color: #fdfdfb; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; }
 
 .cap { font-size: 0.9375rem; margin: 10px 0 0; }
+/* a page holding just one picture beside a longer page sits it in the middle, not stranded at the top */
+.spread > .page:has(> .taped:last-child) { display: flex; flex-direction: column; justify-content: center; }
+.spread > .page:has(> .taped:last-child) > .taped { position: relative; z-index: 1; }
+
 /* work is taped by its white border: the tape (about 45px tall, centred on the top edge) never reaches the picture */
 .taped { position: relative; margin: 18px 0 0; background: #fff; padding: 30px 10px 10px; }
 .taped img.work { width: 100%; }
@@ -158,8 +162,10 @@ h1.on-red { color: #fff; }
 .img-link { display: block; padding: 0 !important; }
 .taped img.work, .env .envelope { height: auto; }
 /* a blank where a real link goes, drawn like the "photo needed" blank, not a fake link */
-.link-needed { display: inline-block; margin: 6px 0; padding: 10px 12px; border: 2px dashed var(--ink); font-size: 0.9375rem; }
-.link-needed.big { margin-top: 18px; font-size: 1.1875rem; padding: 12px 18px; }
+/* buy: the shop's one button style, ink like the other actions; on the product page it opens the Stripe checkout */
+.good a.buy { padding: 10px 18px; margin-top: 4px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
+.good a.buy:hover { background: var(--red-ink); color: #fff; }
+.checkout .by { margin: 8px 0 0; font-size: 0.875rem; }
 @media (max-width: 600px) {
   .gallery-nav.top { display: none; }
 }

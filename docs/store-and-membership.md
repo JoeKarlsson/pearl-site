@@ -2,7 +2,9 @@
 
 Researched 2026-12-09. Pearl ships physical items herself, sells digital downloads and commissions, and books shoots. The budget is close to $0 a month.
 
-## Recommendation: Ko-fi as the one money hub
+**Decided 2026-12-10 (Joe): Stripe, with one Stripe Payment Link per product behind its "buy now" button.** The Ko-fi research below is kept for the record.
+
+## Earlier recommendation: Ko-fi as the one money hub
 
 One account covers everything she sells:
 

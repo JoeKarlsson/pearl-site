@@ -87,6 +87,8 @@ export type Product = {
   // Pearl's own words where she wrote some; null = description needed.
   description: string | null;
   action: 'buy' | 'book';
+  // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere
+  checkout?: string;
 };
 
 export const products: Product[] = [
@@ -97,7 +99,7 @@ export const products: Product[] = [
   { slug: 'dreamy-headshots', title: 'dreamy headshots', price: '$100', kind: 'shoot', image: '/kit/product-headshots.jpg', description: null, action: 'book' },
   { slug: 'artist-at-work-portraits', title: 'artist at work portraits', price: '$200', kind: 'shoot', image: '/kit/product-artist-at-work.jpg', description: null, action: 'book' },
   { slug: 'boudoir-portraits', title: 'boudoir portraits', price: '$200', kind: 'shoot', image: '/kit/product-boudoir.jpg', description: null, action: 'book' },
-  { slug: 'gift-card', title: 'gift card', price: 'from $25', kind: 'gift card', image: null, description: null, action: 'buy' },
+  { slug: 'gift-card', title: 'gift card', price: 'from $25', kind: 'gift card', image: '/kit/product-gift-card.jpg', description: null, action: 'buy' },
 ];
 
 // each book links to its Open Library page (free to borrow, with places to buy). Living Like Weasels

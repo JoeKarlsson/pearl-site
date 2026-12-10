@@ -7,7 +7,7 @@ Researched 2026-12-09. Prices change; re-check before signing up.
 | Site | **Astro 7** (7.4.14 on 2026-12-09; MIT; Cloudflare acquired the Astro company in Jan 2026) | free |
 | CMS | **Storyblok**, Starter plan: 1 space, 2 seats, visual editor | free |
 | Hosting | **Cloudflare Workers static assets**; rebuilt by a Storyblok webhook when she publishes | free |
-| Selling, membership, commissions | **Ko-fi** (see `store-and-membership.md`) | free (5% fee) or Gold $12/mo (0%) |
+| Selling | **Stripe Payment Links**, one per product (see `store-and-membership.md`) | no monthly fee; card fees only |
 | Domain | see `domain-and-hosting.md` | ~$10–11/yr at cost |
 
 ## Why Storyblok
@@ -20,7 +20,7 @@ Production stays a static site. A second, server-rendered copy runs only as her 
 
 - **Blocks** she can add and reorder on any page: hero, poem (real text, line breaks kept), photo series, single artwork plate, collage spread, product, quote, bibliography entry, postcard prompt, text, full-bleed image.
 - **Site settings** (one Storyblok entry → CSS variables): background color (her red by default), heading font (Lora italic, Pearl Typewriter, Pearl Stamp), which stickers decorate pages, the nav order.
-- **Products**: title, price, photos, description, Ko-fi link.
+- **Products**: title, price, photos, description, Stripe Payment Link.
 
 What she can't do: break the layout grid, pick unreadable color pairs (the color setting offers only pairs that pass contrast), or upload a 20 MB photo into the page (Storyblok's image service resizes).
 

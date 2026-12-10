@@ -10,7 +10,7 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
 ---
-<Layout title={p.title} current="shop" description={`${p.title}, ${p.price}, from Pearl Monroe.`}>
+<Layout title={p.title} current="shop" description={`${p.title}, from Pearl Monroe.`}>
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">
@@ -26,7 +26,7 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
           <p class="price">{p.price}</p>
           {p.description ? <p>{p.description}</p> : <p class="needed">description needed</p>}
           {p.action === 'buy'
-            ? <span class="link-needed big">Ko-fi link needed</span>
+            ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener">buy now</a><p class="by">secure checkout by Stripe</p></div>
             : <a class="act" href="/contact">Book a shoot</a>}
           <div class="doodles" aria-hidden="true">
             <Sticker name="pearl" x="10%" y="20px" size="84px" />
@@ -50,7 +50,6 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
           <a href={`/shop/${o.slug}`} style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
             <div class="taped"><img class="tape" src="/kit/tape-strip.webp" alt="" aria-hidden="true" /><img class={`work ${o.kind === 'shoot' ? '' : 'whole'}`} src={o.image} alt="" /></div>
             <h3>{o.title}</h3>
-            <p>{o.price}</p>
           </a>
         ))}
       </div>

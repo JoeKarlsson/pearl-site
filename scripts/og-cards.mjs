@@ -20,7 +20,7 @@ const cards = [
   ['work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
   ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
   ['shop', 'shop', products[0].image, 'blob-25'],
-  ...products.map((p, i) => [`shop-${p.slug}`, `${p.title}, ${p.price}`, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
+  ...products.map((p, i) => [`shop-${p.slug}`, p.title, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
   ['postcards', 'postcard project', '/kit/ref/postcard-back-1.webp', null],
   ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
   ['contact', 'contact', site.selfPortrait, 'blob-37'],

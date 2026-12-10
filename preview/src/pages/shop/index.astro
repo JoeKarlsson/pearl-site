@@ -27,8 +27,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
               </div>
             </a>
             <h3><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-            <p class="price">{p.price}</p>
-            <span class="link-needed">Ko-fi link needed</span>
+            <a class="buy" href={`/shop/${p.slug}`}>buy now</a>
           </div>
         ))}
       </div>
@@ -43,7 +42,6 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
               </div>
             </a>
             <h3><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-            <p class="price">{p.price}</p>
             <a href="/contact">Book a shoot</a>
           </div>
         ))}
