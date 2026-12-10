@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  # every push to main finishes its run, so a failure names its commit; a PR's newer push replaces the older run
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   site:
