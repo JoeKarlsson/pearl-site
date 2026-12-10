@@ -17,7 +17,7 @@ a { color: inherit; text-underline-offset: 4px; }
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
 
-/* a binder spread: two pages, rings down the middle */
+/* a notebook spread: two pages, the spiral from her notebook photo down the middle */
 .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 clamp(40px, 6vw, 80px); }
 /* design-ok: the one shadow on the page; the binder lifts off the table */
 .spread { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
@@ -27,8 +27,8 @@ h1.on-red { color: #fff; }
 .page.bleed { padding: 0; overflow: hidden; }
 .page.bleed > img { width: 100%; height: 100%; object-fit: cover; min-height: 420px; }
 .page.bleed > img.whole { background: #fff; }
-.spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 120px; transform: translateX(-50%);
-  background: url(/kit/binder-rings.png) center top / 300px auto repeat-y; pointer-events: none; z-index: 1; }
+.spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 80px; transform: translateX(-50%);
+  background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; z-index: 1; }
 /* design-ok: graph paper ruling is a repeating pattern, not a gradient fill */
 .graph { background-color: #fdfdfb; background-image: linear-gradient(#c9d6e6 1px, transparent 1px), linear-gradient(90deg, #c9d6e6 1px, transparent 1px); background-size: 22px 22px; }
 

@@ -40,13 +40,17 @@ if (!still && (drifters.length || books.length)) {
       const p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
       const leaves = [...book.querySelectorAll('.leaf')];
       const turns = leaves.length - 1;
+      let turned = 0;
       leaves.forEach((leaf, i) => {
         const t = i < turns ? Math.min(Math.max(p * turns * 1.08 - i, 0), 1) : 0;
         // ease-in-out on each turn, so a page lifts, travels and lands
         const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         leaf.style.transform = `rotateY(${(-180 * e).toFixed(2)}deg)`;
         leaf.style.zIndex = e > .5 ? 10 + i : 10 + leaves.length - i;
+        if (e > .5) turned = i + 1;
       });
+      // only the back page lying face up on top can take focus; the rest are hidden or covered
+      leaves.forEach((leaf, i) => { const back = leaf.querySelector('.back'); if (back) back.inert = i !== turned - 1; });
     }
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };

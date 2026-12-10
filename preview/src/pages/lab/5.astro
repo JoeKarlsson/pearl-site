@@ -80,7 +80,8 @@ const address = [['my work', '/b/work'], ['shop', '/b/shop'], ['postcards', '/b/
   .msg h1, .msg h2 { font-family: var(--stamp); font-weight: 400; font-size: 6cqi; line-height: 1; margin: 0 0 2.4cqi; }
   .msg p { font-size: 2.1cqi; line-height: 1.5; margin: 0; }
   .msg .more { font-size: 2cqi; }
-  .card-big .hero-stamp { position: absolute; left: 80%; top: 6.6%; width: 14.2%; height: 26.2%; }
+  /* % padding would resolve against the whole postcard's width, not the stamp's */
+  .card-big .hero-stamp { position: absolute; left: 80%; top: 6.6%; width: 14.2%; height: 26.2%; padding: .9cqi; }
   .postmark { position: absolute; left: 66%; top: 12%; width: 19%; rotate: -14deg; fill: none; stroke: var(--red-ink); stroke-width: 3; z-index: 3; mix-blend-mode: multiply; }
   .postmark text { fill: var(--red-ink); stroke: none; font-family: var(--stamp); font-size: 21px; letter-spacing: 2px; }
   .postmark text.mid { font-size: 30px; }
