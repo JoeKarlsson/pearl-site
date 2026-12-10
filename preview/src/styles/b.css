@@ -16,6 +16,9 @@ a { color: inherit; text-underline-offset: 4px; }
 .topnav a:hover, .topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .topnav a[aria-current="page"] { color: var(--ink); }
 
+/* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
+main, .foot-card { position: relative; z-index: 1; }
+
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
 
@@ -35,7 +38,8 @@ h1.on-red { color: #fff; }
 .graph { background-color: #fdfdfb; background-image: linear-gradient(#c9d6e6 1px, transparent 1px), linear-gradient(90deg, #c9d6e6 1px, transparent 1px); background-size: 22px 22px; }
 
 .cap { font-size: 15px; margin: 10px 0 0; }
-.taped { position: relative; margin: 18px 0 0; }
+/* work is taped by its white border: the tape (about 45px tall, centred on the top edge) never reaches the picture */
+.taped { position: relative; margin: 18px 0 0; background: #fff; padding: 30px 10px 10px; }
 .taped img.work { width: 100%; }
 .taped .tape { position: absolute; width: 120px; top: -18px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2; }
 .taped .tape.r { transform: translateX(-50%) rotate(4deg); }

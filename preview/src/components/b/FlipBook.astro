@@ -7,6 +7,7 @@ import Deco from './Deco.astro';
 import Cut from './Cut.astro';
 import SeriesNotes from './SeriesNotes.astro';
 import { series } from '../../data/site';
+import '../../styles/book.css';
 interface Props { slugs: string[] }
 const shown = Astro.props.slugs.map((s) => series.find((x) => x.slug === s)!);
 // leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
@@ -35,11 +36,11 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
               ) : (i - 1) % 2 === 0 ? (
                 <div class="cut-page graph">
                   <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="44%" r={i * 23} settle={false} z={0} />
-                  <Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} />
+                  <a class="cover-link" href={`/b/work/${s.slug}`} tabindex="-1"><Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} /></a>
                 </div>
               ) : (
                 <div class="taped-page graph">
-                  <span class="taped"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></span>
+                  <a class="taped cover-link" href={`/b/work/${s.slug}`} tabindex="-1"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a>
                 </div>
               )}
             </div>
@@ -56,56 +57,10 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
     <section class="spread">
       <div class="page"><SeriesNotes s={s} i={i} heading="h2" /></div>
       {i % 2 === 0 ? (
-        <div class="page graph cut-page"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></div>
+        <div class="page graph cut-page"><a class="cover-link" href={`/b/work/${s.slug}`} tabindex="-1"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
       ) : (
-        <div class="page graph taped-page"><span class="taped"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></span></div>
+        <div class="page graph taped-page"><a class="taped cover-link" href={`/b/work/${s.slug}`} tabindex="-1"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a></div>
       )}
     </section>
   ))}
 </div>
-
-<style is:global>
-  .book { position: relative; margin: 0 0 60px; }
-  .stage { position: relative; display: grid; place-items: center; }
-  .nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  /* design-ok: the one shadow on the page; the notebook lifts off the table */
-  .nb { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
-  .nb::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 80px; translate: -50% 0; z-index: 40;
-    background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; }
-  .half { position: relative; min-width: 0; isolation: isolate; }
-  .half.right { z-index: 1; }
-  .half.left { background: var(--paper); border-radius: 14px 3px 3px 14px; padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
-  .face { background: var(--paper); border-radius: 3px 14px 14px 3px; overflow: hidden; position: relative; }
-  .face.back { padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
-  .title-page { position: relative; height: 100%; min-height: 420px; display: grid; place-content: center; text-align: center; padding: 30px; }
-  .title-page h2 { margin: 30% 0 8px; }
-  .deco.mid { translate: -50% 0; }
-  .kicker { margin: 0 0 4px; font-size: 15px; }
-  .hint { display: none; margin: 18px 0 0; font-size: 14px; }
-  .cut-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 8%; }
-  .cut-page > .cut { width: 78%; aspect-ratio: 4 / 5; }
-  .taped-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 10%; }
-  .taped { position: relative; width: 74%; background: #fff; padding: 12px 12px 40px; rotate: 3deg; }
-  .taped > img:not(.t) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .taped .t { position: absolute; left: 50%; top: -20px; width: 56%; translate: -50% 0; rotate: -5deg; z-index: 2; }
-
-  /* stacked: the notebook shows only its first page; the series follow as spreads */
-  .nb { grid-template-columns: 1fr; margin-bottom: 40px; }
-  .nb::after, .half.right { display: none; }
-  .half.left { border-radius: 14px; }
-
-  /* turning: one notebook pinned while the section scrolls past */
-  @media (min-width: 761px) {
-    [data-book-live] .book { height: calc(var(--turns) * 100vh + 60vh); }
-    [data-book-live] .stacked { display: none; }
-    [data-book-live] .nb { grid-template-columns: 1fr 1fr; margin: 0; min-height: min(82vh, 760px); }
-    [data-book-live] .nb::after { display: block; }
-    [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
-    [data-book-live] .stage { position: sticky; top: 0; height: 100vh; perspective: 2400px; }
-    [data-book-live] .hint { display: block; }
-    [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; }
-    [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
-    [data-book-live] .face { position: absolute; inset: 0; backface-visibility: hidden; }
-    [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }
-  }
-</style>

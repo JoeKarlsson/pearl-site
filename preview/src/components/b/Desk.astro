@@ -51,9 +51,10 @@ const prints = [
   .typewriter { position: relative; width: 100%; margin-top: -11cqi; z-index: 2; pointer-events: none; }
   .obj { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: 3; text-decoration: none; display: block; }
   .obj > img, .obj .photo { display: block; rotate: var(--r); }
-  .obj .photo { position: relative; background: #fff; padding: 6%; }
+  .obj .photo { position: relative; background: #fff; padding: 22% 6% 6%; }
   .obj .photo > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
-  .obj .photo .t { position: absolute; width: 80%; top: -10%; left: 10%; rotate: 4deg; }
+  /* centred on the top edge of the white border, never over the print */
+  .obj .photo .t { position: absolute; width: 80%; top: 0; left: 50%; translate: -50% -50%; rotate: 4deg; }
   /* design-ok: one light source over the desk; the tools sit on it */
   .desk .obj > img, .desk .typewriter, .obj .photo { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
   .slip { display: inline-block; margin: 8px 0 0 6%; padding: 4px 10px; background: #fff; font-size: clamp(14px, 1.3cqi, 18px); text-decoration: underline; text-underline-offset: 3px; rotate: -2deg; }

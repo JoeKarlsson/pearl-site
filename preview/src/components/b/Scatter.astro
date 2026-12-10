@@ -1,0 +1,52 @@
+---
+// Collage down both edges of every page, behind the content: little heaps of her fabric blobs,
+// stickers and tape scraps, spaced evenly from header to footer, so no page runs bare (Joe:
+// "I want them everywhere"). Picked from the page's path, so each page gets its own mix and
+// the same mix every visit. Each piece drifts and turns a little as you scroll (scrapbook.js).
+import Deco from './Deco.astro';
+const blobs = ['blob-01', 'blob-02', 'blob-04', 'blob-07', 'blob-10', 'blob-11', 'blob-12', 'blob-16', 'blob-17', 'blob-19', 'blob-21', 'blob-22', 'blob-25', 'blob-26', 'blob-28', 'blob-29', 'blob-31', 'blob-35', 'blob-36', 'blob-37', 'blob-38', 'blob-40', 'blob-42', 'blob-44', 'blob-45', 'blob-46'];
+const dots = ['blob-13', 'blob-15', 'blob-27', 'blob-30', 'blob-33', 'blob-41', 'blob-47'];
+const stickers = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange', 'shell', 'star-gold-big', 'star-chrome-small', 'stars-pearl-pair', 'pearl-heart', 'pearl-blob', 'flower-crystal', 'flower-crystal-pink', 'heart-gem-yellow', 'gem-ruby', 'gem-pink-oval', 'sequin', 'star-pearl'];
+const tapes = ['tape-pink', 'tape-grid', 'tape-polka-rust', 'tape-glitter-gold', 'tape-polka-black', 'tape-cream'];
+
+// a small seeded random, so a page's collage is fixed
+let seed = [...Astro.url.pathname].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const pick = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
+
+const count = 16;
+const pieces = Array.from({ length: count }, (_, k) => {
+  const left = k % 2 === 0;
+  const kind = k % 4 === 1 ? 'sticker' : k % 8 === 3 ? 'tape' : 'heap';
+  return { left, kind, y: ((k + 0.5) / count) * 100, r: Math.round(rand() * 50 - 25), drift: +(rand() * 0.16 - 0.08).toFixed(2), spin: +(rand() * 0.04 - 0.02).toFixed(3),
+    a: pick(blobs), b: pick(blobs), c: pick(dots), s: pick(stickers), t: pick(tapes) };
+});
+---
+<div class="scatter" aria-hidden="true">
+  {pieces.map((p) => (
+    <div class:list={['piece', p.kind, p.left ? 'l' : 'r']} style={`top:${p.y}%`}>
+      {p.kind === 'heap' && <>
+        <Deco name={p.a} x="0" y="0" w="62%" r={p.r} settle={false} drift={p.drift} spin={p.spin} z={0} />
+        <Deco name={p.b} x="44%" y="38%" w="50%" r={-p.r} settle={false} drift={-p.drift} spin={-p.spin} z={0} />
+        <Deco name={p.c} x="26%" y="62%" w="16%" settle={false} drift={p.drift * 1.6} z={0} />
+      </>}
+      {p.kind === 'sticker' && <Deco name={p.s} x="10%" y="10%" w="80%" r={p.r} settle={false} drift={p.drift} spin={p.spin} z={0} />}
+      {p.kind === 'tape' && <Deco name={p.t} x="0" y="30%" w="100%" r={p.r} settle={false} drift={p.drift} spin={p.spin} z={0} />}
+    </div>
+  ))}
+</div>
+
+<style is:global>
+  /* the scatter fills .wrap from header to footer; pieces straddle its edges, half in the margin */
+  .scatter { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .scatter .piece { position: absolute; width: clamp(90px, 13vw, 210px); aspect-ratio: 1; translate: 0 -50%; }
+  .scatter .piece.l { left: clamp(-150px, -8vw, -48px); }
+  .scatter .piece.r { right: clamp(-150px, -8vw, -48px); }
+  .scatter .piece.sticker { width: clamp(70px, 9vw, 150px); }
+  .scatter .piece.tape { width: clamp(100px, 12vw, 200px); }
+  /* on a phone they only peek in from the edge, behind the pages */
+  @media (max-width: 760px) {
+    .scatter .piece.l { left: -40px; }
+    .scatter .piece.r { right: -40px; }
+  }
+</style>

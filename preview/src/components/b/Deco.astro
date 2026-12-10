@@ -1,8 +1,9 @@
 ---
 // A cutout from Pearl's reference sheets (public/kit/ref), placed inside a positioned parent.
 // settle: presses onto the page when it scrolls in. drift: moves against the scroll at that rate.
-interface Props { name: string; x?: string; y?: string; w?: string; r?: number; settle?: boolean; drift?: number; z?: number; class?: string }
-const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, z = 2, class: cls = '' } = Astro.props;
+// spin: turns with the scroll too, in degrees per pixel, on top of its own turn r.
+interface Props { name: string; x?: string; y?: string; w?: string; r?: number; settle?: boolean; drift?: number; spin?: number; z?: number; class?: string }
+const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, spin, z = 2, class: cls = '' } = Astro.props;
 ---
 <img
   class={`deco ${cls}`}
@@ -12,6 +13,8 @@ const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, z = 2, 
   loading="lazy"
   data-settle={settle ? '' : undefined}
   data-drift={drift}
+  data-spin={spin}
+  data-r={spin ? r : undefined}
   style={`left:${x};top:${y};width:${w};--r:${r}deg;z-index:${z}`}
 />
 <style is:global>

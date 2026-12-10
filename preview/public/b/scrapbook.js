@@ -31,11 +31,13 @@ if (!still && (drifters.length || books.length)) {
   const frame = () => {
     queued = false;
     const mid = innerHeight / 2;
-    for (const el of drifters) {
-      const r = el.parentElement.getBoundingClientRect();
-      const off = (r.top + r.height / 2 - mid) * Number(el.dataset.drift);
+    // read every position first, then write, so the browser lays out once per frame
+    const offs = drifters.map((el) => { const r = el.parentElement.getBoundingClientRect(); return (r.top + r.height / 2 - mid) * Number(el.dataset.drift); });
+    drifters.forEach((el, i) => {
+      const off = offs[i];
       el.style.translate = `0 ${off.toFixed(1)}px`;
-    }
+      if (el.dataset.spin) el.style.rotate = `${(Number(el.dataset.r) + off * Number(el.dataset.spin) * 10).toFixed(2)}deg`;
+    });
     for (const book of books) {
       const r = book.getBoundingClientRect();
       const p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);

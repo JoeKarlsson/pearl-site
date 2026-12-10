@@ -1,0 +1,64 @@
+// Social share cards (1200x630) for every page of the scrapbook direction (B), built from Pearl's
+// own work and the kit cut from her sheets. Writes preview/public/og/<page>.jpg; the B layout
+// points og:image at the file named after the page's path (see ogName in components/b/Layout.astro).
+// Run after adding a page, series or product: node scripts/og-cards.mjs
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { site, about, series, products, bibliography } from '../preview/src/data/site.ts';
+
+const pub = new URL('../preview/public/', import.meta.url);
+const out = new URL('og/', pub);
+mkdirSync(out, { recursive: true });
+
+// [file name, title on the slip, picture, blob shape]; the file name is the page path with / as -
+const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
+const cards = [
+  ['b', about.hello, site.portrait, 'blob-35'],
+  ['b-about', 'about', site.selfPortrait, 'blob-07'],
+  ['b-work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
+  ...series.map((s, i) => [`b-work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
+  ['b-shop', 'shop', products[0].image, 'blob-25'],
+  ...products.map((p, i) => [`b-shop-${p.slug}`, `${p.title}, ${p.price}`, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
+  ['b-postcards', 'postcard project', '/kit/ref/postcard-back-1.webp', null],
+  ['b-bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
+  ['b-contact', 'contact', site.selfPortrait, 'blob-37'],
+];
+
+const page = (title, img, shape) => `<!doctype html><html><head><base href="${pub.href}"><style>
+@font-face { font-family: Stamp; src: url(fonts/PearlStamp.ttf); }
+@font-face { font-family: Type; src: url(fonts/PearlTypewriter.ttf); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #ff0b0b; }
+.k { position: absolute; }
+.slip { left: 70px; top: 150px; width: 520px; background: #fbf8f2; padding: 44px 44px 40px; rotate: -2deg; }
+.slip h1 { font: 400 ${title.length > 26 ? 54 : 74}px/1.02 Stamp, Type; margin: 0 0 22px; color: #141210; }
+.slip p { font: 22px Type; margin: 0; color: #141210; letter-spacing: .04em; }
+.tape { left: 250px; top: 120px; width: 200px; rotate: -5deg; z-index: 2; }
+.art { left: 640px; top: 50px; width: 440px; height: 530px; object-fit: cover; rotate: 4deg;
+  ${shape ? `-webkit-mask: url(kit/ref/${shape}.webp) center / 100% 100% no-repeat; mask: url(kit/ref/${shape}.webp) center / 100% 100% no-repeat;` : 'object-fit: contain;'} }
+</style></head><body>
+<img class="k" src="kit/ref/blob-10.webp" style="left:1010px;top:380px;width:200px;rotate:20deg">
+<img class="k" src="kit/ref/blob-26.webp" style="left:560px;top:420px;width:150px;rotate:-14deg">
+<img class="k art" src="${img.replace(/^\//, '')}">
+<div class="k slip"><h1>${title}</h1><p>pearl monroe</p></div>
+<img class="k tape" src="kit/ref/tape-pink.webp">
+<img class="k" src="kit/ref/bow-velvet-red.webp" style="left:960px;top:-10px;width:220px;rotate:12deg">
+<img class="k" src="kit/oyster.png" style="left:470px;top:440px;width:120px;rotate:-6deg">
+<img class="k" src="kit/ref/star-gold-big.webp" style="left:20px;top:470px;width:120px;rotate:-12deg">
+<img class="k" src="kit/ref/blob-13.webp" style="left:600px;top:40px;width:50px">
+</body></html>`;
+
+// each card is a local file whose <base> is public/, so fonts and pictures load straight from disk
+const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+const html = join(tmpdir(), 'pearl-og-card.html');
+for (const [name, title, img, shape] of cards) {
+  writeFileSync(html, page(title, img, shape));
+  await tab.goto(`file://${html}`, { waitUntil: 'load' });
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: new URL(`${name}.jpg`, out).pathname, type: 'jpeg', quality: 82 });
+}
+await browser.close();
+rmSync(html);
+console.log(`${cards.length} cards in ${out.pathname}`);

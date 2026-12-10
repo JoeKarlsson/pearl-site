@@ -1,9 +1,18 @@
 ---
 import '../../styles/base.css';
 import '../../styles/b.css';
+import Scatter from './Scatter.astro';
+import { existsSync } from 'node:fs';
 import { site, nav } from '../../data/site';
-interface Props { title: string; current?: string }
-const { title, current } = Astro.props;
+interface Props { title: string; current?: string; description?: string }
+const { title, current, description = site.tagline } = Astro.props;
+// the share card made for this page by scripts/og-cards.mjs (/b/work/sketchbook -> og/b-work-sketchbook.jpg),
+// or the home card for a page without one
+// in the build, pathnames end in .html (build.format 'file'); the served URL doesn't
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const ogName = path.replace(/^\/|\/$/g, '').replaceAll('/', '-');
+const card = existsSync(new URL(`../../../public/og/${ogName}.jpg`, import.meta.url)) ? ogName : 'b';
+const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
 const href = (path: string) => `/b/${path}`;
 ---
 <!doctype html>
@@ -11,12 +20,28 @@ const href = (path: string) => `/b/${path}`;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title === site.name ? site.name : `${title}, ${site.name}`}</title>
+  <!-- light only: phones in dark mode (and Dark Reader in Firefox and Brave for iOS) otherwise turn her red and paper black -->
+  <meta name="color-scheme" content="only light" />
+  <meta name="darkreader-lock" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(path, Astro.site)} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={new URL(path, Astro.site)} />
+  <meta property="og:image" content={new URL(`/og/${card}.jpg`, Astro.site)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={`${title}, on a scrapbook page of Pearl Monroe's work`} />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
   <link rel="preload" href="/fonts/PearlStampCircle.ttf" as="font" type="font/ttf" crossorigin />
 </head>
 <body>
   <div class="wrap">
+    <Scatter />
     <header class="site-head">
       <a class="bar" href="/b" aria-label={`${site.name}, home`}>
         <span class="name">PEARL MONROE</span>
@@ -50,5 +75,6 @@ const href = (path: string) => `/b/${path}`;
       <p class="place">{site.place}</p>
     </footer>
   </div>
+  <script is:inline src="/b/scrapbook.js" defer></script>
 </body>
 </html>

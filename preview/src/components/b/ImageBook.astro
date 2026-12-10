@@ -1,0 +1,59 @@
+---
+// A series as a notebook you page through by scrolling (the sketchbook). The left page starts as
+// the slot; each turn shows the next two pictures. Phones and reduced motion get the page's own
+// spreads instead (the slot "stacked").
+import Deco from './Deco.astro';
+import '../../styles/book.css';
+interface Props { images: string[]; title: string; next: { slug: string; title: string } }
+const { images, title, next } = Astro.props;
+// pages in reading order: right, then left+right per turn. Pad to pairs; the last leaf is "the end".
+const pages: (string | null)[] = [...images];
+if (pages.length % 2) pages.push(null);
+const leaves = Array.from({ length: pages.length / 2 }, (_, j) => ({ front: pages[2 * j], back: pages[2 * j + 1] }));
+const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-clear', 'tape-glitter-gold'];
+const n = (src: string) => images.indexOf(src) + 1;
+---
+<section class="book image-book" data-book style={`--turns:${leaves.length}`}>
+  <div class="stage">
+    <slot name="stage" />
+    <div class="nb">
+      <div class="half left"><slot name="first" /></div>
+      <div class="half right">
+        {[...leaves, null].map((leaf, i) => (
+          <div class="leaf" style={`z-index:${10 + leaves.length + 1 - i}`}>
+            <div class="face front graph">
+              {leaf === null ? (
+                <div class="end-page">
+                  <Deco name="bow-velvet-red" x="30%" y="10%" w="40%" r={-6} settle={false} />
+                  <p>the end of {title}</p>
+                  <a class="more" href={`/b/work/${next.slug}`}>next: {next.title}</a>
+                  <a class="more" href="/b/work">all my work</a>
+                </div>
+              ) : leaf.front && (
+                <figure class="mat-page"><span class="mat"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={leaf.front} alt={`${title}, page ${n(leaf.front)} of ${images.length}`} loading="lazy" /></span></figure>
+              )}
+            </div>
+            {leaf && (
+              <div class="face back graph">
+                {leaf.back ? (
+                  <figure class="mat-page"><span class="mat"><img class="t" src={`/kit/ref/${tapes[(i + 3) % tapes.length]}.webp`} alt="" /><img src={leaf.back} alt={`${title}, page ${n(leaf.back)} of ${images.length}`} loading="lazy" /></span></figure>
+                ) : (
+                  <Deco name="flower-crystal-pink" x="34%" y="40%" w="30%" r={12} settle={false} />
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+<div class="stacked"><slot name="stacked" /></div>
+
+<style is:global>
+  .image-book .face.back, .image-book .face.front { padding: 0; }
+  .image-book .half.left { padding: clamp(22px, 3vw, 44px); }
+  .end-page { position: relative; height: 100%; display: grid; align-content: center; justify-items: start; gap: 4px; padding: 0 14%; }
+  .end-page p { font-family: var(--stamp); font-size: clamp(30px, 3vw, 44px); line-height: 1.05; margin: 0 0 12px; }
+  .end-page .more { padding-block: 10px; }
+</style>

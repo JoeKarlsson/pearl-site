@@ -8,6 +8,7 @@
 @font-face { font-family: "Courier Prime"; src: url(/fonts/50b4aaeb07e1eaa9d7acc3a7b649d0a6.woff); font-display: swap; }
 
 :root {
+  color-scheme: only light;
   --red: #ff0b0b;        /* sampled from her Canva site */
   --red-ink: #c8070a;    /* red text on paper: 5.7:1, passes AA */
   --paper: #fbf8f2;

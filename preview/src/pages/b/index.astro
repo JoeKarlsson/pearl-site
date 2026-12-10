@@ -8,7 +8,7 @@ import Cut from '../../components/b/Cut.astro';
 import Desk from '../../components/b/Desk.astro';
 import FlipBook from '../../components/b/FlipBook.astro';
 import BlobHeap from '../../components/b/BlobHeap.astro';
-import Stamps from '../../components/b/Stamps.astro';
+import ShopShelf from '../../components/b/ShopShelf.astro';
 import WishCard from '../../components/b/WishCard.astro';
 import { site, about } from '../../data/site';
 ---
@@ -20,6 +20,13 @@ import { site, about } from '../../data/site';
   <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
     <BlobHeap slot="stage" x="-200px" y="calc(50% - 160px)" w="200px" set={2} />
     <BlobHeap slot="stage" x="calc(100% - 20px)" y="calc(50% - 60px)" w="190px" set={0} flip />
+    <div slot="stage" class="around" aria-hidden="true">
+      <Deco name="bow-velvet-red" x="-2%" y="calc(9vh - 60px)" w="150px" r={-18} settle={false} drift={-0.05} spin={0.01} z={45} />
+      <Deco name="tape-polka-black" x="58%" y="calc(9vh - 26px)" w="170px" r={4} settle={false} z={45} />
+      <Deco name="star-gold-big" x="94%" y="calc(91vh - 90px)" w="110px" r={14} settle={false} drift={0.06} spin={-0.02} z={45} />
+      <Deco name="blob-31" x="-5%" y="calc(91vh - 110px)" w="130px" r={10} settle={false} drift={0.08} spin={0.02} z={45} />
+      <Deco name="shell" x="40%" y="calc(91vh - 50px)" w="90px" r={-10} settle={false} z={45} />
+    </div>
     <div class="home-about">
       <h2>about</h2>
       <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" />
@@ -42,13 +49,17 @@ import { site, about } from '../../data/site';
   </div>
 
   <BlobHeap x="-235px" y="calc(100% - 900px)" w="220px" set={1} />
-  <Stamps title="stamps for sale" />
+  <ShopShelf />
   <WishCard />
-  <script is:inline src="/b/scrapbook.js" defer></script>
 </Layout>
 
 <style is:global>
-  main { position: relative; }
+  /* the notebook rises to meet the desk; while pinned it sits 9vh down the screen anyway */
+  .desk { margin-bottom: 0; }
+  [data-book-live] .book { margin-top: -7vh; }
+  /* pieces tucked around the notebook's edges, over the paper; only while it's pinned and turning */
+  .around { display: none; }
+  [data-book-live] .around { display: block; position: absolute; inset: 0; pointer-events: none; z-index: 45; }
   .home-about h2 { margin-bottom: 10px; }
   .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
   .home-about p { margin: 0 0 12px; font-size: 15px; }

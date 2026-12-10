@@ -2,6 +2,7 @@
 import Layout from '../../components/b/Layout.astro';
 import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
+import PostcardExample from '../../components/b/PostcardExample.astro';
 import { site, postcards } from '../../data/site';
 ---
 <Layout title="postcards" current="postcards">
@@ -33,6 +34,7 @@ import { site, postcards } from '../../data/site';
     <div class="page">
       <h2>step one / the front</h2>
       {postcards.front.map((p) => <p>{p}</p>)}
+      <PostcardExample side="front" />
       <p>Here is a template for postcards if you need it: <a href={postcards.template}>{postcards.template.replace('https://', '')}</a></p>
       <p>Some ideas I have: {postcards.ideas}</p>
     </div>
@@ -41,6 +43,7 @@ import { site, postcards } from '../../data/site';
       <h2>step two / the back</h2>
       {postcards.back.map((p) => <p>{p}</p>)}
       <p class="hi">{site.name}<br />{site.poBox ?? 'PO BOX [needed]'}</p>
+      <PostcardExample side="back" />
       <p>{postcards.credit}</p>
     </div>
   </section>

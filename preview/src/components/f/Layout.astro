@@ -12,6 +12,9 @@ const pageTitle = title ? `${title}, Pearl Monroe` : 'Pearl Monroe';
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- light only: phones in dark mode (and Dark Reader in Firefox and Brave for iOS) otherwise turn her red and paper black -->
+  <meta name="color-scheme" content="only light" />
+  <meta name="darkreader-lock" />
   <title>{pageTitle}</title>
   <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

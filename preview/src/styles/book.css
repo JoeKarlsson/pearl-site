@@ -1,0 +1,60 @@
+/* The notebook that turns a page as you scroll (public/b/scrapbook.js, [data-book]): FlipBook on the
+   home page, ImageBook on the sketchbook. Without motion, or on a phone, its .stacked spreads show instead. */
+.book { position: relative; margin: 0 0 60px; }
+.stage { position: relative; display: grid; place-items: center; }
+.nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+/* design-ok: the one shadow on the page; the notebook lifts off the table */
+.nb { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
+.nb::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 80px; translate: -50% 0; z-index: 40;
+  background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; }
+.half { position: relative; min-width: 0; isolation: isolate; }
+.half.right { z-index: 1; }
+.half.left { background: var(--paper); border-radius: 14px 3px 3px 14px; padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
+.face { background: var(--paper); border-radius: 3px 14px 14px 3px; overflow: hidden; position: relative; }
+.face.back { padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
+.title-page { position: relative; height: 100%; min-height: 420px; display: grid; place-content: center; text-align: center; padding: 30px; }
+.title-page h2 { margin: 30% 0 8px; }
+.deco.mid { translate: -50% 0; }
+.kicker { margin: 0 0 4px; font-size: 15px; }
+.hint { display: none; margin: 18px 0 0; font-size: 14px; }
+.cut-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 8%; }
+.cut-page > .cut-link, .cut-page > .cover-link { display: block; width: 78%; aspect-ratio: 4 / 5; position: relative; z-index: 1; }
+.cover-link > .cut { width: 100%; height: 100%; }
+a.taped { display: block; }
+/* the cover is a link to the series; pointing at it lifts it a little */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cover-link { transition: rotate .25s cubic-bezier(.22, 1, .36, 1), scale .25s cubic-bezier(.22, 1, .36, 1); }
+  .cover-link:hover { rotate: 0deg; scale: 1.03; }
+}
+.taped-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 10%; }
+/* the tape is centred on the mat's top edge and reaches about 8% of the width down; the mat is 10% */
+.taped { position: relative; width: 74%; background: #fff; padding: 10% 12px 40px; rotate: 3deg; }
+.taped > img:not(.t) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.taped .t { position: absolute; left: 50%; top: 0; width: 44%; translate: -50% -50%; rotate: -5deg; z-index: 2; }
+
+/* stacked: the notebook shows only its first page; the series follow as spreads */
+.nb { grid-template-columns: 1fr; margin-bottom: 40px; }
+.nb::after, .half.right { display: none; }
+.half.left { border-radius: 14px; }
+
+/* turning: one notebook pinned while the section scrolls past */
+@media (min-width: 761px) {
+  [data-book-live] .book { height: calc(var(--turns) * 100vh + 60vh); }
+  [data-book-live] .stacked { display: none; }
+  [data-book-live] .nb { grid-template-columns: 1fr 1fr; margin: 0; min-height: min(82vh, 760px); }
+  [data-book-live] .nb::after { display: block; }
+  [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
+  [data-book-live] .stage { position: sticky; top: 0; height: 100vh; perspective: 2400px; }
+  [data-book-live] .hint { display: block; }
+  [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; }
+  [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
+  [data-book-live] .face { position: absolute; inset: 0; backface-visibility: hidden; }
+  [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }
+}
+
+/* a picture on its own white border, keeping its shape; the tape sits on the border's top edge (ImageBook, MatSpread) */
+.mat-page { margin: 0; height: 100%; display: grid; place-items: center; padding: 7% 9%; }
+.mat { position: relative; display: block; background: #fff; padding: 9% 10px 10px; max-height: 100%; rotate: -1.5deg; }
+.mat > img:not(.t) { display: block; max-width: 100%; max-height: calc(82vh - 22vh); width: auto; height: auto; margin: 0 auto; }
+.mat .t { position: absolute; left: 50%; top: 0; width: 40%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
+.face.back .mat { rotate: 1.5deg; }

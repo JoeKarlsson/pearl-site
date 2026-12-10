@@ -1,0 +1,22 @@
+---
+// Two pictures of a series taped into a notebook spread, each on its own white border.
+import Deco from './Deco.astro';
+import '../../styles/book.css';
+interface Props { pair: string[]; pi: number; title: string; total: number }
+const { pair, pi, title, total } = Astro.props;
+const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-clear', 'tape-glitter-gold'];
+const corner = ['bow-velvet-wine', 'shell', 'star-gold-big', 'pearl-heart', 'flower-crystal', 'gem-ruby', 'stars-pearl-pair', 'bow-orange'];
+---
+<section class:list={['spread', 'mat-spread', { single: pair.length === 1 }]}>
+  {pair.map((img, i) => (
+    <div class="page graph">
+      {i === pi % 2 && <Deco name={corner[pi % corner.length]} x={i ? '78%' : '-4%'} y="-30px" w="110px" r={pi % 2 ? 12 : -10} />}
+      <figure class="mat-page"><span class="mat"><img class="t" src={`/kit/ref/${tapes[(pi * 2 + i) % tapes.length]}.webp`} alt="" /><img src={img} alt={`${title}, piece ${pi * 2 + i + 1} of ${total}`} loading={pi ? 'lazy' : 'eager'} /></span></figure>
+    </div>
+  ))}
+</section>
+<style is:global>
+  .mat-spread .page { padding: clamp(18px, 3vw, 40px); }
+  .mat-spread .mat-page { padding: 6% 4%; }
+  .mat-spread .mat > img:not(.t) { max-height: 720px; }
+</style>
