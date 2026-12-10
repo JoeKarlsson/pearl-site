@@ -13,6 +13,14 @@ One account covers everything she sells:
 
 The site's product blocks link each "Buy" to the Ko-fi item. Fee: 5% on the free plan, 0% on Gold ($12/mo). Gold pays for itself past about $240/mo in sales.
 
+## How Ko-fi plugs into the site
+
+- Each product in the CMS has a Ko-fi link; the site's "Buy" button opens that item on Ko-fi, where checkout happens. No confirmed way to embed a shop checkout; only the tip button/widget is documented as embeddable.
+- Physical items: she sets where she ships and the shipping price; orders show in her dashboard, where she marks them shipped and adds tracking.
+- Digital items: buyers are sent to the download automatically.
+- A webhook for new orders is reported by a third party (Poper); not confirmed in Ko-fi's docs.
+- Gold is $12/mo, monthly only (annual plans dropped), per Nov 2026 third-party reviews. ko-fi.com blocks automated fetches, so check its pricing page in a browser before signing up.
+
 ## What she keeps per sale
 
 Card processing is assumed at 2.9% + 30¢ (US Stripe). Shipping is not included.
@@ -60,4 +68,5 @@ Small sellers usually owe sales tax only in their home state (Minnesota) until t
 
 ## Sources
 
+[Ko-fi shipping help](https://help.ko-fi.com/hc/en-us/articles/6900606165777-How-do-I-calculate-shipping) · [CartMango: Ko-fi fees 2026](https://cartmango.com/ko-fi-fees/) · [Gemlist: Ko-fi fees](https://www.gemlist.io/blog/how-much-does-kofi-take) · [Poper Ko-fi widget](https://www.poper.ai/widgets/ko-fi-feed/) · 
 [Ko-fi fees](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee) · [Ko-fi Gold](https://help.ko-fi.com/hc/en-us/articles/360005506873) · [Ko-fi Shop](https://help.ko-fi.com/hc/en-us/articles/360009712917) · [Patreon fee change](https://support.patreon.com/hc/en-us/articles/36426991446797) · [Patreon iOS](https://support.patreon.com/hc/en-us/articles/27991664769677) · [Patreon Refresh 2026](https://www.patreon.com/posts/patreon-refresh-148231226) · [TechCrunch on Apple and Patreon](https://techcrunch.com/2026/01/28/apple-tells-patreon-to-move-creators-to-in-app-purchase-for-subscriptions-by-november/) · [Stripe Payment Links](https://docs.stripe.com/payments/no-code/collect-addresses) · [Fourthwall fees](https://help.fourthwall.com/frequently-asked-questions/payments-and-pricing/transaction-fees) · [Etsy fees](https://printful.com/blog/how-much-does-etsy-take-per-sale) · [Shopify Starter](https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans/plans-features/shopify-starter-plan) · [Lemon Squeezy update](https://www.lemonsqueezy.com/blog/2026-update) · [Big Cartel pricing](https://www.bigcartel.com/product/pricing)

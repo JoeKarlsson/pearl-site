@@ -4,7 +4,7 @@ Researched 2026-12-09. Prices change; re-check before signing up.
 
 | Layer | Pick | Cost |
 |---|---|---|
-| Site | **Astro 6** (MIT; Cloudflare acquired the Astro company in Jan 2026) | free |
+| Site | **Astro 7** (7.4.14 on 2026-12-09; MIT; Cloudflare acquired the Astro company in Jan 2026) | free |
 | CMS | **Storyblok**, Starter plan: 1 space, 2 seats, visual editor | free |
 | Hosting | **Cloudflare Workers static assets**; rebuilt by a Storyblok webhook when she publishes | free |
 | Selling, membership, commissions | **Ko-fi** (see `store-and-membership.md`) | free (5% fee) or Gold $12/mo (0%) |
