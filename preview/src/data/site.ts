@@ -100,28 +100,30 @@ export const products: Product[] = [
   { slug: 'gift-card', title: 'gift card', price: 'from $25', kind: 'gift card', image: null, description: null, action: 'buy' },
 ];
 
+// each book links to its Open Library page (free to borrow, with places to buy). Living Like Weasels
+// is an essay, linked to the collection it's in, Teaching a Stone to Talk.
 export const bibliography = {
   title: 'syllabus for selfhood',
   books: [
-    ['Self-Reliance', 'Ralph Waldo Emerson'],
-    ["A Room of One's Own", 'Virginia Woolf'],
-    ['Living Like Weasels', 'Annie Dillard'],
-    ['Their Eyes Were Watching God', 'Zora Neale Hurston'],
-    ['The Awakening', 'Kate Chopin'],
-    ['Just Kids', 'Patti Smith'],
-    ['Leaves of Grass', 'Walt Whitman'],
-    ['The Stranger', 'Albert Camus'],
-    ['Sister Outsider', 'Audre Lorde'],
-    ['All About Love', 'bell hooks'],
-    ['Pleasure Activism', 'adrienne maree brown'],
-    ['When God Was a Woman', 'Merlin Stone'],
-    ['Women Who Run with the Wolves: Myths and Stories of the Wild Woman Archetype', 'Clarissa Pinkola Estés'],
-    ['The Second Sex', 'Simone de Beauvoir'],
-    ['The New Jim Crow', 'Michelle Alexander'],
-    ['The Fire This Time', 'James Baldwin'],
-    ['Braiding Sweetgrass', 'Robin Wall Kimmerer'],
-    ["The Artist's Way", 'Julia Cameron'],
-  ] as [string, string][],
+    ['Self-Reliance', 'Ralph Waldo Emerson', 'https://openlibrary.org/works/OL62189W'],
+    ["A Room of One's Own", 'Virginia Woolf', 'https://openlibrary.org/works/OL39379W'],
+    ['Living Like Weasels', 'Annie Dillard', 'https://openlibrary.org/works/OL14857923W'],
+    ['Their Eyes Were Watching God', 'Zora Neale Hurston', 'https://openlibrary.org/works/OL27778127W'],
+    ['The Awakening', 'Kate Chopin', 'https://openlibrary.org/works/OL65430W'],
+    ['Just Kids', 'Patti Smith', 'https://openlibrary.org/works/OL15474046W'],
+    ['Leaves of Grass', 'Walt Whitman', 'https://openlibrary.org/works/OL16333W'],
+    ['The Stranger', 'Albert Camus', 'https://openlibrary.org/works/OL1230613W'],
+    ['Sister Outsider', 'Audre Lorde', 'https://openlibrary.org/works/OL2191789W'],
+    ['All About Love', 'bell hooks', 'https://openlibrary.org/works/OL31111W'],
+    ['Pleasure Activism', 'adrienne maree brown', 'https://openlibrary.org/works/OL20159876W'],
+    ['When God Was a Woman', 'Merlin Stone', 'https://openlibrary.org/works/OL4477500W'],
+    ['Women Who Run with the Wolves: Myths and Stories of the Wild Woman Archetype', 'Clarissa Pinkola Estés', 'https://openlibrary.org/works/OL2960639W'],
+    ['The Second Sex', 'Simone de Beauvoir', 'https://openlibrary.org/works/OL767941W'],
+    ['The New Jim Crow', 'Michelle Alexander', 'https://openlibrary.org/works/OL13826369W'],
+    ['The Fire This Time', 'James Baldwin', 'https://openlibrary.org/works/OL2683364W'],
+    ['Braiding Sweetgrass', 'Robin Wall Kimmerer', 'https://openlibrary.org/works/OL16819897W'],
+    ["The Artist's Way", 'Julia Cameron', 'https://openlibrary.org/works/OL14856321W'],
+  ] as [string, string, string][],
 };
 
 export const postcards = {

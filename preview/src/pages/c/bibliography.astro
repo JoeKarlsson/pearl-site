@@ -13,10 +13,10 @@ const call = (author: string) => author.split(/\s+/).map((w) => w[0].toLowerCase
   </div>
   <section class="wrap">
     <ol class="books">
-      {bibliography.books.map(([title, author], n) => (
+      {bibliography.books.map(([title, author, href], n) => (
         <li class="card">
           <span class="call">{call(author)}</span>
-          <b>{title}</b>
+          <b><a href={href}>{title}</a></b>
           <span>by {author}</span>
         </li>
       ))}

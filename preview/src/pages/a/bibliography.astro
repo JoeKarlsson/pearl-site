@@ -14,7 +14,7 @@ import { bibliography } from '../../data/site';
       <Sticker name="starGold" x="calc(100% - 120px)" y="-30px" size="100px" rotate={10} />
     </div>
     <ul class="biblio">
-      {bibliography.books.map(([book, author]) => <li><i>{book}</i> by {author}</li>)}
+      {bibliography.books.map(([book, author, href]) => <li><a href={href}><i>{book}</i></a> by {author}</li>)}
     </ul>
     <StickerField
       height="200px"

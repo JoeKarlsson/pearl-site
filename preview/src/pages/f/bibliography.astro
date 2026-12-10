@@ -14,7 +14,7 @@ import { bibliography } from '../../data/site';
       <div class="readinglist">
         <h1>{bibliography.title}</h1>
         <ol>
-          {bibliography.books.map(([title, author]) => <li>{title} <span>by {author}</span></li>)}
+          {bibliography.books.map(([title, author, href]) => <li><a href={href}>{title}</a> <span>by {author}</span></li>)}
         </ol>
       </div>
     </div>
