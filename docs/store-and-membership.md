@@ -11,15 +11,18 @@ One account covers everything she sells:
 - **Memberships:** a Patreon-style monthly tier, if she wants one.
 - **Tips.**
 
-The site's product blocks link each "Buy" to the Ko-fi item. Fee: 5% on the free plan, 0% on Gold ($12/mo). Gold pays for itself past about $240/mo in sales.
+The site's product blocks link each "Buy" to the Ko-fi item. Fee: 5% on the free plan (0% on one-time tips once Standard mode is off), 0% on Gold ($12/mo). Gold pays for itself past about $240/mo in sales.
 
 ## How Ko-fi plugs into the site
 
-- Each product in the CMS has a Ko-fi link; the site's "Buy" button opens that item on Ko-fi, where checkout happens. No confirmed way to embed a shop checkout; only the tip button/widget is documented as embeddable.
-- Physical items: she sets where she ships and the shipping price; orders show in her dashboard, where she marks them shipped and adds tracking.
-- Digital items: buyers are sent to the download automatically.
-- A webhook for new orders is reported by a third party (Poper); not confirmed in Ko-fi's docs.
-- Gold is $12/mo, monthly only (annual plans dropped), per Nov 2026 third-party reviews. ko-fi.com blocks automated fetches, so check its pricing page in a browser before signing up.
+Confirmed on Ko-fi's help center in a browser, 2026-12-09:
+
+- **Fees:** Ko-fi Free charges 0% on one-time tips and a flat 5% on shop, commissions, memberships and monthly tips. **New creators start in "Standard" mode ("Get all of Ko-fi"), which also takes 5% of one-time tips**; switch it off under Settings > Payment. PayPal or Stripe fees come on top ("usually around 3% + $0.30"), and money goes straight to her own PayPal or Stripe account.
+- **Gold:** $12/month for new users, monthly only. If "Get all of Ko-fi" is on when she subscribes, she has to opt out separately to remove the service fee. Memberships taken through Stripe before Gold keep the 5% fee.
+- **Shop items:** digital or physical. Each item gets up to 20 preview images, up to 15 variants with their own prices, optional pay-what-you-want, a quantity limit (shows "sold out" at zero), a buyer message, a sales-tax exemption toggle and scheduled publishing. Digital buyers get instant access to the files.
+- **Shipping:** two prices per physical item, one for a solo purchase and one for when it ships with other items. A basket's shipping is the highest solo price plus the "with others" price of each other item. She sets destinations by country or continent, or worldwide.
+- **On her site:** each product's Buy button links to the item on Ko-fi, and checkout happens there. Her shop also lives at ko-fi.com/<page>/shop. Ko-fi documents a tip widget (floating button or tip panel) and buttons, but no embeddable shop checkout.
+- **Webhook:** Ko-fi sends an HTTP POST to a URL she sets for every payment, shop orders included, with test payments available. Zapier is an alternative.
 
 ## What she keeps per sale
 
@@ -68,5 +71,5 @@ Small sellers usually owe sales tax only in their home state (Minnesota) until t
 
 ## Sources
 
-[Ko-fi shipping help](https://help.ko-fi.com/hc/en-us/articles/6900606165777-How-do-I-calculate-shipping) · [CartMango: Ko-fi fees 2026](https://cartmango.com/ko-fi-fees/) · [Gemlist: Ko-fi fees](https://www.gemlist.io/blog/how-much-does-kofi-take) · [Poper Ko-fi widget](https://www.poper.ai/widgets/ko-fi-feed/) · 
+[Ko-fi shipping help](https://help.ko-fi.com/hc/en-us/articles/6900606165777-How-do-I-calculate-shipping) · [CartMango: Ko-fi fees 2026](https://cartmango.com/ko-fi-fees/) · [Gemlist: Ko-fi fees](https://www.gemlist.io/blog/how-much-does-kofi-take) · [Ko-fi webhook](https://help.ko-fi.com/hc/en-us/articles/360004162298-Does-Ko-fi-have-an-API-or-webhook) · 
 [Ko-fi fees](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee) · [Ko-fi Gold](https://help.ko-fi.com/hc/en-us/articles/360005506873) · [Ko-fi Shop](https://help.ko-fi.com/hc/en-us/articles/360009712917) · [Patreon fee change](https://support.patreon.com/hc/en-us/articles/36426991446797) · [Patreon iOS](https://support.patreon.com/hc/en-us/articles/27991664769677) · [Patreon Refresh 2026](https://www.patreon.com/posts/patreon-refresh-148231226) · [TechCrunch on Apple and Patreon](https://techcrunch.com/2026/01/28/apple-tells-patreon-to-move-creators-to-in-app-purchase-for-subscriptions-by-november/) · [Stripe Payment Links](https://docs.stripe.com/payments/no-code/collect-addresses) · [Fourthwall fees](https://help.fourthwall.com/frequently-asked-questions/payments-and-pricing/transaction-fees) · [Etsy fees](https://printful.com/blog/how-much-does-etsy-take-per-sale) · [Shopify Starter](https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans/plans-features/shopify-starter-plan) · [Lemon Squeezy update](https://www.lemonsqueezy.com/blog/2026-update) · [Big Cartel pricing](https://www.bigcartel.com/product/pricing)
