@@ -11,6 +11,8 @@ const SITES = [
   { name: 'canva', start: 'https://pearlmonroe.my.canva.site/' },
   { name: 'squarespace', start: 'https://www.ontheshelfstudio.com/' },
 ];
+// Only her own files: embeds, icon sprites and bot checks come from other hosts.
+const OWN_HOSTS = ['pearlmonroe.my.canva.site', 'www.ontheshelfstudio.com', 'images.squarespace-cdn.com'];
 const SKIP_PATHS = /\/(cart|account|checkout|commerce|s\/|api\/)/;
 const MAX_PAGES = 80;
 const OUT = path.resolve('assets');
@@ -30,8 +32,8 @@ async function scrollEverything(page) {
   for (let pass = 0; pass < 40; pass++) {
     const moved = await page.evaluate(() => {
       let any = false;
-      const scrollers = [document.scrollingElement, ...document.querySelectorAll('*')].filter(
-        (el) => el && el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).overflowY !== 'visible' || el === document.scrollingElement);
+      const scrollers = new Set([document.scrollingElement, ...[...document.querySelectorAll('*')].filter(
+        (el) => el.scrollHeight > el.clientHeight + 4 && getComputedStyle(el).overflowY !== 'visible')]);
       for (const el of scrollers) {
         const before = el.scrollTop;
         el.scrollTop = before + el.clientHeight * 0.8;
@@ -52,7 +54,7 @@ async function crawl(browser, site) {
   const found = new Map(); // url -> Set(pages)
   let current = '';
   const note = (url) => {
-    if (!url || url.startsWith('data:')) return;
+    if (!url || !OWN_HOSTS.includes(new URL(url, site.start).hostname)) return;
     if (!found.has(url)) found.set(url, new Set());
     found.get(url).add(current);
   };
@@ -102,8 +104,14 @@ async function download(site, found) {
   const failures = [];
   for (const [url, pages] of found) {
     const source = fullSize(url);
-    let res = await fetch(source);
-    if (!res.ok && source !== url) res = await fetch(url);
+    let res;
+    try {
+      res = await fetch(source);
+      if (!res.ok && source !== url) res = await fetch(url);
+    } catch (error) {
+      failures.push(`${error.cause?.code ?? error.message} ${url}`);
+      continue;
+    }
     if (!res.ok) {
       failures.push(`${res.status} ${url}`);
       continue;
