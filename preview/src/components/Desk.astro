@@ -59,7 +59,7 @@ const prints = [
   .desk .obj > img, .desk .typewriter, .obj .photo { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
   .slip { display: inline-block; margin: 8px 0 0 6%; padding: 4px 10px; background: #fff; font-size: clamp(14px, 1.3cqi, 18px); text-decoration: underline; text-underline-offset: 3px; rotate: -2deg; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .obj > img, .obj .photo { transition: translate .22s cubic-bezier(.22, 1, .36, 1), filter .22s cubic-bezier(.22, 1, .36, 1); }
+    .obj > img, .obj .photo { transition: translate var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
     /* design-ok: the same desk light; a lifted tool casts a longer, softer shadow */
     .obj:hover > img, .obj:hover .photo, .obj:focus-visible > img, .obj:focus-visible .photo { translate: 0 -6px; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
   }

@@ -25,7 +25,7 @@ const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, spin, z
   /* settle: lifted a little and turned, then pressed down; paper motion keeps its own slower timing */
   @media (prefers-reduced-motion: no-preference) {
     [data-scrap-armed] .deco[data-settle]:not(.in) { scale: 1.12; rotate: calc(var(--r) - 9deg); }
-    [data-scrap-ready] .deco[data-settle] { transition: scale .42s cubic-bezier(.22, 1, .36, 1), rotate .42s cubic-bezier(.22, 1, .36, 1); }
+    [data-scrap-ready] .deco[data-settle] { transition: scale .42s var(--ease-paper), rotate .42s var(--ease-paper); }
   }
   @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
     [data-scrap-armed] .deco[data-settle]:not(.in) { scale: .8; }

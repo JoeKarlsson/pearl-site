@@ -27,6 +27,9 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <meta name="darkreader-lock" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
+       placed and the notebook is set up, so nothing jumps on load -->
+  <script is:inline src="/scrapbook.js" defer blocking="render"></script>
   {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={site.name} />
@@ -85,6 +88,5 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
       <p class="place">{site.place}</p>
     </footer>
   </div>
-  <script is:inline src="/scrapbook.js" defer></script>
 </body>
 </html>

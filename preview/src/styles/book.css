@@ -23,7 +23,7 @@
 a.taped { display: block; }
 /* the cover is a link to the series; pointing at it lifts it a little */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cover-link { transition: rotate .25s cubic-bezier(.22, 1, .36, 1), scale .25s cubic-bezier(.22, 1, .36, 1); }
+  .cover-link { transition: rotate var(--dur-hover) var(--ease-paper), scale var(--dur-hover) var(--ease-paper); }
   .cover-link:hover { rotate: 0deg; scale: 1.03; }
 }
 .taped-page { position: relative; height: 100%; min-height: 420px; display: grid; place-items: center; padding: 10%; }
@@ -45,9 +45,10 @@ a.taped { display: block; }
   [data-book-live] .nb { grid-template-columns: 1fr 1fr; margin: 0; min-height: min(82vh, 760px); }
   [data-book-live] .nb::after { top: 0; bottom: 0; left: 50%; width: 80px; height: auto; translate: -50% 0; background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; }
   [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
-  [data-book-live] .stage { position: sticky; top: 0; height: 100vh; perspective: 2400px; }
+  [data-book-live] .stage { position: sticky; top: 0; height: 100vh; }
   [data-book-live] .hint { display: block; }
-  [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; }
+  /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
+  [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }
   [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
   [data-book-live] .face { position: absolute; inset: 0; backface-visibility: hidden; }
   [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }

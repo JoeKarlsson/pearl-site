@@ -32,9 +32,9 @@ const flip = i % 2 === 1;
         <img src={tapedSrc} alt="" loading="lazy" />
       </a>
     )}
-    <Deco name={heap[0]} x={flip ? '58%' : '30%'} y="48%" w="22%" r={i * 31} settle={false} z={3} />
-    <Deco name={heap[1]} x={flip ? '70%' : '18%'} y="64%" w="15%" r={-i * 17} settle={false} z={3} />
-    <Deco name={heap[2]} x={flip ? '52%' : '40%'} y="80%" w="7%" settle={false} z={3} />
+    <Deco name={heap[0]} x={flip ? '58%' : '30%'} y="48%" w="22%" r={i * 31} settle={false} z={1} />
+    <Deco name={heap[1]} x={flip ? '70%' : '18%'} y="64%" w="15%" r={-i * 17} settle={false} z={1} />
+    <Deco name={heap[2]} x={flip ? '52%' : '40%'} y="80%" w="7%" settle={false} z={1} />
   </div>
 </div>
 
@@ -59,8 +59,8 @@ const flip = i % 2 === 1;
   /* pointing at a picture lifts it off the page and straightens it; a blob turns over */
   .mini .deco { pointer-events: auto; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .mini-cut, .mini-print, .mini .deco { transition: rotate .25s cubic-bezier(.22, 1, .36, 1), scale .25s cubic-bezier(.22, 1, .36, 1); }
-    .mini-cut:hover, .mini-print:hover { rotate: 0deg; scale: 1.05; z-index: 4; }
+    .mini-cut, .mini-print, .mini .deco { transition: rotate var(--dur-hover) var(--ease-paper), scale var(--dur-hover) var(--ease-paper), z-index 0s var(--dur-hover); }
+    .mini-cut:hover, .mini-print:hover { rotate: 0deg; scale: 1.05; z-index: 4; transition-delay: 0s; }
     .mini .deco:hover { rotate: calc(var(--r) + 40deg); scale: 1.15; }
   }
   /* on a phone the spread is one page wide; the pictures get a fixed stage */

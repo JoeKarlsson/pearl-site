@@ -48,10 +48,10 @@ const group = groups.find((g) => g.id === s.group)!;
   .tiles a { display: block; aspect-ratio: 1; background: #fff; }
   .tiles img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .tiles a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  @media (hover: hover) { .tiles a img { transition: scale 200ms ease-out; } .tiles a:hover img { scale: 1.03; } }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiles a img { transition: scale var(--dur-hover) var(--ease-paper); } .tiles a:hover img { scale: 1.03; } }
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 
-  .viewer { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; overflow: hidden; }
+  .viewer { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; }
   .viewer::backdrop { background: #1c0606; }
   .viewer img { position: absolute; inset: 64px 72px; width: calc(100% - 144px); height: calc(100% - 128px); object-fit: contain; }
   .viewer button { position: absolute; min-width: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;

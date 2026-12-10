@@ -46,7 +46,10 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
   .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 16px; }
   .shelf a:hover .verb, .shelf a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .shelf li { transition: rotate .22s cubic-bezier(.22, 1, .36, 1), translate .22s cubic-bezier(.22, 1, .36, 1); }
+    .shelf li { transition: rotate var(--dur-hover) var(--ease-paper), translate var(--dur-hover) var(--ease-paper); }
+    /* the lift raises the link with it; this keeps the pointer on it at the bottom edge */
+    .shelf a { display: block; position: relative; }
+    .shelf a::after { content: ""; position: absolute; inset: 0 0 -8px; }
     .shelf li:has(a:is(:hover, :focus-visible)) { rotate: 0deg; translate: 0 -6px; }
   }
 </style>

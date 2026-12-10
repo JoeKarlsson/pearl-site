@@ -53,7 +53,7 @@ h1.on-red { color: #fff; }
 /* series index: covers taped into the spread */
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 40px 26px; }
 .covers a { text-decoration: none; display: block; }
-.covers .taped { transform: rotate(var(--tilt, 0deg)); }
+.covers .taped { rotate: var(--tilt, 0deg); }
 .covers img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
 .covers h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 12px 0 0; text-decoration: underline; text-underline-offset: 4px; }
 .covers p { margin: 2px 0 0; font-size: 15px; }
@@ -72,7 +72,7 @@ h1.on-red { color: #fff; }
 .sheet { position: relative; background: #fff; padding: clamp(24px, 4vw, 56px); border-radius: 3px; }
 .sheet h1, .sheet h2 { margin-bottom: 36px; }
 .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 48px 32px; }
-.good .taped { margin: 0 0 14px; transform: rotate(var(--tilt, 0deg)); }
+.good .taped { margin: 0 0 14px; rotate: var(--tilt, 0deg); }
 .good img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
 .good img.work.whole { object-fit: contain; }
 .missing { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 2px dashed var(--ink); background: #fff; }
@@ -135,8 +135,8 @@ h1.on-red { color: #fff; }
   .foot-cols { grid-template-columns: 1fr; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .good .taped, .covers .taped { transition: transform .2s ease-out; }
-  .good:hover .taped, .covers a:hover .taped { transform: rotate(0deg); }
+  .good .taped, .covers .taped { transition: rotate var(--dur-hover) var(--ease-paper), translate var(--dur-hover) var(--ease-paper); }
+  .good:hover .taped, .covers a:hover .taped { rotate: 0deg; }
 }
 
 /* a single page lying open on the table: no rings */

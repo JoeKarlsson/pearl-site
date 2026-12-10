@@ -28,23 +28,36 @@ const drifters = [...document.querySelectorAll('[data-drift]')];
 const books = [...document.querySelectorAll('[data-book]')];
 if (!still && (drifters.length || books.length)) {
   let queued = false;
+  // only pieces near the screen move; the rest wait where they are (a page has up to ~90)
+  // all start near, so the first frame places every piece; the observer then drops the far ones
+  const near = new Set(drifters);
+  if ('IntersectionObserver' in window) {
+    const watch = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? near.add(e.target) : near.delete(e.target);
+      ask();
+    }, { rootMargin: '50% 0px' });
+    drifters.forEach((el) => watch.observe(el));
+  }
   const frame = () => {
     queued = false;
     const mid = innerHeight / 2;
     // read every position first, then write, so the browser lays out once per frame
-    const offs = drifters.map((el) => { const r = el.parentElement.getBoundingClientRect(); return (r.top + r.height / 2 - mid) * Number(el.dataset.drift); });
-    drifters.forEach((el, i) => {
+    const moving = [...near];
+    const offs = moving.map((el) => { const r = el.parentElement.getBoundingClientRect(); return (r.top + r.height / 2 - mid) * Number(el.dataset.drift); });
+    const bookRects = books.map((book) => book.getBoundingClientRect());
+    moving.forEach((el, i) => {
       const off = offs[i];
       el.style.translate = `0 ${off.toFixed(1)}px`;
       if (el.dataset.spin) el.style.rotate = `${(Number(el.dataset.r) + off * Number(el.dataset.spin) * 10).toFixed(2)}deg`;
     });
-    for (const book of books) {
-      const r = book.getBoundingClientRect();
+    books.forEach((book, bi) => {
+      const r = bookRects[bi];
       const p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
       const leaves = [...book.querySelectorAll('.leaf')];
       const turns = leaves.length - 1;
       leaves.forEach((leaf, i) => {
-        const t = i < turns ? Math.min(Math.max(p * turns * 1.08 - i, 0), 1) : 0;
+        // each turn takes the middle 60% of its stretch of scroll, so the spread lies still between turns
+        const t = i < turns ? Math.min(Math.max((p * turns * 1.08 - i - .2) / .6, 0), 1) : 0;
         // ease-in-out on each turn, so a page lifts, travels and lands
         const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         leaf.style.transform = `rotateY(${(-180 * e).toFixed(2)}deg)`;
@@ -52,9 +65,9 @@ if (!still && (drifters.length || books.length)) {
         // a masked cover keeps catching clicks through backface-visibility; a turned front has no links, so hide it
         leaf.querySelector('.front').style.visibility = e > .5 ? 'hidden' : '';
       });
-    }
+    });
   };
-  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
   if (books.length) root.setAttribute('data-book-live', '');
@@ -63,8 +76,10 @@ if (!still && (drifters.length || books.length)) {
     if (!matchMedia('(min-width: 761px)').matches) return;
     const leaf = ev.target.closest('.leaf');
     const leaves = [...book.querySelectorAll('.leaf')];
-    // the left page (no leaf) only shows before the first turn, so go back to the start
-    const p = leaf ? (leaves.indexOf(leaf) + 1) / ((leaves.length - 1) * 1.08) : 0;
+    // the left page (no leaf) only shows before the first turn, so go back to the start. A leaf's
+    // back lies open after its turn and its front before it; aim at the still spread in between turns.
+    const k = leaves.indexOf(leaf);
+    const p = leaf ? Math.min((ev.target.closest('.back') ? k + 1 : k) / ((leaves.length - 1) * 1.08), 1) : 0;
     scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
   });
   frame();
@@ -84,6 +99,8 @@ if (gallery && viewer) {
     img.src = links[at].href;
     img.alt = links[at].querySelector('img').alt;
     count.textContent = `${at + 1} of ${links.length}`;
+    // fetch the neighbours now, so previous and next don't flash an empty frame
+    for (const n of [at - 1, at + 1]) new Image().src = links[(n + links.length) % links.length].href;
   };
   links.forEach((a, i) => a.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
