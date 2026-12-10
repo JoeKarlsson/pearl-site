@@ -1,6 +1,7 @@
 ---
 // Her desk from above: the typewriter holds her hello, and the tools on the desk are the way in
 // (scissors to collage, camera to photography, postcard to postcards, lips to about).
+import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import { site, about } from '../data/site';
 const tools = [
@@ -30,7 +31,7 @@ const prints = [
   ))}
   {prints.map((p) => (
     <a class="obj print" href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${p.w}%;--r:${p.r}deg`}>
-      <span class="photo"><img class="t" src={`/kit/ref/${p.tape}.webp`} alt="" aria-hidden="true" /><img src={p.src} alt="" /></span>
+      <span class="photo"><img class="t" src={`/kit/ref/${p.tape}.webp`} alt="" aria-hidden="true" /><Photo src={p.src} sizes="(max-width: 760px) 40vw, 15vw" /></span>
       <span class="slip">{p.label}</span>
     </a>
   ))}

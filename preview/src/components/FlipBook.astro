@@ -1,8 +1,9 @@
 ---
-// Her notebook lying open; scrolling turns one page per series (public/b/scrapbook.js, [data-book]).
+// Her notebook lying open; scrolling turns one page per series (src/scripts/scrapbook.js, [data-book]).
 // The left page is the slot; after that each left page is SeriesNotes, a collage of the series.
 // Covers alternate: cut into a blob, then taped down whole (Joe: not blobs on everything).
 // Phones and reduced motion get the same series as stacked spreads.
+import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
 import SeriesNotes from './SeriesNotes.astro';
@@ -40,7 +41,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
                 </div>
               ) : (
                 <div class="taped-page graph">
-                  <a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a>
+                  <a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 35vw" /></a>
                 </div>
               )}
             </div>
@@ -59,7 +60,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
       {i % 2 === 0 ? (
         <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
       ) : (
-        <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a></div>
+        <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
       )}
     </section>
   ))}

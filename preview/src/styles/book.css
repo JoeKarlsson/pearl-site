@@ -1,4 +1,4 @@
-/* The notebook that turns a page as you scroll (public/scrapbook.js, [data-book]): FlipBook on the
+/* The notebook that turns a page as you scroll (src/scripts/scrapbook.js, [data-book]): FlipBook on the
    home page. Without motion, or on a phone, its .stacked spreads show instead. */
 .book { position: relative; margin: 0 0 60px; }
 .stage { position: relative; display: grid; place-items: center; }

@@ -3,6 +3,7 @@
 // DECISIONS.md 2026-12-10). A tile is a plain link to the image; scrapbook.js opens it in a
 // detail view with previous and next, and without JS the link opens the image itself.
 import Layout from '../../components/Layout.astro';
+import Photo from '../../components/Photo.astro';
 import { series, groups } from '../../data/site';
 export function getStaticPaths() {
   return series.map((s, i) => ({
@@ -22,7 +23,7 @@ const group = groups.find((g) => g.id === s.group)!;
     {s.images.map((src, i) => (
       <li>
         <a href={src} aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
-          <img src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+          <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} />
         </a>
       </li>
     ))}
@@ -31,7 +32,7 @@ const group = groups.find((g) => g.id === s.group)!;
   <dialog class="viewer" aria-label={s.title}>
     <img alt="" />
     <p class="count" aria-live="polite"></p>
-    <button class="close" type="button" aria-label="close">close</button>
+    <form method="dialog"><button class="close" aria-label="close">close</button></form>
     <button class="prev" type="button" aria-label="previous piece">previous</button>
     <button class="next" type="button" aria-label="next piece">next</button>
   </dialog>
@@ -52,7 +53,9 @@ const group = groups.find((g) => g.id === s.group)!;
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 
   .viewer { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; }
-  .viewer::backdrop { background: #1c0606; }
+  /* the page behind stays put while the viewer is open */
+  .viewer:modal { overscroll-behavior: contain; }
+  .viewer::backdrop { background: #1c0606; overflow: hidden; overscroll-behavior: contain; }
   .viewer img { position: absolute; inset: 64px 72px; width: calc(100% - 144px); height: calc(100% - 128px); object-fit: contain; }
   .viewer button { position: absolute; min-width: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;
     background: var(--paper); color: var(--ink); font: inherit; font-size: 18px; cursor: pointer; }

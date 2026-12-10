@@ -4,6 +4,7 @@
 import Layout from '../../components/Layout.astro';
 import Deco from '../../components/Deco.astro';
 import Cut from '../../components/Cut.astro';
+import Photo from '../../components/Photo.astro';
 import { series, groups } from '../../data/site';
 import '../../styles/book.css';
 const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25'];
@@ -27,10 +28,10 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
           </ul>
         </div>
         <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
-          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1" aria-hidden="true"><Cut src={first.cover} shape={shapes[gi % shapes.length]} /></a>
+          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1" aria-hidden="true"><Cut src={first.cover} shape={shapes[gi % shapes.length]} sizes="(max-width: 760px) 50vw, 30vw" priority={gi === 0} /></a>
           {rest.slice(0, 4).map((s, i) => (
             <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
-              <img class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" />
+              <img class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} alt="" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />
             </a>
           ))}
           <Deco name={['blob-17', 'blob-38', 'blob-10', 'blob-26'][gi % 4]} x="6%" y="70%" w="18%" r={gi * 30} settle={false} drift={0.05} />

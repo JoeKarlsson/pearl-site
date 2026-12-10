@@ -1,11 +1,10 @@
-/* Shared by every round-1 direction: Pearl's fonts, the Canva site's fonts, her red. */
-@font-face { font-family: "Pearl Typewriter"; src: url(/fonts/PearlTypewriter.ttf); font-display: swap; }
-@font-face { font-family: "Pearl Stamp"; src: url(/fonts/PearlStamp.ttf); font-display: swap; }
-@font-face { font-family: "Pearl Stamp Circle"; src: url(/fonts/PearlStampCircle.ttf); font-display: swap; }
+/* Pearl's fonts, the Canva site's fonts, her red. */
+@font-face { font-family: "Pearl Typewriter"; src: url(/fonts/PearlTypewriter.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Pearl Stamp"; src: url(/fonts/PearlStamp.woff2) format("woff2"); font-display: swap; }
 /* Lora and Courier Prime (SIL OFL) are the faces her Canva site uses. */
-@font-face { font-family: "Lora"; src: url(/fonts/e7d7067aaf811fc432ef1d1d532ea8f5.woff); font-weight: 700; font-style: italic; font-display: swap; }
-@font-face { font-family: "Lora"; src: url(/fonts/864215ecd5165c9707b82b2710049121.woff); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Courier Prime"; src: url(/fonts/50b4aaeb07e1eaa9d7acc3a7b649d0a6.woff); font-display: swap; }
+@font-face { font-family: "Lora"; src: url(/fonts/Lora-700-italic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Lora"; src: url(/fonts/Lora-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/CourierPrime-400.woff2) format("woff2"); font-display: swap; }
 
 :root {
   color-scheme: only light;
@@ -25,9 +24,9 @@
   /* design-ok: Courier Prime is the body face of her Canva site */
   --mono: "Courier Prime", "Courier New", monospace;
   --stamp: "Pearl Stamp", var(--type);
-  --stamp-circle: "Pearl Stamp Circle", var(--type);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
-img { max-width: 100%; display: block; }
+/* height: auto, so an img with width and height attributes keeps its shape when CSS sets only its width */
+img { max-width: 100%; height: auto; display: block; }

@@ -1,0 +1,19 @@
+---
+// One of Pearl's photos, sized for the screen: a srcset of the WebP copies made by
+// scripts/photo-variants.mjs (480, 960 and full width), with the original JPEG as src, and its real width and height so
+// the page reserves its space. A missing copy fails the build rather than shipping the full-size file.
+// `priority` is for the page's largest picture (its LCP): loaded at once, ahead of the rest.
+import { existsSync } from 'node:fs';
+import { sizeOf } from '../data/imageSize';
+interface Props { src: string; alt?: string; sizes?: string; priority?: boolean; class?: string }
+const { src, alt = '', sizes = '(max-width: 760px) 90vw, 50vw', priority = false, class: cls } = Astro.props;
+const { width, height } = await sizeOf(src);
+const name = src.replace(/^\/kit\//, '').replace(/\.\w+$/, '');
+const copies = [...[480, 960].filter((w) => w < width), width].map((w) => [w, `/kit/w/${name}-${w}.webp`] as const);
+for (const [, file] of copies) {
+  if (!existsSync(`public${file}`)) throw new Error(`No ${file}: run node scripts/photo-variants.mjs`);
+}
+const srcset = copies.map(([w, file]) => `${file} ${w}w`).join(', ');
+---
+<img class={cls} src={src} srcset={srcset} sizes={sizes} width={width} height={height} alt={alt}
+  loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />

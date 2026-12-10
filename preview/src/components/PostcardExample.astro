@@ -2,6 +2,7 @@
 // The how-to pictures for the postcard project: what a finished front and back look like.
 // front: a 4x6 card with art on it, measured. back: her postcard back, addressed and stamped.
 import Cut from './Cut.astro';
+import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import { site, series } from '../data/site';
 interface Props { side: 'front' | 'back' }
@@ -11,7 +12,7 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
 {side === 'front' ? (
   <figure class="pc-example front">
     <div class="pc-card">
-      <Cut src={art} shape="blob-07" class="pc-art" />
+      <Cut src={art} shape="blob-07" class="pc-art" sizes="(max-width: 760px) 50vw, 25vw" />
       <Deco name="star-gold-big" x="70%" y="58%" w="18%" r={12} settle={false} />
       <Deco name="blob-26" x="8%" y="62%" w="16%" r={-20} settle={false} />
     </div>
@@ -23,7 +24,7 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
     <div class="pc-card">
       <img class="pc-back" src="/kit/ref/postcard-back-2.webp" alt="" />
       <p class="pc-to">{site.name}<br />{site.poBox ?? 'PO BOX [needed]'}<br />{site.place}</p>
-      <span class="pc-stamp" aria-hidden="true"><img src={series.find((s) => s.slug === 'portraits')!.cover} alt="" /></span>
+      <span class="pc-stamp" aria-hidden="true"><Photo src={series.find((s) => s.slug === 'portraits')!.cover} sizes="120px" /></span>
       <p class="pc-note">your name, and where to find your work, if you'd like</p>
     </div>
     <figcaption>the back: address it to me and add a stamp</figcaption>

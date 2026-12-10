@@ -2,6 +2,7 @@
 // The shop on the home page: a few things she sells, each taped down by its border with a paper
 // price tag, then the way into the whole shop. Says "shop" plainly (Joe: "stamps for sale" read as
 // something else).
+import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import { products } from '../data/site';
 const goods = [...products.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...products.filter((p) => p.action === 'book').slice(0, 1)];
@@ -13,7 +14,7 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
     {goods.map((p, i) => (
       <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
         <a href={`/shop/${p.slug}`}>
-          <span class="mat"><img class="t" src={`/kit/ref/${tapes[i]}.webp`} alt="" /><img src={p.image!} alt="" loading="lazy" /></span>
+          <span class="mat"><img class="t" src={`/kit/ref/${tapes[i]}.webp`} alt="" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
           <span class="tag">{p.price}</span>
           <span class="name">{p.title}</span>
           <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>

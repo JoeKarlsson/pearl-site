@@ -2,6 +2,8 @@
 import '../styles/base.css';
 import '../styles/scrapbook.css';
 import Scatter from './Scatter.astro';
+// a hashed /_astro/ URL, so the render-blocking script is cached for good and never revalidated
+import scrapbookUrl from '../scripts/scrapbook.js?url';
 import { existsSync } from 'node:fs';
 import { site, nav } from '../data/site';
 interface Props { title: string; current?: string; description?: string; noindex?: boolean }
@@ -29,7 +31,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <meta name="description" content={description} />
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
-  <script is:inline src="/scrapbook.js" defer blocking="render"></script>
+  <script is:inline src={scrapbookUrl} defer blocking="render"></script>
   {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={site.name} />
@@ -53,7 +55,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preload" href="/fonts/PearlStampCircle.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="preload" href="/fonts/PearlTypewriter.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
   <div class="wrap">
@@ -62,7 +64,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
       <a class="bar" href="/" aria-label={`${site.name}, home`}>
         <span class="name">PEARL MONROE</span>
         <span class="slashes">///</span>
-        <img class="mark" src="/kit/oyster.png" width="600" height="600" alt="" />
+        <img class="mark" src="/kit/oyster-176.webp" width="176" height="176" alt="" fetchpriority="high" />
       </a>
       <nav aria-label="main">
         <ul class="topnav">
@@ -76,7 +78,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
       <slot />
     </main>
     <footer class="foot-card">
-      <img class="pin" src="/kit/pushpin.png" alt="" aria-hidden="true" />
+      <img class="pin" src="/kit/pushpin.webp" alt="" aria-hidden="true" />
       <p class="name">pearl monroe</p>
       <div class="foot-cols">
         <ul>

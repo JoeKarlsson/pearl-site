@@ -1,6 +1,7 @@
 ---
 // The left-hand notebook page for one series: its name and link, then two more of its pictures
 // pasted in (one cut into a blob, one taped down) with a few fabric blobs, like her blob sheet.
+import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
 import type { series } from '../data/site';
@@ -25,11 +26,11 @@ const flip = i % 2 === 1;
   <a class="more" href={`/work/${s.slug}`}>see all {s.images.length} {s.title}</a>
   <div class:list={['mini', { flip }]} aria-hidden="true">
     {/* the pictures are links too, for the pointer; the keyboard has "see all" above */}
-    {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={cutSrc} shape={shapes[i % shapes.length]} /></a>}
+    {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={cutSrc} shape={shapes[i % shapes.length]} sizes="(max-width: 760px) 45vw, 22vw" /></a>}
     {tapedSrc && (
       <a class="mini-print" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true">
         <img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" />
-        <img src={tapedSrc} alt="" loading="lazy" />
+        <Photo src={tapedSrc} sizes="(max-width: 760px) 45vw, 22vw" />
       </a>
     )}
     <Deco name={heap[0]} x={flip ? '58%' : '30%'} y="48%" w="22%" r={i * 31} settle={false} z={1} />
