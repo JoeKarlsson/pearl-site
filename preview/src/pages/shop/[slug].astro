@@ -48,7 +48,7 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
       <div class="covers">
         {others.map((o, i) => (
           <a href={`/shop/${o.slug}`} style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
-            <div class="taped"><img class="tape" src="/kit/tape-strip.webp" alt="" aria-hidden="true" /><Photo class={`work ${o.kind === 'shoot' ? '' : 'whole'}`} src={o.image} sizes="(max-width: 760px) 30vw, 200px" /></div>
+            <div class="taped"><img class="tape" src="/kit/tape-strip.webp" alt="" aria-hidden="true" /><Photo class={`work ${o.kind === 'shoot' ? '' : 'whole'}`} src={o.image} sizes="(max-width: 760px) 80vw, 230px" /></div>
             <h3>{o.title}</h3>
           </a>
         ))}
