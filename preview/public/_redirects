@@ -1,0 +1,9 @@
+# the scrapbook moved from /b to the root, and directions A, C and F were dropped (DECISIONS.md, 2026-12-10)
+/b / 301
+/b/* /:splat 301
+/a / 301
+/a/* /:splat 301
+/c / 301
+/c/* /:splat 301
+/f / 301
+/f/* /:splat 301

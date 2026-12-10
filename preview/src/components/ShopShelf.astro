@@ -1,0 +1,52 @@
+---
+// The shop on the home page: a few things she sells, each taped down by its border with a paper
+// price tag, then the way into the whole shop. Says "shop" plainly (Joe: "stamps for sale" read as
+// something else).
+import Deco from './Deco.astro';
+import { products } from '../data/site';
+const goods = [...products.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...products.filter((p) => p.action === 'book').slice(0, 1)];
+const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
+---
+<section class="shelf">
+  <h2>shop</h2>
+  <ul>
+    {goods.map((p, i) => (
+      <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
+        <a href={`/shop/${p.slug}`}>
+          <span class="mat"><img class="t" src={`/kit/ref/${tapes[i]}.webp`} alt="" /><img src={p.image!} alt="" loading="lazy" /></span>
+          <span class="tag">{p.price}</span>
+          <span class="name">{p.title}</span>
+          <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <a class="more on-red" href="/shop">everything in the shop</a>
+  <Deco name="bow-orange" x="-3%" y="-20px" w="110px" r={-14} />
+  <Deco name="gem-pink-oval" x="94%" y="60px" w="60px" r={20} />
+</section>
+<style is:global>
+  .shelf { position: relative; margin: 0 0 clamp(50px, 8vw, 100px); }
+  .shelf h2 { color: #fff; }
+  .shelf ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 50px 34px; }
+  .shelf li { rotate: var(--tilt); }
+  @media (max-width: 600px) {
+    .shelf ul { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
+    .shelf .tag { right: 2px; font-size: 20px; }
+    .shelf .name { font-size: 15px; }
+  }
+  .shelf a { position: relative; display: block; text-decoration: none; }
+  .shelf .mat { rotate: 0deg; padding: 14% 10px 10px; }
+  .shelf .mat > img:not(.t) { width: 100%; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
+  .shelf .mat .t { width: 56%; }
+  /* a paper price tag hung off the corner */
+  .shelf .tag { position: absolute; right: -10px; top: 38%; padding: 6px 14px 6px 22px; background: var(--paper); font-family: var(--stamp); font-size: 26px; rotate: 8deg;
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+  .shelf .name { display: block; margin: 14px 0 2px; font-size: 18px; line-height: 1.35; color: #fff; }
+  .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 16px; }
+  .shelf a:hover .verb, .shelf a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .shelf li { transition: rotate .22s cubic-bezier(.22, 1, .36, 1), translate .22s cubic-bezier(.22, 1, .36, 1); }
+    .shelf li:has(a:is(:hover, :focus-visible)) { rotate: 0deg; translate: 0 -6px; }
+  }
+</style>

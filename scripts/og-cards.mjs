@@ -1,6 +1,6 @@
 // Social share cards (1200x630) for every page of the scrapbook direction (B), built from Pearl's
 // own work and the kit cut from her sheets. Writes preview/public/og/<page>.jpg; the B layout
-// points og:image at the file named after the page's path (see ogName in components/b/Layout.astro).
+// points og:image at the file named after the page's path (see ogName in components/Layout.astro).
 // Run after adding a page, series or product: node scripts/og-cards.mjs
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -15,15 +15,15 @@ mkdirSync(out, { recursive: true });
 // [file name, title on the slip, picture, blob shape]; the file name is the page path with / as -
 const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
 const cards = [
-  ['b', about.hello, site.portrait, 'blob-35'],
-  ['b-about', 'about', site.selfPortrait, 'blob-07'],
-  ['b-work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
-  ...series.map((s, i) => [`b-work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
-  ['b-shop', 'shop', products[0].image, 'blob-25'],
-  ...products.map((p, i) => [`b-shop-${p.slug}`, `${p.title}, ${p.price}`, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
-  ['b-postcards', 'postcard project', '/kit/ref/postcard-back-1.webp', null],
-  ['b-bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
-  ['b-contact', 'contact', site.selfPortrait, 'blob-37'],
+  ['home', about.hello, site.portrait, 'blob-35'],
+  ['about', 'about', site.selfPortrait, 'blob-07'],
+  ['work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
+  ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
+  ['shop', 'shop', products[0].image, 'blob-25'],
+  ...products.map((p, i) => [`shop-${p.slug}`, `${p.title}, ${p.price}`, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
+  ['postcards', 'postcard project', '/kit/ref/postcard-back-1.webp', null],
+  ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
+  ['contact', 'contact', site.selfPortrait, 'blob-37'],
 ];
 
 const page = (title, img, shape) => `<!doctype html><html><head><base href="${pub.href}"><style>

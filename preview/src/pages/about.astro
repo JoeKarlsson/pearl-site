@@ -1,0 +1,42 @@
+---
+import Layout from '../components/Layout.astro';
+import Sticker from '../components/Sticker.astro';
+import StickerField from '../components/StickerField.astro';
+import { site, about } from '../data/site';
+---
+<Layout title="about" current="about" description={about.intro}>
+  <section class="spread about">
+    <div class="page graph">
+      <Sticker name="starGold" x="calc(100% - 100px)" y="-36px" size="104px" rotate={10} />
+      <h1 class="page-title">about</h1>
+      <p class="hi">{about.hello} {about.intro}</p>
+      <p>{about.story}</p>
+    </div>
+    <div class="page bleed"><img src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" /></div>
+  </section>
+
+  <StickerField height="180px" items={[
+    { name: 'pearl', x: '8%', y: '40px', size: '96px' },
+    { name: 'starChrome', x: '26%', y: '20px', size: '120px', rotate: -10 },
+    { name: 'tapeVertical', x: '48%', y: '0px', size: '60px', rotate: 30 },
+    { name: 'starConfetti', x: '50%', y: '10px', size: '160px' },
+    { name: 'pearl', x: '78%', y: '70px', size: '60px' },
+  ]} />
+
+  <section class="spread about">
+    <div class="page">
+      <div class="taped">
+        <img class="tape" src="/kit/tape-gingham.png" alt="" aria-hidden="true" />
+        <img class="work" src="/kit/sketchbook-red-figure.jpg" width="1050" height="1400" alt="A sketchbook page: a painted figure in a red hat on a red ground" />
+      </div>
+    </div>
+    <div class="page">
+      <Sticker name="oyster" x="calc(100% - 120px)" y="-50px" size="130px" rotate={8} />
+      <h2>i believe</h2>
+      {about.beliefs.map((b) => <p>{b}</p>)}
+      <p>{about.now}</p>
+      <p>{about.themes}</p>
+      <p>{about.soldAt}</p>
+    </div>
+  </section>
+</Layout>

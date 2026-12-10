@@ -1,0 +1,48 @@
+---
+// Contact as a notebook spread: her offer and the ways to reach her on the left; on the right,
+// her self-portrait cut into a blob with the camera and an envelope.
+import Layout from '../components/Layout.astro';
+import Deco from '../components/Deco.astro';
+import Cut from '../components/Cut.astro';
+import { site, about, contact } from '../data/site';
+---
+<Layout title="contact" current="contact" description={contact.offer}>
+  <section class="spread contact-spread">
+    <div class="page">
+      <Deco name="bow-velvet-red" x="calc(100% - 150px)" y="-50px" w="150px" r={-10} />
+      <h1 class="page-title">contact</h1>
+      <p class="offer">{contact.offer}</p>
+      <p>{contact.clothing}</p>
+      <ul class="reach">
+        <li><a href={`mailto:${site.email}`}>email</a> <span>{site.email}</span></li>
+        <li><a href={site.instagram}>instagram</a></li>
+        <li><a href={site.pinterest}>pinterest</a></li>
+      </ul>
+    </div>
+    <div class="page graph pasted contact-pasted">
+      <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="me" />
+      <Deco name="camera-super8" x="52%" y="4%" w="44%" r={12} />
+      <img class="env" src="/kit/envelope.png" alt="" aria-hidden="true" />
+      <Deco name="lips" x="56%" y="66%" w="34%" r={-8} />
+      <Deco name="blob-26" x="4%" y="76%" w="16%" r={20} settle={false} drift={0.05} />
+      <Deco name="stars-pearl-pair" x="40%" y="80%" w="12%" r={-6} />
+    </div>
+  </section>
+  <section class="spread single">
+    <div class="page">
+      <Deco name="star-gold-big" x="calc(100% - 100px)" y="-40px" w="100px" r={-10} />
+      <p>{about.intro}</p>
+      <p>{about.soldAt}</p>
+    </div>
+  </section>
+</Layout>
+<style is:global>
+  .contact-spread .offer { font-size: clamp(18px, 1.7vw, 22px); line-height: 1.5; }
+  .contact-spread .reach { list-style: none; margin: 22px 0 0; padding: 0; }
+  .contact-spread .reach a { display: inline-block; padding-block: 8px; font-family: var(--stamp); font-size: clamp(28px, 3vw, 40px); }
+  .contact-spread .reach span { display: block; font-size: 15px; margin: -4px 0 8px; }
+  .contact-pasted { min-height: 520px; }
+  .contact-pasted .me { position: absolute; left: 6%; top: 10%; width: 52%; aspect-ratio: 4 / 5; rotate: -4deg; }
+  .contact-pasted .env { position: absolute; right: 4%; top: 38%; width: 42%; rotate: 8deg; z-index: 1; }
+  @media (max-width: 760px) { .contact-pasted { min-height: 0; aspect-ratio: 1; } }
+</style>

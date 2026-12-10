@@ -1,9 +1,0 @@
----
-// A perforated postage stamp: one Stamp Circle letter, optionally a price as the postage rate.
-interface Props { letter: string; rate?: string }
-const { letter, rate } = Astro.props;
----
-<span class="stamp" aria-hidden={rate ? undefined : 'true'}>
-  <span class="glyph" aria-hidden="true">{letter.toLowerCase()}</span>
-  {rate && <span class="rate">{rate}</span>}
-</span>

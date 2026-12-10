@@ -1,0 +1,64 @@
+---
+// My work as her notebook: one spread per kind of work. Left page: the series, each a link with
+// its count. Right page: their covers pasted in, the first cut into a blob, the rest taped down.
+import Layout from '../../components/Layout.astro';
+import Deco from '../../components/Deco.astro';
+import Cut from '../../components/Cut.astro';
+import { series, groups } from '../../data/site';
+import '../../styles/book.css';
+const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25'];
+const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
+const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink'];
+---
+<Layout title="my work" current="work" description="Poetry, photography, collage, drawing, illustration and upcycled clothing by Pearl Monroe.">
+  <h1 class="page-title on-red">my work</h1>
+  {groups.map((g, gi) => {
+    const items = series.filter((s) => s.group === g.id);
+    const [first, ...rest] = items;
+    return (
+      <section class="spread work-spread">
+        <div class="page">
+          <Deco name={marks[gi % marks.length]} x="calc(100% - 120px)" y="-40px" w="120px" r={gi % 2 ? 14 : -12} />
+          <h2>{g.title}</h2>
+          <ul class="series-list">
+            {items.map((s) => (
+              <li><a href={`/work/${s.slug}`}>{s.title}</a> <span>{s.images.length} pieces{s.note ? `, ${s.note}` : ''}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
+          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1"><Cut src={first.cover} shape={shapes[gi % shapes.length]} /></a>
+          {rest.map((s, i) => (
+            <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
+              <img class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" />
+            </a>
+          ))}
+          <Deco name={['blob-17', 'blob-38', 'blob-10', 'blob-26'][gi % 4]} x="6%" y="70%" w="18%" r={gi * 30} settle={false} drift={0.05} />
+          <Deco name="blob-13" x="24%" y="84%" w="5%" settle={false} />
+        </div>
+      </section>
+    );
+  })}
+</Layout>
+
+<style is:global>
+  .work-spread .series-list { list-style: none; margin: 0; padding: 0; }
+  .work-spread .series-list li { margin: 0 0 14px; font-size: 15px; }
+  .work-spread .series-list a { display: inline-block; padding-block: 6px; font-family: var(--stamp); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
+  .work-spread .series-list span { display: block; }
+  /* the right page: covers pasted in */
+  .pasted { position: relative; min-height: 460px; }
+  .pasted .big { position: absolute; left: 8%; top: 8%; width: 52%; aspect-ratio: 4 / 5; }
+  .pasted .small { position: absolute; width: 34%; rotate: var(--tilt); padding: 12% 8px 8px; }
+  .pasted .small > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; }
+  .pasted .small:nth-of-type(2) { right: 6%; top: 10%; }
+  .pasted .small:nth-of-type(3) { right: 10%; top: 50%; }
+  .pasted .small:nth-of-type(4) { left: 30%; top: 58%; }
+  .pasted .small:nth-of-type(5) { left: 4%; top: 64%; width: 28%; }
+  .pasted.n1 .big { left: 20%; width: 60%; }
+  .pasted.n4, .pasted.n5 { min-height: 640px; }
+  @media (max-width: 760px) {
+    .pasted { min-height: 0; aspect-ratio: 4 / 5; }
+    .pasted.n4, .pasted.n5 { min-height: 0; aspect-ratio: 3 / 4; }
+  }
+</style>

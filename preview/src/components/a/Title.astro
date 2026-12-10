@@ -1,9 +1,0 @@
----
-// Page title in her Lora bold italic with its folio, as on her Canva inner pages.
-interface Props { text: string; folio?: string }
-const { text, folio } = Astro.props;
----
-<div class="title">
-  <h1 class="lora">{text}</h1>
-  {folio && <span class="folio" aria-hidden="true">{folio}</span>}
-</div>

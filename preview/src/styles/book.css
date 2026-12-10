@@ -1,5 +1,5 @@
-/* The notebook that turns a page as you scroll (public/b/scrapbook.js, [data-book]): FlipBook on the
-   home page, ImageBook on the sketchbook. Without motion, or on a phone, its .stacked spreads show instead. */
+/* The notebook that turns a page as you scroll (public/scrapbook.js, [data-book]): FlipBook on the
+   home page. Without motion, or on a phone, its .stacked spreads show instead. */
 .book { position: relative; margin: 0 0 60px; }
 .stage { position: relative; display: grid; place-items: center; }
 .nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
@@ -53,9 +53,3 @@ a.taped { display: block; }
   [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }
 }
 
-/* a picture on its own white border, keeping its shape; the tape sits on the border's top edge (ImageBook, MatSpread) */
-.mat-page { margin: 0; height: 100%; display: grid; place-items: center; padding: 7% 9%; }
-.mat { position: relative; display: block; background: #fff; padding: 9% 10px 10px; max-height: 100%; rotate: -1.5deg; }
-.mat > img:not(.t) { display: block; max-width: 100%; max-height: calc(82vh - 22vh); width: auto; height: auto; margin: 0 auto; }
-.mat .t { position: absolute; left: 50%; top: 0; width: 40%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
-.face.back .mat { rotate: 1.5deg; }
