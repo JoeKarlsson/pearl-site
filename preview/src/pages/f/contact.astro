@@ -19,8 +19,8 @@ import { site, about, contact } from '../../data/site';
         <Stamp letter="m" />
         <Postmark />
         <ul class="links">
-          <li><span>{site.email ?? '[email needed]'}</span></li>
-          <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={site.instagram}>instagram</a></li>
           <li><a href={site.pinterest}>pinterest</a></li>
           <li><span>Pearl Monroe, {site.poBox ?? 'PO BOX [needed]'}, {site.place}</span></li>
         </ul>

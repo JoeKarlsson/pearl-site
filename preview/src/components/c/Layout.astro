@@ -41,8 +41,8 @@ const current = (href: string) => (here === `/c/${href}` || here.startsWith(`/c/
       </ul>
       <p>
         <a class="textlink" href={site.pinterest}>pinterest</a> ·
-        <span>{site.instagram ? <a class="textlink" href={site.instagram}>instagram</a> : 'instagram [handle needed]'}</span> ·
-        <span>{site.email ? <a class="textlink" href={`mailto:${site.email}`}>email</a> : '[email needed]'}</span>
+        <span><a class="textlink" href={site.instagram}>instagram</a></span> ·
+        <span><a class="textlink" href={`mailto:${site.email}`}>email</a></span>
       </p>
     </div>
     <Sticker name="starChrome" x="calc(100% - 110px)" y="-30px" size="90px" rotate={18} />

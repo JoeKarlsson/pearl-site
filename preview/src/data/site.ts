@@ -7,8 +7,8 @@ export const site = {
   name: 'Pearl Monroe',
   tagline: 'my work focuses on magical thinking, literacy, creative alchemy, and the erotic underworld.',
   place: 'Saint Paul, Minnesota',
-  email: null as string | null, // needed
-  instagram: null as string | null, // needed
+  email: 'hellopearlmonroe@gmail.com',
+  instagram: 'https://www.instagram.com/languageofpearls/',
   pinterest: 'https://www.pinterest.com/languageofpearls/',
   poBox: null as string | null, // needed
   portrait: '/kit/pearl-portrait-apple.jpg',

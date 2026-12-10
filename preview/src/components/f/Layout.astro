@@ -56,8 +56,8 @@ const pageTitle = title ? `${title}, Pearl Monroe` : 'Pearl Monroe';
         <div>
           <h2>write to me</h2>
           <ul>
-            <li><span>{site.email ?? '[email needed]'}</span></li>
-            <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href={site.instagram}>instagram</a></li>
             <li><a href={site.pinterest}>pinterest</a></li>
           </ul>
         </div>

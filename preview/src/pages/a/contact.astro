@@ -13,8 +13,8 @@ import { about, contact, site } from '../../data/site';
       <div>
         <p class="lead">{contact.offer}</p>
         <ul class="links">
-          <li>{site.email ? <a class="lora" href={`mailto:${site.email}`}>email</a> : <span class="blank">email needed</span>}</li>
-          <li>{site.instagram ? <a class="lora" href={site.instagram}>instagram</a> : <span class="blank">instagram handle needed</span>}</li>
+          <li><a class="lora" href={`mailto:${site.email}`}>email</a></li>
+          <li><a class="lora" href={site.instagram}>instagram</a></li>
           <li><a class="lora" href={site.pinterest}>pinterest</a></li>
         </ul>
         <p>{contact.clothing}</p>

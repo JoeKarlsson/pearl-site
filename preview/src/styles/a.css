@@ -165,7 +165,6 @@ img.whole { object-fit: contain; background: #fff; }
 
 /* a missing fact, shown as a visible blank rather than a fake link */
 .blank { display: inline-block; font-family: var(--type); font-size: 18px; color: var(--ink); border: 2px dashed var(--ink); padding: 8px 12px; margin-block: 6px; }
-.links .blank { font-size: 20px; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .steps > * { min-width: 0; }
 .steps a { overflow-wrap: anywhere; }

@@ -15,8 +15,8 @@ import { about, contact, site } from '../../data/site';
       <p>{contact.offer}</p>
       <p>{contact.clothing}</p>
       <ul>
-        <li>{site.email ? <a href={`mailto:${site.email}`}>email</a> : '[email needed]'}</li>
-        <li>{site.instagram ? <a href={site.instagram}>instagram</a> : 'instagram [handle needed]'}</li>
+        <li><a href={`mailto:${site.email}`}>email</a></li>
+        <li><a href={site.instagram}>instagram</a></li>
         <li><a href={site.pinterest}>pinterest</a></li>
       </ul>
     </div>

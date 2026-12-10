@@ -39,8 +39,8 @@ const href = (path: string) => `/b/${path}`;
           {nav.map((item) => <li><a href={href(item.href)}>{item.label}</a></li>)}
         </ul>
         <ul>
-          <li>{site.email ? <a href={`mailto:${site.email}`}>email</a> : <span>email [email needed]</span>}</li>
-          <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+          <li><a href={`mailto:${site.email}`}>email</a></li>
+          <li><a href={site.instagram}>instagram</a></li>
           <li><a href={site.pinterest}>pinterest</a></li>
         </ul>
       </div>
