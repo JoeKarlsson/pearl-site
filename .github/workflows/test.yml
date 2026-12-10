@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: test-${{ github.ref }}
-  # every push to main finishes its run, so a failure names its commit; a PR's newer push replaces the older run
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # a PR's newer push replaces its older run; every push to main gets its own run, so a failure names its commit
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   site:
