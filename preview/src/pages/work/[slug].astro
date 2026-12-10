@@ -49,9 +49,9 @@ const group = groups.find((g) => g.id === s.group)!;
   .tiles { list-style: none; margin: 0 0 40px; padding: clamp(14px, 2vw, 28px); background: var(--paper); border-radius: 4px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }
   .tiles a { display: block; aspect-ratio: 1; background: #fff; }
-  .tiles img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .tiles :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
   .tiles a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiles a img { transition: scale var(--dur-hover) var(--ease-paper); } .tiles a:hover img { scale: 1.03; } }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiles a :global(img) { transition: scale var(--dur-hover) var(--ease-paper); } .tiles a:hover :global(img) { scale: 1.03; } }
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
 
   .viewer { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; }
