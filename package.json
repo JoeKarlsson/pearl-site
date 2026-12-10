@@ -1,0 +1,11 @@
+{
+  "name": "pearl-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pull-assets": "node scripts/pull-assets.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,8 @@
+# Decisions
+
+- 2026-12-09: Pearl is rebranding under her own name and dropping "On the Shelf"; she still sells work and wants to be framed as an artist first. Joe.
+- 2026-12-09: CMS editing model: blocks with a live preview. Pearl adds, reorders and fills blocks Joe designs, and picks from a few theme settings; no freeform page builder. Joe picked the recommended option.
+- 2026-12-09: Shoots and booking are flexible ("it could just be a Venmo link or a store or Patreon or something like that"); she wants people to reach out. She wants a digital store as well as booking. Joe.
+- 2026-12-09: Pearl ships physical items herself. Joe.
+- 2026-12-09: Look: "She likes that red and she likes collage. She wants it to feel handmade. She likes kind of like old school. She wants it to feel human and she wants it to feature her work prominently." Joe.
+- 2026-12-09: She's actively building the Canva site, so round 1 includes a direction that looks a lot like it (option A). Joe.

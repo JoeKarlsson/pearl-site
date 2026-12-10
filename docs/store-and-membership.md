@@ -1,0 +1,63 @@
+# Store and membership
+
+Researched 2026-12-09. Pearl ships physical items herself, sells digital downloads and commissions, and books shoots. The budget is close to $0 a month.
+
+## Recommendation: Ko-fi as the one money hub
+
+One account covers everything she sells:
+
+- **Shop:** physical items (she sets shipping), plus digital downloads delivered automatically.
+- **Commissions:** pet portraits, illustrations, clothing; also shoot deposits.
+- **Memberships:** a Patreon-style monthly tier, if she wants one.
+- **Tips.**
+
+The site's product blocks link each "Buy" to the Ko-fi item. Fee: 5% on the free plan, 0% on Gold ($12/mo). Gold pays for itself past about $240/mo in sales.
+
+## What she keeps per sale
+
+Card processing is assumed at 2.9% + 30¢ (US Stripe). Shipping is not included.
+
+| Sale | Ko-fi free | Ko-fi Gold | Patreon (as a $ membership) | Etsy |
+|---|---|---|---|---|
+| $5 zine | $4.30 | $4.55 | $4.05 | $4.07 |
+| $25 print | $22.73 | $23.98 | $21.48 | $22.18 |
+| $200 shoot | $183.90 | $193.90 | $173.90 | $180.55 |
+
+Etsy is shown with the 20¢ listing, 6.5% transaction and 3% + 25¢ processing fees, and without Offsite Ads (15%, opt-out under $10k/yr).
+
+## Patreon: alongside, not instead
+
+- New creators (since Aug 4, 2025) pay a **10% platform fee** plus processing.
+- **Apple takes 30%** on iOS in-app memberships. Patreon can raise the iOS price so she nets the same, but fans pay more.
+- **Physical merch rewards are being phased out** (from Feb 2026), so it can't sell her zines.
+- Fits ongoing patrons, not one-off buyers. Ko-fi memberships do the same job at 5% or 0%.
+- Worth adding only if her audience already lives on Patreon.
+
+## Other options
+
+| Option | Cost | Use for |
+|---|---|---|
+| Stripe Payment Links | 2.9% + 30¢, $0/mo | Big physical items, if she outgrows Ko-fi. No automatic download delivery |
+| Fourthwall | Free, 0% on physical | Print-on-demand photo prints, if she ever stops shipping herself |
+| Payhip | Free, 5% | Digital-only alternative |
+| Venmo or PayPal link | Free between friends; goods and services fees apply to sales | Quick deposits; no record of what was bought |
+| Shopify | Starter ($5) closed to new stores; Basic ~$29/mo | Only if she needs fine-art print-on-demand (Prodigi, WhiteWall) |
+
+Ruled out:
+
+- Lemon Squeezy: closing March 31, 2027, with no new sign-ups.
+- Snipcart: $20/mo minimum.
+- Gumroad: 10% + 50¢, with a $100 minimum payout.
+- Big Cartel: free plan product cap unverified, about 5.
+
+## Shoots and booking
+
+A "book a shoot" block: what each shoot is, its price, and a contact form or email link. The deposit goes through a Ko-fi commission or a payment link. No scheduler until she asks for one.
+
+## Sales tax
+
+Small sellers usually owe sales tax only in their home state (Minnesota) until they pass another state's threshold. This is general knowledge, not tax advice; check with Minnesota Revenue.
+
+## Sources
+
+[Ko-fi fees](https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee) · [Ko-fi Gold](https://help.ko-fi.com/hc/en-us/articles/360005506873) · [Ko-fi Shop](https://help.ko-fi.com/hc/en-us/articles/360009712917) · [Patreon fee change](https://support.patreon.com/hc/en-us/articles/36426991446797) · [Patreon iOS](https://support.patreon.com/hc/en-us/articles/27991664769677) · [Patreon Refresh 2026](https://www.patreon.com/posts/patreon-refresh-148231226) · [TechCrunch on Apple and Patreon](https://techcrunch.com/2026/01/28/apple-tells-patreon-to-move-creators-to-in-app-purchase-for-subscriptions-by-november/) · [Stripe Payment Links](https://docs.stripe.com/payments/no-code/collect-addresses) · [Fourthwall fees](https://help.fourthwall.com/frequently-asked-questions/payments-and-pricing/transaction-fees) · [Etsy fees](https://printful.com/blog/how-much-does-etsy-take-per-sale) · [Shopify Starter](https://help.shopify.com/en/manual/intro-to-shopify/pricing-plans/plans-features/shopify-starter-plan) · [Lemon Squeezy update](https://www.lemonsqueezy.com/blog/2026-update) · [Big Cartel pricing](https://www.bigcartel.com/product/pricing)
