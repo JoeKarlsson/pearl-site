@@ -17,19 +17,20 @@ const href = (path: string) => `/b/${path}`;
 </head>
 <body>
   <div class="wrap">
-    {Astro.slots.has('head') ? <slot name="head" /> : (
     <header class="site-head">
-      <a class="logo" href="/b" aria-label={`${site.name}, home`}>pearl monroe</a>
+      <a class="bar" href="/b" aria-label={`${site.name}, home`}>
+        <span class="name">PEARL MONROE</span>
+        <span class="slashes">///</span>
+        <img class="mark" src="/kit/oyster.png" alt="" />
+      </a>
       <nav aria-label="main">
-        <ul class="tabs">
+        <ul class="topnav">
           {nav.map((item) => (
             <li><a href={href(item.href)} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a></li>
           ))}
         </ul>
       </nav>
-      <div class="tabrule"></div>
     </header>
-    )}
     <main>
       <slot />
     </main>

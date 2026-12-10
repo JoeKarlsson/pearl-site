@@ -1,96 +1,58 @@
 ---
+// Home: her desk (the typewriter holds her hello, the tools are the way in), then the notebook
+// that turns a page per series as you scroll, stamps for the shop, and the art/wish postcard.
+// Heaps of her fabric blobs fill the margins on wide screens, like her blob sheet.
 import Layout from '../../components/b/Layout.astro';
-import Sticker from '../../components/Sticker.astro';
-import StickerField from '../../components/StickerField.astro';
-import { site, about, series, products } from '../../data/site';
-const featured = ['collages', 'blackout-poems', 'portraits', 'sketchbook'].map((s) => series.find((x) => x.slug === s)!);
-const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
+import Deco from '../../components/b/Deco.astro';
+import Cut from '../../components/b/Cut.astro';
+import Desk from '../../components/b/Desk.astro';
+import FlipBook from '../../components/b/FlipBook.astro';
+import BlobHeap from '../../components/b/BlobHeap.astro';
+import Stamps from '../../components/b/Stamps.astro';
+import WishCard from '../../components/b/WishCard.astro';
+import { site, about } from '../../data/site';
 ---
 <Layout title={site.name}>
-  <section class="spread hero">
-    <div class="page">
-      <Sticker name="pearl" x="calc(100% - 70px)" y="-34px" size="88px" />
-      <h1 class="page-title">{about.hello}</h1>
-      <div class="taped">
-        <img class="tape" src="/kit/tape-strip.png" alt="" aria-hidden="true" />
-        <img class="work" src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
-      </div>
-      <p class="lede">{site.tagline}</p>
-    </div>
-    <div class="page bleed">
-      <img src="/kit/collages-2.jpg" width="1051" height="1400" alt="A collage of cut paper petals in reds, pinks and creams" />
-    </div>
-  </section>
+  <BlobHeap x="-210px" y="40px" w="250px" set={0} />
+  <BlobHeap x="calc(100% - 50px)" y="380px" w="230px" set={1} flip />
+  <Desk />
 
-  <StickerField height="200px" items={[
-    { name: 'starGold', x: '4%', y: '30px', size: '120px', rotate: -12 },
-    { name: 'pearl', x: '22%', y: '90px', size: '70px' },
-    { name: 'starChrome', x: '38%', y: '10px', size: '110px', rotate: 8 },
-    { name: 'starConfetti', x: '47%', y: '20px', size: '170px', rotate: 4 },
-    { name: 'oyster', x: '58%', y: '30px', size: '130px', rotate: -6 },
-    { name: 'pearl', x: '78%', y: '110px', size: '52px' },
-  ]} />
-
-  <section class="spread">
-    <div class="page graph">
-      <Sticker name="starPink" x="calc(100% - 90px)" y="-30px" size="96px" rotate={12} />
-      <h2>my work</h2>
-      <div class="covers">
-        {featured.slice(0, 2).map((s, i) => (
-          <a href={`/b/work/${s.slug}`} style={`--tilt:${i ? 2 : -2}deg`}>
-            <div class="taped"><img class={i ? 'tape r' : 'tape'} src="/kit/tape-strip.png" alt="" aria-hidden="true" /><img class="work" src={s.cover} alt="" /></div>
-            <h3>{s.title}</h3>
-          </a>
-        ))}
-      </div>
-    </div>
-    <div class="page graph">
-      <div class="covers">
-        {featured.slice(2).map((s, i) => (
-          <a href={`/b/work/${s.slug}`} style={`--tilt:${i ? -1.5 : 2.5}deg`}>
-            <div class="taped"><img class={i ? 'tape' : 'tape r'} src="/kit/tape-gingham.png" alt="" aria-hidden="true" /><img class="work" src={s.cover} alt="" /></div>
-            <h3>{s.title}</h3>
-          </a>
-        ))}
-      </div>
-      <a class="more" href="/b/work">all my work</a>
-    </div>
-  </section>
-
-  <section class="board">
-    <div class="clip" aria-hidden="true"></div>
-    <div class="sheet">
-      <Sticker name="starSilver" x="calc(100% - 60px)" y="-40px" size="90px" rotate={-10} />
-      <h2>order sheet</h2>
-      <div class="goods">
-        {goods.map((p, i) => (
-          <div class="good" style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
-            <div class="taped"><img class="tape" src="/kit/tape-strip.png" alt="" aria-hidden="true" /><img class="work whole" src={p.image} alt="" /></div>
-            <h3><a href={`/b/shop/${p.slug}`}>{p.title}</a></h3>
-            <p class="price">{p.price}</p>
-          </div>
-        ))}
-      </div>
-      <a class="more" href="/b/shop">the whole order sheet, and shoots</a>
-    </div>
-  </section>
-
-  <section class="spread">
-    <div class="page">
-      <Sticker name="camera" x="calc(100% - 150px)" y="-50px" size="150px" rotate={-8} />
+  <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
+    <BlobHeap slot="stage" x="-200px" y="calc(50% - 160px)" w="200px" set={2} />
+    <BlobHeap slot="stage" x="calc(100% - 20px)" y="calc(50% - 60px)" w="190px" set={0} flip />
+    <div class="home-about">
       <h2>about</h2>
+      <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" />
       <p class="hi">{about.hello} {about.intro}</p>
       <p>{about.soldAt}</p>
       <a class="more" href="/b/about">more about me</a>
+      <p class="hint" aria-hidden="true">scroll to turn the pages</p>
     </div>
-    <div class="page bleed"><img src={site.selfPortrait} width="1050" height="1400" alt="Pearl on a stool, photographing herself in a mirror, black and white" /></div>
-  </section>
+  </FlipBook>
 
-  <StickerField height="150px" items={[
-    { name: 'tapeGingham', x: '6%', y: '50px', size: '200px', rotate: -8 },
-    { name: 'pearl', x: '34%', y: '30px', size: '84px' },
-    { name: 'starGold', x: '50%', y: '40px', size: '80px', rotate: 20 },
-    { name: 'pushpin', x: '68%', y: '20px', size: '70px', rotate: 10 },
-    { name: 'starPink', x: '67%', y: '30px', size: '100px', rotate: -14 },
-  ]} />
+  <div class="strip" aria-hidden="true">
+    <Deco name="blob-31" x="2%" y="40px" w="150px" r={-8} />
+    <Deco name="shell" x="14%" y="30px" w="120px" r={-8} />
+    <Deco name="blob-26" x="27%" y="70px" w="90px" r={14} />
+    <Deco name="bow-velvet-wine" x="38%" y="10px" w="170px" r={6} />
+    <Deco name="blob-10" x="56%" y="50px" w="110px" r={-20} />
+    <Deco name="pearl-heart" x="66%" y="40px" w="90px" r={-10} />
+    <Deco name="blob-40" x="76%" y="20px" w="130px" r={10} />
+    <Deco name="flower-crystal-pink" x="88%" y="60px" w="100px" r={16} />
+  </div>
+
+  <BlobHeap x="-235px" y="calc(100% - 900px)" w="220px" set={1} />
+  <Stamps title="stamps for sale" />
+  <WishCard />
+  <script is:inline src="/b/scrapbook.js" defer></script>
 </Layout>
+
+<style is:global>
+  main { position: relative; }
+  .home-about h2 { margin-bottom: 10px; }
+  .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
+  .home-about p { margin: 0 0 12px; font-size: 15px; }
+  .home-about .hi { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.45; }
+  .strip { position: relative; height: 200px; overflow: hidden; }
+  @media (max-width: 760px) { .home-about .self { float: none; margin: 0 auto 16px; width: 70%; } }
+</style>

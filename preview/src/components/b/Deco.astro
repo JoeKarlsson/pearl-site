@@ -21,11 +21,11 @@ const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, z = 2, 
   @media (max-width: 600px) { .deco { scale: .7; } }
   /* settle: lifted a little and turned, then pressed down; paper motion keeps its own slower timing */
   @media (prefers-reduced-motion: no-preference) {
-    [data-lab-armed] .deco[data-settle]:not(.in) { scale: 1.12; rotate: calc(var(--r) - 9deg); }
-    [data-lab-ready] .deco[data-settle] { transition: scale .42s cubic-bezier(.22, 1, .36, 1), rotate .42s cubic-bezier(.22, 1, .36, 1); }
+    [data-scrap-armed] .deco[data-settle]:not(.in) { scale: 1.12; rotate: calc(var(--r) - 9deg); }
+    [data-scrap-ready] .deco[data-settle] { transition: scale .42s cubic-bezier(.22, 1, .36, 1), rotate .42s cubic-bezier(.22, 1, .36, 1); }
   }
   @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
-    [data-lab-armed] .deco[data-settle]:not(.in) { scale: .8; }
-    [data-lab-armed] .deco[data-settle].in { scale: .7; }
+    [data-scrap-armed] .deco[data-settle]:not(.in) { scale: .8; }
+    [data-scrap-armed] .deco[data-settle].in { scale: .7; }
   }
 </style>

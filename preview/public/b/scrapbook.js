@@ -1,4 +1,4 @@
-// Motion for the /lab options. Everything here is decoration: with reduced motion
+// Motion for the scrapbook (direction B). Everything here is decoration: with reduced motion
 // or no JS, the page is the same page standing still.
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
@@ -17,9 +17,9 @@ if (still || !('IntersectionObserver' in window)) {
     if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
     else io.observe(el);
   });
-  root.setAttribute('data-lab-armed', '');
+  root.setAttribute('data-scrap-armed', '');
   root.getBoundingClientRect();
-  requestAnimationFrame(() => root.setAttribute('data-lab-ready', ''));
+  requestAnimationFrame(() => root.setAttribute('data-scrap-ready', ''));
 }
 
 // [data-drift="0.2"]: drifts against the scroll at that rate, so layers separate.
@@ -58,10 +58,11 @@ if (!still && (drifters.length || books.length)) {
   if (books.length) root.setAttribute('data-book-live', '');
   // Tab into a page that isn't face up: scroll the book to where that page lies open
   for (const book of books) book.addEventListener('focusin', (ev) => {
+    if (!matchMedia('(min-width: 761px)').matches) return;
     const leaf = ev.target.closest('.leaf');
-    if (!leaf || !matchMedia('(min-width: 761px)').matches) return;
     const leaves = [...book.querySelectorAll('.leaf')];
-    const p = (leaves.indexOf(leaf) + 1) / ((leaves.length - 1) * 1.08);
+    // the left page (no leaf) only shows before the first turn, so go back to the start
+    const p = leaf ? (leaves.indexOf(leaf) + 1) / ((leaves.length - 1) * 1.08) : 0;
     scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
   });
   frame();

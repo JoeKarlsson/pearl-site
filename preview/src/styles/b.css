@@ -5,16 +5,16 @@ body { background: var(--red); color: var(--ink); font-family: var(--type); font
 a { color: inherit; text-underline-offset: 4px; }
 .wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 56px); }
 
-/* header: the label on the binder spine, then index tabs along the binder's top edge */
-.site-head { position: relative; padding: 36px 0 0; }
-.logo { display: inline-block; padding-block: 6px; min-height: 44px; font-family: var(--stamp-circle); color: #fff; font-size: clamp(30px, 5.4vw, 64px); line-height: 1; text-decoration: none; word-spacing: .3em; }
-.tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 0; padding: 0; }
-.tabs a { display: block; padding: 11px 16px 9px; min-height: 44px; background: var(--paper); border-radius: 10px 10px 0 0; text-decoration: none; font-size: 17px; }
-.tabs li:nth-child(2n) a { background: #fdfdfb; }
-.tabs li:nth-child(3n) a { background: #f6e9e4; }
-.tabs a:hover { text-decoration: underline; }
-.tabs li a[aria-current="page"] { background: var(--ink); color: #fff; }
-.tabrule { height: 8px; background: var(--ink); border-radius: 0 6px 0 0; margin-bottom: 36px; }
+/* header: direction A's, her name and oyster over the links in italic Lora (Joe picked it, round three) */
+.site-head { position: relative; z-index: 5; padding: 36px 0 0; margin-bottom: 30px; }
+.bar { display: flex; align-items: center; justify-content: center; gap: 28px; width: fit-content; margin: 0 auto; text-decoration: none; }
+.bar .name { font-size: 15px; letter-spacing: .14em; padding-block: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.bar .slashes { font-family: var(--mono); font-size: 20px; }
+.bar .mark { display: block; width: 88px; rotate: 3deg; }
+.topnav { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; margin: 14px 0 0; padding: 0; }
+.topnav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 24px; color: #fff; text-decoration: none; }
+.topnav a:hover, .topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.topnav a[aria-current="page"] { color: var(--ink); }
 
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
@@ -156,7 +156,9 @@ h1.on-red { color: #fff; }
 }
 @media (max-width: 480px) {
   .site-head { padding-top: 20px; }
-  .tabs { gap: 4px; margin-top: 12px; }
-  .tabs a { font-size: 14px; padding: 11px 8px 9px; }
+  .bar { gap: 16px; }
+  .bar .mark { width: 68px; }
+  .topnav { gap: 0 18px; }
+  .topnav a { font-size: 20px; }
   .sheet h2.group { font-size: clamp(24px, 7vw, 34px); }
 }
