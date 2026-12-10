@@ -169,3 +169,88 @@ if (closest) {
     })
     .catch((err) => console.error('closest page:', err));
 }
+
+// [data-typed]: the open page's line types itself once as it scrolls in. The untyped rest stays in
+// place, unseen, so the line never reflows and screen readers always get all of it.
+const typed = document.querySelector('[data-typed]');
+if (typed && !still && 'IntersectionObserver' in window && typed.getBoundingClientRect().top > innerHeight) {
+  const line = typed.textContent;
+  const done = typed.appendChild(document.createElement('span'));
+  const rest = typed.appendChild(document.createElement('span'));
+  typed.firstChild.remove();
+  rest.style.color = 'transparent';
+  rest.textContent = line;
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    let i = 0;
+    const step = () => {
+      i++;
+      done.textContent = line.slice(0, i);
+      rest.textContent = line.slice(i);
+      if (i < line.length) setTimeout(step, line[i - 1] === ' ' ? 90 : 45);
+    };
+    step();
+  }, { threshold: 0.6 });
+  io.observe(typed);
+}
+
+// [data-blackout]: her words become buttons; keep some, black out the rest. Blacked-out words leave
+// the tab order and the accessibility tree, as they leave the poem.
+const blackout = document.querySelector('[data-blackout]');
+if (blackout) {
+  const text = blackout.querySelector('.bo-text');
+  const hint = blackout.querySelector('.hint');
+  const words = text.textContent.trim().split(/\s+/).map((w) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = w;
+    b.setAttribute('aria-pressed', 'false');
+    return b;
+  });
+  text.replaceChildren(...words.flatMap((b) => [b, ' ']));
+  text.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b && !text.classList.contains('out')) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+  });
+  blackout.querySelector('[data-go]').addEventListener('click', () => {
+    const kept = words.filter((b) => b.getAttribute('aria-pressed') === 'true');
+    if (!kept.length) { hint.textContent = 'pick a few words first'; return; }
+    text.classList.add('out');
+    for (const b of words) if (!kept.includes(b)) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+    hint.textContent = `your poem: ${kept.map((b) => b.textContent).join(' ')}`;
+  });
+  blackout.querySelector('[data-reset]').addEventListener('click', () => {
+    text.classList.remove('out');
+    for (const b of words) { b.removeAttribute('tabindex'); b.removeAttribute('aria-hidden'); b.setAttribute('aria-pressed', 'false'); }
+    hint.textContent = 'tap the words you want to keep';
+  });
+  blackout.querySelector('.bo-bar').hidden = false;
+}
+
+// [data-contents]: hovering or focusing a series line pins its cover (the line's own phone thumbnail,
+// at a bigger size) in the figure beside the list.
+const contents = document.querySelector('[data-contents]');
+if (contents) {
+  const peek = contents.querySelector('.peek');
+  const img = peek.querySelector('img:not(.tape)');
+  const show = (e) => {
+    const a = e.target.closest('a');
+    const thumb = a?.querySelector('.thumb');
+    if (!thumb || img.getAttribute('src') === thumb.getAttribute('src')) return;
+    for (const attr of ['src', 'srcset', 'width', 'height']) img.setAttribute(attr, thumb.getAttribute(attr));
+    peek.querySelector('figcaption').textContent = a.querySelector('.t').textContent;
+  };
+  contents.addEventListener('mouseover', show);
+  contents.addEventListener('focusin', show);
+}
+
+// [data-clock]: the footer's time in Saint Paul, where she works.
+const clock = document.querySelector('[data-clock]');
+if (clock) {
+  const time = clock.querySelector('time');
+  const tick = () => { time.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).toLowerCase(); };
+  tick();
+  setInterval(tick, 30000);
+  clock.hidden = false;
+}

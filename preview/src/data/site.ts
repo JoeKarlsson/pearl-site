@@ -11,6 +11,7 @@ export const site = {
   instagram: 'https://www.instagram.com/languageofpearls/',
   pinterest: 'https://www.pinterest.com/languageofpearls/',
   poBox: null as string | null, // needed
+  probably: null as string | null, // needed: the footer's "Pearl is probably ... right now", hers to write and change
   portrait: '/kit/pearl-portrait-apple.jpg',
   selfPortrait: '/kit/pearl-selfportrait-camera.jpg',
 };
@@ -57,11 +58,13 @@ export type Series = {
   images: string[];
   // where to buy or commission work like this, shown on the series page and in its detail view
   shop?: { href: string; label: string };
+  // text a visitor makes their own blackout poem from, above the tiles
+  blackout?: string;
 };
 
 export const series: Series[] = [
   { slug: 'dirty-kiss', title: 'dirty kiss', group: 'poetry', note: 'collected poems', cover: '/kit/dirty-kiss-1.jpg', images: range('dirty-kiss', 7) },
-  { slug: 'blackout-poems', title: 'blackout poems', group: 'poetry', cover: '/kit/self-shelf-8.jpg', images: [...range('blackout-poems', 10), '/kit/self-shelf-4.jpg', '/kit/self-shelf-6.jpg', '/kit/self-shelf-8.jpg'] },
+  { slug: 'blackout-poems', title: 'blackout poems', group: 'poetry', cover: '/kit/self-shelf-8.jpg', blackout: about.story, images: [...range('blackout-poems', 10), '/kit/self-shelf-4.jpg', '/kit/self-shelf-6.jpg', '/kit/self-shelf-8.jpg'] },
   { slug: 'portraits', title: 'portraits', group: 'photography', cover: '/kit/portraits-5.jpg', images: range('portraits', 10), shop: { href: '/shop#shoots', label: 'book a shoot' } },
   { slug: 'film-photos', title: 'black and white film photos from 2019-2022', group: 'photography', cover: '/kit/film-photos-4.jpg', images: range('film-photos', 10), shop: { href: '/shop#shoots', label: 'book a shoot' } },
   { slug: 'color-film', title: 'color film', group: 'photography', cover: '/kit/film-ferris-wheel.jpg', images: ['/kit/film-ferris-wheel.jpg', '/kit/film-cheese-curds.jpg', '/kit/film-crop-art-show.jpg', '/kit/film-state-fair.jpg'], shop: { href: '/shop#shoots', label: 'book a shoot' } },

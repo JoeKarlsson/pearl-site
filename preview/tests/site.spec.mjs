@@ -101,6 +101,18 @@ test('a series opens a piece in the detail view and steps through', async ({ pag
   await expect(page.locator('.tiles a').nth(3)).toBeFocused();
 });
 
+test('a visitor makes a blackout poem from the words they keep', async ({ page }) => {
+  await page.goto('/work/blackout-poems');
+  const poem = page.locator('[data-blackout]');
+  await poem.getByRole('button', { name: 'shy', exact: true }).click();
+  await poem.getByRole('button', { name: 'creatrix-', exact: true }).click();
+  await poem.getByRole('button', { name: 'black out the rest' }).click();
+  await expect(poem.locator('.hint')).toHaveText('your poem: shy creatrix-');
+  await expect(poem.locator('.bo-text button:not([aria-hidden])')).toHaveCount(2);
+  await poem.getByRole('button', { name: 'start over' }).click();
+  await expect(poem.locator('.bo-text button[aria-hidden]')).toHaveCount(0);
+});
+
 test('old direction links land on the page in one hop', async ({ request }) => {
   for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop']]) {
     const r = await request.get(from, { maxRedirects: 0 });

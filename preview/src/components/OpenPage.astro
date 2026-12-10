@@ -1,0 +1,17 @@
+---
+// A page left open: one of her lines alone on a full screen of paper, the breather where the red,
+// the stickers and the notebook stop (Joe's pick, DECISIONS.md 2026-12-10). scrapbook.js types it
+// as it scrolls in ([data-typed]); with reduced motion or no JS the line is simply there.
+interface Props { line: string }
+const { line } = Astro.props;
+---
+<section class="open-page">
+  <p data-typed>{line}</p>
+</section>
+
+<style>
+  /* full bleed: out past the page's column to both screen edges, over the margin collage */
+  .open-page { position: relative; z-index: 2; width: 100vw; margin: clamp(48px, 8vw, 104px) calc(50% - 50vw);
+    min-height: 88vh; display: grid; place-items: center; padding: 14vh clamp(20px, 8vw, 120px); background: var(--paper); }
+  p { margin: 0; max-width: 18ch; text-align: center; font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.25; }
+</style>

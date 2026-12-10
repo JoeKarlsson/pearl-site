@@ -78,20 +78,23 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
     <main>
       <slot />
     </main>
-    <footer class="foot-card">
-      <img class="pin" src="/kit/pushpin.webp" alt="" aria-hidden="true" />
-      <p class="name">pearl monroe</p>
+    <footer class="colophon">
+      <p class="name">{site.name}</p>
       <div class="foot-cols">
-        <ul>
+        <ul class="foot-nav">
           {nav.map((item) => <li><a href={`/${item.href}`}>{item.label}</a></li>)}
         </ul>
         <ul>
-          <li><a href={`mailto:${site.email}`}>email</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li><a href={site.instagram} target="_blank" rel="noopener">instagram</a></li>
           <li><a href={site.pinterest} target="_blank" rel="noopener">pinterest</a></li>
         </ul>
+        <div>
+          <p>{site.place}</p>
+          <p><span data-clock hidden>it's <time></time> in Saint Paul. </span>Pearl is probably {site.probably ?? <span class="blank">[your line here]</span>} right now.</p>
+          <p>set in Lora and Pearl Typewriter.</p>
+        </div>
       </div>
-      <p class="place">{site.place}</p>
     </footer>
   </div>
 </body>

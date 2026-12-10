@@ -4,6 +4,7 @@
 // detail view with previous and next, and without JS the link opens the image itself.
 import Layout from '../../components/Layout.astro';
 import Photo from '../../components/Photo.astro';
+import BlackoutPoem from '../../components/BlackoutPoem.astro';
 import { series, groups } from '../../data/site';
 export function getStaticPaths() {
   return series.map((s, i) => ({
@@ -19,6 +20,8 @@ const group = groups.find((g) => g.id === s.group)!;
   <h1 class="page-title on-red">{s.title}</h1>
   {s.note && <p class="lede" style="margin:-6px 0 28px">{s.note}</p>}
   {s.shop && <p class="shop-link"><a href={s.shop.href}>{s.shop.label}</a></p>}
+
+  {s.blackout && <BlackoutPoem text={s.blackout} />}
 
   <ul class="tiles" data-gallery>
     {s.images.map((src, i) => (

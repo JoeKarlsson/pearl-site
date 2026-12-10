@@ -17,7 +17,7 @@ a { color: inherit; text-underline-offset: 4px; }
 .topnav a[aria-current="page"] { color: var(--ink); }
 
 /* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
-main, .foot-card { position: relative; z-index: 1; }
+main, .colophon { position: relative; z-index: 1; }
 
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
@@ -116,15 +116,17 @@ h1.on-red { color: #fff; }
 .card p { margin: 0 0 24px; max-width: 52ch; }
 .card ul { list-style: none; padding: 0; margin: 0; font-size: 1.375rem; line-height: 1.6; }
 .card ul a { display: inline-block; padding: 6px 0; }
-.foot-card { position: relative; max-width: 900px; margin: 40px auto 56px; background: #fff; padding: 40px clamp(20px, 4vw, 44px) 28px; transform: rotate(.8deg);
-  /* design-ok: index card ruling */
-  background-image: linear-gradient(transparent 88px, var(--red) 88px 90px, transparent 90px), repeating-linear-gradient(transparent 0 45px, var(--grid) 45px 46px); background-position: 0 0, 0 102px; }
-.foot-card .pin { width: 54px; top: -20px; left: 50%; right: auto; }
-.foot-card .name { font-family: var(--stamp); font-size: 1.875rem; margin: 0 0 26px; line-height: 1.2; }
-.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 1rem; }
+/* the colophon: the back page of a book, her name set huge on the table (Joe's pick, DECISIONS.md 2026-12-10).
+   Small text is ink: white under 24px fails contrast on this red. */
+/* red edge to edge (border-image fill, no extra markup), so the margin collage stops where the footer starts */
+.colophon { padding: clamp(48px, 8vw, 96px) 0 56px; border-image: conic-gradient(var(--red) 0 0) fill 0 / / 0 100vmax; }
+.colophon .name { font-family: var(--stamp); color: #fff; font-size: clamp(3.75rem, 13vw, 11rem); line-height: .9; margin: 0 0 clamp(28px, 4vw, 48px); }
+.foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; font-size: 1rem; }
 .foot-cols ul { list-style: none; margin: 0; padding: 0; }
-.foot-cols a { display: inline-block; padding: 10px 0; min-width: 44px; }
-.foot-card .place { margin: 18px 0 0; font-size: 0.9375rem; }
+.foot-cols a { display: inline-block; padding: 10px 0; min-width: 44px; overflow-wrap: anywhere; }
+.foot-nav a { padding: 4px 0; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.5rem; color: #fff; }
+.foot-cols p { margin: 10px 0 12px; }
+.colophon .blank { background: #fff; padding: 0 4px; }
 
 @media (max-width: 760px) {
   /* on a phone each spread is a top-bound notepad: the same spiral, across the top */
