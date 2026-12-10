@@ -92,3 +92,23 @@ test('the 404 offers the closest page for a typo, and nothing for nonsense', asy
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('[data-closest]')).toBeHidden();
 });
+
+test.describe('speed on a phone', () => {
+  test.skip(() => test.info().project.name !== 'phone', 'phone budget');
+
+  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/contact', '/postcards']) {
+    test(`${path}: the largest picture isn't lazy, and images stay under 1.5 MB`, async ({ page }) => {
+      let imageBytes = 0;
+      page.on('response', async (r) => {
+        if (r.request().resourceType() === 'image') imageBytes += (await r.body().catch(() => Buffer.alloc(0))).length;
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const lcp = await page.evaluate(() => new Promise((done) => new PerformanceObserver((list) => {
+        const el = list.getEntries().at(-1).element;
+        done(el?.tagName === 'IMG' ? { loading: el.loading, src: el.currentSrc } : null);
+      }).observe({ type: 'largest-contentful-paint', buffered: true })));
+      if (lcp) expect(lcp.loading, `LCP ${lcp.src}`).not.toBe('lazy');
+      expect(imageBytes, 'image bytes').toBeLessThan(1.5 * 1024 * 1024);
+    });
+  }
+});
