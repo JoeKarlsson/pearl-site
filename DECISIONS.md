@@ -6,3 +6,4 @@
 - 2026-12-09: Pearl ships physical items herself. Joe.
 - 2026-12-09: Look: "She likes that red and she likes collage. She wants it to feel handmade. She likes kind of like old school. She wants it to feel human and she wants it to feature her work prominently." Joe.
 - 2026-12-09: She's actively building the Canva site, so round 1 includes a direction that looks a lot like it (option A). Joe.
+- 2026-12-09: Round 1 verdict: "I like A B C and F the most." "You can skip E. I don't like that one." D was not picked. Next round: clickable multi-page sites for A, B, C and F, "with navigation, like a header and a footer, and multiple pages, and that kind of nest out", like her Squarespace site. All of them get "more of those like whimsical" elements, "like the pearls and the stars", sections that "just have things on them". Joe.
