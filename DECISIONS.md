@@ -25,3 +25,4 @@
 - 2026-12-10: Payments go through Stripe, not Ko-fi ("We're going to use Stripe"): each product gets a "buy now" button to its own Stripe Payment Link; no "link needed" placeholders on the shop. Joe.
 - 2026-12-10: The home page mixes two collage systems badly: clusters that stay pinned with the notebook while margin pieces scroll past ("it just doesn't look very good together"). One system: the margin collage, which steps aside where the notebook is pinned. Joe.
 - 2026-12-10: Links to other websites open in a new tab. Prices show only on a product's own page, never on share cards, the home page or the shop index ("That's too much information"). Mock up a Pearl Monroe gift card for the shop. Joe.
+- 2026-12-10: The share cards (no prices) "look great"; deploy the round with Stripe buy buttons, the gift card and the single margin collage to Pearl's preview. Joe.
