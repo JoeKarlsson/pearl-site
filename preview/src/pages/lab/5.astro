@@ -1,0 +1,133 @@
+---
+// Option 5, mail art: the site is her postcard project. The hello is written in the message
+// space, her portrait is the stamp, the menu is the address; shop items are postage stamps.
+import Layout from '../../components/b/Layout.astro';
+import Deco from '../../components/lab/Deco.astro';
+import { site, about, series, products, postcards } from '../../data/site';
+const shown = ['collages', 'blackout-poems', 'portraits', 'sketchbook'].map((s) => series.find((x) => x.slug === s)!);
+const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 4);
+const address = [['my work', '/b/work'], ['shop', '/b/shop'], ['postcards', '/b/postcards'], ['contact', '/b/contact']];
+---
+<Layout title="Option 5, mail art">
+  <section class="card-big">
+    <img class="back" src="/kit/ref/postcard-back-1.webp" width="1257" height="843" alt="" aria-hidden="true" />
+    <div class="msg">
+      <h1>{about.hello}</h1>
+      <p>{site.tagline}</p>
+    </div>
+    <div class="stamp hero-stamp"><img src={site.portrait} alt="Pearl in a white eyelet dress, holding a red apple" /></div>
+    <svg class="postmark" viewBox="0 0 200 200" aria-hidden="true">
+      <defs><path id="ring" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0" /></defs>
+      <circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="58" />
+      <text><textPath href="#ring">saint paul · minnesota · </textPath></text>
+      <text class="mid" x="100" y="110" text-anchor="middle">2026</text>
+    </svg>
+    <nav class="addr" aria-label="sections">
+      {address.map(([label, href], i) => <a href={href} style={`--line:${i}`}>{label}</a>)}
+    </nav>
+  </section>
+
+  <section class="mail">
+    <h2>my work</h2>
+    <ul class="cards">
+      {shown.map((s, i) => (
+        <li>
+          <a href={`/b/work/${s.slug}`} class="pc" style={`--tilt:${[-2, 1.5, -1, 2.5][i]}deg`}>
+            <img class="back" src="/kit/ref/postcard-back-2.webp" width="1231" height="811" alt="" aria-hidden="true" />
+            <span class="note">{s.note ?? s.group}<br />see all {s.images.length}</span>
+            <span class="to">{s.title}</span>
+            <span class="front"><img src={s.cover} alt="" loading="lazy" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mail">
+    <h2>stamps for sale</h2>
+    <ul class="stamps">
+      {goods.map((p, i) => (
+        <li style={`--tilt:${[2, -1.5, 1, -2.5][i]}deg`}>
+          <a href={`/b/shop/${p.slug}`}>
+            <span class="stamp"><img src={p.image!} alt="" loading="lazy" /><span class="denom">{p.price}</span></span>
+            <span class="name">{p.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="more on-red" href="/b/shop">the whole shop, and shoots</a>
+  </section>
+
+  <section class="card-big project">
+    <img class="back" src="/kit/ref/postcard-back-2.webp" width="1231" height="811" alt="" aria-hidden="true" />
+    <div class="msg">
+      <h2>{postcards.label}</h2>
+      <p>{postcards.prompt}</p>
+      <a class="more" href="/b/postcards">how to send yours</a>
+    </div>
+    <Deco name="bow-orange" x="72%" y="10%" w="20%" r={-10} />
+    <Deco name="star-gold-big" x="86%" y="58%" w="9%" r={14} />
+  </section>
+  <script is:inline src="/lab/lab.js" defer></script>
+</Layout>
+
+<style is:global>
+  .card-big { position: relative; margin: 10px auto clamp(50px, 8vw, 100px); max-width: 1100px; container-type: inline-size; rotate: -1deg; }
+  .card-big > .back { width: 100%; height: auto; }
+  /* design-ok: the one shadow; the postcard lies on the table */
+  .card-big > .back, .pc > .back { filter: drop-shadow(0 8px 10px rgb(0 0 0 / .25)); }
+  .msg { position: absolute; left: 5%; top: 22%; width: 42%; }
+  .msg h1, .msg h2 { font-family: var(--stamp); font-weight: 400; font-size: 6cqi; line-height: 1; margin: 0 0 2.4cqi; }
+  .msg p { font-size: 2.1cqi; line-height: 1.5; margin: 0; }
+  .msg .more { font-size: 2cqi; }
+  .card-big .hero-stamp { position: absolute; left: 80%; top: 6.6%; width: 14.2%; height: 26.2%; }
+  .postmark { position: absolute; left: 66%; top: 12%; width: 19%; rotate: -14deg; fill: none; stroke: var(--red-ink); stroke-width: 3; z-index: 3; mix-blend-mode: multiply; }
+  .postmark text { fill: var(--red-ink); stroke: none; font-family: var(--stamp); font-size: 21px; letter-spacing: 2px; }
+  .postmark text.mid { font-size: 30px; }
+  .addr a { position: absolute; left: 58%; top: calc(41.3% + var(--line) * 9.75%); font-size: 2.6cqi; line-height: 1.6; padding: 0 1cqi; text-decoration: none; }
+  .addr a:hover { color: var(--red-ink); text-decoration: underline; }
+
+  /* a stamp: white paper with a scalloped edge cut by dots the color of the table */
+  .stamp { position: relative; display: block; background: #fff; padding: 7%; }
+  .stamp::before { content: ""; position: absolute; inset: -4px; border: 8px dotted var(--red); pointer-events: none; }
+  .card-big .stamp::before { border-color: #f1e9d6; }
+  .stamp img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; }
+  .hero-stamp img { aspect-ratio: auto; }
+
+  .mail { margin: 0 0 clamp(50px, 8vw, 100px); }
+  .mail h2 { color: #fff; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 50px 40px; }
+  .pc { position: relative; display: block; container-type: inline-size; text-decoration: none; rotate: var(--tilt); }
+  .pc > .back { width: 100%; height: auto; }
+  .pc .note { position: absolute; left: 6%; top: 24%; width: 38%; font-size: 4cqi; line-height: 1.5; }
+  .pc .to { position: absolute; left: 59%; top: 46%; width: 36%; font-size: 4.4cqi; line-height: 1.3; text-decoration: underline; text-underline-offset: 4px; }
+  /* the photo lies on the message side; pointing at it slides it off so the back can be read */
+  .pc .front { position: absolute; left: 4%; top: -8%; width: 40%; background: #fff; padding: 2.4%; rotate: -5deg; }
+  /* design-ok: the photo lies on top of the postcard */
+  .pc .front { filter: drop-shadow(0 4px 5px rgb(0 0 0 / .25)); }
+  .pc .front img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .pc .front { transition: translate .3s cubic-bezier(.22, 1, .36, 1), rotate .3s cubic-bezier(.22, 1, .36, 1); }
+    .pc:hover .front, .pc:focus-visible .front { translate: -34% -10%; rotate: -12deg; }
+  }
+  @media (hover: none) { .pc .front { translate: -20% -6%; } }
+
+  .stamps { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 46px 34px; }
+  .stamps li { rotate: var(--tilt); }
+  .stamps a { display: block; text-decoration: none; }
+  .denom { position: absolute; right: 9%; top: 8%; padding: 2px 8px; background: #fff; font-family: var(--stamp); font-size: 24px; }
+  .stamps .name { display: block; margin: 16px 0 0; font-size: 17px; line-height: 1.35; text-decoration: underline; text-underline-offset: 4px; }
+  .more.on-red { font-size: 19px; }
+  .card-big.project { rotate: 1deg; }
+  .card-big.project .msg { top: 25%; width: 46%; }
+  .card-big.project .msg h2 { font-size: 7cqi; }
+  /* phone: postcard writing would be 10px, so the message is written on a card under it */
+  @media (max-width: 600px) {
+    .card-big .msg { position: static; width: auto; background: var(--paper); padding: 22px; margin-top: 14px; }
+    .msg h1, .msg h2, .card-big.project .msg h2 { font-size: 40px; margin-bottom: 14px; }
+    .msg p { font-size: 17px; }
+    .msg .more { font-size: 17px; }
+    .addr { display: none; }
+    .stamp::before { border-width: 6px; inset: -3px; }
+  }
+</style>

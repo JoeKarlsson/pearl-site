@@ -1,0 +1,32 @@
+---
+// A cutout from Pearl's reference sheets (public/kit/ref), placed inside a positioned parent.
+// settle: presses onto the page when it scrolls in. drift: moves against the scroll at that rate.
+interface Props { name: string; x?: string; y?: string; w?: string; r?: number; settle?: boolean; drift?: number; z?: number; class?: string }
+const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, z = 2, class: cls = '' } = Astro.props;
+---
+<img
+  class={`deco ${cls}`}
+  src={`/kit/ref/${name}.webp`}
+  alt=""
+  aria-hidden="true"
+  loading="lazy"
+  data-settle={settle ? '' : undefined}
+  data-drift={drift}
+  style={`left:${x};top:${y};width:${w};--r:${r}deg;z-index:${z}`}
+/>
+<style is:global>
+  .deco { position: absolute; height: auto; max-width: none; pointer-events: none; rotate: var(--r); }
+  /* b.css stretches every img in a photo page to fill it; a sticker keeps its own shape */
+  .page.bleed > img.deco { height: auto; min-height: 0; aspect-ratio: auto; object-fit: fill; }
+  @media (max-width: 600px) { .deco { scale: .7; } }
+  /* settle: lifted a little and turned, then pressed down; paper motion keeps its own slower timing */
+  @media (prefers-reduced-motion: no-preference) {
+    /* design-ok: opacity is the fade-in start of the settle motion, not a see-through color */
+    [data-lab-ready] .deco[data-settle]:not(.in) { scale: 1.12; rotate: calc(var(--r) - 9deg); opacity: .001; }
+    [data-lab-ready] .deco[data-settle] { transition: scale .42s cubic-bezier(.22, 1, .36, 1), rotate .42s cubic-bezier(.22, 1, .36, 1), opacity .2s ease-out; }
+  }
+  @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+    [data-lab-ready] .deco[data-settle]:not(.in) { scale: .8; }
+    [data-lab-ready] .deco[data-settle].in { scale: .7; }
+  }
+</style>

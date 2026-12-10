@@ -10,3 +10,5 @@
 - 2026-12-10: Pearl picks the direction herself from a shared preview ("I'm gonna have to let my girlfriend decide"). Joe.
 - 2026-12-10: Repo is private on GitHub (JoeKarlsson/pearl-site); previews deploy to Joe's free personal Cloudflare account. Joe.
 - 2026-12-10: Previews Pearl will see speak to her directly, as a brainstorm for her ("your site"), never "her Canva site". Joe.
+- 2026-12-10: Pearl likes the scrapbook binder (B) most and sent reference sheets (stickers, fabric blobs, postcards, notebooks, tape). Build B out further: animated sections, her references cut out and worked into the site, "more animated, more unique, cleaner". Map the kit first, then "like five options" as mockups. Joe.
+- 2026-12-10: The scrapbook binder (B) is spiral bound, not a ring binder: "can we change the binder to be spiral bound instead?", like the notebooks in the reference images. Joe.

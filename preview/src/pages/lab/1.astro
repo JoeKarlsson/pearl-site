@@ -1,0 +1,126 @@
+---
+// Option 1, binder refined: B's spreads with the real kit (spiral binding, her tapes, velvet bows)
+// and fewer, bigger stickers that press onto the page as you scroll.
+import Layout from '../../components/b/Layout.astro';
+import Deco from '../../components/lab/Deco.astro';
+import { site, about, series, products } from '../../data/site';
+const featured = ['collages', 'blackout-poems', 'portraits', 'sketchbook'].map((s) => series.find((x) => x.slug === s)!);
+const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
+const tapes = ['tape-cream', 'tape-pink', 'tape-grid', 'tape-polka-black', 'tape-glitter-gold', 'tape-polka-rust'];
+---
+<Layout title="Option 1, binder refined">
+  <section class="spread spiral hero">
+    <div class="page">
+      <Deco name="bow-velvet-red" x="-40px" y="-46px" w="190px" r={-14} settle={false} />
+      <h1 class="page-title">{about.hello}</h1>
+      <div class="held">
+        <img class="t" src="/kit/ref/tape-clear.webp" alt="" aria-hidden="true" />
+        <img class="work" src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
+      </div>
+      <p class="lede">{site.tagline}</p>
+    </div>
+    <div class="page bleed">
+      <img src="/kit/collages-2.jpg" width="1051" height="1400" alt="A collage of cut paper petals in reds, pinks and creams" />
+      <Deco name="pearl-heart" x="calc(100% - 130px)" y="calc(100% - 120px)" w="110px" r={10} settle={false} />
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <Deco name="shell" x="6%" y="20px" w="150px" r={-8} />
+    <Deco name="stars-pearl-pair" x="30%" y="60px" w="110px" r={6} />
+    <Deco name="gem-ruby" x="50%" y="30px" w="70px" r={-12} />
+    <Deco name="sequin" x="64%" y="80px" w="80px" />
+    <Deco name="flower-crystal-pink" x="82%" y="14px" w="120px" r={18} />
+  </div>
+
+  <section class="spread spiral">
+    <div class="page graph">
+      <Deco name="star-pearl" x="calc(100% - 110px)" y="-44px" w="96px" r={12} />
+      <h2>my work</h2>
+      <div class="covers">
+        {featured.slice(0, 2).map((s, i) => (
+          <a href={`/b/work/${s.slug}`} style={`--tilt:${i ? 2 : -2}deg`}>
+            <div class="held"><img class="t" src={`/kit/ref/${tapes[i]}.webp`} alt="" aria-hidden="true" data-settle /><img class="work" src={s.cover} alt="" /></div>
+            <h3>{s.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="page graph">
+      <div class="covers">
+        {featured.slice(2).map((s, i) => (
+          <a href={`/b/work/${s.slug}`} style={`--tilt:${i ? -1.5 : 2.5}deg`}>
+            <div class="held"><img class="t" src={`/kit/ref/${tapes[i + 2]}.webp`} alt="" aria-hidden="true" data-settle /><img class="work" src={s.cover} alt="" /></div>
+            <h3>{s.title}</h3>
+          </a>
+        ))}
+      </div>
+      <a class="more" href="/b/work">all my work</a>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <div class="sheet">
+      <Deco name="heart-gem-yellow" x="calc(100% - 80px)" y="-50px" w="100px" r={-10} />
+      <h2>order sheet</h2>
+      <div class="goods">
+        {goods.map((p, i) => (
+          <div class="good" style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
+            <div class="held"><img class="t" src={`/kit/ref/${tapes[(i + 3) % tapes.length]}.webp`} alt="" aria-hidden="true" data-settle /><img class="work whole" src={p.image} alt="" /></div>
+            <h3><a href={`/b/shop/${p.slug}`}>{p.title}</a></h3>
+            <p class="price">{p.price}</p>
+          </div>
+        ))}
+      </div>
+      <a class="more" href="/b/shop">the whole order sheet, and shoots</a>
+    </div>
+  </section>
+
+  <section class="spread spiral">
+    <div class="page">
+      <Deco name="camera-super8" x="calc(100% - 190px)" y="-70px" w="190px" r={-8} />
+      <h2>about</h2>
+      <p class="hi">{about.hello} {about.intro}</p>
+      <p>{about.soldAt}</p>
+      <a class="more" href="/b/about">more about me</a>
+    </div>
+    <div class="page bleed">
+      <img src={site.selfPortrait} width="1050" height="1400" alt="Pearl on a stool, photographing herself in a mirror, black and white" />
+      <Deco name="bow-velvet-wine" x="20px" y="-30px" w="200px" r={8} />
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <Deco name="scissors" x="4%" y="30px" w="260px" r={-10} />
+    <Deco name="pearl-blob" x="40%" y="40px" w="90px" />
+    <Deco name="star-gold-big" x="56%" y="10px" w="110px" r={14} />
+    <Deco name="lips" x="74%" y="40px" w="190px" r={-6} />
+  </div>
+  <script is:inline src="/lab/lab.js" defer></script>
+</Layout>
+
+<style is:global>
+  /* the spiral from her notebook photo, tiled down the gutter */
+  .spread.spiral::after { width: 80px; background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; }
+  .page.bleed { position: relative; overflow: visible; }
+  .page.bleed > img:not(.deco) { border-radius: inherit; }
+  .held { position: relative; margin: 18px 0 0; }
+  .held .work { width: 100%; height: auto; }
+  .held .t { position: absolute; width: 150px; top: -22px; left: 50%; translate: -50% 0; rotate: -4deg; z-index: 2; }
+  .covers .held { transform: rotate(var(--tilt, 0deg)); }
+  .covers .held .work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; }
+  .good .held { margin: 0 0 14px; transform: rotate(var(--tilt, 0deg)); }
+  .good .held .work { aspect-ratio: 4 / 5; object-fit: contain; background: #fff; outline: 1px solid #e6e1d6; }
+  .strip { position: relative; height: 200px; overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* design-ok: opacity is the fade-in start of the tape motion, not a see-through color */
+    [data-lab-ready] .held .t[data-settle]:not(.in) { opacity: .001; translate: -50% -14px; }
+    [data-lab-ready] .held .t[data-settle] { transition: opacity .2s ease-out, translate .38s cubic-bezier(.22, 1, .36, 1); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .good .held, .covers .held { transition: transform .2s ease-out; }
+    .good:hover .held, .covers a:hover .held { transform: rotate(0deg); }
+  }
+  @media (max-width: 760px) { .page.bleed > img:not(.deco) { border-radius: 0; } }
+</style>

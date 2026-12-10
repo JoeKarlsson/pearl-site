@@ -1,0 +1,123 @@
+---
+// Option 3, blob collage: her photos cut into the shapes of her cut-paper blobs, real fabric
+// blobs tucked behind them, drifting at their own speeds as the page scrolls.
+import Layout from '../../components/b/Layout.astro';
+import Deco from '../../components/lab/Deco.astro';
+import { site, about, series, products } from '../../data/site';
+const shown = ['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled'].map((s) => series.find((x) => x.slug === s)!);
+const goods = products.filter((p) => p.action === 'buy' && p.image).slice(0, 3);
+// the shapes photos are cut into, and the fabric blob tucked behind each
+const shapes = ['blob-28', 'blob-07', 'blob-35', 'blob-25', 'blob-06', 'blob-16'];
+const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
+---
+<Layout title="Option 3, blob collage">
+  <section class="b-hero">
+    <div class="b-words">
+      <h1 class="page-title">{about.hello}</h1>
+      <p class="b-lede">{site.tagline}</p>
+      <p class="b-links"><a href="/b/work">my work</a> <a href="/b/shop">shop</a> <a href="/b/contact">book a shoot</a></p>
+    </div>
+    <div class="b-art">
+      <Deco name="blob-07" x="-8%" y="4%" w="44%" r={-14} settle={false} drift={-0.12} z={0} />
+      <Deco name="blob-28" x="62%" y="58%" w="40%" r={8} settle={false} drift={0.1} z={0} />
+      <Deco name="blob-41" x="74%" y="-2%" w="16%" r={12} settle={false} drift={-0.2} z={3} />
+      <Deco name="blob-27" x="4%" y="78%" w="9%" settle={false} drift={0.22} z={3} />
+      <div class="cut" style="--shape:url(/kit/ref/blob-35.webp)">
+        <img src={site.portrait} width="1049" height="1400" alt="Pearl in a white eyelet dress, holding a red apple" />
+      </div>
+    </div>
+  </section>
+
+  <section class="b-sheet">
+    <h2>my work</h2>
+    <ul class="pile">
+      {shown.map((s, i) => (
+        <li style={`--tilt:${[-4, 3, -2, 5, -3, 2][i]}deg`}>
+          <a href={`/b/work/${s.slug}`}>
+            <span class="tuck">
+              <Deco name={behind[i]} x={i % 2 ? '58%' : '-14%'} y={i % 3 ? '52%' : '-8%'} w="52%" r={i * 23} settle={false} drift={i % 2 ? 0.08 : -0.08} z={0} />
+              <span class="cut" style={`--shape:url(/kit/ref/${shapes[i]}.webp)`}><img src={s.cover} alt="" loading="lazy" /></span>
+            </span>
+            <span class="name">{s.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="more" href="/b/work">all my work</a>
+  </section>
+
+  <section class="b-sheet paper">
+    <h2>shop</h2>
+    <ul class="pile goods-pile">
+      {goods.map((p, i) => (
+        <li style={`--tilt:${[3, -3, 2][i]}deg`}>
+          <a href={`/b/shop/${p.slug}`}>
+            <span class="tuck">
+              <span class="cut whole" style={`--shape:url(/kit/ref/${shapes[(i + 2) % shapes.length]}.webp)`}><img src={p.image!} alt="" loading="lazy" /></span>
+              <span class="tag"><Deco name="pearl-blob" x="0" y="0" w="100%" settle={false} z={0} /><span>{p.price}</span></span>
+            </span>
+            <span class="name">{p.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="more" href="/b/shop">everything in the shop, and shoots</a>
+  </section>
+
+  <section class="b-hero about">
+    <div class="b-art">
+      <Deco name="blob-42" x="56%" y="-4%" w="42%" r={20} settle={false} drift={-0.1} z={0} />
+      <Deco name="blob-44" x="-6%" y="62%" w="30%" r={-12} settle={false} drift={0.12} z={0} />
+      <div class="cut" style="--shape:url(/kit/ref/blob-06.webp)">
+        <img src={site.selfPortrait} width="1050" height="1400" alt="Pearl on a stool, photographing herself in a mirror, black and white" loading="lazy" />
+      </div>
+    </div>
+    <div class="b-words">
+      <h2>about</h2>
+      <p class="b-lede small">{about.hello} {about.intro}</p>
+      <p>{about.soldAt}</p>
+      <a class="more" href="/b/about">more about me</a>
+    </div>
+  </section>
+  <script is:inline src="/lab/lab.js" defer></script>
+</Layout>
+
+<style is:global>
+  /* a photo cut into one of her blob shapes */
+  .cut { display: block; position: relative; z-index: 1; mask: var(--shape) center / 100% 100% no-repeat; }
+  .cut img { width: 100%; height: 100%; object-fit: cover; }
+  .cut.whole img { object-fit: contain; background: #fff; }
+
+  .b-hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(20px, 4vw, 60px); align-items: center; margin: 0 0 clamp(50px, 8vw, 110px); }
+  .b-hero .page-title { color: #fff; font-size: clamp(48px, 7vw, 104px); }
+  .b-lede { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.35; margin: 0 0 24px; }
+  .b-lede.small { font-size: clamp(20px, 2vw, 26px); }
+  .b-links { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 20px; margin: 0; }
+  .b-links a { padding: 10px 0; }
+  .b-art { position: relative; aspect-ratio: 1; }
+  .b-art > .cut { position: absolute; inset: 6% 12%; }
+
+  .b-sheet { margin: 0 0 clamp(50px, 8vw, 110px); }
+  .b-sheet h2 { color: #fff; }
+  .b-sheet.paper { background: var(--paper); border-radius: 14px; padding: clamp(24px, 4vw, 56px); }
+  .b-sheet.paper h2 { color: var(--ink); }
+  .pile { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 40px clamp(20px, 3vw, 44px); }
+  .pile a { display: block; text-decoration: none; }
+  .tuck { position: relative; display: block; aspect-ratio: 4 / 5; }
+  .tuck > .cut { position: absolute; inset: 0; rotate: var(--tilt); }
+  .pile .name { display: block; margin: 16px 0 0; font-size: 20px; text-decoration: underline; text-underline-offset: 4px; }
+  .tag { position: absolute; right: -4%; bottom: 2%; width: 34%; aspect-ratio: 1; z-index: 2; display: grid; place-items: center; font-size: clamp(18px, 2vw, 24px); }
+  .tag > .deco { inset: 0; height: 100%; object-fit: contain; }
+  .tag > span { position: relative; z-index: 1; }
+  .b-hero.about { grid-template-columns: 1.1fr 1fr; }
+
+  /* the inner photo answers the pointer; the link's box stays put */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tuck > .cut { transition: rotate .22s cubic-bezier(.22, 1, .36, 1), scale .22s cubic-bezier(.22, 1, .36, 1); }
+    .pile a:hover .tuck > .cut, .pile a:focus-visible .tuck > .cut { rotate: 0deg; scale: 1.03; }
+  }
+  @media (max-width: 760px) {
+    .b-hero, .b-hero.about { grid-template-columns: 1fr; }
+    .b-hero.about .b-art { order: 2; }
+  }
+</style>
