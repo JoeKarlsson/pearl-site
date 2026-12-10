@@ -50,6 +50,9 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   {noindex && <meta name="robots" content="noindex" />}
   <meta name="theme-color" content="#ff0b0b" />
   <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <link rel="preload" href="/fonts/PearlStampCircle.ttf" as="font" type="font/ttf" crossorigin />
 </head>
 <body>
@@ -59,7 +62,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
       <a class="bar" href="/" aria-label={`${site.name}, home`}>
         <span class="name">PEARL MONROE</span>
         <span class="slashes">///</span>
-        <img class="mark" src="/kit/oyster.png" alt="" />
+        <img class="mark" src="/kit/oyster.png" width="600" height="600" alt="" />
       </a>
       <nav aria-label="main">
         <ul class="topnav">

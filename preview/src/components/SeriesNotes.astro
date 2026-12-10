@@ -25,9 +25,9 @@ const flip = i % 2 === 1;
   <a class="more" href={`/work/${s.slug}`}>see all {s.images.length} {s.title}</a>
   <div class:list={['mini', { flip }]} aria-hidden="true">
     {/* the pictures are links too, for the pointer; the keyboard has "see all" above */}
-    {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1"><Cut src={cutSrc} shape={shapes[i % shapes.length]} /></a>}
+    {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={cutSrc} shape={shapes[i % shapes.length]} /></a>}
     {tapedSrc && (
-      <a class="mini-print" href={`/work/${s.slug}`} tabindex="-1">
+      <a class="mini-print" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true">
         <img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" />
         <img src={tapedSrc} alt="" loading="lazy" />
       </a>

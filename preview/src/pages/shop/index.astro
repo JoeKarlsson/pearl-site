@@ -3,10 +3,12 @@ import Layout from '../../components/Layout.astro';
 import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
 import { site, products } from '../../data/site';
+import { sizeOf } from '../../data/imageSize';
 const things = products.filter((p) => p.action === 'buy');
 const shoots = products.filter((p) => p.action === 'book');
 const tilts = [-2, 1.5, -1, 2.5, -1.5, 1];
 const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
+const sizes = Object.fromEntries(await Promise.all(products.filter((p) => p.image).map(async (p) => [p.slug, await sizeOf(p.image!)])));
 ---
 <Layout title="shop" current="shop" description={`Zines, downloads, commissions and photo shoots from Pearl Monroe, ${site.place}.`}>
   <section class="board">
@@ -22,7 +24,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
               <div class="taped">
                 <img class={i % 2 ? 'tape r' : 'tape'} src="/kit/tape-strip.png" alt="" aria-hidden="true" />
-                {p.image ? <img class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} alt="" /> : <div class="missing">photo needed</div>}
+                {p.image ? <img class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} {...sizes[p.slug]} alt="" /> : <div class="missing">photo needed</div>}
               </div>
             </a>
             <h3><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
@@ -38,7 +40,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
               <div class="taped">
                 <img class={i % 2 ? 'tape' : 'tape r'} src="/kit/tape-gingham.png" alt="" aria-hidden="true" />
-                {p.image ? <img class="work" src={p.image} alt="" /> : <div class="missing">photo needed</div>}
+                {p.image ? <img class="work" src={p.image} {...sizes[p.slug]} alt="" /> : <div class="missing">photo needed</div>}
               </div>
             </a>
             <h3><a href={`/shop/${p.slug}`}>{p.title}</a></h3>

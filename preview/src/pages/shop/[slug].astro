@@ -3,11 +3,13 @@ import Layout from '../../components/Layout.astro';
 import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
 import { products } from '../../data/site';
+import { sizeOf } from '../../data/imageSize';
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props;
 const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
+const size = p.image ? await sizeOf(p.image) : {};
 ---
 <Layout title={p.title} current="shop" description={`${p.title}, ${p.price}, from Pearl Monroe.`}>
   <section class="board">
@@ -18,7 +20,7 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
       <div class="product">
         <div class="taped">
           <img class="tape" src="/kit/tape-strip.png" alt="" aria-hidden="true" />
-          {p.image ? <img class="work" src={p.image} alt={p.title} /> : <div class="missing">photo needed</div>}
+          {p.image ? <img class="work" src={p.image} {...size} alt={p.title} /> : <div class="missing">photo needed</div>}
         </div>
         <div>
           <h1>{p.title}</h1>

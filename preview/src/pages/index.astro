@@ -3,6 +3,7 @@
 // that turns a page per series as you scroll, stamps for the shop, and the art/wish postcard.
 // Heaps of her fabric blobs fill the margins on wide screens, like her blob sheet.
 import Layout from '../components/Layout.astro';
+import PersonLd from '../components/PersonLd.astro';
 import Deco from '../components/Deco.astro';
 import Cut from '../components/Cut.astro';
 import Desk from '../components/Desk.astro';
@@ -13,6 +14,7 @@ import WishCard from '../components/WishCard.astro';
 import { site, about } from '../data/site';
 ---
 <Layout title={site.name}>
+  <PersonLd />
   <BlobHeap x="-210px" y="40px" w="250px" set={0} />
   <BlobHeap x="calc(100% - 50px)" y="380px" w="230px" set={1} flip />
   <Desk />

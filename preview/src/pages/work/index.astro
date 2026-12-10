@@ -27,9 +27,9 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
           </ul>
         </div>
         <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
-          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1"><Cut src={first.cover} shape={shapes[gi % shapes.length]} /></a>
-          {rest.map((s, i) => (
-            <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
+          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1" aria-hidden="true"><Cut src={first.cover} shape={shapes[gi % shapes.length]} /></a>
+          {rest.slice(0, 4).map((s, i) => (
+            <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
               <img class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" />
             </a>
           ))}
@@ -44,7 +44,7 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
 <style is:global>
   .work-spread .series-list { list-style: none; margin: 0; padding: 0; }
   .work-spread .series-list li { margin: 0 0 14px; font-size: 15px; }
-  .work-spread .series-list a { display: inline-block; padding-block: 6px; font-family: var(--stamp); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
+  .work-spread .series-list a { display: inline-block; padding-block: 9px; font-family: var(--stamp); font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
   .work-spread .series-list span { display: block; }
   /* the right page: covers pasted in */
   .pasted { position: relative; min-height: 460px; }
@@ -56,7 +56,10 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
   .pasted .small:nth-of-type(4) { left: 30%; top: 58%; }
   .pasted .small:nth-of-type(5) { left: 4%; top: 64%; width: 28%; }
   .pasted.n1 .big { left: 20%; width: 60%; }
-  .pasted.n4, .pasted.n5 { min-height: 640px; }
+  .pasted.n3, .pasted.n4, .pasted.n5 { min-height: 640px; }
+  .pasted.n3 .small:nth-of-type(3) { top: 58%; }
+  /* the corner sticker sits at the heading's right end: a long group title wraps before it */
+  .work-spread h2 { padding-right: 90px; }
   @media (max-width: 760px) {
     .pasted { min-height: 0; aspect-ratio: 4 / 5; }
     .pasted.n4, .pasted.n5 { min-height: 0; aspect-ratio: 3 / 4; }

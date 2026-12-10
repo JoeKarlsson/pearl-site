@@ -36,11 +36,11 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
               ) : (i - 1) % 2 === 0 ? (
                 <div class="cut-page graph">
                   <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="44%" r={i * 23} settle={false} z={0} />
-                  <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1"><Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} /></a>
+                  <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} /></a>
                 </div>
               ) : (
                 <div class="taped-page graph">
-                  <a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a>
+                  <a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a>
                 </div>
               )}
             </div>
@@ -57,9 +57,9 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
     <section class="spread">
       <div class="page"><SeriesNotes s={s} i={i} heading="h2" /></div>
       {i % 2 === 0 ? (
-        <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
+        <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
       ) : (
-        <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a></div>
+        <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><img class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} alt="" /><img src={s.cover} alt="" loading="lazy" /></a></div>
       )}
     </section>
   ))}

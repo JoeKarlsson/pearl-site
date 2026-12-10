@@ -97,7 +97,10 @@ h1.on-red { color: #fff; }
 .about p, .post p { margin: 0 0 1em; max-width: 46ch; }
 .hi { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.45; }
 .biblio ol { padding: 0 0 0 2.4em; margin: 0; }
-.biblio li { margin: 0 0 12px; }
+.biblio li { margin: 0 0 4px; }
+/* each book is its own row, so its link gets a full tap height; the heading wraps before the corner sticker */
+.biblio li a { display: inline-block; padding-block: 11px; }
+.biblio h2 { padding-right: 80px; }
 .prompt { font-family: var(--stamp); font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15; margin: 0 0 18px; }
 .env { position: relative; margin-top: 30px; }
 .env .envelope { width: 100%; transform: rotate(-4deg); }

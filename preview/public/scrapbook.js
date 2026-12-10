@@ -120,3 +120,32 @@ if (gallery && viewer) {
   // back on the page, focus returns to the tile last shown
   viewer.addEventListener('close', () => links[at].focus());
 }
+
+// [data-closest] on the 404: offer the public page whose path is nearest the one asked for (edit
+// distance over the sitemap). Shown only when a page is close enough to be a likely typo or old link.
+const closest = document.querySelector('[data-closest]');
+if (closest) {
+  const distance = (a, b) => {
+    let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row = next;
+    }
+    return row[b.length];
+  };
+  const asked = location.pathname.replace(/\.html$|\/$/g, '').toLowerCase();
+  fetch('/sitemap.xml')
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`sitemap ${r.status}`))))
+    .then((xml) => {
+      const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname).filter((p) => p !== '/');
+      const best = paths.map((p) => [distance(asked, p), p]).sort((x, y) => x[0] - y[0])[0];
+      // close enough to be a typo (/abuot -> /about): within a third of the path's length, at least 2 edits
+      if (!best || best[0] > Math.max(2, best[1].length / 3)) return;
+      const a = closest.querySelector('a');
+      a.href = best[1];
+      a.textContent = best[1];
+      closest.hidden = false;
+    })
+    .catch((err) => console.error('closest page:', err));
+}

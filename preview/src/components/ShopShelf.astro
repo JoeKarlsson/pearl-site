@@ -23,7 +23,7 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
   </ul>
   <a class="more on-red" href="/shop">everything in the shop</a>
   <Deco name="bow-orange" x="-3%" y="-20px" w="110px" r={-14} />
-  <Deco name="gem-pink-oval" x="94%" y="60px" w="60px" r={20} />
+  <Deco name="gem-pink-oval" x="88%" y="calc(100% - 60px)" w="60px" r={20} />
 </section>
 <style is:global>
   .shelf { position: relative; margin: 0 0 clamp(50px, 8vw, 100px); }
@@ -32,17 +32,19 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
   .shelf li { rotate: var(--tilt); }
   @media (max-width: 600px) {
     .shelf ul { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
-    .shelf .tag { right: 2px; font-size: 20px; }
+    .shelf .tag { font-size: 20px; }
     .shelf .name { font-size: 15px; }
+    .shelf > .deco:first-of-type { translate: 0 -40px; }
   }
   .shelf a { position: relative; display: block; text-decoration: none; }
-  .shelf .mat { rotate: 0deg; padding: 14% 10px 10px; }
+  /* each piece on its own white border; the tape is centred on the border's top edge, never on the art */
+  .shelf .mat { position: relative; display: block; background: #fff; rotate: 0deg; padding: 14% 10px 10px; }
   .shelf .mat > img:not(.t) { width: 100%; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
-  .shelf .mat .t { width: 56%; }
-  /* a paper price tag hung off the corner */
-  .shelf .tag { position: absolute; right: -10px; top: 38%; padding: 6px 14px 6px 22px; background: var(--paper); font-family: var(--stamp); font-size: 26px; rotate: 8deg;
+  .shelf .mat .t { position: absolute; left: 50%; top: 0; width: 56%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
+  /* a paper price tag tucked under the card, so it never sits on the art */
+  .shelf .tag { position: relative; display: inline-block; margin: 14px 0 0 -6px; padding: 6px 14px 6px 22px; background: var(--paper); font-family: var(--stamp); font-size: 26px; rotate: -4deg;
     clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
-  .shelf .name { display: block; margin: 14px 0 2px; font-size: 18px; line-height: 1.35; color: #fff; }
+  .shelf .name { display: block; margin: 14px 0 2px; font-size: 18px; line-height: 1.35; color: var(--ink); }
   .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 16px; }
   .shelf a:hover .verb, .shelf a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {

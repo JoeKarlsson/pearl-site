@@ -1,0 +1,94 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const dist = new URL('../dist/', import.meta.url).pathname;
+const htmlFiles = (dir) => readdirSync(dir).flatMap((f) => {
+  const p = join(dir, f);
+  return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [];
+});
+const pathOf = (file) => file.slice(dist.length - 1).replace(/(index)?\.html$/, '') || '/';
+const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+const meta = (html, attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
+
+test.describe('every built page', () => {
+  test('has its metadata, one h1, and is in the sitemap if indexable', () => {
+    test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+    const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));
+    const indexable = pages.filter((p) => !p.html.includes('name="robots" content="noindex"'));
+    expect(indexable.map((p) => p.path).sort()).toEqual([...sitemap].sort());
+    for (const { path, html } of pages) {
+      expect(html, path).toMatch(/<title>[^<]+<\/title>/);
+      const description = meta(html, 'name', 'description');
+      expect(description?.length, `${path} description`).toBeGreaterThan(0);
+      expect(description.length, `${path} description`).toBeLessThanOrEqual(160);
+      expect(meta(html, 'name', 'color-scheme'), path).toBe('only light');
+      expect(html, path).toContain('<meta name="darkreader-lock"');
+      expect(html.match(/<h1[\s>]/g)?.length, `${path} h1 count`).toBe(1);
+      const image = new URL(meta(html, 'property', 'og:image')).pathname;
+      expect(existsSync(join(dist, image)), `${path} og:image ${image}`).toBe(true);
+    }
+    for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');
+    const titles = indexable.map((p) => p.html.match(/<title>([^<]+)/)[1]);
+    expect(new Set(titles).size, 'titles are unique').toBe(titles.length);
+  });
+});
+
+for (const path of sitemap) {
+  test(`${path} loads clean, fits the screen and passes axe`, async ({ page }, info) => {
+    const problems = [];
+    page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+    page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
+    page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
+    await page.goto(path, { waitUntil: 'networkidle' });
+    expect(problems).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll').toBe(0);
+    if (info.project.name === 'phone') {
+      await page.setViewportSize({ width: 320, height: 640 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll at 320').toBe(0);
+    }
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
+  });
+}
+
+test('the header sits in the same place on every page', async ({ page }) => {
+  const spots = new Set();
+  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/gift-card', '/contact', '/404']) {
+    await page.goto(path);
+    const box = await page.locator('.site-head').boundingBox();
+    spots.add(`${Math.round(box.x)},${Math.round(box.y)},${Math.round(box.width)}`);
+  }
+  expect([...spots]).toHaveLength(1);
+});
+
+test('a series opens a piece in the detail view and steps through', async ({ page }) => {
+  await page.goto('/work/portraits');
+  await page.locator('.tiles a').nth(2).click();
+  const viewer = page.locator('dialog.viewer');
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator('.count')).toHaveText('3 of 10');
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.locator('.count')).toHaveText('4 of 10');
+  await expect(viewer.locator('img')).toHaveAttribute('src', /portraits-4\.jpg$/);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(page.locator('.tiles a').nth(3)).toBeFocused();
+});
+
+test('old direction links land on the page in one hop', async ({ request }) => {
+  for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop']]) {
+    const r = await request.get(from, { maxRedirects: 0 });
+    expect(r.status(), from).toBe(301);
+    expect(new URL(r.headers().location, 'http://x').pathname, from).toBe(to);
+  }
+});
+
+test('the 404 offers the closest page for a typo, and nothing for nonsense', async ({ page }) => {
+  await page.goto('/abuot');
+  await expect(page.locator('[data-closest] a')).toHaveAttribute('href', '/about');
+  await page.goto('/zzzzzzzzzzzzzzzz');
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(page.locator('[data-closest]')).toBeHidden();
+});
