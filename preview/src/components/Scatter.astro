@@ -1,67 +1,42 @@
 ---
-// The page's collage: her cutouts across both margins, header to footer, behind the content
-// (Joe: "I want them everywhere"; then "samey" and "take up more of the margin", 2026-12-10).
-// Two pieces a row on each side, one by the page and one out toward the screen edge, so wide
-// screens and corners fill too. Each piece is one of six kinds (a big blob, a pair, a sticker, a
-// little cluster, a tape scrap, a paper scrap) in its own size and turn, never the same kind twice
-// running down a column. Picked from the page's path: each page its own mix, the same every visit.
-// About one in three drifts with the scroll (src/scripts/scrapbook.js), which also hides pieces
-// beside the notebook while it's pinned, so that screen holds still.
+// The page's margins: a few bows and gems down both sides, behind the content. Started as "I want
+// them everywhere"; then "the tchotchkes may be too much... make them sparser- just bows and gems"
+// (Joe, 2026-12-10). One piece a side every ROW px, alternating between by the page and out
+// toward the screen edge. Picked from the page's path: each page its own mix, the same every
+// visit. About one in three drifts with the scroll (src/scripts/scrapbook.js), which also hides
+// pieces beside the notebook while it's pinned, so that screen holds still.
 import Deco from './Deco.astro';
 interface Props { rows?: number }
 const { rows = 30 } = Astro.props;
-const ROW = 260; // px between rows; the layer clips at the page's end, so long pages just show more rows
+const ROW = 300; // px between pieces on a side; the layer clips at the page's end
 
-const blobs = Array.from({ length: 47 }, (_, i) => `blob-${String(i + 1).padStart(2, '0')}`);
-const stickers = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange', 'shell', 'star-gold-big', 'star-chrome-small', 'stars-pearl-pair', 'pearl-heart', 'pearl-blob', 'flower-crystal', 'flower-crystal-pink', 'heart-gem-yellow', 'gem-ruby', 'gem-pink-oval', 'lips', 'star-pearl'];
-const smalls = ['sequin', 'star-pearl-small', 'gem-ruby', 'pearl-blob', 'star-chrome-small', 'blob-13', 'blob-15', 'blob-27', 'blob-33'];
-const tapes = ['tape-pink', 'tape-grid', 'tape-polka-rust', 'tape-glitter-gold', 'tape-polka-black', 'tape-cream', 'tape-black', 'tape-clear'];
-const papers = ['postcard-back-1', 'postcard-back-2'];
-// kind: [weight, smallest px, largest px]
-const kinds = { blob: [3, 120, 210], pair: [2, 140, 210], sticker: [3, 70, 130], cluster: [2, 90, 140], tape: [1, 130, 210], paper: [1, 150, 220] } as const;
-type Kind = keyof typeof kinds;
+const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
+const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow'];
 
 let seed = [...Astro.url.pathname].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const pick = <T,>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
 const between = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo));
-const weighted = Object.entries(kinds).flatMap(([k, [w]]) => Array(w).fill(k as Kind));
 
-const pieces = (['l', 'r'] as const).flatMap((side) => (['in', 'out'] as const).flatMap((slot) => {
-  let last: Kind | undefined;
-  return Array.from({ length: rows }, (_, row) => {
-    let kind = pick(weighted);
-    while (kind === last) kind = pick(weighted);
-    last = kind;
-    const [, lo, hi] = kinds[kind];
-    return {
-      side, slot, kind,
-      // percent of the margin, from the page's edge outward: inner pieces tuck in by the page, outer ones fill it
-      edge: slot === 'in' ? between(-8, 30) : between(42, 78),
-      y: row * ROW + (slot === 'out' ? ROW / 2 : 0) + between(-50, 50),
-      w: between(lo, hi), r: between(-30, 30),
-      drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
-      a: pick(blobs), b: pick(blobs), s: pick(stickers), t: pick(tapes), p: pick(papers), c: [pick(smalls), pick(smalls), pick(smalls)],
-    };
-  });
+const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math.ceil(rows / 2) }, (_, row) => {
+  const slot = (row + (side === 'r' ? 1 : 0)) % 2 ? 'out' : 'in';
+  const bow = rand() < 0.5;
+  return {
+    side, slot,
+    // percent of the margin, from the page's edge outward
+    edge: slot === 'in' ? between(-4, 26) : between(42, 74),
+    y: row * ROW * 2 + (side === 'r' ? ROW : 0) + between(-60, 60),
+    w: bow ? between(110, 170) : between(50, 80),
+    r: between(-30, 30),
+    drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
+    name: bow ? pick(bows) : pick(gems),
+  };
 }));
 ---
 <div class="scatter" aria-hidden="true">
   {pieces.map((p) => (
-    <div class:list={['piece', p.kind, p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};width:${p.w}px`}>
-      {p.kind === 'blob' && <Deco name={p.a} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />}
-      {p.kind === 'pair' && <>
-        <Deco name={p.a} w="64%" r={p.r} settle={false} drift={p.drift} z={0} />
-        <Deco name={p.b} x="40%" y="42%" w="52%" r={-p.r} settle={false} z={0} />
-      </>}
-      {p.kind === 'sticker' && <Deco name={p.s} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />}
-      {p.kind === 'cluster' && <>
-        <Deco name={p.c[0]} w="34%" r={p.r} settle={false} z={0} />
-        <Deco name={p.c[1]} x="44%" y="18%" w="26%" r={-p.r} settle={false} z={0} />
-        <Deco name={p.c[2]} x="18%" y="56%" w="30%" r={p.r * 2} settle={false} z={0} />
-      </>}
-      {p.kind === 'tape' && <Deco name={p.t} y="30%" w="100%" r={p.r} settle={false} drift={p.drift} z={0} />}
-      {p.kind === 'paper' && <Deco name={p.p} w="100%" r={Math.round(p.r / 2)} settle={false} drift={p.drift} z={0} />}
+    <div class:list={['piece', p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};width:${p.w}px`}>
+      <Deco name={p.name} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />
     </div>
   ))}
 </div>
@@ -75,9 +50,8 @@ const pieces = (['l', 'r'] as const).flatMap((side) => (['in', 'out'] as const).
   .scatter .piece.r { left: calc(50% + 620px + max(170px, 50% - 620px) * var(--edge) / 100); }
   @media (max-width: 1240px) {
     /* the page fills the screen: pieces sit just inside the screen edge, behind the pages, peeking out between them */
-    .scatter .piece.out { display: none; }
-    .scatter .piece.l { right: auto; left: calc(var(--edge) * 1.5px - 30px); }
-    .scatter .piece.r { left: auto; right: calc(var(--edge) * 1.5px - 30px); }
+    .scatter .piece.l { right: auto; left: calc(min(var(--edge), 26) * 1.5px - 30px); }
+    .scatter .piece.r { left: auto; right: calc(min(var(--edge), 26) * 1.5px - 30px); }
   }
   @media (max-width: 760px) { .scatter .piece { scale: .6; } }
 </style>
