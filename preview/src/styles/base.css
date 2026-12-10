@@ -14,6 +14,8 @@
   --paper: #fbf8f2;
   --ink: #141210;
   --pearl: #eef0f3;
+  --edge: #e6e1d6;      /* the thin outline round a white-bordered picture */
+  --grid: #c9d6e6;      /* graph-paper lines */
   /* every paper lift and settle: a quick ease-out, no bounce */
   --ease-paper: cubic-bezier(.22, 1, .36, 1);
   --dur-hover: .22s;

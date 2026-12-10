@@ -35,7 +35,7 @@ h1.on-red { color: #fff; }
 .spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 80px; transform: translateX(-50%);
   background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; z-index: 1; }
 /* design-ok: graph paper ruling is a repeating pattern, not a gradient fill */
-.graph { background-color: #fdfdfb; background-image: linear-gradient(#c9d6e6 1px, transparent 1px), linear-gradient(90deg, #c9d6e6 1px, transparent 1px); background-size: 22px 22px; }
+.graph { background-color: #fdfdfb; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; }
 
 .cap { font-size: 15px; margin: 10px 0 0; }
 /* work is taped by its white border: the tape (about 45px tall, centred on the top edge) never reaches the picture */
@@ -54,7 +54,7 @@ h1.on-red { color: #fff; }
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 40px 26px; }
 .covers a { text-decoration: none; display: block; }
 .covers .taped { rotate: var(--tilt, 0deg); }
-.covers img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
+.covers img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid var(--edge); }
 .covers h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 12px 0 0; text-decoration: underline; text-underline-offset: 4px; }
 .covers p { margin: 2px 0 0; font-size: 15px; }
 
@@ -73,7 +73,7 @@ h1.on-red { color: #fff; }
 .sheet h1, .sheet h2 { margin-bottom: 36px; }
 .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 48px 32px; }
 .good .taped { margin: 0 0 14px; rotate: var(--tilt, 0deg); }
-.good img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
+.good img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid var(--edge); }
 .good img.work.whole { object-fit: contain; }
 .missing { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 2px dashed var(--ink); background: #fff; }
 .good h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 0; }
@@ -114,7 +114,7 @@ h1.on-red { color: #fff; }
 .card ul a { display: inline-block; padding: 6px 0; }
 .foot-card { position: relative; max-width: 900px; margin: 40px auto 56px; background: #fff; padding: 40px clamp(20px, 4vw, 44px) 28px; transform: rotate(.8deg);
   /* design-ok: index card ruling */
-  background-image: linear-gradient(transparent 88px, var(--red) 88px 90px, transparent 90px), repeating-linear-gradient(transparent 0 45px, #c9d6e6 45px 46px); background-position: 0 0, 0 102px; }
+  background-image: linear-gradient(transparent 88px, var(--red) 88px 90px, transparent 90px), repeating-linear-gradient(transparent 0 45px, var(--grid) 45px 46px); background-position: 0 0, 0 102px; }
 .foot-card .pin { width: 54px; top: -20px; left: 50%; right: auto; }
 .foot-card .name { font-family: var(--stamp); font-size: 30px; margin: 0 0 26px; line-height: 1.2; }
 .foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 16px; }
