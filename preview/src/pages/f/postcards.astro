@@ -1,0 +1,68 @@
+---
+import Layout from '../../components/f/Layout.astro';
+import Stamp from '../../components/f/Stamp.astro';
+import Postmark from '../../components/f/Postmark.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { site, postcards } from '../../data/site';
+---
+<Layout title="postcards" current="postcards">
+  <section class="project" style="margin-top:28px">
+    <div class="wrap">
+      <Sticker name="starGold" x="calc(100% - 150px)" y="-70px" size="120px" rotate={12} />
+      <div class="wide-only"><Sticker name="pearl" x="calc(100% - 230px)" y="20px" size="64px" /></div>
+      <div class="wide-only"><Sticker name="starChrome" x="calc(100% - 120px)" y="70px" size="70px" rotate={-16} /></div>
+      <p class="label-art">{postcards.label}</p>
+      <h1>the postcard project</h1>
+      <p class="prompt">{postcards.prompt}</p>
+      <div class="story">
+        {postcards.intro.map((p) => <p>{p}</p>)}
+      </div>
+      <ol class="steps">
+        <li>
+          <h2 style="font-size:30px;color:var(--red-ink)">step one / the front</h2>
+          <div class="blank">4 x 6 inches</div>
+          {postcards.front.map((p) => <p>{p}</p>)}
+          <p>Here is a template for postcards if you need it: <a href={postcards.template}>postalmuseum.si.edu</a></p>
+          <p>Some ideas I have:</p>
+          <p class="ideas">{postcards.ideas}</p>
+        </li>
+        <li>
+          <h2 style="font-size:30px;color:var(--red-ink)">step two / the back</h2>
+          <div class="blank back-side"><div class="l"></div><div class="r"><span class="stamp">stamp</span><p>Pearl Monroe<br />{site.poBox ?? 'PO BOX [needed]'}</p></div></div>
+          {postcards.back.map((p) => <p>{p}</p>)}
+          <p>{postcards.credit}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <StickerField height="160px" items={[
+      { name: 'starConfetti', x: '2%', y: '0px', size: '170px' },
+      { name: 'pearl', x: '30%', y: '60px', size: '76px' },
+      { name: 'starPink', x: '48%', y: '30px', size: '96px', rotate: -12 },
+      { name: 'pearl', x: '68%', y: '40px', size: '50px' },
+      { name: 'starGold', x: '82%', y: '50px', size: '88px', rotate: 20 },
+    ]} />
+  </div>
+
+  <div class="wrap sendyours" id="send">
+    <h2>send yours</h2>
+    <div class="pinned">
+    <Sticker name="pushpin" x="calc(50% - 30px)" y="-22px" size="60px" rotate={-8} />
+    <div class="envelope">
+      <Stamp letter="p" />
+      <Postmark />
+      <p class="to">
+        <small>to:</small>
+        Pearl Monroe<br />
+        {site.poBox ?? 'PO BOX [needed]'}<br />
+        {site.place}
+      </p>
+      <div class="airmail" aria-hidden="true"></div>
+    </div>
+    </div>
+    <p class="after">{postcards.back[1]}</p>
+  </div>
+</Layout>

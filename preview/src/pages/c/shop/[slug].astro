@@ -1,0 +1,71 @@
+---
+import Layout from '../../../components/c/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { products } from '../../../data/site';
+import { callNumber } from '../../../components/c/call';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const others = products.filter((o) => o.slug !== p.slug && o.image).slice(0, 3);
+---
+<Layout title={p.title}>
+  <div class="wrap product">
+    <figure class="pic">
+      {p.image ? <img class={p.kind === 'shoot' ? '' : 'whole'} src={p.image} alt={p.title} /> : <span class="noimg">photo needed</span>}
+    </figure>
+    <div class="card tilt-r">
+      <span class="call">{callNumber(p.slug)}</span>
+      <p><a href="/c/shop">shop</a> / {p.kind}</p>
+      <h1>{p.title}</h1>
+      <div class="slip"><small>price</small><span class="stamp">{p.price}</span></div>
+      <p>{p.description ?? 'description needed'}</p>
+      <p>
+        {p.action === 'buy'
+          ? <span class="blank">Ko-fi link needed</span>
+          : <a class="buy" href="/c/contact">Book a shoot</a>}
+      </p>
+    </div>
+    <Sticker name="pearl" x="calc(60% - 50px)" y="-30px" size="90px" />
+    <Sticker name="starSilver" x="calc(100% - 120px)" y="calc(100% - 40px)" size="110px" rotate={18} />
+  </div>
+  <div class="wrap">
+  <StickerField height="140px" items={[
+    { name: 'starConfetti', x: '6%', y: '0px', size: '140px' },
+    { name: 'pearl', x: '40%', y: '40px', size: '60px' },
+    { name: 'starGold', x: '58%', y: '20px', size: '90px', rotate: -10 },
+    { name: 'pearl', x: '82%', y: '50px', size: '70px' },
+  ]} />
+  </div>
+  <section class="wrap">
+    <h2 class="sub">more from the desk</h2>
+    <ul class="shelf">
+      {others.map((o) => (
+        <li class="item">
+          <a class="pic" href={`/c/shop/${o.slug}`}><img class={o.kind === 'shoot' ? '' : 'whole'} src={o.image!} alt={o.title} /></a>
+          <div class="card">
+            <span class="call">{callNumber(o.slug)}</span>
+            <h3><a href={`/c/shop/${o.slug}`}>{o.title}</a></h3>
+            <div class="slip"><small>price</small><span class="stamp">{o.price}</span></div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Layout>
+<style>
+  .product { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0; align-items: start; margin-top: 32px; }
+  .product .pic { margin: 0; background: #fff; }
+  .product .pic img { width: 100%; max-height: 88vh; object-fit: cover; }
+  .product .pic img.whole { object-fit: contain; }
+  .product .noimg { aspect-ratio: 4/5; }
+  .product .card { margin: 90px 0 0 -60px; }
+  .product h1 { font-size: clamp(30px, 3.6vw, 42px); line-height: 56px; }
+  .product .buy { margin-top: 8px; }
+  .sub { font: 700 italic clamp(30px, 4vw, 44px)/1.1 var(--serif); color: #fff; margin: 0 0 24px; }
+  @media (max-width: 860px) {
+    .product { grid-template-columns: 1fr; }
+    .product .card { margin: -50px 12px 0; }
+  }
+</style>

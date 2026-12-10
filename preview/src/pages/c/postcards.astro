@@ -1,0 +1,60 @@
+---
+import Layout from '../../components/c/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { postcards, site } from '../../data/site';
+---
+<Layout title="postcard project">
+  <div class="wrap">
+    <h1 class="page-title">postcard project</h1>
+  </div>
+  <section class="wrap duo">
+    <div class="card tilt-l">
+      <span class="call">pp</span>
+      {postcards.intro.map((p) => <p>{p}</p>)}
+    </div>
+    <div class="right">
+      <img class="env" src="/kit/envelope.png" alt="" />
+      <div class="card tilt-r prompt">
+        <span class="call">aw</span>
+        <h2>{postcards.label}</h2>
+        <p class="big">{postcards.prompt}</p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+  <StickerField height="170px" items={[
+    { name: 'starConfetti', x: '2%', y: '0px', size: '160px' },
+    { name: 'pearl', x: '30%', y: '60px', size: '70px' },
+    { name: 'starSilver', x: '50%', y: '20px', size: '110px', rotate: 14 },
+    { name: 'pushpin', x: '74%', y: '40px', size: '70px', rotate: -25 },
+    { name: 'pearl', x: '88%', y: '80px', size: '56px' },
+  ]} />
+  </div>
+  <section class="wrap duo">
+    <div class="card tilt-r">
+      <span class="call">fr</span>
+      <h2>step one / the front</h2>
+      {postcards.front.map((p) => <p>{p}</p>)}
+      <p>Here is a template for postcards if you need it: <a href={postcards.template}>{postcards.template.replace('https://', '')}</a></p>
+      <p>Some ideas I have: {postcards.ideas}</p>
+    </div>
+    <div class="card tilt-l">
+      <span class="call">bk</span>
+      <h2>step two / the back</h2>
+      {postcards.back.map((p) => <p>{p}</p>)}
+      <p>Pearl Monroe<br />{site.poBox ?? 'PO BOX [needed]'}</p>
+      <p>{postcards.credit}</p>
+    </div>
+    <Sticker name="starGold" x="calc(50% - 50px)" y="-40px" size="100px" rotate={10} />
+  </section>
+</Layout>
+<style>
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; position: relative; }
+  .duo h2 { font-size: 30px; line-height: 56px; }
+  .right { position: relative; }
+  .env { width: 80%; margin: 0 0 -60px auto; rotate: 5deg; }
+  .prompt .big { font-size: 22px; }
+  .card a { overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+</style>

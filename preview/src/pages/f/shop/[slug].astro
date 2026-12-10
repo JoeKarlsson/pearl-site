@@ -1,0 +1,70 @@
+---
+import Layout from '../../../components/f/Layout.astro';
+import Stamp from '../../../components/f/Stamp.astro';
+import Postmark from '../../../components/f/Postmark.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { products } from '../../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const others = products.filter((o) => o.slug !== p.slug && o.image).slice(0, 3);
+const letter = (t: string) => t.replace(/[^a-z]/gi, '')[0];
+---
+<Layout title={p.title} current="shop">
+  <div class="wrap">
+    <a class="backlink" href="/f/shop">back to the shop</a>
+    <div class="product">
+      <figure class="front">
+        <img class="pin" src="/kit/pushpin.png" alt="" />
+        {p.image
+          ? <img class={`art${p.kind === 'shoot' ? ' photo' : ''}`} src={p.image} alt={p.title} />
+          : <div class="missing">photo needed</div>}
+      </figure>
+      <div style="position:relative">
+        <Sticker name="starGold" x="calc(100% - 70px)" y="-60px" size="90px" rotate={12} />
+        <div class="back">
+          <div class="msg">
+            <p style="margin:0 0 6px">{p.kind}</p>
+            <h1>{p.title}</h1>
+            <p>{p.description ?? 'description needed'}</p>
+            {p.action === 'buy'
+              ? <span class="buy needed">Ko-fi link needed</span>
+              : <a class="buy" href="/f/contact">Book a shoot</a>}
+          </div>
+          <div class="addr">
+            <Stamp letter={letter(p.title)} rate={p.price} />
+            <div class="lines"><span>to: you</span><span></span></div>
+          </div>
+          <Postmark />
+        </div>
+      </div>
+    </div>
+
+    <StickerField height="160px" items={[
+      { name: 'pearl', x: '8%', y: '40px', size: '66px' },
+      { name: 'starSilver', x: '28%', y: '30px', size: '88px', rotate: -10 },
+      { name: 'tape', x: '50%', y: '60px', size: '160px', rotate: 4 },
+      { name: 'pearl', x: '78%', y: '30px', size: '48px' },
+      { name: 'starPink', x: '88%', y: '50px', size: '76px', rotate: 18 },
+    ]} />
+
+    <section style="padding-top:0">
+      <h2>also in the shop</h2>
+      <div class="wall shop">
+        {others.map((o) => (
+          <article class="card">
+            <div class="front"><img class={`art${o.kind === 'shoot' ? ' photo' : ''}`} src={o.image!} alt={o.title} loading="lazy" /></div>
+            <div class="back">
+              <div class="msg"><h3>{o.title}</h3></div>
+              <Stamp letter={letter(o.title)} rate={o.price} />
+            </div>
+            <a class="over" href={`/f/shop/${o.slug}`}><span>{o.title}, {o.price}</span></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>

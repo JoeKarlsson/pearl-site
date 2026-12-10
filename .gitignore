@@ -4,3 +4,6 @@ pastel-font/
 .DS_Store
 node_modules/
 assets/
+dist/
+.astro/
+.wrangler/

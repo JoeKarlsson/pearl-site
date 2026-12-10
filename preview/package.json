@@ -1,0 +1,17 @@
+{
+  "name": "pearl-preview",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/flatten-404.mjs",
+    "preview": "astro preview",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.0"
+  }
+}

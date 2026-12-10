@@ -1,0 +1,26 @@
+---
+// One of Pearl's collage stickers, pinned anywhere inside a positioned parent.
+// <Sticker name="pearl" x="80%" y="-20px" size="90px" rotate={-8} />
+import { stickers } from '../data/site';
+interface Props {
+  name: keyof typeof stickers;
+  x?: string;
+  y?: string;
+  size?: string;
+  rotate?: number;
+  behind?: boolean;
+}
+const { name, x = '0', y = '0', size = '80px', rotate = 0, behind = false } = Astro.props;
+---
+<img
+  class="sticker"
+  src={stickers[name]}
+  alt=""
+  aria-hidden="true"
+  loading="lazy"
+  style={`left:${x};top:${y};width:${size};rotate:${rotate}deg;z-index:${behind ? 0 : 2}`}
+/>
+<style>
+  .sticker { position: absolute; height: auto; pointer-events: none; max-width: none; }
+  @media (max-width: 600px) { .sticker { scale: 0.7; } }
+</style>

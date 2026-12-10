@@ -1,0 +1,60 @@
+---
+import Layout from '../../../components/b/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { series, groups } from '../../../data/site';
+export function getStaticPaths() {
+  return series.map((s, i) => ({
+    params: { slug: s.slug },
+    props: { s, prev: series[(i - 1 + series.length) % series.length], next: series[(i + 1) % series.length] },
+  }));
+}
+const { s, prev, next } = Astro.props;
+const group = groups.find((g) => g.id === s.group)!;
+// pair the images into spreads: one photo fills each page
+const pairs: string[][] = [];
+for (let i = 0; i < s.images.length; i += 2) pairs.push(s.images.slice(i, i + 2));
+const paper = s.group === 'poetry' || s.images.some((x) => x.endsWith('.png'));
+---
+<Layout title={s.title} current="work">
+  <p class="cap" style="margin:0 0 6px"><a href="/b/work">my work</a> / {group.title}</p>
+  <h1 class="page-title on-red">{s.title}</h1>
+  {s.note && <p class="lede" style="margin:-6px 0 28px">{s.note}</p>}
+  <nav class="gallery-nav top" aria-label="series">
+    <a href={`/b/work/${prev.slug}`}>previous: {prev.title}</a>
+    <a href={`/b/work/${next.slug}`}>next: {next.title}</a>
+  </nav>
+  {pairs.map((pair, pi) => (
+    <>
+      <section class={`spread ${pair.length === 1 ? 'single' : ''}`}>
+        {pair.map((img, i) => (
+          <div class="page bleed">
+            {i === 0 && pi % 2 === 0 && <Sticker name="pushpin" x="18px" y="10px" size="54px" rotate={-10} />}
+            {i === 1 && pi % 2 === 1 && <Sticker name="tape" x="calc(50% - 60px)" y="-6px" size="120px" rotate={3} />}
+            <img class={paper ? 'whole' : ''} src={img} alt={`${s.title}, piece ${pi * 2 + i + 1} of ${s.images.length}`} loading={pi ? 'lazy' : 'eager'} />
+          </div>
+        ))}
+      </section>
+      {pi === 0 && pairs.length > 1 && (
+        <StickerField height="150px" items={[
+          { name: 'pearl', x: '6%', y: '40px', size: '70px' },
+          { name: 'starGold', x: '20%', y: '20px', size: '96px', rotate: -16 },
+          { name: 'starConfetti', x: '44%', y: '0px', size: '150px', rotate: 10 },
+          { name: 'starChrome', x: '70%', y: '30px', size: '90px', rotate: 6 },
+          { name: 'pearl', x: '78%', y: '70px', size: '50px' },
+        ]} />
+      )}
+    </>
+  ))}
+  {pairs.length === 1 && (
+    <StickerField height="150px" items={[
+      { name: 'pearl', x: '10%', y: '40px', size: '70px' },
+      { name: 'starPink', x: '40%', y: '20px', size: '100px', rotate: -10 },
+      { name: 'oyster', x: '61%', y: '10px', size: '120px', rotate: 6 },
+    ]} />
+  )}
+  <nav class="gallery-nav" aria-label="series, bottom">
+    <a href={`/b/work/${prev.slug}`}>previous: {prev.title}</a>
+    <a href={`/b/work/${next.slug}`}>next: {next.title}</a>
+  </nav>
+</Layout>

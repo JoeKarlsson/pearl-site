@@ -1,0 +1,68 @@
+---
+import '../../styles/base.css';
+import '../../styles/a.css';
+import StickerField from '../StickerField.astro';
+import { nav, site } from '../../data/site';
+import { order } from './folios';
+
+interface Props {
+  title: string;
+  current?: string; // nav href this page belongs to
+  home?: boolean;
+}
+const { title, current, home = false } = Astro.props;
+const links = order.map((href) => nav.find((n) => n.href === href)!);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{home ? site.name : `${title}, ${site.name}`}</title>
+  <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+</head>
+<body>
+  {!home && (
+    <header class="site-head wrap">
+      <div class="bar">
+        <a class="name" href="/a/">PEARL MONROE</a>
+        <span class="slashes" aria-hidden="true">///</span>
+        <a class="mark" href="/a/" aria-label="Pearl Monroe, home"><img src="/kit/oyster.png" alt="" /></a>
+      </div>
+      <nav class="topnav" aria-label="Main">
+        <ul>
+          {links.map((l) => (
+            <li><a class="lora" href={`/a/${l.href}`} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  )}
+  <slot />
+  <footer class="site-foot wrap">
+    <StickerField
+      height="150px"
+      items={[
+        { name: 'starConfetti', x: '2%', y: '10px', size: '150px', rotate: -10 },
+        { name: 'pearl', x: '30%', y: '40px', size: '70px' },
+        { name: 'starPink', x: '52%', y: '14px', size: '96px', rotate: 18 },
+        { name: 'oyster', x: '74%', y: '20px', size: '100px', rotate: -6 },
+      ]}
+    />
+    <div class="foot">
+      <ul aria-label="Footer">
+        {links.map((l) => <li><a href={`/a/${l.href}`}>{l.label}</a></li>)}
+      </ul>
+      <div class="elsewhere">
+        <ul>
+          <li><a href={site.pinterest}>pinterest</a></li>
+          <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+          <li>{site.email ? <a href={`mailto:${site.email}`}>email</a> : <span>[email needed]</span>}</li>
+        </ul>
+        <p class="where">PEARL MONROE, {site.place}</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+---
+import Layout from '../../../components/b/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { series, groups } from '../../../data/site';
+const tapes = ['/kit/tape-strip.png', '/kit/tape-gingham.png'];
+const tilts = [-2, 1.5, -1, 2.5, -1.5];
+---
+<Layout title="my work" current="work">
+  <h1 class="page-title on-red">my work</h1>
+  {groups.map((g, gi) => {
+    const items = series.filter((s) => s.group === g.id);
+    return (
+      <>
+        <section class="spread single">
+          <div class="page graph">
+            {gi % 2 === 0
+              ? <Sticker name="pearl" x="calc(100% - 80px)" y="-30px" size="80px" />
+              : <Sticker name="starPink" x="calc(100% - 100px)" y="-36px" size="100px" rotate={-12} />}
+            <h2>{g.title}</h2>
+            <div class="covers">
+              {items.map((s, i) => (
+                <a href={`/b/work/${s.slug}`} style={`--tilt:${tilts[i % tilts.length]}deg`}>
+                  <div class="taped"><img class={i % 2 ? 'tape r' : 'tape'} src={tapes[i % 2]} alt="" aria-hidden="true" /><img class="work" src={s.cover} alt="" /></div>
+                  <h3>{s.title}</h3>
+                  {s.note && <p>{s.note}</p>}
+                  <p>{s.images.length} pieces</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+        {gi === 1 && (
+          <StickerField height="170px" items={[
+            { name: 'starGold', x: '5%', y: '30px', size: '110px', rotate: 14 },
+            { name: 'camera', x: '24%', y: '20px', size: '170px', rotate: -6 },
+            { name: 'pearl', x: '50%', y: '60px', size: '76px' },
+            { name: 'starSilver', x: '61%', y: '10px', size: '120px', rotate: 8 },
+            { name: 'pushpin', x: '78%', y: '40px', size: '60px', rotate: -14 },
+          ]} />
+        )}
+      </>
+    );
+  })}
+</Layout>

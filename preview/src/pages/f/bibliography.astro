@@ -1,0 +1,29 @@
+---
+import Layout from '../../components/f/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { bibliography } from '../../data/site';
+---
+<Layout title="bibliography" current="bibliography">
+  <div class="wrap">
+    <p style="margin:32px 0 0;font:700 italic clamp(36px,5vw,64px)/1 var(--serif);color:#fff">bibliography</p>
+    <div style="position:relative;margin-top:56px">
+      <div class="wide-only"><Sticker name="tapeVertical" x="-14px" y="-40px" size="80px" rotate={45} /></div>
+      <Sticker name="starGold" x="calc(100% - 60px)" y="-40px" size="96px" rotate={14} />
+      <Sticker name="pearl" x="-30px" y="40%" size="66px" />
+      <div class="readinglist">
+        <h1>{bibliography.title}</h1>
+        <ol>
+          {bibliography.books.map(([title, author]) => <li>{title} <span>by {author}</span></li>)}
+        </ol>
+      </div>
+    </div>
+    <StickerField height="170px" items={[
+      { name: 'starChrome', x: '6%', y: '40px', size: '86px', rotate: 12 },
+      { name: 'pearl', x: '26%', y: '70px', size: '56px' },
+      { name: 'envelope', x: '40%', y: '20px', size: '170px', rotate: 4 },
+      { name: 'starSilver', x: '70%', y: '50px', size: '84px', rotate: -12 },
+      { name: 'pearl', x: '90%', y: '30px', size: '72px' },
+    ]} />
+  </div>
+</Layout>

@@ -1,0 +1,228 @@
+/* Direction F: mail art. Postcards, envelopes, stamps and postmarks on her red. */
+:root { --card: #f3ebdc; --rule: #b9ad97; }
+
+body { background: var(--red); color: var(--ink); font-family: var(--mono); font-size: 17px; line-height: 1.55; overflow-x: clip; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); position: relative; }
+main { position: relative; overflow-x: clip; } /* stickers and tilted paper may poke past the edge; never scroll sideways */
+
+/* ---------- header: an address label with a postage strip ---------- */
+.masthead { padding-top: 26px; padding-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.label { position: relative; display: flex; align-items: center; gap: 14px; background: var(--card); padding: 10px 18px 10px 12px; text-decoration: none; transform: rotate(-1.2deg); box-shadow: 0 1px 0 rgba(0,0,0,.12); /* design-ok: paper edge, one hairline, not a card shadow */ }
+.label img { width: 54px; transform: rotate(-6deg); }
+.label .who { font-family: var(--type); font-size: 22px; line-height: 1.15; display: block; }
+.label .where { font-family: var(--type); font-size: 13px; display: block; }
+.label .tape { position: absolute; width: 74px; top: -14px; left: 40%; transform: rotate(4deg); }
+.mainnav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 2px 22px; }
+.mainnav a { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 24px; color: #fff; text-underline-offset: 5px; text-decoration-thickness: 2px; padding: 6px 0; text-decoration-line: none; }
+.mainnav a:hover, .mainnav a[aria-current="page"] { text-decoration-line: underline; }
+.mainnav a[aria-current="page"] { color: var(--ink); }
+.stripe { height: 10px; margin-top: 10px; background: repeating-linear-gradient(-45deg, #fff 0 14px, var(--red) 14px 28px, #1f3f8f 28px 42px, var(--red) 42px 56px); opacity: .9; } /* design-ok: airmail border stripe, the envelope's own pattern, not a decorative gradient */
+
+/* ---------- type ---------- */
+h1, h2 { font-family: var(--serif); font-style: italic; font-weight: 700; color: #fff; line-height: 1; margin: 0 0 12px; }
+h1 { font-size: clamp(44px, 7vw, 96px); }
+h2 { font-size: clamp(36px, 5vw, 64px); }
+h3 { font-family: var(--type); font-weight: 400; font-size: 18px; margin: 0 0 6px; }
+.on-paper h1, .on-paper h2 { color: var(--ink); }
+section { padding: clamp(48px, 7vw, 96px) 0 0; position: relative; }
+.lede { max-width: 58ch; margin: 0 0 28px; }
+.typed { font-family: var(--type); }
+
+/* ---------- postcard parts ---------- */
+.front { position: relative; background: #fff; padding: 10px; margin: 0; }
+.front img.art { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.front.tall img.art { aspect-ratio: 4 / 5; }
+.front.whole img.art { object-fit: contain; background: #fff; }
+.missing { aspect-ratio: 4 / 5; display: grid; place-items: center; background: #eee6d8; font-family: var(--type); font-size: 14px; }
+.pin { position: absolute; width: 54px; top: -28px; left: 46%; transform: rotate(-12deg); z-index: 3; }
+
+.back { background: var(--card); padding: clamp(14px, 2vw, 22px); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 clamp(14px, 2vw, 24px); position: relative; }
+.back .msg { border-right: 1px solid var(--rule); padding-right: clamp(12px, 2vw, 22px); font-family: var(--type); font-size: 15px; line-height: 1.5; }
+.back .addr { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.back .addr .lines { margin-top: auto; font-family: var(--type); font-size: 14px; }
+.back .addr .lines span { display: block; border-bottom: 1px solid var(--rule); padding: 6px 0 2px; min-height: 1.9em; }
+
+.stamp { background: #fff; border: 5px dotted var(--card); outline: 1px solid #fff; padding: 4px; width: 78px; align-self: flex-end; text-align: center; transform: rotate(2deg); }
+.stamp .glyph { font-family: var(--stamp-circle); font-size: 44px; line-height: 1.15; display: block; }
+.stamp .rate { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 18px; color: var(--red-ink); display: block; line-height: 1.2; }
+.stamps { display: flex; flex-wrap: wrap; gap: 2px; justify-content: flex-end; align-self: flex-end; }
+.stamps .stamp { width: 42px; padding: 1px; border-width: 4px; }
+.stamps .stamp .glyph { font-size: 24px; }
+.stamps .stamp:nth-child(2n) { transform: rotate(-3deg); }
+
+.postmark { position: absolute; width: 132px; height: 85px; right: 36px; top: 40px; pointer-events: none; fill: none; stroke: #4a433b; stroke-width: 1.6; font-family: var(--type); font-size: 11px; letter-spacing: .18em; }
+
+/* ---------- the wall of pinned postcards ---------- */
+.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: clamp(44px, 5vw, 68px) clamp(24px, 3vw, 40px); padding-top: 18px; }
+.card { margin: 0; position: relative; }
+.card .front { z-index: 1; }
+.card:nth-child(4n+1) .front { transform: rotate(-1.4deg); }
+.card:nth-child(4n+2) .front { transform: rotate(1.2deg); }
+.card:nth-child(4n+3) .front { transform: rotate(.5deg); }
+.card:nth-child(4n) .front { transform: rotate(-.6deg); }
+.card .back { margin: -16px 14px 0 26px; transform: rotate(1.4deg); grid-template-columns: minmax(0, 1fr) auto; }
+.card:nth-child(2n) .back { transform: rotate(-1.2deg); margin: -16px 26px 0 14px; }
+.card .back .msg b { font-weight: 400; font-size: 17px; display: block; }
+.card a.over { position: absolute; inset: 0; z-index: 4; } /* whole postcard is the link */
+.card a.over span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.card .act { position: relative; z-index: 5; }
+.group-title { margin-top: clamp(28px, 4vw, 48px); }
+
+/* ---------- shop ---------- */
+.shop .front img.art { aspect-ratio: 4 / 5; object-fit: contain; background: #fff; }
+.shop .front img.art.photo { object-fit: cover; }
+.buy { display: inline-block; margin-top: 8px; padding: 11px 16px; font-family: var(--type); font-size: 18px; min-height: 44px; background: var(--ink); color: var(--card); text-decoration: none; }
+.buy:hover { background: var(--red-ink); color: #fff; }
+.buy.needed { background: transparent; color: var(--ink); border: 2px dashed var(--ink); }
+.grouplink { display: inline-block; padding: 11px 0; min-height: 44px; font-family: var(--type); }
+
+/* ---------- series page: a stack of postcards ---------- */
+.series-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 52px); align-items: end; padding-top: 28px; }
+.series-head .back { transform: rotate(1.4deg); min-height: 220px; }
+.series-head .back .msg b { font-size: clamp(22px, 2.6vw, 30px); font-weight: 400; display: block; line-height: 1.25; margin-bottom: 8px; }
+.stack { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap: clamp(36px, 5vw, 64px) clamp(24px, 4vw, 48px); padding-top: 24px; }
+.stack .front:nth-child(3n+1) { transform: rotate(-1.2deg); }
+.stack .front:nth-child(3n+2) { transform: rotate(1deg); }
+.stack .front:nth-child(3n) { transform: rotate(-.4deg); }
+.stack .front img.art { aspect-ratio: auto; max-height: 82vh; object-fit: contain; }
+.prevnext { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; margin-top: clamp(48px, 6vw, 80px); }
+.prevnext a { background: var(--card); padding: 14px 20px; text-decoration: none; font-family: var(--type); font-size: 17px; min-height: 44px; display: inline-block; max-width: 100%; }
+.prevnext a:nth-child(1) { transform: rotate(-1.4deg); }
+.prevnext a:nth-child(2) { transform: rotate(1.2deg); }
+.prevnext a small { display: block; font-size: 13px; }
+.prevnext a:hover { background: #fff; }
+
+/* ---------- product page: one postcard, front and back ---------- */
+.product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding-top: 32px; }
+.product .front { transform: rotate(-1.4deg); }
+.product .front img.art { aspect-ratio: 4 / 5; object-fit: contain; }
+.product .front img.art.photo { object-fit: cover; }
+.product .back { transform: rotate(1.2deg); grid-template-columns: minmax(0, 1fr) auto; min-height: 300px; }
+.product .back h1 { color: var(--ink); font-family: var(--type); font-style: normal; font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; }
+.product .back .msg { font-size: 16px; }
+.product .stamp { width: 110px; }
+.product .stamp .glyph { font-size: 64px; }
+.product .stamp .rate { font-size: 24px; }
+.backlink { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 24px; color: #fff; padding: 10px 0; text-underline-offset: 5px; }
+
+/* ---------- postcard project ---------- */
+.project { background: var(--card); margin-top: clamp(40px, 6vw, 80px); padding: clamp(40px, 6vw, 88px) 0; position: relative; overflow-x: clip; }
+.project h1, .project h2 { color: var(--ink); }
+.project .label-art { font-family: var(--stamp); font-size: clamp(30px, 4vw, 48px); color: var(--red-ink); margin: 0 0 8px; }
+.project .prompt { font-family: var(--type); font-size: clamp(28px, 4vw, 52px); line-height: 1.2; margin: 0 0 40px; max-width: 24ch; }
+.project .story { columns: 2 340px; column-gap: 44px; max-width: 1000px; margin-bottom: 48px; }
+.project .story p { margin: 0 0 1em; break-inside: avoid; }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); list-style: none; padding: 0; margin: 0; }
+.steps h3 { font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 30px; margin: 0 0 14px; color: var(--red-ink); }
+.blank { background: #fff; aspect-ratio: 3 / 2; border: 1px solid #d8cfbf; margin-bottom: 18px; display: grid; place-items: center; font-family: var(--type); font-size: 15px; color: #5f584e; position: relative; }
+.blank.back-side { grid-template-columns: 1.2fr 1fr; place-items: stretch; padding: 14px; gap: 14px; }
+.blank.back-side .l { border-right: 1px solid #d8cfbf; }
+.blank.back-side .r { display: flex; flex-direction: column; font-size: 14px; color: var(--ink); }
+.blank.back-side .r .stamp { border-color: #fff; outline-color: #d8cfbf; outline-style: dashed; width: 64px; transform: none; font-size: 13px; color: #5f584e; }
+.blank.back-side .r p { margin: auto 0 0; }
+.ideas { font-family: var(--type); font-size: 18px; }
+
+/* the big "send yours" moment: a giant envelope addressed to her */
+.sendyours { padding: clamp(64px, 9vw, 120px) 0 clamp(24px, 4vw, 48px); position: relative; }
+.envelope { position: relative; background: var(--card); max-width: 900px; margin: 0 auto; aspect-ratio: 16 / 10; display: grid; place-items: center; transform: rotate(-1.5deg); overflow: hidden; }
+.envelope::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 52%; background: #ebe1cf; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.envelope .to { position: relative; font-family: var(--type); font-size: clamp(22px, 3.4vw, 42px); line-height: 1.35; padding-top: 18%; text-align: left; }
+.envelope .to small { display: block; font-size: .5em; }
+.envelope .stamp { position: absolute; top: 7%; right: 5%; width: clamp(64px, 9vw, 110px); }
+.envelope .stamp .glyph { font-size: clamp(36px, 5vw, 64px); }
+.envelope .postmark { right: auto; left: 6%; top: 10%; }
+.airmail { position: absolute; inset: auto 0 0 0; height: 14px; background: repeating-linear-gradient(-45deg, var(--red) 0 16px, var(--card) 16px 26px, #1f3f8f 26px 42px, var(--card) 42px 52px); } /* design-ok: airmail border */
+.sendyours h2 { text-align: center; margin-bottom: 40px; }
+.sendyours .after { text-align: center; max-width: 52ch; margin: 28px auto 0; }
+
+/* ---------- about ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(24px, 5vw, 64px); align-items: start; padding-top: 28px; }
+.about .front img.art { aspect-ratio: 4 / 5; }
+.about .big { font-family: var(--type); font-size: clamp(24px, 3vw, 36px); line-height: 1.35; margin: 0 0 22px; }
+.letter { background: var(--card); padding: clamp(20px, 3vw, 36px); transform: rotate(.6deg); }
+.letter p { max-width: 60ch; margin: 0 0 1em; }
+.letter p:last-child { margin-bottom: 0; }
+.beliefs { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(24px, 3vw, 36px); grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.beliefs li { background: #fff; padding: 22px 20px; font-family: var(--type); font-size: 18px; line-height: 1.4; position: relative; }
+.beliefs li:nth-child(1) { transform: rotate(-1.6deg); }
+.beliefs li:nth-child(2) { transform: rotate(1.2deg); }
+.beliefs li:nth-child(3) { transform: rotate(-.6deg); }
+
+/* ---------- bibliography: a reading list mailed on lined paper ---------- */
+.readinglist { background: #fff; padding: clamp(24px, 4vw, 56px) clamp(20px, 4vw, 56px) clamp(24px, 4vw, 48px) clamp(48px, 7vw, 96px); position: relative; transform: rotate(-.6deg); background-image: linear-gradient(transparent 39px, #c9d6ee 39px 40px); background-size: 100% 40px; } /* design-ok: ruled notebook lines */
+.readinglist::before { content: ""; position: absolute; top: 0; bottom: 0; left: clamp(34px, 5vw, 72px); width: 2px; background: #e98c8c; }
+.readinglist h1 { color: var(--ink); line-height: 40px; font-size: clamp(32px, 4.5vw, 56px); margin: 0 0 40px; }
+.readinglist ol { margin: 0; padding: 0 0 0 1.6em; columns: 2 360px; column-gap: 48px; }
+.readinglist li { font-family: var(--type); font-size: 17px; line-height: 40px; break-inside: avoid; }
+.readinglist li span { font-family: var(--mono); font-size: 15px; color: #4f4a43; }
+
+/* ---------- contact: an envelope with the letter sticking out ---------- */
+.contactenv { position: relative; max-width: 980px; margin: 40px auto 0; }
+.contactenv .letter { position: relative; margin: 0 4% -40px; padding-bottom: 64px; transform: rotate(-2.4deg); background: #fff; z-index: 1; }
+.contactenv .letter p { font-family: var(--type); font-size: clamp(16px, 1.8vw, 19px); }
+.contactenv .env { position: relative; z-index: 2; background: var(--card); padding: clamp(110px, 14vw, 170px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 48px); transform: rotate(1deg); }
+.contactenv .env::before { content: ""; position: absolute; inset: 0 0 auto 0; height: clamp(90px, 12vw, 140px); background: #ebe1cf; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.contactenv .links { position: relative; list-style: none; padding: 0; margin: 0; font-family: var(--type); font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4; }
+.contactenv .links a, .contactenv .links span { display: inline-block; padding: 8px 0; }
+.contactenv .stamp { position: absolute; right: 5%; top: clamp(18px, 3vw, 30px); width: 92px; z-index: 3; }
+.contactenv .stamp .glyph { font-size: 54px; }
+.contactenv .env .postmark { top: 26px; right: auto; left: 5%; z-index: 3; }
+
+/* ---------- home ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 52px); align-items: center; padding-top: 32px; }
+.hero > .front { transform: rotate(-2deg); }
+.hero .back { transform: rotate(1.6deg); min-height: 260px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.hero-side h1 { margin-top: 26px; }
+.hero-side p { max-width: 40ch; }
+.cta { display: inline-block; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 26px; color: #fff; margin-right: 22px; text-underline-offset: 5px; padding: 6px 0; }
+.cta:hover { color: var(--ink); }
+.more { margin-top: 28px; }
+
+/* ---------- footer ---------- */
+.foot { overflow-x: clip; margin-top: clamp(64px, 9vw, 120px); background: var(--card); padding: 40px 0 32px; position: relative; }
+.foot .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px 40px; }
+.foot h2 { color: var(--ink); font-size: 30px; }
+.foot ul { list-style: none; padding: 0; margin: 0; font-family: var(--type); font-size: 17px; }
+.foot li a, .foot li span { display: inline-block; padding: 10px 0; }
+.foot .fine { font-family: var(--type); font-size: 14px; margin: 28px 0 0; }
+
+@media (max-width: 820px) {
+  .hero-side { order: -1; display: flex; flex-direction: column; }
+  .hero-side h1 { order: -2; margin-top: 8px; }
+  .hero-side .ctas { order: -1; }
+  .hero, .about, .series-head, .product { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .mainnav { margin-left: 0; width: 100%; }
+  .mainnav a { font-size: 22px; padding: 9px 0; }
+}
+@media (max-width: 420px) {
+  .postmark { display: none; } /* no free corner on a phone-width card back */
+  .back { grid-template-columns: 1fr; }
+  .back .msg { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 12px; margin-bottom: 10px; }
+  .card .back, .product .back { grid-template-columns: minmax(0, 1fr) auto; }
+  .card .back .msg, .product .back .msg { border-bottom: 0; border-right: 1px solid var(--rule); padding: 0 10px 0 0; margin: 0; }
+  .stamps .stamp { width: 44px; }
+  .stamps .stamp .glyph { font-size: 26px; }
+  .product .stamp { width: 84px; }
+  .product .stamp .glyph { font-size: 44px; }
+  .envelope { aspect-ratio: 4 / 5; }
+  .envelope .to { padding-top: 30%; }
+  .readinglist { padding-left: 44px; }
+  .readinglist::before { left: 30px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card .front { transition: transform .2s ease-out; }
+  .card:hover .front { transform: rotate(0) translateY(-6px); }
+}
+
+.shop h3 a { display: inline-block; padding: 9px 0; min-height: 44px; }
+.product .back .postmark { right: 24px; top: auto; bottom: 76px; }
+@media (max-width: 420px) { .product .back .postmark { display: none; } }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.cta.secondary { font-size: 20px; }
+.wide-only { display: contents; }
+@media (max-width: 600px) { .wide-only { display: none; } }
+.ctas .buy { font-size: 22px; margin-right: 18px; }
+.pinned { position: relative; }

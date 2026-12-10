@@ -1,0 +1,64 @@
+---
+import Layout from '../../components/f/Layout.astro';
+import Stamp from '../../components/f/Stamp.astro';
+import Postmark from '../../components/f/Postmark.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { site, about } from '../../data/site';
+---
+<Layout title="about" current="about">
+  <div class="wrap">
+    <h1 style="margin-top:32px">about</h1>
+    <div class="about">
+      <figure class="front tall" style="transform:rotate(1.4deg)">
+        <img class="pin" src="/kit/pushpin.png" alt="" />
+        <img class="art" src={site.portrait} alt="Pearl in a white eyelet dress against a pale wall, holding a red apple" />
+      </figure>
+      <div>
+        <p class="big" style="color:var(--ink)">{about.hello} {about.intro}</p>
+        <div class="letter">
+          <p>{about.story}</p>
+          <p>{about.now}</p>
+          <p>{about.soldAt}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <StickerField height="170px" items={[
+      { name: 'starChrome', x: '8%', y: '40px', size: '92px', rotate: -10 },
+      { name: 'pearl', x: '30%', y: '60px', size: '64px' },
+      { name: 'starPink', x: '52%', y: '24px', size: '110px', rotate: 16 },
+      { name: 'pearl', x: '72%', y: '30px', size: '44px' },
+      { name: 'starGold', x: '84%', y: '70px', size: '80px', rotate: -4 },
+    ]} />
+  </div>
+
+  <div class="wrap">
+    <section style="padding-top:0">
+      <h2>I believe</h2>
+      <ul class="beliefs">
+        {about.beliefs.map((b) => <li>{b}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <div class="wide-only"><Sticker name="camera" x="calc(100% - 200px)" y="10px" size="170px" rotate={8} /></div>
+      <h2>I can't choose one medium</h2>
+      <div class="about">
+        <div class="back" style="transform:rotate(-1deg)">
+          <div class="msg">{about.themes}</div>
+          <div class="addr">
+            <Stamp letter="g" />
+            <div class="lines"><span>from: Pearl</span><span>{site.place}</span></div>
+          </div>
+          <Postmark />
+        </div>
+        <figure class="front tall" style="transform:rotate(-1.6deg)">
+          <img class="art" src={site.selfPortrait} alt="Black and white self portrait of Pearl on a stool, holding a camera to her eye" loading="lazy" />
+        </figure>
+      </div>
+    </section>
+  </div>
+</Layout>

@@ -1,0 +1,57 @@
+---
+import Layout from '../../../components/a/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { products } from '../../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const paper = ['zine', 'download', 'commission'].includes(p.kind);
+const others = products.filter((o) => o.slug !== p.slug).slice(0, 3);
+---
+<Layout title={p.title} current="shop">
+  <main class="wrap page">
+    <p class="crumb"><a href="/a/shop">shop</a> / {p.kind}</p>
+    <div class="product" style="margin-top:72px">
+      <div style="position:relative">
+        <figure>
+          {p.image ? <img src={p.image} alt={`${p.title}, product photo`} class={paper ? 'whole' : undefined} /> : <div class="missing">photo needed</div>}
+        </figure>
+        <Sticker name="tape" x="30%" y="-20px" size="160px" rotate={-4} />
+        <Sticker name="pearl" x="74%" y="calc(100% - 60px)" size="84px" />
+      </div>
+      <div style="position:relative">
+        <h1 class="lora" style="color:#fff;font-size:clamp(36px,4.4vw,56px);line-height:1.1;margin:0 0 12px">{p.title}</h1>
+        <p class="price">{p.price}</p>
+        {p.description ? <p class="desc">{p.description}</p> : <p class="desc needed">description needed</p>}
+        {p.action === 'buy'
+          ? <span class="blank">Ko-fi link needed</span>
+          : <a class="buy" href="/a/contact">Book a shoot</a>}
+        <Sticker name="starChrome" x="60%" y="calc(100% + 30px)" size="96px" rotate={-12} />
+      </div>
+    </div>
+    <StickerField
+      height="200px"
+      items={[
+        { name: 'starGold', x: '6%', y: '50px', size: '96px', rotate: 10 },
+        { name: 'pearl', x: '30%', y: '100px', size: '56px' },
+        { name: 'starPink', x: '48%', y: '30px', size: '110px', rotate: -14 },
+        { name: 'pearl', x: '78%', y: '60px', size: '80px' },
+      ]}
+    />
+    <h2 class="lora">more from the shop</h2>
+    <div class="shop">
+      {others.map((o) => (
+        <article class="item">
+          <a class="cover" href={`/a/shop/${o.slug}`} tabindex="-1" aria-hidden="true">
+            <figure>{o.image ? <img src={o.image} alt="" class={['zine', 'download', 'commission'].includes(o.kind) ? 'whole' : undefined} loading="lazy" /> : <div class="missing">photo needed</div>}</figure>
+          </a>
+          <h2 class="lora" style="font-size:clamp(26px,2.4vw,30px)"><a href={`/a/shop/${o.slug}`}>{o.title}</a></h2>
+          <p class="price">{o.price}</p>
+        </article>
+      ))}
+    </div>
+  </main>
+</Layout>

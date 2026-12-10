@@ -1,0 +1,42 @@
+---
+import Layout from '../../components/c/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { bibliography } from '../../data/site';
+// Call numbers from the author's initials, like a library shelf mark.
+const call = (author: string) => author.split(/\s+/).map((w) => w[0].toLowerCase()).join('').slice(0, 3);
+---
+<Layout title={bibliography.title}>
+  <div class="wrap">
+    <h1 class="page-title">{bibliography.title}</h1>
+    <div class="desk-only"><Sticker name="oyster" x="calc(100% - 150px)" y="-20px" size="130px" rotate={8} /></div>
+  </div>
+  <section class="wrap">
+    <ol class="books">
+      {bibliography.books.map(([title, author], n) => (
+        <li class="card">
+          <span class="call">{call(author)}</span>
+          <b>{title}</b>
+          <span>by {author}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <div class="wrap">
+  <StickerField height="200px" items={[
+    { name: 'pearl', x: '6%', y: '70px', size: '80px' },
+    { name: 'starPink', x: '20%', y: '10px', size: '110px', rotate: 12 },
+    { name: 'tapeVertical', x: '44%', y: '0px', size: '70px', rotate: 30 },
+    { name: 'starGold', x: '58%', y: '50px', size: '120px', rotate: -8 },
+    { name: 'pearl', x: '80%', y: '30px', size: '100px' },
+  ]} />
+  </div>
+</Layout>
+<style>
+  .books { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 18px; list-style: none; padding: 0; margin: 0; }
+  .books li.card { padding: 18px 16px 46px; min-height: 150px; }
+  .books li:nth-child(3n) { rotate: 0.7deg; }
+  .books li:nth-child(4n+1) { rotate: -0.6deg; }
+  .books .call { font-size: 20px; }
+  .books b { font-weight: 400; display: block; font-size: 18px; line-height: 28px; }
+</style>

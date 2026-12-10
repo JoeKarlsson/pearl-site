@@ -1,0 +1,27 @@
+/* Shared by every round-1 direction: Pearl's fonts, the Canva site's fonts, her red. */
+@font-face { font-family: "Pearl Typewriter"; src: url(/fonts/PearlTypewriter.ttf); font-display: swap; }
+@font-face { font-family: "Pearl Stamp"; src: url(/fonts/PearlStamp.ttf); font-display: swap; }
+@font-face { font-family: "Pearl Stamp Circle"; src: url(/fonts/PearlStampCircle.ttf); font-display: swap; }
+/* Lora and Courier Prime (SIL OFL) are the faces her Canva site uses. */
+@font-face { font-family: "Lora"; src: url(/fonts/e7d7067aaf811fc432ef1d1d532ea8f5.woff); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Lora"; src: url(/fonts/864215ecd5165c9707b82b2710049121.woff); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/50b4aaeb07e1eaa9d7acc3a7b649d0a6.woff); font-display: swap; }
+
+:root {
+  --red: #ff0b0b;        /* sampled from her Canva site */
+  --red-ink: #c8070a;    /* red text on paper: 5.7:1, passes AA */
+  --paper: #fbf8f2;
+  --ink: #141210;
+  --pearl: #eef0f3;
+  --serif: "Lora", Georgia, serif;
+  /* design-ok: typewriter type is Pearl's own font and her Canva site's look, not a code font */
+  --type: "Pearl Typewriter", "Courier Prime", monospace;
+  /* design-ok: Courier Prime is the body face of her Canva site */
+  --mono: "Courier Prime", "Courier New", monospace;
+  --stamp: "Pearl Stamp", var(--type);
+  --stamp-circle: "Pearl Stamp Circle", var(--type);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; display: block; }

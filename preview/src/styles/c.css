@@ -1,0 +1,68 @@
+/* Direction C: the card catalog. Global styles for every /c/ page. */
+body { background: var(--red); color: var(--ink); font-family: var(--type); font-size: 17px; line-height: 1.5; overflow-x: clip; }
+a { color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); position: relative; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The catalog card: cream stock, a red top rule, faint ruling, the rod hole at the foot. */
+.card {
+  position: relative; background-color: var(--paper);
+  /* design-ok: a ruled index card, the concept itself, not a decorative gradient */
+  background-image: repeating-linear-gradient(to bottom, transparent 0 27px, #c9d3e0 27px 28px);
+  background-position: 0 18px; background-repeat: no-repeat; background-size: 100% calc(100% - 46px);
+  padding: 18px 22px 46px; border-top: 3px solid var(--red-ink); line-height: 28px;
+}
+.card::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--red); }
+.card p { margin: 0; line-height: 28px; }
+.card p + p { margin-top: 28px; }
+.card h1, .card h2, .card h3 { font-family: var(--stamp); font-weight: 400; margin: 0; line-height: 28px; }
+.call { font-family: var(--stamp-circle); font-size: 24px; line-height: 28px; letter-spacing: 2px; display: block; }
+.tilt-l { rotate: -1deg; }
+.tilt-r { rotate: 0.9deg; }
+
+.page-title { font-family: var(--stamp); font-weight: 400; font-size: clamp(44px, 7vw, 84px); line-height: 1; margin: 0 0 28px; color: #fff; }
+.lede { max-width: 60ch; margin: -12px 0 32px; }
+section { padding: 56px 0 0; position: relative; }
+main { padding-bottom: 24px; }
+
+.buy { align-self: flex-start; font-size: 18px; background: var(--ink); color: var(--paper); text-decoration: none; padding: 11px 16px; display: inline-block; }
+.buy:hover { background: var(--red-ink); }
+/* design-ok: a two-tone focus ring so it shows on both red and cream, not a decorative shadow */
+.buy:focus-visible { outline-color: var(--paper); box-shadow: 0 0 0 6px var(--ink); }
+.textlink { display: inline-block; padding: 10px 0; }
+
+/* the stamped price slip */
+.slip { margin: 14px 0; display: flex; align-items: center; gap: 14px; line-height: 1; }
+.slip small { font-size: 13px; line-height: 1.2; }
+.stamp { /* design-ok: a rubber-stamp frame is part of the library concept */
+  font-family: var(--type); color: var(--red-ink); font-size: 30px; line-height: 1;
+  border: 3px solid var(--red-ink); border-radius: 6px; padding: 6px 10px 4px; rotate: -7deg; mix-blend-mode: multiply;
+}
+
+/* product and series grids */
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 40px 28px; list-style: none; padding: 0; margin: 0; }
+.item { display: flex; flex-direction: column; }
+.item > a.pic { display: block; }
+.item img, .noimg { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #fff; }
+.item img.whole { object-fit: contain; }
+.noimg { display: grid; place-items: center; background: var(--paper); font-size: 15px; }
+.item .card { margin: -26px 14px 0; rotate: -1deg; flex: 1; display: flex; flex-direction: column; }
+.item:nth-child(3n+2) .card { rotate: 0.8deg; }
+.item h2, .item h3 { font-size: 22px; }
+.item h2 a, .item h3 a { text-decoration: none; }
+.item h2 a:hover, .item h3 a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .buy { transition: background-color 150ms ease-out; }
+}
+
+/* Stickers hang off edges on purpose; clip them per region (body's overflow passes to the viewport, which can't clip). */
+body > header, body > main, body > footer { overflow-x: clip; }
+
+/* Every link inside a card gets a 44px target, even though that steps off the ruling. */
+.card a:not(.buy) { display: inline-block; padding-block: 8px; }
+
+/* Placeholder for a link Pearl hasn't made yet (Ko-fi item, handles). */
+.blank { display: inline-block; align-self: flex-start; font-size: 17px; color: var(--ink); background: var(--paper); border: 2px dashed var(--ink); padding: 9px 12px; margin-top: auto; }
+.desk-only { display: contents; }
+@media (max-width: 600px) { .desk-only { display: none; } }

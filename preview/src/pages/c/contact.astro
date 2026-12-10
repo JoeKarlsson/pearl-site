@@ -1,0 +1,48 @@
+---
+import Layout from '../../components/c/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { about, contact, site } from '../../data/site';
+---
+<Layout title="contact">
+  <div class="wrap">
+    <h1 class="page-title">contact</h1>
+  </div>
+  <section class="wrap duo">
+    <div class="card tilt-l">
+      <span class="call">ct</span>
+      <h2>reach out to me</h2>
+      <p>{contact.offer}</p>
+      <p>{contact.clothing}</p>
+      <ul>
+        <li>{site.email ? <a href={`mailto:${site.email}`}>email</a> : '[email needed]'}</li>
+        <li>{site.instagram ? <a href={site.instagram}>instagram</a> : 'instagram [handle needed]'}</li>
+        <li><a href={site.pinterest}>pinterest</a></li>
+      </ul>
+    </div>
+    <div class="right">
+      <img class="cam" src="/kit/camera.png" alt="" />
+      <div class="card tilt-r">
+        <span class="call">ab</span>
+        <p>{about.soldAt}</p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+  <StickerField height="200px" items={[
+    { name: 'starChrome', x: '4%', y: '30px', size: '120px', rotate: -16 },
+    { name: 'pearl', x: '26%', y: '80px', size: '64px' },
+    { name: 'starConfetti', x: '40%', y: '0px', size: '160px' },
+    { name: 'pearl', x: '66%', y: '40px', size: '90px' },
+    { name: 'starGold', x: '84%', y: '60px', size: '100px', rotate: 22 },
+  ]} />
+  </div>
+</Layout>
+<style>
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .duo h2 { font-size: 30px; line-height: 56px; }
+  .duo ul { list-style: none; margin: 28px 0 0; padding: 0; }
+  .duo li a { display: inline-block; padding: 8px 0; }
+  .cam { width: 70%; margin: 0 0 -30px auto; rotate: -6deg; }
+  @media (max-width: 860px) { .duo { grid-template-columns: 1fr; } }
+</style>

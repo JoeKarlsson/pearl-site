@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "pearl-preview",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // each site's own 404.html is the nearest one up the tree
+    "not_found_handling": "404-page"
+  }
+}

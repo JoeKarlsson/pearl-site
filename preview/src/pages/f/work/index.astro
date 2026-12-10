@@ -1,0 +1,36 @@
+---
+import Layout from '../../../components/f/Layout.astro';
+import Stamp from '../../../components/f/Stamp.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { series, groups } from '../../../data/site';
+const fields = [
+  [{ name: 'pearl', x: '6%', y: '30px', size: '70px' }, { name: 'starGold', x: '40%', y: '50px', size: '84px', rotate: 10 }, { name: 'starConfetti', x: '70%', y: '0px', size: '160px' }],
+  [{ name: 'starChrome', x: '12%', y: '40px', size: '80px', rotate: -14 }, { name: 'envelope', x: '46%', y: '20px', size: '170px', rotate: -5 }, { name: 'pearl', x: '86%', y: '50px', size: '58px' }],
+  [{ name: 'starPink', x: '20%', y: '30px', size: '96px', rotate: 12 }, { name: 'pearl', x: '58%', y: '60px', size: '46px' }, { name: 'starSilver', x: '80%', y: '24px', size: '90px', rotate: -8 }],
+] as const;
+---
+<Layout title="my work" current="work">
+  <div class="wrap">
+    <h1 style="margin-top:32px">my work</h1>
+    <Sticker name="oyster" x="calc(100% - 150px)" y="-10px" size="120px" rotate={8} />
+    {groups.map((g, i) => (
+      <section id={g.id}>
+        <h2 class="group-title">{g.title}</h2>
+        <div class="wall">
+          {series.filter((s) => s.group === g.id).map((s) => (
+            <figure class="card">
+              <div class="front"><img class="pin" src="/kit/pushpin.png" alt="" /><img class="art" src={s.cover} alt="" loading="lazy" /></div>
+              <figcaption class="back">
+                <div class="msg"><b>{s.title}</b>{s.note ?? `${s.images.length} pieces`}</div>
+                <Stamp letter={s.title[0]} />
+              </figcaption>
+              <a class="over" href={`/f/work/${s.slug}`}><span>{s.title}</span></a>
+            </figure>
+          ))}
+        </div>
+        {i < fields.length && <StickerField height="150px" items={fields[i] as any} />}
+      </section>
+    ))}
+  </div>
+</Layout>

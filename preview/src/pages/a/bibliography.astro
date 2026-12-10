@@ -1,0 +1,30 @@
+---
+import Layout from '../../components/a/Layout.astro';
+import Title from '../../components/a/Title.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { folios } from '../../components/a/folios';
+import { bibliography } from '../../data/site';
+---
+<Layout title="bibliography" current="bibliography">
+  <main class="wrap page">
+    <Title text="bibliography" folio={folios.bibliography} />
+    <div style="position:relative">
+      <p class="syllabus lora">{bibliography.title}</p>
+      <Sticker name="starGold" x="calc(100% - 120px)" y="-30px" size="100px" rotate={10} />
+    </div>
+    <ul class="biblio">
+      {bibliography.books.map(([book, author]) => <li><i>{book}</i> by {author}</li>)}
+    </ul>
+    <StickerField
+      height="200px"
+      items={[
+        { name: 'pearl', x: '6%', y: '60px', size: '84px' },
+        { name: 'starChrome', x: '22%', y: '20px', size: '110px', rotate: -10 },
+        { name: 'pearl', x: '42%', y: '110px', size: '52px' },
+        { name: 'starPink', x: '56%', y: '40px', size: '100px', rotate: 22 },
+        { name: 'oyster', x: '78%', y: '30px', size: '120px', rotate: 6 },
+      ]}
+    />
+  </main>
+</Layout>

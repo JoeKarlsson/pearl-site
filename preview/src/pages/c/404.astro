@@ -1,0 +1,22 @@
+---
+import Layout from '../../components/c/Layout.astro';
+import StickerField from '../../components/StickerField.astro';
+---
+<Layout title="card not found">
+  <div class="wrap">
+    <h1 class="page-title">card not found</h1>
+    <div class="card tilt-l missing">
+      <span class="call">nf</span>
+      <p>this card isn't in the drawer.</p>
+      <p><a href="/c/">home</a> · <a href="/c/work">my work</a> · <a href="/c/shop">shop</a></p>
+    </div>
+  </div>
+  <div class="wrap">
+    <StickerField height="180px" items={[
+      { name: 'pearl', x: '10%', y: '50px', size: '80px' },
+      { name: 'starGold', x: '36%', y: '20px', size: '110px', rotate: 12 },
+      { name: 'starConfetti', x: '62%', y: '0px', size: '150px' },
+    ]} />
+  </div>
+</Layout>
+<style>.missing { max-width: 520px; }</style>

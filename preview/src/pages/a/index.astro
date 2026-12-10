@@ -1,0 +1,44 @@
+---
+import Layout from '../../components/a/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { folios, order } from '../../components/a/folios';
+import { nav, site } from '../../data/site';
+const links = order.map((href) => nav.find((n) => n.href === href)!);
+---
+<Layout title="home" home>
+  <main>
+  <header class="home wrap">
+    <h1><a class="name" href="/a/">PEARL MONROE</a></h1>
+    <div class="home-grid">
+      <div class="portrait">
+        <img class="photo" src={site.portrait} alt="Pearl in a white eyelet dress against a pale wall, holding a red apple" />
+        <Sticker name="pearl" x="-10px" y="calc(100% - 50px)" size="96px" />
+        <Sticker name="starGold" x="76%" y="-36px" size="92px" rotate={12} />
+        <Sticker name="tape" x="18%" y="-18px" size="150px" rotate={-6} />
+      </div>
+      <nav aria-label="Main">
+        <img class="oyster" src="/kit/oyster.png" alt="Pearl's oyster logo, a drawn shell holding a pearl, cut from paper" />
+        <ul class="index">
+          {links.map((l) => (
+            <li><a class="lora" href={`/a/${l.href}`}>{l.label}</a><span class="folio" aria-hidden="true">{folios[l.href]}</span></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <StickerField
+      height="200px"
+      items={[
+        { name: 'starChrome', x: '4%', y: '40px', size: '110px', rotate: -14 },
+        { name: 'pearl', x: '24%', y: '90px', size: '64px' },
+        { name: 'starSilver', x: '40%', y: '20px', size: '120px', rotate: 8 },
+        { name: 'pearl', x: '58%', y: '60px', size: '88px' },
+        { name: 'starPink', x: '70%', y: '96px', size: '84px', rotate: -20 },
+        { name: 'starConfetti', x: '76%', y: '0px', size: '170px', rotate: 6 },
+      ]}
+    />
+  </div>
+  </main>
+</Layout>

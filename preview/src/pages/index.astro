@@ -1,0 +1,42 @@
+---
+import '../styles/base.css';
+import Sticker from '../components/Sticker.astro';
+const sites = [
+  ['a', 'A', 'Her Canva site, built out', 'Her draft as a real site: the red, the italic index, the binder pages, plus a shop.'],
+  ['b', 'B', 'Scrapbook binder', 'Every page a binder spread; work taped and pinned, the shop a clipboard order sheet.'],
+  ['c', 'C', 'Card catalog', 'An old library: her bibliography is the spine, every series and product a catalog card.'],
+  ['f', 'F', 'Mail art', 'Postcards and envelopes from her postcard project; every piece has a front and a back.'],
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pearl Monroe, round 2</title>
+  <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
+</head>
+<body>
+  <main>
+    <Sticker name="pearl" x="calc(100% - 120px)" y="20px" size="96px" />
+    <Sticker name="starGold" x="calc(100% - 210px)" y="110px" size="70px" rotate={14} />
+    <h1>Pearl Monroe, round 2</h1>
+    <p>Four clickable sites. Each has a home, about, my work (with a page per series), shop (with a page per product), postcards, bibliography and contact. Same content in all four, so you're comparing the look and the feel of clicking around.</p>
+    <ol>
+      {sites.map(([id, letter, name, line]) => (
+        <li><a href={`/${id}/`}><span>{letter}</span> {name}</a><p>{line}</p></li>
+      ))}
+    </ol>
+  </main>
+</body>
+</html>
+<style>
+  body { background: var(--red); color: var(--ink); font: 18px/1.5 var(--mono); overflow-x: clip; }
+  main { position: relative; max-width: 960px; margin: 0 auto; padding: 56px 20px 96px; }
+  h1 { font: 700 italic clamp(40px, 7vw, 72px)/1.05 var(--serif); color: #fff; margin: 0 0 16px; max-width: 12ch; }
+  p { max-width: 60ch; }
+  ol { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 28px; }
+  li a { font: 700 italic clamp(32px, 5vw, 52px)/1.1 var(--serif); color: #fff; }
+  li a span { font: 400 0.6em var(--type); font-style: normal; color: var(--ink); margin-right: 8px; }
+  li p { margin: 6px 0 0; }
+</style>

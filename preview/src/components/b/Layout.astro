@@ -1,0 +1,51 @@
+---
+import '../../styles/base.css';
+import '../../styles/b.css';
+import { site, nav } from '../../data/site';
+interface Props { title: string; current?: string }
+const { title, current } = Astro.props;
+const href = (path: string) => `/b/${path}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title === site.name ? site.name : `${title}, ${site.name}`}</title>
+  <link rel="icon" href="/favicon-oyster.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/PearlStampCircle.ttf" as="font" type="font/ttf" crossorigin />
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-head">
+      <a class="logo" href="/b/" aria-label={`${site.name}, home`}>pearl monroe</a>
+      <nav aria-label="main">
+        <ul class="tabs">
+          {nav.map((item) => (
+            <li><a href={href(item.href)} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="tabrule"></div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="foot-card">
+      <img class="pin" src="/kit/pushpin.png" alt="" aria-hidden="true" />
+      <p class="name">pearl monroe</p>
+      <div class="foot-cols">
+        <ul>
+          {nav.map((item) => <li><a href={href(item.href)}>{item.label}</a></li>)}
+        </ul>
+        <ul>
+          <li>{site.email ? <a href={`mailto:${site.email}`}>email</a> : <span>email [email needed]</span>}</li>
+          <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+          <li><a href={site.pinterest}>pinterest</a></li>
+        </ul>
+      </div>
+      <p class="place">{site.place}</p>
+    </footer>
+  </div>
+</body>
+</html>

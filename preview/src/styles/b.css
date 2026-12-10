@@ -1,0 +1,160 @@
+/* B: scrapbook binder. Her ring binder open on the red table; work taped and pinned; captions typed. */
+body { background: var(--red); color: var(--ink); font-family: var(--type); font-size: 17px; line-height: 1.6; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 4px; }
+.wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 56px); }
+
+/* header: the label on the binder spine, then index tabs along the binder's top edge */
+.site-head { position: relative; padding: 36px 0 0; }
+.logo { display: inline-block; padding-block: 6px; min-height: 44px; font-family: var(--stamp-circle); color: #fff; font-size: clamp(30px, 5.4vw, 64px); line-height: 1; text-decoration: none; word-spacing: .3em; }
+.tabs { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 0; padding: 0; }
+.tabs a { display: block; padding: 11px 16px 9px; min-height: 44px; background: var(--paper); border-radius: 10px 10px 0 0; text-decoration: none; font-size: 17px; }
+.tabs li:nth-child(2n) a { background: #fdfdfb; }
+.tabs li:nth-child(3n) a { background: #f6e9e4; }
+.tabs a:hover { text-decoration: underline; }
+.tabs li a[aria-current="page"] { background: var(--ink); color: #fff; }
+.tabrule { height: 8px; background: var(--ink); border-radius: 0 6px 0 0; margin-bottom: 36px; }
+
+h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1; margin: 0 0 22px; }
+h1.on-red { color: #fff; }
+
+/* a binder spread: two pages, rings down the middle */
+.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 clamp(40px, 6vw, 80px); }
+/* design-ok: the one shadow on the page; the binder lifts off the table */
+.spread { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
+.page { background: var(--paper); padding: clamp(22px, 3.4vw, 48px); position: relative; min-width: 0; }
+.page:first-child { border-radius: 14px 3px 3px 14px; padding-right: clamp(34px, 4vw, 60px); }
+.page:nth-child(2) { border-radius: 3px 14px 14px 3px; padding-left: clamp(34px, 4vw, 60px); }
+.page.bleed { padding: 0; overflow: hidden; }
+.page.bleed > img { width: 100%; height: 100%; object-fit: cover; min-height: 420px; }
+.page.bleed > img.whole { background: #fff; }
+.spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 120px; transform: translateX(-50%);
+  background: url(/kit/binder-rings.png) center top / 300px auto repeat-y; pointer-events: none; z-index: 1; }
+/* design-ok: graph paper ruling is a repeating pattern, not a gradient fill */
+.graph { background-color: #fdfdfb; background-image: linear-gradient(#c9d6e6 1px, transparent 1px), linear-gradient(90deg, #c9d6e6 1px, transparent 1px); background-size: 22px 22px; }
+
+.cap { font-size: 15px; margin: 10px 0 0; }
+.taped { position: relative; margin: 18px 0 0; }
+.taped img.work { width: 100%; }
+.taped .tape { position: absolute; width: 120px; top: -18px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2; }
+.taped .tape.r { transform: translateX(-50%) rotate(4deg); }
+.pin { position: absolute; width: 46px; top: -14px; right: 18px; transform: rotate(8deg); z-index: 2; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.duo img { aspect-ratio: 4 / 5; object-fit: cover; }
+.whole { object-fit: contain !important; background: #fff; }
+.lede { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; margin: 26px 0 0; }
+.more { display: inline-block; padding: 12px 0; font-size: 19px; }
+
+/* series index: covers taped into the spread */
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 40px 26px; }
+.covers a { text-decoration: none; display: block; }
+.covers .taped { transform: rotate(var(--tilt, 0deg)); }
+.covers img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
+.covers h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 12px 0 0; text-decoration: underline; text-underline-offset: 4px; }
+.covers p { margin: 2px 0 0; font-size: 15px; }
+
+/* series gallery: one photo fills each page */
+.gallery-nav { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: -10px 0 40px; }
+.gallery-nav a { display: inline-block; padding: 11px 16px; min-height: 44px; background: var(--paper); border-radius: 10px; text-decoration: none; }
+.gallery-nav a:hover { text-decoration: underline; }
+
+/* shop: the clipboard order sheet */
+.board { --clipw: min(300px, 55vw); position: relative; background: #b39b7b; border-radius: 26px; padding: calc(var(--clipw) * .592 - 20px) clamp(14px, 3vw, 40px) clamp(20px, 3vw, 40px); margin: 30px 0 clamp(40px, 6vw, 80px); }
+.clip { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: var(--clipw); aspect-ratio: 490 / 290;
+  background: url(/kit/clipboard.png) no-repeat 50.1% 3.6% / 201.8% auto;
+  /* the photo's board around the clip is a shade off from ours; fade its edges in */
+  mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent); }
+.sheet { position: relative; background: #fff; padding: clamp(24px, 4vw, 56px); border-radius: 3px; }
+.sheet h1, .sheet h2 { margin-bottom: 36px; }
+.goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 48px 32px; }
+.good .taped { margin: 0 0 14px; transform: rotate(var(--tilt, 0deg)); }
+.good img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid #e6e1d6; }
+.good img.work.whole { object-fit: contain; }
+.missing { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 2px dashed var(--ink); background: #fff; }
+.good h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 0; }
+.good h3 a { padding: 10px 0; font-size: inherit; }
+.price { font-size: 26px; margin: 2px 0 4px; }
+.good a, .act { display: inline-block; padding: 12px 0; font-size: 17px; }
+.good a:hover, .act:hover { color: var(--red-ink); }
+.sheet h3.group, .page h3.group { font-family: var(--stamp); font-weight: 400; font-size: 34px; margin: 56px 0 24px; }
+.sheet h3.group:first-of-type { margin-top: 0; }
+
+/* single product: one clipboard sheet */
+.product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.product .taped img.work { aspect-ratio: auto; max-height: 760px; object-fit: contain; background: #fff; }
+.product .missing { min-height: 420px; aspect-ratio: auto; } /* with the 4/5 ratio, the min-height forced 336px of width at 320 */
+.product h1 { font-family: var(--type); font-weight: 400; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.2; margin: 0 0 12px; }
+.product .price { font-size: clamp(32px, 4vw, 48px); }
+.product .act { font-size: 22px; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
+.product .act:hover { background: var(--red-ink); color: #fff; }
+.needed { color: #6b6862; }
+
+.about p, .post p { margin: 0 0 1em; max-width: 46ch; }
+.hi { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.45; }
+.biblio ol { padding: 0 0 0 2.4em; margin: 0; }
+.biblio li { margin: 0 0 12px; }
+.prompt { font-family: var(--stamp); font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15; margin: 0 0 18px; }
+.env { position: relative; margin-top: 30px; }
+.env .envelope { width: 100%; transform: rotate(-4deg); }
+
+/* contact and footer: index cards pinned to the table */
+.card { position: relative; max-width: 760px; margin: 0 auto clamp(48px, 7vw, 96px); background: #fff; padding: 44px clamp(22px, 4vw, 48px) 36px; transform: rotate(-1deg); }
+.card .pin { width: 60px; top: -22px; }
+.card h1, .card h2 { padding-bottom: 10px; border-bottom: 2px solid var(--red); }
+.card p { margin: 0 0 24px; max-width: 52ch; }
+.card ul { list-style: none; padding: 0; margin: 0; font-size: 22px; line-height: 1.6; }
+.card ul a { display: inline-block; padding: 6px 0; }
+.foot-card { position: relative; max-width: 900px; margin: 40px auto 56px; background: #fff; padding: 40px clamp(20px, 4vw, 44px) 28px; transform: rotate(.8deg);
+  /* design-ok: index card ruling */
+  background-image: linear-gradient(transparent 88px, var(--red) 88px 90px, transparent 90px), repeating-linear-gradient(transparent 0 45px, #c9d6e6 45px 46px); background-position: 0 0, 0 102px; }
+.foot-card .pin { width: 54px; top: -20px; left: 50%; right: auto; }
+.foot-card .name { font-family: var(--stamp); font-size: 30px; margin: 0 0 26px; line-height: 1.2; }
+.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 16px; }
+.foot-cols ul { list-style: none; margin: 0; padding: 0; }
+.foot-cols a { display: inline-block; padding: 10px 0; }
+.foot-card .place { margin: 18px 0 0; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .spread { grid-template-columns: 1fr; }
+  .spread::after { display: none; }
+  .page:first-child { border-radius: 14px 14px 3px 3px; padding-right: clamp(22px, 3.4vw, 48px); }
+  .page:nth-child(2) { border-radius: 3px 3px 14px 14px; padding-left: clamp(22px, 3.4vw, 48px); }
+  .page:only-child { border-radius: 14px; }
+  .page.bleed { padding: 0; }
+  /* reserve a 4:5 box until the photo loads, then take its own shape */
+  .page.bleed > img { min-height: 0; height: auto; aspect-ratio: auto 4 / 5; }
+  .duo { gap: 12px; }
+  .product { grid-template-columns: 1fr; }
+  .foot-cols { grid-template-columns: 1fr; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .good .taped, .covers .taped { transition: transform .2s ease-out; }
+  .good:hover .taped, .covers a:hover .taped { transform: rotate(0deg); }
+}
+
+/* a single page lying open on the table: no rings */
+.spread.single { grid-template-columns: 1fr; }
+.spread.single::after { display: none; }
+.spread.single > .page { border-radius: 14px; padding-right: clamp(22px, 3.4vw, 48px); }
+.spread.single > .page.bleed { padding: 0; }
+.spread.single > .page.bleed > img { height: auto; min-height: 0; max-height: 900px; object-fit: contain; background: var(--paper); }
+.sheet h2.group { font-size: 34px; margin: 56px 0 24px; }
+.sheet h2.group.first { margin-top: 0; }
+.doodles { position: relative; height: 150px; margin-top: 30px; }
+
+.cap a { display: inline-block; padding: 12px 0; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.img-link { display: block; padding: 0 !important; }
+.taped img.work, .env .envelope { height: auto; }
+/* a blank where a real link goes, drawn like the "photo needed" blank, not a fake link */
+.link-needed { display: inline-block; margin: 6px 0; padding: 10px 12px; border: 2px dashed var(--ink); font-size: 15px; }
+.link-needed.big { margin-top: 18px; font-size: 19px; padding: 12px 18px; }
+@media (max-width: 600px) {
+  .gallery-nav.top { display: none; }
+}
+@media (max-width: 480px) {
+  .site-head { padding-top: 20px; }
+  .tabs { gap: 4px; margin-top: 12px; }
+  .tabs a { font-size: 14px; padding: 11px 8px 9px; }
+  .sheet h2.group { font-size: clamp(24px, 7vw, 34px); }
+}

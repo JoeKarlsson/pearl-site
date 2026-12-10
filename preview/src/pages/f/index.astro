@@ -1,0 +1,111 @@
+---
+import Layout from '../../components/f/Layout.astro';
+import Postmark from '../../components/f/Postmark.astro';
+import Stamp from '../../components/f/Stamp.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { site, about, series, groups, products, postcards } from '../../data/site';
+// The strongest image per group leads its card on the home page.
+const lead: Record<string, string> = { poetry: 'blackout-poems', photography: 'portraits', art: 'collages', clothing: 'upcycled' };
+const firstOf = (g: string) => series.find((s) => s.slug === lead[g])!;
+const featured = products.filter((p) => ['and-still-we-bloom-zine', 'custom-pet-portrait', 'dreamy-headshots'].includes(p.slug));
+---
+<Layout>
+  <div class="wrap">
+    <div class="hero">
+      <figure class="front">
+        <img class="pin" src="/kit/pushpin.png" alt="" />
+        <img class="art" src="/kit/collages-4.jpg" alt="Collage of a dark flower made of cut paper with a feathery bloom, on pink" />
+      </figure>
+      <div class="hero-side">
+        <div class="back">
+          <div class="msg">{site.tagline}<br /><br />pearl</div>
+          <div class="addr">
+            <div class="stamps" role="img" aria-label="stamps spelling pearl">
+              {'pearl'.split('').map((l) => <Stamp letter={l} />)}
+            </div>
+            <div class="lines"><span>to: you</span><span></span><span></span></div>
+          </div>
+          <Postmark />
+        </div>
+        <h1>pearl monroe</h1>
+        <p>{about.now}</p>
+        <p class="ctas"><a class="buy" href="/f/shop">the shop</a> <a class="cta secondary" href="/f/postcards">send me a postcard</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <StickerField height="200px" items={[
+      { name: 'starGold', x: '4%', y: '40px', size: '96px', rotate: -12 },
+      { name: 'pearl', x: '22%', y: '90px', size: '70px' },
+      { name: 'envelope', x: '38%', y: '30px', size: '190px', rotate: 6 },
+      { name: 'starChrome', x: '62%', y: '70px', size: '88px', rotate: 18 },
+      { name: 'starConfetti', x: '74%', y: '10px', size: '170px' },
+      { name: 'pearl', x: '92%', y: '40px', size: '54px' },
+    ]} />
+  </div>
+
+  <div class="wrap">
+    <section>
+      <h2>my work</h2>
+      <div class="wall">
+        {groups.map((g) => {
+          const s = firstOf(g.id);
+          const count = series.filter((x) => x.group === g.id).length;
+          return (
+            <figure class="card">
+              <div class="front"><img class="art" src={s.cover} alt="" loading="lazy" /></div>
+              <figcaption class="back">
+                <div class="msg"><b>{g.title}</b>{count} {count === 1 ? 'series' : 'series'}</div>
+                <Stamp letter={g.title[0]} />
+              </figcaption>
+              <a class="over" href={`/f/work#${g.id}`}><span>{g.title}</span></a>
+            </figure>
+          );
+        })}
+      </div>
+      <p class="more"><a class="cta" href="/f/work">all the work</a></p>
+    </section>
+
+    <section>
+      <div class="wide-only"><Sticker name="starPink" x="calc(100% - 110px)" y="20px" size="96px" rotate={10} /></div>
+      <h2>from the shop</h2>
+      <div class="wall shop">
+        {featured.map((p) => (
+          <article class="card">
+            <div class="front"><img class={`art${p.kind === 'shoot' ? ' photo' : ''}`} src={p.image!} alt={p.title} loading="lazy" /></div>
+            <div class="back">
+              <div class="msg"><h3>{p.title}</h3></div>
+              <Stamp letter={p.title.replace(/[^a-z]/i, '')[0]} rate={p.price} />
+            </div>
+            <a class="over" href={`/f/shop/${p.slug}`}><span>{p.title}, {p.price}</span></a>
+          </article>
+        ))}
+      </div>
+      <p class="more"><a class="cta" href="/f/shop">everything in the shop</a></p>
+    </section>
+  </div>
+
+  <section class="project">
+    <div class="wrap">
+      <Sticker name="starGold" x="calc(100% - 140px)" y="-60px" size="110px" rotate={12} />
+      <div class="wide-only"><Sticker name="pearl" x="calc(100% - 200px)" y="40px" size="56px" /></div>
+      <p class="label-art">{postcards.label}</p>
+      <h2>the postcard project</h2>
+      <p class="prompt">{postcards.prompt}</p>
+      <p class="lede">{postcards.intro[3]}</p>
+      <a class="cta" style="color:var(--red-ink)" href="/f/postcards">how to send yours</a>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <StickerField height="180px" items={[
+      { name: 'camera', x: '6%', y: '30px', size: '170px', rotate: -8 },
+      { name: 'starSilver', x: '34%', y: '60px', size: '80px', rotate: 20 },
+      { name: 'pearl', x: '48%', y: '30px', size: '90px' },
+      { name: 'tapeGingham', x: '62%', y: '80px', size: '200px', rotate: -6 },
+      { name: 'starGold', x: '88%', y: '40px', size: '74px', rotate: 8 },
+    ]} />
+  </div>
+</Layout>

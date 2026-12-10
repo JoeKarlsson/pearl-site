@@ -1,0 +1,16 @@
+---
+// A band with nothing but stickers on it: the "sections that just have things on them".
+// Each entry is a Sticker's props; height sets the band.
+import Sticker from './Sticker.astro';
+interface Props {
+  items: Parameters<typeof Sticker>[0][];
+  height?: string;
+}
+const { items, height = '220px' } = Astro.props;
+---
+<div class="field" style={`height:${height}`} aria-hidden="true">
+  {items.map((item) => <Sticker {...item} />)}
+</div>
+<style>
+  .field { position: relative; width: 100%; overflow: hidden; }
+</style>

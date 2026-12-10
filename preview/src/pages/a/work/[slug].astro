@@ -1,0 +1,59 @@
+---
+import Layout from '../../../components/a/Layout.astro';
+import Title from '../../../components/a/Title.astro';
+import Binder from '../../../components/a/Binder.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { paperSeries } from '../../../components/a/folios';
+import { groups, series } from '../../../data/site';
+
+export function getStaticPaths() {
+  return series.map((s, i) => ({
+    params: { slug: s.slug },
+    props: { s, prev: series[(i - 1 + series.length) % series.length], next: series[(i + 1) % series.length] },
+  }));
+}
+const { s, prev, next } = Astro.props;
+const whole = paperSeries.has(s.slug);
+const group = groups.find((g) => g.id === s.group)!;
+const pages = s.images.map((src, i) => ({ src, alt: `${s.title}, ${i + 1} of ${s.images.length}`, whole }));
+const pairs = Array.from({ length: Math.ceil(pages.length / 2) }, (_, i) => [pages[i * 2], pages[i * 2 + 1] ?? null] as const);
+const scatter = [
+  { name: 'pearl', x: '-8px', y: '20%', size: '70px' },
+  { name: 'starGold', x: '76%', y: '8%', size: '80px', rotate: 14 },
+  { name: 'starPink', x: '-8px', y: '70%', size: '76px', rotate: -18 },
+] as const;
+---
+<Layout title={s.title} current="work">
+  <main class="wrap page">
+    <p class="crumb"><a href="/a/work">my work</a> / <a href={`/a/work/#g-${group.id}`}>{group.title}</a></p>
+    <Title text={s.title} />
+    {s.note && <p class="hi" style="margin:-12px 0 40px">{s.note}</p>}
+    {pairs.map(([l, r], i) => (
+      <div style="position:relative">
+        <Binder left={l} right={r} />
+        {i < scatter.length && <span class="side"><Sticker {...scatter[i]} /></span>}
+      </div>
+    ))}
+    <StickerField
+      height="160px"
+      items={[
+        { name: 'pearl', x: '8%', y: '50px', size: '64px' },
+        { name: 'starSilver', x: '26%', y: '20px', size: '100px', rotate: 10 },
+        { name: 'tapeGingham', x: '46%', y: '60px', size: '170px', rotate: -6 },
+        { name: 'starChrome', x: '76%', y: '30px', size: '90px', rotate: 18 },
+      ]}
+    />
+    <nav class="series-nav" aria-label="More series">
+      <a href={`/a/work/${prev.slug}`}><span class="dir">previous</span> <span class="lora">{prev.title}</span></a>
+      <a href={`/a/work/${next.slug}`}><span class="dir">next</span> <span class="lora">{next.title}</span></a>
+    </nav>
+  </main>
+</Layout>
+<style>
+  /* stickers beside the spreads would sit on the work once the spread fills a phone */
+  .side { display: contents; }
+  @media (max-width: 600px) { .side { display: none; } }
+  .dir { display: block; font-family: var(--type); font-size: 16px; color: var(--ink); }
+  .series-nav a:nth-child(2) { text-align: right; }
+</style>

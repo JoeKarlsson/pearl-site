@@ -1,0 +1,58 @@
+---
+import Layout from '../../../components/b/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import StickerField from '../../../components/StickerField.astro';
+import { products } from '../../../data/site';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
+---
+<Layout title={p.title} current="shop">
+  <section class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <div class="sheet">
+      <Sticker name="starPink" x="calc(100% - 60px)" y="-46px" size="96px" rotate={-10} />
+      <p class="cap" style="margin:0 0 24px"><a href="/b/shop">order sheet</a> / {p.kind}</p>
+      <div class="product">
+        <div class="taped">
+          <img class="tape" src="/kit/tape-strip.png" alt="" aria-hidden="true" />
+          {p.image ? <img class="work" src={p.image} alt={p.title} /> : <div class="missing">photo needed</div>}
+        </div>
+        <div>
+          <h1>{p.title}</h1>
+          <p class="price">{p.price}</p>
+          {p.description ? <p>{p.description}</p> : <p class="needed">description needed</p>}
+          {p.action === 'buy'
+            ? <span class="link-needed big">Ko-fi link needed</span>
+            : <a class="act" href="/b/contact">Book a shoot</a>}
+          <div class="doodles" aria-hidden="true">
+            <Sticker name="pearl" x="10%" y="20px" size="84px" />
+            <Sticker name="starGold" x="45%" y="0px" size="100px" rotate={16} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <StickerField height="140px" items={[
+    { name: 'tapeGingham', x: '6%', y: '50px', size: '180px', rotate: -6 },
+    { name: 'pushpin', x: '34%', y: '30px', size: '60px', rotate: 12 },
+    { name: 'starSilver', x: '50%', y: '10px', size: '110px', rotate: -8 },
+    { name: 'pearl', x: '76%', y: '40px', size: '70px' },
+  ]} />
+  <section class="spread single">
+    <div class="page graph">
+      <h2>also on the sheet</h2>
+      <div class="covers">
+        {others.map((o, i) => (
+          <a href={`/b/shop/${o.slug}`} style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
+            <div class="taped"><img class="tape" src="/kit/tape-strip.png" alt="" aria-hidden="true" /><img class={`work ${o.kind === 'shoot' ? '' : 'whole'}`} src={o.image} alt="" /></div>
+            <h3>{o.title}</h3>
+            <p>{o.price}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

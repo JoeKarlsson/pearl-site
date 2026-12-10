@@ -1,0 +1,39 @@
+---
+import Layout from '../../components/f/Layout.astro';
+import Stamp from '../../components/f/Stamp.astro';
+import Postmark from '../../components/f/Postmark.astro';
+import Sticker from '../../components/Sticker.astro';
+import StickerField from '../../components/StickerField.astro';
+import { site, about, contact } from '../../data/site';
+---
+<Layout title="contact" current="contact">
+  <div class="wrap">
+    <h1 style="margin-top:32px">contact</h1>
+    <div class="contactenv">
+      <div class="letter">
+        <p>{contact.offer}</p>
+        <p>{about.now}</p>
+        <p>{contact.clothing}</p>
+      </div>
+      <div class="env">
+        <Stamp letter="m" />
+        <Postmark />
+        <ul class="links">
+          <li><span>{site.email ?? '[email needed]'}</span></li>
+          <li>{site.instagram ? <a href={site.instagram}>instagram</a> : <span>instagram [handle needed]</span>}</li>
+          <li><a href={site.pinterest}>pinterest</a></li>
+          <li><span>Pearl Monroe, {site.poBox ?? 'PO BOX [needed]'}, {site.place}</span></li>
+        </ul>
+        <div class="airmail" aria-hidden="true"></div>
+      </div>
+      <Sticker name="starGold" x="calc(100% - 84px)" y="-86px" size="84px" rotate={-14} />
+      <div class="wide-only"><Sticker name="pearl" x="calc(100% - 40px)" y="70%" size="74px" /></div>
+    </div>
+    <StickerField height="180px" items={[
+      { name: 'camera', x: '8%', y: '20px', size: '170px', rotate: -6 },
+      { name: 'starPink', x: '40%', y: '50px', size: '90px', rotate: 10 },
+      { name: 'pearl', x: '58%', y: '80px', size: '56px' },
+      { name: 'starConfetti', x: '72%', y: '0px', size: '160px' },
+    ]} />
+  </div>
+</Layout>
