@@ -58,12 +58,12 @@ const group = groups.find((g) => g.id === s.group)!;
   .viewer::backdrop { background: #1c0606; overflow: hidden; overscroll-behavior: contain; }
   .viewer img { position: absolute; inset: 64px 72px; width: calc(100% - 144px); height: calc(100% - 128px); object-fit: contain; }
   .viewer button { position: absolute; min-width: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;
-    background: var(--paper); color: var(--ink); font: inherit; font-size: 18px; cursor: pointer; }
+    background: var(--paper); color: var(--ink); font: inherit; font-size: 1.125rem; cursor: pointer; }
   .viewer button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   .viewer .close { top: 12px; right: 12px; }
   .viewer .prev { left: 12px; top: 50%; translate: 0 -50%; }
   .viewer .next { right: 12px; top: 50%; translate: 0 -50%; }
-  .viewer .count { position: absolute; top: 12px; left: 12px; margin: 0; padding: 10px 14px; color: #fff; font-size: 16px; }
+  .viewer .count { position: absolute; top: 12px; left: 12px; margin: 0; padding: 10px 14px; color: #fff; font-size: 1rem; }
   @media (max-width: 760px) {
     .viewer img { inset: 64px 8px 76px; width: calc(100% - 16px); height: calc(100% - 140px); }
     .viewer .prev, .viewer .next { top: auto; bottom: 14px; translate: none; }

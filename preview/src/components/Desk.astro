@@ -47,8 +47,8 @@ const prints = [
      (and the desk grows past 16:10) instead of typing behind the roller */
   .machine { grid-area: 1 / 1; justify-self: center; align-self: start; width: 38%; margin-top: .6cqi; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
   .sheet-in { position: relative; width: 74%; min-height: 31cqi; background: #fff; padding: 2.2cqi 2.2cqi 12cqi; z-index: 1; }
-  .sheet-in h1 { font-family: var(--stamp); font-weight: 400; font-size: max(28px, 3.6cqi); line-height: 1; margin: 0 0 1.2cqi; }
-  .sheet-in p { font-size: max(15px, 1.5cqi); line-height: 1.5; margin: 0; }
+  .sheet-in h1 { font-family: var(--stamp); font-weight: 400; font-size: max(1.75rem, 3.6cqi); line-height: 1; margin: 0 0 1.2cqi; }
+  .sheet-in p { font-size: max(0.9375rem, 1.5cqi); line-height: 1.5; margin: 0; }
   .typewriter { position: relative; width: 100%; margin-top: -11cqi; z-index: 2; pointer-events: none; }
   .obj { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: 3; text-decoration: none; display: block; }
   .obj > img, .obj .photo { display: block; rotate: var(--r); }
@@ -58,7 +58,7 @@ const prints = [
   .obj .photo .t { position: absolute; width: 80%; top: 0; left: 50%; translate: -50% -50%; rotate: 4deg; }
   /* design-ok: one light source over the desk; the tools sit on it */
   .desk .obj > img, .desk .typewriter, .obj .photo { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
-  .slip { display: inline-block; margin: 8px 0 0 6%; padding: 4px 10px; background: #fff; font-size: clamp(14px, 1.3cqi, 18px); text-decoration: underline; text-underline-offset: 3px; rotate: -2deg; }
+  .slip { display: inline-block; margin: 8px 0 0 6%; padding: 4px 10px; background: #fff; font-size: clamp(0.875rem, 1.3cqi, 1.125rem); text-decoration: underline; text-underline-offset: 3px; rotate: -2deg; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .obj > img, .obj .photo { transition: translate var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
     /* design-ok: the same desk light; a lifted tool casts a longer, softer shadow */
@@ -71,10 +71,10 @@ const prints = [
     .desk > .deco { display: none; }
     .machine { grid-area: auto; grid-column: 1 / -1; width: 94%; }
     .sheet-in { width: 88%; padding: 22px 22px 14cqi; }
-    .sheet-in h1 { font-size: 40px; }
-    .sheet-in p { font-size: 17px; }
+    .sheet-in h1 { font-size: 2.5rem; }
+    .sheet-in p { font-size: 1.0625rem; }
     .obj { position: relative; inset: auto; width: auto; }
     .obj > img { width: 100%; }
-    .slip { font-size: 15px; }
+    .slip { font-size: 0.9375rem; }
   }
 </style>

@@ -35,15 +35,15 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
   .pc-example .pc-card { position: relative; aspect-ratio: 3 / 2; container-type: inline-size; }
   .pc-example.front .pc-card { background: #fff; outline: 1px solid var(--edge); rotate: -1.5deg; }
   .pc-example .pc-art { position: absolute; inset: 8% 24% 8% 24%; }
-  .pc-example .dim { position: absolute; font-size: 14px; }
+  .pc-example .dim { position: absolute; font-size: 0.875rem; }
   .pc-example .dim.w { top: -24px; left: 50%; translate: -50% 0; }
   .pc-example .dim.h { right: -40px; top: 40%; }
   @media (max-width: 760px) { .pc-example .dim.h { right: -22px; writing-mode: vertical-rl; } }
-  .pc-example figcaption { margin-top: 12px; font-size: 15px; }
+  .pc-example figcaption { margin-top: 12px; font-size: 0.9375rem; }
   .pc-example.back .pc-card { rotate: 1.5deg; }
   .pc-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
-  .pc-to { position: absolute; left: 57%; right: 4%; top: 44%; overflow-wrap: anywhere; margin: 0; font-size: max(12px, 3.4cqi); line-height: 1.75; }
-  .pc-note { position: absolute; left: 6%; top: 30%; width: 44%; margin: 0; font-size: max(11px, 2.8cqi); line-height: 1.5; rotate: -2deg; }
+  .pc-to { position: absolute; left: 57%; right: 4%; top: 44%; overflow-wrap: anywhere; margin: 0; font-size: max(0.75rem, 3.4cqi); line-height: 1.75; }
+  .pc-note { position: absolute; left: 6%; top: 30%; width: 44%; margin: 0; font-size: max(0.6875rem, 2.8cqi); line-height: 1.5; rotate: -2deg; }
   /* a stamp in the corner box: one of her portraits, edged like a stamp */
   .pc-stamp { position: absolute; right: 5.5%; top: 9%; width: 13%; aspect-ratio: 4 / 5; background: #fff; padding: 1cqi; rotate: 4deg; }
   .pc-stamp::before { content: ""; position: absolute; inset: -2px; border: 3px dotted var(--paper); }

@@ -1,25 +1,25 @@
 /* B: scrapbook notebook. Her spiral notebook open on the red table; work taped and pinned; captions typed. */
 /* clip on html too: with html visible, body's overflow moves to the viewport and the body itself stops clipping */
 html { overflow-x: clip; }
-body { background: var(--red); color: var(--ink); font-family: var(--type); font-size: 17px; line-height: 1.6; overflow-x: clip; }
+body { background: var(--red); color: var(--ink); font-family: var(--type); font-size: 1.0625rem; line-height: 1.6; overflow-x: clip; }
 a { color: inherit; text-underline-offset: 4px; }
 .wrap { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 56px); }
 
 /* header: direction A's, her name and oyster over the links in italic Lora (Joe picked it, round three) */
 .site-head { position: relative; z-index: 5; padding: 36px 0 0; margin-bottom: 30px; }
 .bar { display: flex; align-items: center; justify-content: center; gap: 28px; width: fit-content; margin: 0 auto; text-decoration: none; }
-.bar .name { font-size: 15px; letter-spacing: .14em; padding-block: 12px; text-decoration: underline; text-underline-offset: 4px; }
-.bar .slashes { font-family: var(--mono); font-size: 20px; }
+.bar .name { font-size: 0.9375rem; letter-spacing: .14em; padding-block: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.bar .slashes { font-family: var(--mono); font-size: 1.25rem; }
 .bar .mark { display: block; width: 88px; rotate: 3deg; }
 .topnav { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; margin: 14px 0 0; padding: 0; }
-.topnav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 24px; color: #fff; text-decoration: none; }
+.topnav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.5rem; color: #fff; text-decoration: none; }
 .topnav a:hover, .topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .topnav a[aria-current="page"] { color: var(--ink); }
 
 /* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
 main, .foot-card { position: relative; z-index: 1; }
 
-h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(40px, 5.6vw, 72px); line-height: 1; margin: 0 0 22px; }
+h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
 
 /* a notebook spread: two pages, the spiral from her notebook photo down the middle */
@@ -37,7 +37,7 @@ h1.on-red { color: #fff; }
 /* design-ok: graph paper ruling is a repeating pattern, not a gradient fill */
 .graph { background-color: #fdfdfb; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 22px 22px; }
 
-.cap { font-size: 15px; margin: 10px 0 0; }
+.cap { font-size: 0.9375rem; margin: 10px 0 0; }
 /* work is taped by its white border: the tape (about 45px tall, centred on the top edge) never reaches the picture */
 .taped { position: relative; margin: 18px 0 0; background: #fff; padding: 30px 10px 10px; }
 .taped img.work { width: 100%; }
@@ -47,16 +47,16 @@ h1.on-red { color: #fff; }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .duo img { aspect-ratio: 4 / 5; object-fit: cover; }
 .whole { object-fit: contain !important; background: #fff; }
-.lede { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; margin: 26px 0 0; }
-.more { display: inline-block; padding: 12px 0; font-size: 19px; }
+.lede { font-size: clamp(1.25rem, 2.2vw, 1.625rem); line-height: 1.45; margin: 26px 0 0; }
+.more { display: inline-block; padding: 12px 0; font-size: 1.1875rem; }
 
 /* series index: covers taped into the spread */
 .covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 40px 26px; }
 .covers a { text-decoration: none; display: block; }
 .covers .taped { rotate: var(--tilt, 0deg); }
 .covers img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid var(--edge); }
-.covers h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 12px 0 0; text-decoration: underline; text-underline-offset: 4px; }
-.covers p { margin: 2px 0 0; font-size: 15px; }
+.covers h3 { font-family: var(--type); font-weight: 400; font-size: 1.1875rem; line-height: 1.35; margin: 12px 0 0; text-decoration: underline; text-underline-offset: 4px; }
+.covers p { margin: 2px 0 0; font-size: 0.9375rem; }
 
 /* series gallery: one photo fills each page */
 .gallery-nav { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: -10px 0 40px; }
@@ -76,32 +76,32 @@ h1.on-red { color: #fff; }
 .good img.work { aspect-ratio: 4 / 5; object-fit: cover; background: #fff; outline: 1px solid var(--edge); }
 .good img.work.whole { object-fit: contain; }
 .missing { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 2px dashed var(--ink); background: #fff; }
-.good h3 { font-family: var(--type); font-weight: 400; font-size: 19px; line-height: 1.35; margin: 0; }
+.good h3 { font-family: var(--type); font-weight: 400; font-size: 1.1875rem; line-height: 1.35; margin: 0; }
 .good h3 a { padding: 10px 0; font-size: inherit; }
-.price { font-size: 26px; margin: 2px 0 4px; }
-.good a, .act { display: inline-block; padding: 12px 0; font-size: 17px; }
+.price { font-size: 1.625rem; margin: 2px 0 4px; }
+.good a, .act { display: inline-block; padding: 12px 0; font-size: 1.0625rem; }
 .good a:hover, .act:hover { color: var(--red-ink); }
-.sheet h3.group, .page h3.group { font-family: var(--stamp); font-weight: 400; font-size: 34px; margin: 56px 0 24px; }
+.sheet h3.group, .page h3.group { font-family: var(--stamp); font-weight: 400; font-size: 2.125rem; margin: 56px 0 24px; }
 .sheet h3.group:first-of-type { margin-top: 0; }
 
 /* single product: one clipboard sheet */
 .product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 .product .taped img.work { aspect-ratio: auto; max-height: 760px; object-fit: contain; background: #fff; }
 .product .missing { min-height: 420px; aspect-ratio: auto; } /* with the 4/5 ratio, the min-height forced 336px of width at 320 */
-.product h1 { font-family: var(--type); font-weight: 400; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.2; margin: 0 0 12px; }
-.product .price { font-size: clamp(32px, 4vw, 48px); }
-.product .act { font-size: 22px; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
+.product h1 { font-family: var(--type); font-weight: 400; font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.2; margin: 0 0 12px; }
+.product .price { font-size: clamp(2rem, 4vw, 3rem); }
+.product .act { font-size: 1.375rem; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
 .product .act:hover { background: var(--red-ink); color: #fff; }
 .needed { color: #6b6862; }
 
 .about p, .post p { margin: 0 0 1em; max-width: 46ch; }
-.hi { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.45; }
+.hi { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.45; }
 .biblio ol { padding: 0 0 0 2.4em; margin: 0; }
 .biblio li { margin: 0 0 4px; }
 /* each book is its own row, so its link gets a full tap height; the heading wraps before the corner sticker */
 .biblio li a { display: inline-block; padding-block: 11px; }
 .biblio h2 { padding-right: 80px; }
-.prompt { font-family: var(--stamp); font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15; margin: 0 0 18px; }
+.prompt { font-family: var(--stamp); font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.15; margin: 0 0 18px; }
 .env { position: relative; margin-top: 30px; }
 .env .envelope { width: 100%; transform: rotate(-4deg); }
 
@@ -110,17 +110,17 @@ h1.on-red { color: #fff; }
 .card .pin { width: 60px; top: -22px; }
 .card h1, .card h2 { padding-bottom: 10px; border-bottom: 2px solid var(--red); }
 .card p { margin: 0 0 24px; max-width: 52ch; }
-.card ul { list-style: none; padding: 0; margin: 0; font-size: 22px; line-height: 1.6; }
+.card ul { list-style: none; padding: 0; margin: 0; font-size: 1.375rem; line-height: 1.6; }
 .card ul a { display: inline-block; padding: 6px 0; }
 .foot-card { position: relative; max-width: 900px; margin: 40px auto 56px; background: #fff; padding: 40px clamp(20px, 4vw, 44px) 28px; transform: rotate(.8deg);
   /* design-ok: index card ruling */
   background-image: linear-gradient(transparent 88px, var(--red) 88px 90px, transparent 90px), repeating-linear-gradient(transparent 0 45px, var(--grid) 45px 46px); background-position: 0 0, 0 102px; }
 .foot-card .pin { width: 54px; top: -20px; left: 50%; right: auto; }
-.foot-card .name { font-family: var(--stamp); font-size: 30px; margin: 0 0 26px; line-height: 1.2; }
-.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 16px; }
+.foot-card .name { font-family: var(--stamp); font-size: 1.875rem; margin: 0 0 26px; line-height: 1.2; }
+.foot-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; font-size: 1rem; }
 .foot-cols ul { list-style: none; margin: 0; padding: 0; }
 .foot-cols a { display: inline-block; padding: 10px 0; min-width: 44px; }
-.foot-card .place { margin: 18px 0 0; font-size: 15px; }
+.foot-card .place { margin: 18px 0 0; font-size: 0.9375rem; }
 
 @media (max-width: 760px) {
   /* on a phone each spread is a top-bound notepad: the same spiral, across the top */
@@ -148,7 +148,7 @@ h1.on-red { color: #fff; }
 .spread.single > .page { border-radius: 14px; padding-right: clamp(22px, 3.4vw, 48px); }
 .spread.single > .page.bleed { padding: 0; }
 .spread.single > .page.bleed > img { height: auto; min-height: 0; max-height: 900px; object-fit: contain; background: var(--paper); }
-.sheet h2.group { font-size: 34px; margin: 56px 0 24px; }
+.sheet h2.group { font-size: 2.125rem; margin: 56px 0 24px; }
 .sheet h2.group.first { margin-top: 0; }
 .doodles { position: relative; height: 150px; margin-top: 30px; }
 
@@ -158,8 +158,8 @@ h1.on-red { color: #fff; }
 .img-link { display: block; padding: 0 !important; }
 .taped img.work, .env .envelope { height: auto; }
 /* a blank where a real link goes, drawn like the "photo needed" blank, not a fake link */
-.link-needed { display: inline-block; margin: 6px 0; padding: 10px 12px; border: 2px dashed var(--ink); font-size: 15px; }
-.link-needed.big { margin-top: 18px; font-size: 19px; padding: 12px 18px; }
+.link-needed { display: inline-block; margin: 6px 0; padding: 10px 12px; border: 2px dashed var(--ink); font-size: 0.9375rem; }
+.link-needed.big { margin-top: 18px; font-size: 1.1875rem; padding: 12px 18px; }
 @media (max-width: 600px) {
   .gallery-nav.top { display: none; }
 }
@@ -168,8 +168,8 @@ h1.on-red { color: #fff; }
   .bar { gap: 16px; }
   .bar .mark { width: 68px; }
   .topnav { gap: 0 18px; }
-  .topnav a { font-size: 20px; }
-  .sheet h2.group { font-size: clamp(24px, 7vw, 34px); }
+  .topnav a { font-size: 1.25rem; }
+  .sheet h2.group { font-size: clamp(1.5rem, 7vw, 2.125rem); }
 }
 
 /* phones: a one-page spread is a notepad too */
