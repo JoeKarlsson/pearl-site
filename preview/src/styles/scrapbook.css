@@ -37,7 +37,7 @@ a .deco, a .sticker { pointer-events: none; }
 /* the red and wine velvet bows vanish into the red table, so they get the desk stickers' die-cut white edge
    (Desk.astro .obj > img); Joe, 2026-12-11, option A of the bows mockup */
 /* design-ok: the desk's sticker edge and its one light */
-img:is(.deco, .sticker)[src*="/bow-velvet"] { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
+:is(img.deco, img.sticker, img.stuck-on, .stuck-layer img)[src*="/bow-velvet"] { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   /* design-ok: the same edge, lifted */
   img:is(.deco, .sticker)[src*="/bow-velvet"]:hover { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
