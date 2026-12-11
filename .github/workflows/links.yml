@@ -28,7 +28,13 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
+      # the build imports Tina's generated client, which an editor build writes
+      - name: Build the local editor
+        # Tina's datalayer listens on "localhost" but dials 127.0.0.1; in this container localhost is ::1 first
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+        run: npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
       - run: npm run build
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
