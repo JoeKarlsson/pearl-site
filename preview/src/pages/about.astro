@@ -5,6 +5,7 @@ import Sticker from '../components/Sticker.astro';
 import StickerField from '../components/StickerField.astro';
 import Photo from '../components/Photo.astro';
 import Deco from '../components/Deco.astro';
+import StickerSheet from '../components/StickerSheet.astro';
 import { site, about } from '../data/site';
 ---
 <Layout title="about" current="about" description={about.intro}>
@@ -15,6 +16,7 @@ import { site, about } from '../data/site';
       <h1 class="page-title">about</h1>
       <p class="hi">{about.hello} {about.intro}</p>
       <p>{about.story}</p>
+      <StickerSheet />
     </div>
     <div class="page bleed"><Photo src={site.portrait} alt="Pearl in a white eyelet dress, holding a red apple" sizes="(max-width: 760px) 90vw, 45vw" priority /></div>
   </section>

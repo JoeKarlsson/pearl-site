@@ -1,6 +1,6 @@
 ---
-// A sheet of her jewels, tucked on the corner of the notebook's about page on the home page (Joe: not at the
-// bottom of the page, "on the corner of the about page of the notebook"). Drag one off, or click it, and it
+// A sheet of her jewels, tucked on the corner of the about page: the notebook's on the home page, and the
+// first page of /about (Joe: not at the bottom of the page, "on the corner of the about page"). Drag one off, or click it, and it
 // sticks on the red table behind the pages, so it never covers the page; beside the pinned notebook it pins
 // with it. The site keeps your collage in this browser; click a stuck jewel to peel it off again
 // (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
@@ -44,5 +44,10 @@ const jewels = [
     [data-book-live] .home-about .sticker-sheet { position: absolute; left: -26px; bottom: -24px; margin: 0; width: 210px; }
     [data-book-live] .home-about .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
     [data-book-live] .home-about .sticker-sheet button { min-height: 36px; }
+    /* /about: the same two-row sheet on the hello page's lower left corner */
+    .spread.about .page > .sticker-sheet { position: absolute; left: -26px; bottom: -24px; margin: 0; width: 210px; }
+    .spread.about .page > .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
+    .spread.about .page > .sticker-sheet button { min-height: 36px; }
+    .spread.about .page:has(> .sticker-sheet) { padding-bottom: 110px; }
   }
 </style>

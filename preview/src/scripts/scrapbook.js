@@ -282,7 +282,7 @@ if (sheet) {
     const r = stage.getBoundingClientRect();
     return y >= r.top && y <= r.bottom ? pinLayer : pageLayer;
   };
-  const key = 'stickers';
+  const key = `stickers:${location.pathname.replace(/(index)?\.html$/, '')}`; // each page keeps its own collage
   const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
   const saved = read();
   // with storage blocked (some private modes) the collage still works, it just isn't kept

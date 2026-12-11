@@ -186,3 +186,20 @@ test('the oracle draw turns a card over to a collage and a quote, and draws agai
   await oracle.locator('.again').click();
   await expect.poll(() => oracle.locator('.oface').textContent(), 'a new draw').not.toBe(first);
 });
+
+// "I don't see it on the About page": the sheet is on /about too, on the hello page, over none of its words
+test('the about page has the sticker sheet on its first page, covering no text', async ({ page }) => {
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const sheet = page.locator('.spread.about .page [data-stickers]');
+  await expect(sheet).toHaveCount(1);
+  await sheet.scrollIntoViewIfNeeded();
+  await expect(sheet).toBeVisible();
+  const overlaps = await sheet.evaluate((el) => {
+    const s = el.getBoundingClientRect();
+    return [...el.closest('.page').querySelectorAll('h1, p')].filter((t) => !el.contains(t)).map((t) => t.getBoundingClientRect())
+      .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
+  });
+  expect(overlaps, 'text under the sheet').toBe(0);
+  await sheet.locator('button').first().click();
+  await expect(page.locator('.stuck-layer img')).toHaveCount(1);
+});
