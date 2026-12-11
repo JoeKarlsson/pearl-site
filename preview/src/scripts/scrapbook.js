@@ -337,7 +337,22 @@ if (sheets.length) {
     img.sizes = `${SIZE}px`;
     img.src = from.getAttribute('src');
     img.alt = '';
-    img.addEventListener('click', (ev) => { ev.stopPropagation(); img.remove(); saved.splice(saved.indexOf(s), 1); save(); });
+    // peeled off: it lifts, turns and lets go before it's gone, so a click never just blinks it out
+    // (Joe: "it's supposed to do a little animation, but sometimes they just disappear"); an exit, so
+    // shorter than the landing and speeding up, on twos
+    img.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (img.dataset.peeling != null) return;
+      img.dataset.peeling = '';
+      saved.splice(saved.indexOf(s), 1);
+      save();
+      if (still) return img.remove();
+      const turn = Math.random() < .5 ? -1 : 1;
+      img.animate(Array.from({ length: 5 }, (_, i) => {
+        const t = (i / 4) ** 2;
+        return { transform: `translateY(${(-22 * t).toFixed(1)}px) scale(${(1 + .18 * t).toFixed(3)}) rotate(${(turn * 18 * t).toFixed(2)}deg)`, opacity: (1 - t).toFixed(2), easing: 'steps(1, end)' };
+      }), { duration: 320, composite: 'add', fill: 'forwards' }).finished.then(() => img.remove());
+    });
     if (s.on != null) {
       // on a page: kept as a share of the page's size, so it stays on the same spot of the paper
       const paper = papers[s.on];

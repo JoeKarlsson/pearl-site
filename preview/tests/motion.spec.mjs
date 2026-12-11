@@ -275,6 +275,8 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   await page.reload({ waitUntil: 'networkidle' });
   await expect(stuck, 'kept').toHaveCount(2);
   await stuck.first().click();
+  // Joe: "it's supposed to do a little animation, but sometimes they just disappear": it peels off, then goes
+  expect(await stuck.first().evaluate((el) => el.getAnimations().length), 'peels before it goes').toBe(1);
   await expect(stuck).toHaveCount(1);
 });
 
