@@ -1,0 +1,12 @@
+---
+// The menu in the header on every page (site details), with the open page marked.
+import { field } from '../../lib/tina';
+import type { nav as navData } from '../../data/site';
+interface Props { nav: typeof navData; current?: string }
+const { nav, current } = Astro.props;
+---
+<ul class="topnav">
+  {nav.map((item) => (
+    <li><a href={`/${item.href}`} aria-current={current === item.href ? 'page' : undefined} data-tina-field={field(item, 'label')}>{item.label}</a></li>
+  ))}
+</ul>

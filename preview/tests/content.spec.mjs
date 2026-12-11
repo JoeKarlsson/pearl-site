@@ -80,12 +80,12 @@ test('every picture in kit has size copies made from its current file', async ()
   }
 });
 
-// A page whose <Island name> has no entry in src/lib/islands.ts opens the editor with an empty sidebar.
+// An <Island name> (in a page or a component) with no entry in src/lib/islands.ts gets no fields in the editor.
 test('every click-to-edit region a page uses is one the editor can render', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const registered = [...readFileSync('src/lib/islands.ts', 'utf8').matchAll(/^ {2}(\w+): island\(/gm)].map((m) => m[1]);
-  const pages = readdirSync('src/pages', { recursive: true }).filter((f) => f.endsWith('.astro'));
-  const used = pages.flatMap((f) => [...readFileSync(`src/pages/${f}`, 'utf8').matchAll(/<Island name="(\w+)"/g)].map((m) => `${f}: ${m[1]}`));
+  const files = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.astro'));
+  const used = files.flatMap((f) => [...readFileSync(`src/${f}`, 'utf8').matchAll(/<Island name="(\w+)"/g)].map((m) => `${f}: ${m[1]}`));
   expect(used.length).toBeGreaterThan(0);
   expect(used.filter((u) => !registered.includes(u.split(': ')[1]))).toEqual([]);
 });

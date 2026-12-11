@@ -5,5 +5,5 @@ import Island from '../components/Island.astro';
 import { bibliography } from '../data/site';
 ---
 <Layout title="bibliography" current="bibliography" description={`${bibliography.title}: ${bibliography.books.length} books Pearl Monroe reads and recommends.`}>
-  <Island name="bibliography"><BibliographyBody bibliography={bibliography} /></Island>
+  <Island name="bibliography" primary><BibliographyBody bibliography={bibliography} /></Island>
 </Layout>

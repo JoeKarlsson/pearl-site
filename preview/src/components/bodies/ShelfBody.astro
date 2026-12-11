@@ -1,0 +1,22 @@
+---
+// The shop shelf's goods on the home page: three things she sells and a shoot to book, from the shop's products.
+import Cutout from '../Cutout.astro';
+import Photo from '../Photo.astro';
+import { field } from '../../lib/tina';
+import type { products as productsData } from '../../data/site';
+interface Props { products: typeof productsData }
+const { products } = Astro.props;
+const goods = [...products.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...products.filter((p) => p.action === 'book').slice(0, 1)];
+const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
+---
+<ul>
+  {goods.map((p, i) => (
+    <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
+      <a href={`/shop/${p.slug}`}>
+        <span class="mat" data-tina-field={field(p, 'image')}><Cutout class="t" src={`/kit/ref/${tapes[i]}.webp`} fallback="200px" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
+        <span class="name" data-tina-field={field(p, 'title')}>{p.title}</span>
+        <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>
+      </a>
+    </li>
+  ))}
+</ul>

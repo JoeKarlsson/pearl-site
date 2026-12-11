@@ -13,5 +13,5 @@ const { s } = Astro.props;
 for (const { image } of s.words ?? []) if (!s.images.includes(image)) throw new Error(`${s.slug}: words for ${image}, which isn't one of its pictures`);
 ---
 <Layout title={s.title} current="work" description={`${s.title}${s.note ? `, ${s.note}` : ''}: ${s.images.length} pieces by Pearl Monroe.`}>
-  <Island name="series" params={{ slug: s.slug }}><SeriesBody series={series} slug={s.slug} /></Island>
+  <Island name="series" params={{ slug: s.slug }} primary><SeriesBody series={series} slug={s.slug} /></Island>
 </Layout>

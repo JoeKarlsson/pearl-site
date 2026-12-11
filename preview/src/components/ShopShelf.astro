@@ -2,26 +2,14 @@
 // The shop on the home page: a few things she sells, each taped down by its border, then the
 // way into the whole shop. Prices live only on each product's page (Joe). Says "shop" plainly (Joe: "stamps for sale" read as
 // something else).
-import Cutout from './Cutout.astro';
-import Photo from './Photo.astro';
+import Island from './Island.astro';
+import ShelfBody from './bodies/ShelfBody.astro';
 import Deco from './Deco.astro';
 import { products } from '../data/site';
-const goods = [...products.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...products.filter((p) => p.action === 'book').slice(0, 1)];
-const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
 ---
 <section class="shelf">
   <h2>shop</h2>
-  <ul>
-    {goods.map((p, i) => (
-      <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
-        <a href={`/shop/${p.slug}`}>
-          <span class="mat"><Cutout class="t" src={`/kit/ref/${tapes[i]}.webp`} fallback="200px" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
-          <span class="name">{p.title}</span>
-          <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
+  <Island name="shelf"><ShelfBody products={products} /></Island>
   <a class="more on-red" href="/shop">everything in the shop</a>
   <Deco name="bow-orange" x="calc(100% - 90px)" y="-20px" w="110px" r={-14} />
   <Deco name="gem-pink-oval" x="88%" y="calc(100% - 60px)" w="60px" r={20} />

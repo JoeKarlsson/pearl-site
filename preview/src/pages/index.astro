@@ -21,12 +21,12 @@ import { site, about } from '../data/site';
 
   <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
     <div class="home-about">
-      <Island name="home"><HomeAboutBody about={about} site={site} /></Island>
+      <Island name="home" primary><HomeAboutBody about={about} site={site} /></Island>
     </div>
   </FlipBook>
 
   <Oracle />
-  <OpenPage line={about.beliefs[0]} />
+  <OpenPage />
   <ShopShelf />
   <WishCard />
 </Layout>

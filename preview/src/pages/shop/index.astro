@@ -5,5 +5,5 @@ import Island from '../../components/Island.astro';
 import { site, products } from '../../data/site';
 ---
 <Layout title="shop" current="shop" description={`Zines, downloads, commissions and photo shoots from Pearl Monroe, ${site.place}.`}>
-  <Island name="shop"><ShopBody products={products} /></Island>
+  <Island name="shop" primary><ShopBody products={products} /></Island>
 </Layout>

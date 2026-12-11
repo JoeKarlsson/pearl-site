@@ -1,10 +1,12 @@
 ---
 // The left-hand notebook page for one series: its name and link, then two more of its pictures
-// pasted in (one cut into a blob, one taped down) with a few fabric blobs, like her blob sheet.
+// pasted in (one cut into a blob, one taped down) with a few fabric blobs, like her blob sheet. In the editor it's
+// its own click-to-edit region (FlipBook, lib/islands.ts); its pictures stay links into the series page.
 import Cutout from './Cutout.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
+import { field } from '../lib/tina';
 import type { series } from '../data/site';
 interface Props { s: (typeof series)[number]; i: number; heading?: 'h2' | 'h3' }
 const { s, i, heading = 'h3' } = Astro.props;
@@ -22,8 +24,8 @@ const flip = i % 2 === 1;
 ---
 <div class="notes">
   <p class="kicker">{s.group}</p>
-  <H class="notes-title">{s.title}</H>
-  {s.note && <p class="notes-note">{s.note}</p>}
+  <H class="notes-title" data-tina-field={field(s, 'title')}>{s.title}</H>
+  {s.note && <p class="notes-note" data-tina-field={field(s, 'note')}>{s.note}</p>}
   <a class="more" href={`/work/${s.slug}`}>see all {s.images.length} {s.title}</a>
   <div class:list={['mini', { flip }]} aria-hidden="true">
     {/* the pictures are links too, for the pointer; the keyboard has "see all" above */}

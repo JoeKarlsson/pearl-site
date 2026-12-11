@@ -1,0 +1,9 @@
+---
+// The paper in her typewriter on the home desk: her hello (about page) and her tagline (site details).
+import { field } from '../../lib/tina';
+import type { about as aboutData, site as siteData } from '../../data/site';
+interface Props { about: typeof aboutData; site: typeof siteData }
+const { about, site } = Astro.props;
+---
+<h1 data-tina-field={field(about, 'hello')}>{about.hello}</h1>
+<p data-tina-field={field(site, 'tagline')}>{site.tagline}</p>

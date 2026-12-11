@@ -6,6 +6,6 @@ import { notFound, site, products } from '../data/site';
 ---
 <Layout title="page not found" description="This page isn't in the scrapbook." noindex>
   <section class="wrap lost" data-page="not-found">
-    <Island name="notFound"><NotFoundBody notFound={notFound} site={site} products={products} /></Island>
+    <Island name="notFound" primary><NotFoundBody notFound={notFound} site={site} products={products} /></Island>
   </section>
 </Layout>

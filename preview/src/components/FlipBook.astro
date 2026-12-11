@@ -8,6 +8,7 @@ import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cut from './Cut.astro';
 import SeriesNotes from './SeriesNotes.astro';
+import Island from './Island.astro';
 import { series } from '../data/site';
 import '../styles/book.css';
 interface Props { slugs: string[] }
@@ -59,7 +60,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
                 </div>
               )}
             </div>
-            {i < shown.length && <div class="face back"><SeriesNotes s={shown[i]} i={i} /></div>}
+            {i < shown.length && <div class="face back"><Island name="seriesNotes" params={{ slug: shown[i].slug, i: String(i) }}><SeriesNotes s={shown[i]} i={i} /></Island></div>}
           </div>
         ))}
       </div>
@@ -70,7 +71,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
 <div class="stacked">
   {shown.map((s, i) => (
     <section class="spread">
-      <div class="page"><SeriesNotes s={s} i={i} heading="h2" /></div>
+      <div class="page"><Island name="seriesNotes" params={{ slug: s.slug, i: String(i), heading: 'h2' }}><SeriesNotes s={s} i={i} heading="h2" /></Island></div>
       {i % 2 === 0 ? (
         <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
       ) : (

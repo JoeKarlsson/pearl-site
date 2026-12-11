@@ -28,5 +28,5 @@ const productLd = {
 ---
 <Layout title={p.title} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>
   <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />
-  <Island name="product" params={{ slug: p.slug }}><ProductBody products={products} slug={p.slug} /></Island>
+  <Island name="product" params={{ slug: p.slug }} primary><ProductBody products={products} slug={p.slug} /></Island>
 </Layout>

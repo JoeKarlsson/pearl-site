@@ -1,0 +1,9 @@
+---
+// The art/wish postcard's message on the home page, from the postcards page's content.
+import { field } from '../../lib/tina';
+import type { postcards as postcardsData } from '../../data/site';
+interface Props { postcards: typeof postcardsData }
+const { postcards } = Astro.props;
+---
+<h2 data-tina-field={field(postcards, 'label')}>{postcards.label}</h2>
+<p data-tina-field={field(postcards, 'prompt')}>{postcards.prompt}</p>

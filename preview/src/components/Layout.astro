@@ -5,6 +5,9 @@ import Scatter from './Scatter.astro';
 // a hashed /_astro/ URL, so the render-blocking script is cached for good and never revalidated
 import scrapbookUrl from '../scripts/scrapbook.js?url';
 import { existsSync } from 'node:fs';
+import Island from './Island.astro';
+import SiteNavBody from './bodies/SiteNavBody.astro';
+import ColophonBody from './bodies/ColophonBody.astro';
 import { site, nav } from '../data/site';
 // collageRows: how far down the margin collage runs (Scatter), for pages longer than most
 interface Props { title: string; current?: string; description?: string; noindex?: boolean; collageRows?: number }
@@ -76,34 +79,14 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
         <img class="mark" src="/kit/oyster-176.webp" width="176" height="176" alt="" />
       </a>
       <nav aria-label="main">
-        <ul class="topnav">
-          {nav.map((item) => (
-            <li><a href={`/${item.href}`} aria-current={current === item.href ? 'page' : undefined}>{item.label}</a></li>
-          ))}
-        </ul>
+        <Island name="nav" params={current ? { current } : undefined}><SiteNavBody nav={nav} current={current} /></Island>
       </nav>
     </header>
     <main id="main">
       <slot />
     </main>
     <footer class="colophon">
-      <p class="name">{site.name}</p>
-      <div class="foot-cols">
-        <ul class="foot-nav">
-          {nav.map((item) => <li><a href={`/${item.href}`}>{item.label}</a></li>)}
-        </ul>
-        <ul>
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram</a></li>
-          <li><a href={site.pinterest} target="_blank" rel="noopener noreferrer">pinterest</a></li>
-        </ul>
-        <div>
-          <p>{site.place}</p>
-          <p><span data-clock hidden>it's <time></time> in Saint Paul. </span>Pearl is probably <span data-probably={JSON.stringify(site.probably)}>{site.probably[0]}</span> right now.</p>
-          <p>set in Pearl's typewriter, a custom font made from scratch, and Lora.</p>
-          <p>Visits are counted with Plausible: no cookies, nothing that follows you.</p>
-        </div>
-      </div>
+      <Island name="colophon"><ColophonBody site={site} nav={nav} /></Island>
     </footer>
   </div>
 </body>

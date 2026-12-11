@@ -7,7 +7,7 @@ import Island from '../components/Island.astro';
 import { site, about, contact } from '../data/site';
 ---
 <Layout title="contact" current="contact" description={contact.offer}>
-  <Island name="contact"><ContactBody contact={contact} site={site} about={about} /></Island>
+  <Island name="contact" primary><ContactBody contact={contact} site={site} about={about} /></Island>
 </Layout>
 <style is:global>
   /* the about text repeated here keeps a reading line length on a wide page */

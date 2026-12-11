@@ -1,9 +1,10 @@
 ---
 // A click-to-edit region (lib/tina.ts). Tina's wrapper carries a one-line inline script that loads the editor's
 // bridge only inside the editor's frame, and does nothing for visitors; public/_headers allows it by its hash.
+// `primary` marks the page's own region, whose form the editor opens first; a page has at most one.
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
 import { islandWrapper } from '../lib/tina';
-interface Props { name: string; params?: Record<string, string> }
-const { name, params } = Astro.props;
+interface Props { name: string; params?: Record<string, string>; primary?: boolean }
+const { name, params, primary = false } = Astro.props;
 ---
-<TinaIsland name={name} params={params} wrapper={islandWrapper} primary><slot /></TinaIsland>
+<TinaIsland name={name} params={params} wrapper={islandWrapper} primary={primary}><slot /></TinaIsland>

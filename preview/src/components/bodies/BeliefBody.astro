@@ -1,0 +1,8 @@
+---
+// The home page's open page: the first of her "I believe" lines (about page).
+import { field } from '../../lib/tina';
+import type { about as aboutData } from '../../data/site';
+interface Props { about: typeof aboutData }
+const { about } = Astro.props;
+---
+<p data-typed data-tina-field={field(about, 'beliefs', 0)}>{about.beliefs[0]}</p>

@@ -680,9 +680,10 @@ const typer = document.querySelector('[data-typewriter]');
 if (typer && !still) {
   const machine = typer.parentElement.querySelector('.typewriter');
   // every run of text types in turn, so links inside the note stay links; the 404's guess
-  // ([data-closest]) isn't known yet and just appears once it is
+  // ([data-closest]) isn't known yet and just appears once it is, and the editor's script (Tina's island
+  // bootstrap, inside the paper) is code, not words
   const walker = document.createTreeWalker(typer, NodeFilter.SHOW_TEXT, {
-    acceptNode: (n) => (n.textContent.trim() && !n.parentElement.closest('[data-closest]') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+    acceptNode: (n) => (n.textContent.trim() && !n.parentElement.closest('[data-closest], script') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
   });
   const runs = [];
   while (walker.nextNode()) runs.push(walker.currentNode);
