@@ -322,7 +322,14 @@ if (sheets.length) {
   const PAPER = '[data-book] .face, [data-book] .half.left, .spread .page';
   const papers = [...document.querySelectorAll(PAPER)];
   const key = `stickers:${location.pathname.replace(/(index)?\.html$/, '')}`; // each page keeps its own collage
-  const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? '[]');
+    } catch (err) {
+      console.warn('stickers not read, starting a fresh collage:', err);
+      return [];
+    }
+  };
   const saved = read();
   // with storage blocked (some private modes) the collage still works, it just isn't kept
   const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { console.warn('stickers not kept:', err); } };
