@@ -125,6 +125,18 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
         description: 'Optional: a button to buy or book work like this.',
         fields: [text('label', 'Button text'), text('href', 'Goes to', { description: 'e.g. /shop or /shop/custom-pet-portrait' })],
       },
+      {
+        type: 'object',
+        name: 'words',
+        label: 'Words in the pictures',
+        list: true,
+        description: 'For a picture of words (a typed poem, a blackout poem): pick the picture and type its words, so people who can’t see it, and search engines, can read it. The page shows them under the picture.',
+        ui: { itemProps: (item: { image?: string }) => ({ label: item?.image?.replace(/^.*\//, '') }) },
+        fields: [
+          { type: 'image', name: 'image', label: 'Picture', required: true },
+          paragraph('text', 'Its words', { required: true, description: 'Line breaks as in the poem; a blank line between stanzas.' }),
+        ],
+      },
       paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
     ],
   },

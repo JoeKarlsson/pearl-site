@@ -14,6 +14,8 @@ export function getStaticPaths() {
 }
 const { s, prev, next } = Astro.props;
 const group = groups.find((g) => g.id === s.group)!;
+const wordsOf = new Map((s.words ?? []).map((w) => [w.image, w.text]));
+for (const image of wordsOf.keys()) if (!s.images.includes(image)) throw new Error(`${s.slug}: words for ${image}, which isn't one of its pictures`);
 ---
 <Layout title={s.title} current="work" description={`${s.title}${s.note ? `, ${s.note}` : ''}: ${s.images.length} pieces by Pearl Monroe.`}>
   <p class="cap" style="margin:0 0 6px"><a href="/work">my work</a> / {group.title}</p>
@@ -29,6 +31,7 @@ const group = groups.find((g) => g.id === s.group)!;
         <a href={src} aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
           <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} eager={i < 4} />
         </a>
+        {wordsOf.has(src) && <details class="words"><summary>read it as text</summary><p>{wordsOf.get(src)}</p></details>}
       </li>
     ))}
   </ul>
@@ -53,6 +56,10 @@ const group = groups.find((g) => g.id === s.group)!;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }
   .tiles a { display: block; aspect-ratio: 1; background: #fff; }
   .tiles :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .words { margin-top: 8px; font-size: 1rem; }
+  .words summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+  .words summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .words p { white-space: pre-line; margin: 6px 0 0; }
   .tiles a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiles a :global(img) { transition: scale var(--dur-hover) var(--ease-paper); } .tiles a:hover :global(img) { scale: 1.03; } }
   @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
