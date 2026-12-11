@@ -68,3 +68,4 @@
 - 2026-12-10: No VoiceOver screen reader pass before launch ("I'm not gonna do that for the launch"); the automated axe scan and the scripted keyboard, contrast, motion and zoom checks stand in. The sticker-sheet label fix ships to Pearl's preview. Joe.
 - 2026-12-10: No sticker sheet on the home desk ("Can remove the sticker from the hero part at the top"); this replaces the corner sheet above. The camera ("photography") opens her film photos; mock up a tablet desk with four pieces on each side of the typewriter. Joe.
 - 2026-12-10: The tablet desk (four links each side of the typewriter, 900-1180px) ships to Pearl's preview ("y"). Joe.
+- 2026-12-10: The repo goes public on GitHub (replaces "Repo is private" above), so CI's minutes are free and its tests split across two machines: "You can make this repo public and split it up". Joe.
