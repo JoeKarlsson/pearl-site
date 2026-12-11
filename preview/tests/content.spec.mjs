@@ -28,3 +28,17 @@ test('the editor never drops a field: an unknown key is reported', () => {
   const fields = [{ name: 'books', type: 'object', fields: [{ name: 'title', type: 'string' }] }];
   expect(keysMissingFromSchema({ books: [{ title: 'x', year: 1 }], extra: 1 }, fields, 'f')).toEqual(['f.books[0].year', 'f.extra']);
 });
+
+// A replaced photo (same name, new picture) gets new size copies: scripts/photo-variants.mjs remakes them when the
+// source's hash changes. A stale entry here means copies of an older picture are still being served.
+test('every picture in kit has size copies made from its current file', async () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  const { createHash } = await import('node:crypto');
+  const { readdirSync } = await import('node:fs');
+  const kit = new URL('../public/kit/', import.meta.url).pathname;
+  const sources = JSON.parse(readFileSync(`${kit}w/sources.json`, 'utf8'));
+  const files = [...readdirSync(kit), ...readdirSync(`${kit}ref`).map((f) => `ref/${f}`)].filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  for (const file of files) {
+    expect(sources[file], `${file}: run node scripts/photo-variants.mjs`).toBe(createHash('sha256').update(readFileSync(kit + file)).digest('hex'));
+  }
+});

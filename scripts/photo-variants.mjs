@@ -2,7 +2,8 @@
 // for the srcset that components/Photo.astro builds. Run after adding photos:
 //   node scripts/photo-variants.mjs
 // `npm run build` runs it too, so a photo Pearl uploads in the editor gets its copies when the site builds.
-import { readdirSync, mkdirSync, existsSync } from 'node:fs';
+import { readdirSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -10,6 +11,17 @@ const sharp = createRequire(new URL('../preview/package.json', import.meta.url))
 const kit = new URL('../preview/public/kit/', import.meta.url).pathname;
 const out = `${kit}w/`;
 mkdirSync(out, { recursive: true });
+// The hash of each source its copies were made from: a replaced photo (same name, new picture) gets new copies.
+// File times can't say this, since git checkouts don't keep them.
+const sourcesFile = `${out}sources.json`;
+const sources = existsSync(sourcesFile) ? JSON.parse(readFileSync(sourcesFile, 'utf8')) : {};
+const changed = new Set();
+for (const file of [...readdirSync(kit), ...readdirSync(`${kit}ref`).map((f) => `ref/${f}`)].filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
+  const hash = createHash('sha256').update(readFileSync(kit + file)).digest('hex');
+  if (sources[file] && sources[file] !== hash) changed.add(file);
+  sources[file] = hash;
+}
+const fresh = (file, dest) => existsSync(dest) && !changed.has(file);
 let made = 0;
 for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   const name = file.replace(/\.\w+$/, '');
@@ -17,7 +29,7 @@ for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)
   // 480 and 960 for phones and columns, and one at full size so no screen falls back to the original
   for (const w of [...[480, 960].filter((x) => x < width), width]) {
     const dest = `${out}${name}-${w}.webp`;
-    if (existsSync(dest)) continue;
+    if (fresh(file, dest)) continue;
     await sharp(kit + file).resize({ width: w }).webp({ quality: 78 }).toFile(dest);
     made++;
   }
@@ -33,10 +45,11 @@ for (const file of pieces) {
   const { width } = await sharp(kit + file).metadata();
   for (const w of [240, 480].filter((x) => x < width)) {
     const dest = `${out}${name}-${w}.webp`;
-    if (existsSync(dest)) continue;
+    if (fresh(file, dest)) continue;
     mkdirSync(dirname(dest), { recursive: true });
     await sharp(kit + file).resize({ width: w }).webp({ quality: 82 }).toFile(dest);
     made++;
   }
 }
+writeFileSync(sourcesFile, `${JSON.stringify(sources, Object.keys(sources).sort(), 2)}\n`);
 console.log(`${made} new variants in ${out}`);

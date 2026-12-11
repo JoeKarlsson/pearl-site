@@ -2,13 +2,13 @@
 // types and keeps the parts that are layout, not content (the series groups and the sticker kit).
 // Copy in quotes is hers, verbatim (Canva draft and Squarespace, 2026-12-09); a missing field is a fact we don't
 // have yet, and the page says it's needed.
-import siteFile from '../content/settings/site.json';
-import aboutFile from '../content/pages/about.json';
-import contactFile from '../content/pages/contact.json';
-import postcardsFile from '../content/pages/postcards.json';
-import bibliographyFile from '../content/pages/bibliography.json';
-import workFile from '../content/work/work.json';
-import shopFile from '../content/shop/shop.json';
+import siteFile from '../content/settings/site.json' with { type: 'json' };
+import aboutFile from '../content/pages/about.json' with { type: 'json' };
+import contactFile from '../content/pages/contact.json' with { type: 'json' };
+import postcardsFile from '../content/pages/postcards.json' with { type: 'json' };
+import bibliographyFile from '../content/pages/bibliography.json' with { type: 'json' };
+import workFile from '../content/work/work.json' with { type: 'json' };
+import shopFile from '../content/shop/shop.json' with { type: 'json' };
 
 const { nav: navItems, ...siteFields } = siteFile;
 
@@ -37,6 +37,8 @@ export type Series = {
   shop?: { href: string; label: string };
   // text a visitor makes their own blackout poem from, above the tiles
   blackout?: string;
+  // the words in a picture of words (a typed or blackout poem), shown under its tile for screen readers and search
+  words?: { image: string; text: string }[];
 };
 
 export const series = workFile.series as Series[];
@@ -73,6 +75,24 @@ export const oracle = {
     ['The voice of the sea is seductive; never ceasing, whispering, clamoring, murmuring, inviting the soul to wander for a spell in abysses of solitude; to lose itself in mazes of inward contemplation.', 'Kate Chopin', 'The Awakening'],
     ['The brave soul. The soul that dares and defies.', 'Kate Chopin', 'The Awakening'],
     ['I would give up the unessential; I would give my money, I would give my life for my children; but I wouldn\u2019t give myself.', 'Kate Chopin', 'The Awakening'],
+    ["One cannot think well, love well, sleep well, if one has not dined well.", "Virginia Woolf", "A Room of One's Own"],
+    ["So long as you write what you wish to write, that is all that matters; and whether it matters for ages or only for hours, nobody can say.", "Virginia Woolf", "A Room of One's Own"],
+    ["Intellectual freedom depends upon material things.", "Virginia Woolf", "A Room of One's Own"],
+    ["For we think back through our mothers if we are women.", "Virginia Woolf", "A Room of One's Own"],
+    ["Nothing can bring you peace but yourself.", "Ralph Waldo Emerson", "Self-Reliance"],
+    ["What I must do is all that concerns me, not what the people think.", "Ralph Waldo Emerson", "Self-Reliance"],
+    ["I must be myself. I cannot break myself any longer for you, or you.", "Ralph Waldo Emerson", "Self-Reliance"],
+    ["We but half express ourselves, and are ashamed of that divine idea which each of us represents.", "Ralph Waldo Emerson", "Self-Reliance"],
+    ["I exist as I am, that is enough,\nIf no other in the world be aware I sit content,\nAnd if each and all be aware I sit content.", "Walt Whitman", "Leaves of Grass"],
+    ["I am larger, better than I thought,\nI did not know I held so much goodness.", "Walt Whitman", "Leaves of Grass"],
+    ["Afoot and light-hearted I take to the open road,\nHealthy, free, the world before me,\nThe long brown path before me leading wherever I choose.", "Walt Whitman", "Leaves of Grass"],
+    ["If any thing is sacred the human body is sacred,", "Walt Whitman", "Leaves of Grass"],
+    ["Now I see the secret of the making of the best persons,\nIt is to grow in the open air and to eat and sleep with the earth.", "Walt Whitman", "Leaves of Grass"],
+    ["As she swam she seemed to be reaching out for the unlimited in which to lose herself.", "Kate Chopin", "The Awakening"],
+    ["The voice of the sea speaks to the soul. The touch of the sea is sensuous, enfolding the body in its soft, close embrace.", "Kate Chopin", "The Awakening"],
+    ["She wanted to swim far out, where no woman had swum before.", "Kate Chopin", "The Awakening"],
+    ["She began to do as she liked and to feel as she liked.", "Kate Chopin", "The Awakening"],
+    ["The bird that would soar above the level plain of tradition and prejudice must have strong wings.", "Kate Chopin", "The Awakening"],
   ],
 };
 
