@@ -47,7 +47,7 @@ a.taped { display: block; }
   [data-book-live] .nb { grid-template-columns: 1fr 1fr; margin: 0; min-height: min(82vh, 760px); }
   [data-book-live] .nb::after { top: 0; bottom: 0; left: 50%; width: 80px; height: auto; translate: -50% 0; background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; }
   [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
-  [data-book-live] .stage { position: sticky; top: 0; height: 100vh; }
+  [data-book-live] .stage { position: sticky; top: 0; height: 100vh; box-sizing: border-box; align-items: start; padding-top: clamp(16px, calc(50vh - 380px), 96px); }
   /* the notebook's own jewels show only while it's pinned, under it */
   [data-book-live] .scatter.pinned { display: block; }
   [data-book-live] .nb { z-index: 1; zoom: var(--big, 1); }

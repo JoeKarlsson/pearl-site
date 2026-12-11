@@ -208,6 +208,18 @@ test('every product shows its description', async ({ page }) => {
   }
 });
 
+// Joe: "I need to have like something peeking up so it's clear that you scroll down and you see more on
+// the site". The notebook shows above the fold on short, tall and huge screens alike
+test('the home notebook peeks up above the fold', async ({ page }) => {
+  desktopOnly();
+  for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const peek = await page.evaluate(() => innerHeight - document.querySelector('[data-book] .nb').getBoundingClientRect().top);
+    expect(peek, `${size.width}x${size.height}`).toBeGreaterThanOrEqual(40);
+  }
+});
+
 // "the above the fold section to take up the full width of the page", on plain red with die-cut stickers,
 // spread out over the whole width; the rest stays in the column. Every link and its label whole on screen,
 // uncovered, and never behind the nav's words
