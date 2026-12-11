@@ -25,7 +25,7 @@ You can change every word, photo, link, price and list on the site without touch
 1. Go to **https://pearl-preview.joekarlsson1.workers.dev/admin/**.
 2. Sign in with your TinaCMS account. You're already set up as an admin.
 3. Pick a section on the left (Site details, About page, My work, Shop and so on) and make your change.
-4. Press **Save**. The site updates on its own about ten minutes later.
+4. Press **Save**. The site updates on its own about five minutes later.
 
 If something looks wrong after a save, tell Joe. Every save is kept, so any change can be undone.
 
