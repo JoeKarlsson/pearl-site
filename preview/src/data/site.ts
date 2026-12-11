@@ -138,6 +138,27 @@ export const bibliography = {
   ] as [string, string, string][],
 };
 
+// The oracle draw on the home page: a card turns over to one of her collages and one of these lines, word for
+// word from the public-domain books on her syllabus (checked against the Project Gutenberg texts, 2026-12-10).
+// Each is [quote, author, book]; a new line starts a new line of verse.
+export const oracle = {
+  quotes: [
+    ['Trust thyself: every heart vibrates to that iron string.', 'Ralph Waldo Emerson', 'Self-Reliance'],
+    ['Nothing is at last sacred but the integrity of your own mind.', 'Ralph Waldo Emerson', 'Self-Reliance'],
+    ['Insist on yourself; never imitate.', 'Ralph Waldo Emerson', 'Self-Reliance'],
+    ['To be great is to be misunderstood.', 'Ralph Waldo Emerson', 'Self-Reliance'],
+    ['I celebrate myself, and sing myself,\nAnd what I assume you shall assume,', 'Walt Whitman', 'Leaves of Grass'],
+    ['Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)', 'Walt Whitman', 'Leaves of Grass'],
+    ['I loafe and invite my soul,\nI lean and loafe at my ease observing a spear of summer grass.', 'Walt Whitman', 'Leaves of Grass'],
+    ['I am the poet of the Body and I am the poet of the Soul,', 'Walt Whitman', 'Leaves of Grass'],
+    ['I sound my barbaric yawp over the roofs of the world.', 'Walt Whitman', 'Leaves of Grass'],
+    ['\u2026she was becoming herself and daily casting aside that fictitious self which we assume like a garment with which to appear before the world.', 'Kate Chopin', 'The Awakening'],
+    ['The voice of the sea is seductive; never ceasing, whispering, clamoring, murmuring, inviting the soul to wander for a spell in abysses of solitude; to lose itself in mazes of inward contemplation.', 'Kate Chopin', 'The Awakening'],
+    ['The brave soul. The soul that dares and defies.', 'Kate Chopin', 'The Awakening'],
+    ['I would give up the unessential; I would give my money, I would give my life for my children; but I wouldn\u2019t give myself.', 'Kate Chopin', 'The Awakening'],
+  ],
+};
+
 export const postcards = {
   intro: [
     'Do you remember Postsecret? I spent many hours in highschool and college looking at the secrets that were sent in by mail. There was something magical about seeing the work of people- their deep secrets- sent without an envelope to a stranger.',

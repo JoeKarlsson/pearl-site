@@ -76,7 +76,7 @@ test('the notebook\'s jewels hold still with it, and move only when a page turns
   expect(besideBook, 'scrolling margin pieces beside the pinned notebook').toBe(0);
 });
 
-test('the typewriter types her hello, once a visit, and screen readers get it whole', async ({ page }) => {
+test('the typewriter types her hello on every visit, and screen readers get it whole', async ({ page }) => {
   desktopOnly();
   await page.goto('/');
   const h1 = page.locator('[data-typewriter] h1');
@@ -87,8 +87,9 @@ test('the typewriter types her hello, once a visit, and screen readers get it wh
   expect((await h1.textContent()).trim(), 'whole while typing').toBe(hello);
   await expect.poll(() => page.locator('[data-typewriter] .untyped').allTextContents(), { timeout: 6000 }).toEqual(['', '']);
   expect((await h1.textContent()).trim()).toBe(hello);
+  // and again on the next visit
   await page.reload();
-  expect(await page.locator('[data-typewriter] .untyped').count(), 'typed once a visit').toBe(0);
+  await expect.poll(() => h1.locator('.untyped').textContent(), 'types again').not.toBe('');
 });
 
 test('titles are stamped in as they come into view', async ({ page }) => {
@@ -142,3 +143,21 @@ for (const path of sitemap) {
     expect(moving).toEqual([]);
   });
 }
+
+// "yes, build the oracle and ship it": a card turns over to one of her collages, whole, and a line from her syllabus
+test('the oracle draw turns a card over to a collage and a quote, and draws again', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const oracle = page.locator('[data-oracle]');
+  await oracle.locator('.deck').click();
+  const face = oracle.locator('.oface');
+  await expect(face).toBeVisible();
+  await expect.poll(() => oracle.locator('.drawn').evaluate((el) => el.getAnimations().length), 'done turning').toBe(0);
+  const img = face.locator('img');
+  // her collage is shown whole: the box keeps the picture's own shape
+  expect(await img.evaluate((el) => Math.abs(el.clientWidth / el.clientHeight - el.naturalWidth / el.naturalHeight))).toBeLessThan(0.01);
+  await expect(face.locator('q')).not.toBeEmpty();
+  await expect(face.locator('.src a')).toHaveAttribute('href', '/bibliography');
+  const first = await face.textContent();
+  await oracle.locator('.again').click();
+  await expect.poll(() => oracle.locator('.oface').textContent(), 'a new draw').not.toBe(first);
+});

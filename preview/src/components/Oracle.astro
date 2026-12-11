@@ -1,0 +1,59 @@
+---
+// The oracle draw: a deck of her cards (the oyster on the back) on the red table. Tap it and a card slides
+// out and turns over to one of her collages, whole, with a line from her syllabus (src/scripts/scrapbook.js,
+// [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
+// Joe: "yes, build the oracle and ship it" (2026-12-10); random draws until Pearl pairs quotes with collages.
+import Photo from './Photo.astro';
+import { series, oracle } from '../data/site';
+const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) => src.endsWith('.jpg'));
+---
+<section class="oracle" data-oracle aria-label="oracle draw">
+  <div class="table">
+    <button class="deck" type="button">
+      <span class="oback b3"></span><span class="oback b2"></span><span class="oback b1"></span>
+      <span class="pull">draw a card</span>
+    </button>
+    <div class="spot" aria-live="polite"></div>
+  </div>
+  <button class="again" type="button" hidden>shuffle and draw again</button>
+  <template data-collages>
+    {collages.map((src, i) => <a href="/work/collages"><Photo src={src} alt={`collages, ${i + 1} of ${collages.length}`} sizes="300px" eager /></a>)}
+  </template>
+  <template data-quotes>
+    {oracle.quotes.map(([quote, author, book]) => (
+      <figcaption><q set:html={quote.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')} /><span class="src">{author}, <a href="/bibliography"><i>{book}</i></a></span></figcaption>
+    ))}
+  </template>
+</section>
+
+<style is:global>
+  .oracle { position: relative; z-index: 1; max-width: 760px; margin: 64px auto 96px; padding: 0 20px; text-align: center; }
+  .oracle .table { display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
+  .oracle .deck { position: relative; width: 210px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; }
+  .oracle .oback { display: block; position: absolute; inset: 0; border-radius: 10px; background: var(--paper) url(/kit/oyster-176.webp) center / 96px no-repeat; outline: 2px solid var(--red-ink); outline-offset: -12px; }
+  .oracle .deck .b3 { transform: translate(6px, 6px) rotate(3deg); }
+  .oracle .deck .b2 { transform: translate(3px, 2px) rotate(-2deg); }
+  .oracle .pull { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; font-family: var(--type); font-size: .9375rem; color: var(--ink); white-space: nowrap; }
+  .oracle .deck:focus-visible { outline: 3px solid var(--paper); outline-offset: 8px; border-radius: 12px; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .oracle .deck .b1 { transition: transform var(--dur-hover) var(--ease-paper); }
+    .oracle .deck:hover .b1 { transform: translateY(-6px) rotate(-1deg); }
+  }
+  .oracle .spot { width: 300px; min-height: 300px; flex: none; }
+  .oracle .drawn { position: relative; width: 300px; }
+  .oracle .drawn > .oback { position: relative; height: 470px; }
+  .oracle .oface { margin: 0; background: var(--paper); border-radius: 10px; padding: 14px 14px 16px; text-align: left; }
+  .oracle .oface img { display: block; width: 100%; height: auto; }
+  .oracle .oface figcaption { font-family: var(--type); color: var(--ink); font-size: 1rem; line-height: 1.4; margin-top: 12px; }
+  .oracle .oface q { display: block; quotes: none; }
+  .oracle .oface .src { display: block; margin-top: 10px; text-align: right; font-size: .875rem; }
+  .oracle .oface .src a { color: var(--red-ink); }
+  .oracle .again { margin-top: 28px; font-family: var(--type); font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 6px; padding: 12px 18px; min-height: 44px; cursor: pointer; }
+  .oracle [hidden] { display: none; }
+  @media (max-width: 700px) {
+    .oracle .table { flex-direction: column; align-items: center; gap: 28px; }
+    .oracle .deck { width: 150px; height: 214px; }
+    .oracle .pull { bottom: 18px; font-size: .875rem; }
+    .oracle .spot, .oracle .drawn { width: min(300px, 86vw); min-height: 0; }
+  }
+</style>

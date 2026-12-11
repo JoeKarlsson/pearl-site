@@ -488,12 +488,11 @@ document.addEventListener('click', (ev) => {
   }, () => commitTurn(el, d));
 });
 
-// ---- [data-typewriter]: her typewriter types her hello, key by key, once a visit, and the machine jolts on
+// ---- [data-typewriter]: her typewriter types her hello, key by key, and the machine jolts on
 // each key. The untyped rest holds its place, unseen, so nothing reflows, and the line is always all there for screen readers.
 const typer = document.querySelector('[data-typewriter]');
-// once a visit; with storage blocked it types every time rather than not at all
-const typedBefore = () => { try { const seen = sessionStorage.getItem('typed'); sessionStorage.setItem('typed', '1'); return seen; } catch { return null; } };
-if (typer && !still && !typedBefore()) {
+// every time the home page loads (Joe: "weren't we going to type out the typewriter? ... animate up and type that out")
+if (typer && !still) {
   const machine = typer.parentElement.querySelector('.typewriter');
   const lines = [...typer.querySelectorAll('h1, p')].map((el) => {
     const text = el.textContent;
@@ -541,3 +540,57 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
   setTimeout(() => titles.forEach((el) => stamp.observe(el)), 200);
 }
 })();
+
+// [data-oracle]: tap the deck and a card slides out and turns over to one of her collages and a line from her
+// syllabus, at random (never the same collage or line twice running). Faces come from the section's templates.
+const oracleBox = document.querySelector('[data-oracle]');
+if (oracleBox) {
+  const deck = oracleBox.querySelector('.deck');
+  const spot = oracleBox.querySelector('.spot');
+  const again = oracleBox.querySelector('.again');
+  const collages = [...oracleBox.querySelector('[data-collages]').content.children];
+  const quotes = [...oracleBox.querySelector('[data-quotes]').content.children];
+  const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
+  const onTwos = (frames) => frames.map((f) => ({ ...f, easing: 'steps(1, end)' }));
+  let lastCollage = -1, lastQuote = -1, busy = false;
+  const pick = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
+  const draw = async () => {
+    if (busy) return;
+    busy = true;
+    lastCollage = pick(collages.length, lastCollage);
+    lastQuote = pick(quotes.length, lastQuote);
+    const card = document.createElement('div');
+    card.className = 'drawn';
+    const back = document.createElement('span');
+    back.className = 'oback';
+    const face = document.createElement('figure');
+    face.className = 'oface';
+    face.hidden = true;
+    face.append(collages[lastCollage].cloneNode(true), quotes[lastQuote].cloneNode(true));
+    card.append(back, face);
+    spot.replaceChildren(card);
+    await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
+    const reveal = () => { back.hidden = true; face.hidden = false; };
+    if (still) reveal();
+    else {
+      // slides off the deck to its place at 12 poses a second, settling with a small overshoot
+      const from = deck.getBoundingClientRect(), to = spot.getBoundingClientRect();
+      const dx = from.left - to.left, dy = from.top - to.top;
+      await card.animate(onTwos(Array.from({ length: 8 }, (_, i) => {
+        const t = i / 7, e = snap(t);
+        return { transform: `translate(${dx * (1 - e)}px, ${dy * (1 - e) - 18 * Math.sin(Math.PI * t)}px) rotate(${-6 * (1 - e)}deg)` };
+      })), { duration: 580 }).finished;
+      // turns over: the card narrows to its edge, then opens on its face
+      const half = (a, b) => card.animate(onTwos([0, 1 / 3, 2 / 3, 1].map((t) => ({ transform: `scaleX(${a + (b - a) * t})` }))), { duration: 250, fill: 'forwards' }).finished;
+      await half(1, .04);
+      reveal();
+      await half(.04, 1);
+      card.getAnimations().forEach((a) => a.cancel());
+    }
+    deck.querySelector('.b1').hidden = true;
+    again.hidden = false;
+    busy = false;
+  };
+  deck.addEventListener('click', draw);
+  again.addEventListener('click', draw);
+}

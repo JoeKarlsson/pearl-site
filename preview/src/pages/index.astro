@@ -1,6 +1,6 @@
 ---
 // Home: her desk (the typewriter holds her hello, the tools are the way in), then the notebook
-// that turns a page per series as you scroll, one of her lines on an open page, the shop shelf, and the art/wish postcard.
+// that turns a page per series as you scroll, the oracle draw, one of her lines on an open page, the shop shelf, and the art/wish postcard.
 // The margin collage (Scatter, in the layout) is the page's one collage; it steps aside while
 // the notebook is pinned, and the notebook's own jewels (FlipBook) pin with it instead.
 import Layout from '../components/Layout.astro';
@@ -11,6 +11,7 @@ import FlipBook from '../components/FlipBook.astro';
 import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
+import Oracle from '../components/Oracle.astro';
 import { site, about } from '../data/site';
 ---
 <Layout title={site.name} collageRows={50}>
@@ -28,6 +29,7 @@ import { site, about } from '../data/site';
     </div>
   </FlipBook>
 
+  <Oracle />
   <OpenPage line={about.beliefs[0]} />
   <ShopShelf />
   <WishCard />
