@@ -49,7 +49,7 @@ for (const path of sitemap) {
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
     // an uncaught exception is not a console message, so the line above never sees a script crashing
     page.on('pageerror', (e) => problems.push(`uncaught: ${e.message}`));
-    page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
+    page.on('requestfailed', (r) => problems.push(`failed (${r.failure()?.errorText}): ${r.url()}`));
     page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(problems).toEqual([]);
