@@ -360,30 +360,9 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   expect(await coveredUnderSheet(sheet), 'under the sheet by the garden').toEqual([]);
 });
 
-// "put one in the lower right-hand corner on the homepage ... above the fold but out of the way and in the corner"
-test('the home page has a small sticker sheet in the lower right corner of the first screen, clear of the desk', async ({ page }) => {
+// "Can remove the sticker from the hero part at the top" (Joe, 2026-12-10): the desk has no sticker sheet
+test('the home desk has no sticker sheet', async ({ page }) => {
   desktopOnly();
-  for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }, { width: 2560, height: 1400 }]) {
-    await page.setViewportSize(size);
-    await page.goto('/', { waitUntil: 'networkidle' });
-    const sheet = page.locator('.desk .sticker-sheet.corner');
-    const box = await sheet.boundingBox();
-    expect(box, `shows at ${size.width}px`).not.toBeNull();
-    // the desk is at least 900px tall, so on a shorter screen only the sheet's top shows above the fold
-    if (size.height >= 900) expect(box.y + box.height, `above the fold at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height);
-    else expect(box.y + 40, `peeks in above the fold at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height);
-    expect(box.x + box.width, `on screen at ${size.width}px`).toBeLessThanOrEqual(size.width);
-    // at the right of the page's column, and on a very wide screen still in the margin by it, not off at the screen's edge
-    const column = await page.locator('main').boundingBox();
-    expect(box.x, `at the right at ${size.width}px`).toBeGreaterThan(column.x + column.width * 0.85);
-    expect(box.x + box.width - (column.x + column.width), `near the page at ${size.width}px`).toBeLessThanOrEqual(240);
-    const onDesk = await sheet.evaluate((el) => {
-      const s = el.getBoundingClientRect();
-      return [...document.querySelectorAll('.desk .obj, .desk .machine, .desk > .deco')].map((o) => o.getBoundingClientRect())
-        .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
-    });
-    expect(onDesk, `desk things under it at ${size.width}px`).toBe(0);
-  }
-  await page.locator('.desk .sticker-sheet.corner button').first().click();
-  await expect(page.locator('.stuck-layer img')).toHaveCount(1);
+  await page.goto('/');
+  await expect(page.locator('.desk .sticker-sheet')).toHaveCount(0);
 });

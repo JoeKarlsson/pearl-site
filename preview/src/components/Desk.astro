@@ -8,14 +8,13 @@
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
-import StickerSheet from './StickerSheet.astro';
 import { site, about } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 type Piece = { label: string; href: string; x: number; y: number; w: number; r: number; } & ({ tool: string } | { print: string; tape: string });
 const pieces: Piece[] = [
   { tool: 'scissors', label: 'collage', href: '/work/collages', x: 0, y: 17, w: 24, r: -14 },
   { tool: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 75, y: 13, w: 24, r: 5 },
-  { tool: 'camera-super8', label: 'photography', href: '/work/portraits', x: 16, y: 60, w: 22, r: 8 },
+  { tool: 'camera-super8', label: 'photography', href: '/work/film-photos', x: 16, y: 60, w: 22, r: 8 },
   { tool: 'lips', label: 'about me', href: '/about', x: 59, y: 62, w: 22, r: -6 },
   { print: 'blackout-poems-1', tape: 'tape-grid', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 25, w: 12, r: -6 },
   { print: 'sketchbook-red-figure', tape: 'tape-polka-black', label: 'sketchbook', href: '/work/sketchbook', x: 62, y: 26, w: 12, r: 6 },
@@ -48,7 +47,6 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     </a>
   ))}
   {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`max(calc(${j.y}% * var(--k, 1) + var(--dy, 0px)), 220px)`} w={width(j.w)} r={j.r} settle={false} z={1} />)}
-  <StickerSheet corner />
 </section>
 <style is:global>
   /* wall to wall: out of the page's column to both edges of the window, and up under the header, so
