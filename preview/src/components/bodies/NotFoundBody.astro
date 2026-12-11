@@ -10,7 +10,7 @@ import { sizeOf } from '../../data/imageSize';
 import type { notFound as notFoundData, site as siteData, products as productsData } from '../../data/site';
 interface Props { notFound: typeof notFoundData; site: typeof siteData; products: typeof productsData }
 const { notFound, site, products } = Astro.props;
-const typewriter = await sizeOf('/kit/ref/typewriter.webp');
+const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 // her lines with the live parts in braces: {address}, {page}, {probably}, {front page}
 const parts = (line: string) => line.split(/(\{address\}|\{page\}|\{probably\}|\{front page\})/).filter(Boolean);
 // the guess needs its link even if she takes {page} out, or scrapbook.js has nowhere to put the page

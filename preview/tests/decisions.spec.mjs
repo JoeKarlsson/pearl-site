@@ -3,7 +3,7 @@ import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+const dist = new URL('../dist/client/', import.meta.url).pathname;
 const builtFiles = readdirSync(dist, { recursive: true }).filter((f) => /\.(html|css)$/.test(f));
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'reads files or checks layout once');
 

@@ -29,7 +29,7 @@ const jewels = [
   { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 2.4, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 3.5, r: 10 },
 ];
 const width = (w: number) => `min(${w}cqi, ${w * 20}px)`;
-const typewriter = await sizeOf('/kit/ref/typewriter.webp');
+const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 ---
 <section class="desk" aria-label="my desk">
   <div class="machine">

@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections } from '../tina/schema.ts';
+import { kitPath } from '../src/data/imageSize.ts';
 
 const keysMissingFromSchema = (value, fields, at) => {
   if (Array.isArray(value)) return value.flatMap((item, i) => keysMissingFromSchema(item, fields, `${at}[${i}]`));
@@ -87,4 +88,11 @@ test('every click-to-edit region a page uses is one the editor can render', () =
   const used = pages.flatMap((f) => [...readFileSync(`src/pages/${f}`, 'utf8').matchAll(/<Island name="(\w+)"/g)].map((m) => `${f}: ${m[1]}`));
   expect(used.length).toBeGreaterThan(0);
   expect(used.filter((u) => !registered.includes(u.split(': ')[1]))).toEqual([]);
+});
+
+test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload stays on the CDN', () => {
+  const cdn = 'https://assets.tina.io/fcde9966-99cf-4f37-a6d0-32f7f9d4d841/';
+  expect(kitPath(`${cdn}ref/typewriter.webp`)).toBe('/kit/ref/typewriter.webp');
+  expect(kitPath(`${cdn}just-uploaded.jpg`)).toBe(`${cdn}just-uploaded.jpg`);
+  expect(kitPath('/kit/ref/typewriter.webp')).toBe('/kit/ref/typewriter.webp');
 });

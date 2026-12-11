@@ -2,18 +2,14 @@
 // A collage piece (a sticker in public/kit or a cutout in public/kit/ref) at the size it's shown: its 240 and
 // 480 px WebP copies from scripts/photo-variants.mjs, with Pearl's original as the full-size choice.
 // sizes="auto" lets the browser pick from the piece's laid-out width, which only works on lazy images;
-// `fallback` is the width for browsers without it, and for an eager piece on the first screen. A missing copy
-// fails the build.
-import { existsSync } from 'node:fs';
-import { sizeOf } from '../data/imageSize';
+// `fallback` is the width for browsers without it, and for an eager piece on the first screen. A piece without
+// copies fails the build.
+import { kitPath, sizeOf } from '../data/imageSize';
 interface Props { src: string; fallback?: string; loading?: 'lazy' | 'eager'; [attr: string]: unknown }
-const { src, fallback = '240px', loading = 'lazy', ...attrs } = Astro.props;
-const { width, height } = await sizeOf(src);
+const { src: given, fallback = '240px', loading = 'lazy', ...attrs } = Astro.props;
+const src = kitPath(given);
+const size = sizeOf(src, { required: Astro.isPrerendered });
 const name = src.replace(/^\/kit\//, '').replace(/\.\w+$/, '');
-const copies = [240, 480].filter((w) => w < width).map((w) => [w, `/kit/w/${name}-${w}.webp`] as const);
-for (const [, file] of copies) {
-  if (!existsSync(`public${file}`)) throw new Error(`No ${file}: run node scripts/photo-variants.mjs`);
-}
-const srcset = [...copies.map(([w, file]) => `${file} ${w}w`), `${src} ${width}w`].join(', ');
+const srcset = size && [...[240, 480].filter((w) => w < size.width).map((w) => `/kit/w/${name}-${w}.webp ${w}w`), `${src} ${size.width}w`].join(', ');
 ---
-<img src={src} srcset={srcset} sizes={`auto, ${fallback}`} width={width} height={height} alt="" loading={loading} {...attrs} />
+<img src={src} srcset={srcset} sizes={size && `auto, ${fallback}`} width={size?.width} height={size?.height} alt="" loading={loading} {...attrs} />

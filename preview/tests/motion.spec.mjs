@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+const dist = new URL('../dist/client/', import.meta.url).pathname;
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 // scrapbook.js sets up on the first frame, which a loaded machine can hold past the load event
 const scriptReady = (page) => page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });

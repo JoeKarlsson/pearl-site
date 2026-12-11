@@ -1,12 +1,16 @@
 /*
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://plausible.joekarlsson.io; font-src 'self'; connect-src 'self' https://plausible.joekarlsson.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; require-trusted-types-for 'script'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https://assets.tina.io; style-src 'self' 'unsafe-inline'; script-src 'self' https://plausible.joekarlsson.io 'sha256-1NE3WdK7L/TBcQN7RCUDIzi7S8mHuJEjqh4uRwyB7oo='; font-src 'self'; connect-src 'self' https://plausible.joekarlsson.io; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; require-trusted-types-for 'script'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
   Cross-Origin-Opener-Policy: same-origin-allow-popups
-  X-Frame-Options: DENY
+  X-Frame-Options: SAMEORIGIN
+
+# The hash is the one-line script in Tina's <TinaIsland> (src/components/Island.astro), which loads the editor's
+# bridge only inside the editor's frame; the site may frame itself because the editor shows each page beside its
+# form. tests/site.spec.mjs fails if a page's inline script isn't allowed here.
 
 # Tina's editor: its own scripts, Tina Cloud for sign-in and saving, and no Trusted Types (its React code isn't
 # written for them). Pearl's pages keep the strict policy above.

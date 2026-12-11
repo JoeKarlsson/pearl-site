@@ -37,6 +37,8 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <script is:inline src={scrapbookUrl} defer blocking="render"></script>
   <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->
   <script is:inline src="/analytics.js" defer></script>
+  <!-- before Tina's island bootstrap (a module script, so it runs after deferred scripts in order) -->
+  <script is:inline src="/editor-frame.js" defer></script>
   <script is:inline src="https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js" data-domain={Astro.site.host} defer></script>
   {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
   <meta property="og:type" content="website" />

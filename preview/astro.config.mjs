@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import tina from '@tinacms/astro/integration';
 import { tinaAdminDevRedirect } from '@tinacms/astro/vite';
 
-// `npm run cms` sets TINA_EDIT=1: the editor needs Tina's integration and one route rendered on request
-// (/tina-island/[name], src/lib/island-route.ts), which needs an adapter. The published build leaves all three
-// out and stays plain static pages.
+// Tina's editor re-renders a page's editable part on request (/tina-island/[name], src/lib/island-route.ts) for
+// click-to-edit, so that one route needs an adapter; every other page is prerendered to plain HTML.
+// `npm run cms` (TINA_EDIT=1) serves it from Node on this machine; the published site from Cloudflare, prerendering
+// in Node so the build can still read the disk (share cards, src/components/Layout.astro).
 const editing = process.env.TINA_EDIT === '1';
 const islandRoute = {
   name: 'tina-island-route',
@@ -21,9 +23,12 @@ const islandRoute = {
 export default defineConfig({
   site: 'https://pearl-preview.joekarlsson1.workers.dev',
   build: { format: 'file' },
-  ...(editing && {
-    adapter: node({ mode: 'standalone' }),
-    integrations: [tina(), islandRoute],
-    vite: { plugins: [tinaAdminDevRedirect()], ssr: { noExternal: ['@tinacms/astro', '@tinacms/bridge'] } },
-  }),
+  // no sessions and no image service: the site has neither, so the Worker needs no KV store or Images binding
+  adapter: editing ? node({ mode: 'standalone' }) : cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }),
+  session: false,
+  integrations: [tina(), islandRoute],
+  vite: {
+    plugins: editing ? [tinaAdminDevRedirect()] : [],
+    ssr: { noExternal: ['@tinacms/astro', '@tinacms/bridge'] },
+  },
 });

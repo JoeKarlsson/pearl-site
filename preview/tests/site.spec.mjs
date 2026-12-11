@@ -2,9 +2,10 @@ import { test, expect } from './fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { coveredText, coveredWork } from './covered-text.mjs';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+const dist = new URL('../dist/client/', import.meta.url).pathname;
 // dist/admin is Tina's editor, not one of Pearl's pages
 const htmlFiles = (dir) => readdirSync(dir).filter((f) => !(dir === dist && f === 'admin')).flatMap((f) => {
   const p = join(dir, f);
@@ -217,6 +218,18 @@ test('links to other sites open safely', () => {
   for (const file of htmlFiles(dist)) {
     const unsafe = [...readFileSync(file, 'utf8').matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]).filter((a) => !/rel="noopener noreferrer"/.test(a));
     expect(unsafe, pathOf(file)).toEqual([]);
+  }
+});
+
+// an inline script the CSP doesn't list by hash is blocked in the browser; Tina's island bootstrap is one, and its
+// hash changes whenever a Tina update changes the script
+test('the CSP allows every inline script on the pages', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  const csp = readFileSync(join(dist, '_headers'), 'utf8').match(/^\/\*\n(?:  .*\n)*?  Content-Security-Policy: (.*)$/m)[1];
+  for (const file of htmlFiles(dist)) {
+    const inline = [...readFileSync(file, 'utf8').matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)];
+    const missing = inline.map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).filter((h) => !csp.includes(h));
+    expect(missing, pathOf(file)).toEqual([]);
   }
 });
 

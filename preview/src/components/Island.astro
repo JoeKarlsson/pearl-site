@@ -1,10 +1,9 @@
 ---
-// A click-to-edit region (lib/tina.ts). Only the editor (`npm run cms`, TINA_EDIT=1) gets Tina's wrapper: it
-// carries an inline script, which the published site's Content Security Policy forbids and visitors don't need.
+// A click-to-edit region (lib/tina.ts). Tina's wrapper carries a one-line inline script that loads the editor's
+// bridge only inside the editor's frame, and does nothing for visitors; public/_headers allows it by its hash.
 import TinaIsland from '@tinacms/astro/TinaIsland.astro';
 import { islandWrapper } from '../lib/tina';
 interface Props { name: string; params?: Record<string, string> }
 const { name, params } = Astro.props;
-const editing = process.env.TINA_EDIT === '1';
 ---
-{editing ? <TinaIsland name={name} params={params} wrapper={islandWrapper} primary><slot /></TinaIsland> : <slot />}
+<TinaIsland name={name} params={params} wrapper={islandWrapper} primary><slot /></TinaIsland>
