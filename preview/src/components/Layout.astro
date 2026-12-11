@@ -23,6 +23,8 @@ const ogName = path.replace(/^\/|\/$/g, '').replaceAll('/', '-') || 'home';
 const hasCard = existsSync(`public/og/${ogName}.jpg`);
 if (!hasCard && !noindex) throw new Error(`No share card for ${path}: add it to scripts/og-cards.mjs and run it`);
 const card = hasCard ? ogName : 'home';
+// astro.config.mjs sets site
+const siteUrl = Astro.site!;
 const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
 ---
 <!doctype html>
@@ -37,19 +39,19 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <meta name="description" content={description} />
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
-  <script is:inline src={scrapbookUrl} defer blocking="render"></script>
+  <script is:inline src={scrapbookUrl} defer {...{ blocking: 'render' }}></script>
   <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->
   <script is:inline src="/analytics.js" defer></script>
   <!-- before Tina's island bootstrap (a module script, so it runs after deferred scripts in order) -->
   <script is:inline src="/editor-frame.js" defer></script>
-  <script is:inline src="https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js" data-domain={Astro.site.host} defer></script>
-  {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
+  <script is:inline src="https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js" data-domain={siteUrl.host} defer></script>
+  {!noindex && <link rel="canonical" href={new URL(path, siteUrl)} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={site.name} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={new URL(path, Astro.site)} />
-  <meta property="og:image" content={new URL(`/og/${card}.jpg`, Astro.site)} />
+  <meta property="og:url" content={new URL(path, siteUrl)} />
+  <meta property="og:image" content={new URL(`/og/${card}.jpg`, siteUrl)} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={`${title}, on a scrapbook page of Pearl Monroe's work`} />
@@ -57,7 +59,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={fullTitle} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={new URL(`/og/${card}.jpg`, Astro.site)} />
+  <meta name="twitter:image" content={new URL(`/og/${card}.jpg`, siteUrl)} />
   <meta name="twitter:image:alt" content={`${title}, on a scrapbook page of Pearl Monroe's work`} />
   <meta name="author" content={site.name} />
   {noindex && <meta name="robots" content="noindex" />}

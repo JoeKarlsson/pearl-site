@@ -22,13 +22,14 @@ import WorkBody from '../components/bodies/WorkBody.astro';
 import SeriesNotes from '../components/SeriesNotes.astro';
 import { islandWrapper } from './tina';
 
+type Docs = { data: Record<string, any> }[];
+// requestWithMetadata types each document's data as unknown; each body reads its own shape from it.
 // the first document is the region's own, so the editor opens its form; the rest show under Referenced Files
 const load = (...queries: Promise<unknown>[]) =>
-  Promise.all(queries.map((q, i) => requestWithMetadata(q as never, i === 0 ? { priority: 'primary' } : undefined)));
+  Promise.all(queries.map((q, i) => requestWithMetadata(q as never, i === 0 ? { priority: 'primary' } : undefined))) as Promise<Docs>;
 // a region on many pages or beside the page's own one (menu, footer, the home page's pieces) claims no form, so
 // the editor still opens the page's own first
-const loadBeside = (...queries: Promise<unknown>[]) => Promise.all(queries.map((q) => requestWithMetadata(q as never)));
-type Docs = { data: Record<string, any> }[];
+const loadBeside = (...queries: Promise<unknown>[]) => Promise.all(queries.map((q) => requestWithMetadata(q as never))) as Promise<Docs>;
 
 const q = client.queries;
 const about = () => q.about({ relativePath: 'about.json' });

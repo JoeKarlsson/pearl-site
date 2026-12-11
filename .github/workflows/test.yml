@@ -64,6 +64,10 @@ jobs:
         run: npm run admin -- --skip-cloud-checks --skip-search-index --noTelemetry
       - name: tina-lock.json matches tina/schema.ts
         run: diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
+      # types, and files, exports and dependencies nothing uses (after an editor build, which writes Tina's typed
+      # client); one machine is enough
+      - if: matrix.project == 'desktop'
+        run: npm run check
       - run: npm test -- --project ${{ matrix.project }}
       - if: github.event_name == 'push' && matrix.project == 'desktop'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -22,6 +22,7 @@ const page = (name: string, label: string, path: string, file: string, url: stri
 
 // A link field takes only a web address (or, where allowed, a page on this site), so a mistyped or pasted
 // `javascript:` or bare `instagram.com/...` value is caught in the editor instead of going live as a broken link.
+// (Partial<TinaField> is a union that drops a string field's ui.validate, hence the cast)
 const link = (name: string, label: string, { prefix = 'https://', sitePath = false } = {}, extra: Partial<TinaField> = {}) =>
   text(name, label, {
     ...extra,
@@ -31,7 +32,7 @@ const link = (name: string, label: string, { prefix = 'https://', sitePath = fal
           ? undefined
           : `Start with ${prefix}${sitePath ? ' or / for a page on this site' : ''}`,
     },
-  });
+  } as Partial<TinaField>);
 
 const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   text('name', 'Name', { required: true }),

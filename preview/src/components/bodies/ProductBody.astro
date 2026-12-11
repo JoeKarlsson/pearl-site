@@ -15,9 +15,10 @@ const paragraphs = p?.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(
 const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
 // the row below: the product's own shelf, as the shop sorts them (buy things, shoots); the other shelf if it's alone there
 const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
-const sameShelf = products.filter((x) => x.slug !== slug && x.image && x.action === p?.action);
+const withPhoto = (x: Product): x is Product & { image: string } => !!x.image;
+const sameShelf = products.filter(withPhoto).filter((x) => x.slug !== slug && x.action === p?.action);
 const shelf = sameShelf.length ? p.action : p?.action === 'buy' ? 'book' : 'buy';
-const others = (sameShelf.length ? sameShelf : products.filter((x) => x.action === shelf && x.image)).slice(0, 3);
+const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter((x) => x.action === shelf)).slice(0, 3);
 ---
 {p ? (<>
 <section class="board">

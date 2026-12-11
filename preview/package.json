@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "deploy": "npm run admin && npm test && wrangler deploy --config dist/server/wrangler.json",
     "test": "npm run build && playwright test",
+    "check": "astro check && knip",
     "admin": "node --env-file-if-exists=.env.cloud node_modules/@tinacms/cli/bin/tinacms build --datalayer-port 9100 -p 4101",
     "cms": "tinacms dev -c \"TINA_EDIT=1 ASTRO_DEV_BACKGROUND=0 astro dev\"",
     "test:visual:update": "docker run --rm -v \"$PWD/..\":/repo -v /repo/preview/node_modules -w /repo/preview -e CI= mcr.microsoft.com/playwright:v1.65.2-noble bash -c \"npm ci --no-audit --no-fund && npm run build && npx playwright test tests/visual.spec.mjs --project desktop --project phone --update-snapshots\""
@@ -17,15 +18,18 @@
     "wrangler": "^4.173.1"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@astrojs/cloudflare": "^14.4.11",
     "@astrojs/node": "^11.2.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@tinacms/astro": "^0.8.0",
     "@tinacms/cli": "^4.0.5",
+    "knip": "^6.55.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tinacms": "^3.15.2"
+    "tinacms": "^3.15.2",
+    "typescript": "^5.9.3"
   },
   "overrides": {
     "css-select": "^7.0.0",
