@@ -29,28 +29,28 @@
   "selfPortrait": "/kit/pearl-selfportrait-camera.jpg",
   "nav": [
     {
-      "href": "about",
-      "label": "about"
+      "label": "about",
+      "href": "about"
     },
     {
-      "href": "work",
-      "label": "my work"
+      "label": "my work",
+      "href": "work"
     },
     {
-      "href": "shop",
-      "label": "shop"
+      "label": "postcards",
+      "href": "postcards"
     },
     {
-      "href": "postcards",
-      "label": "postcards"
+      "label": "bibliography",
+      "href": "bibliography"
     },
     {
-      "href": "bibliography",
-      "label": "bibliography"
+      "label": "contact",
+      "href": "contact"
     },
     {
-      "href": "contact",
-      "label": "contact"
+      "label": "shop",
+      "href": "shop"
     }
   ]
 }
