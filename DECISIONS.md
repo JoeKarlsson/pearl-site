@@ -67,3 +67,4 @@
 - 2026-12-10: The stamp-only-what-scrolls-in change ships to Pearl's preview after Joe's local look ("y"). Joe.
 - 2026-12-10: No VoiceOver screen reader pass before launch ("I'm not gonna do that for the launch"); the automated axe scan and the scripted keyboard, contrast, motion and zoom checks stand in. The sticker-sheet label fix ships to Pearl's preview. Joe.
 - 2026-12-10: No sticker sheet on the home desk ("Can remove the sticker from the hero part at the top"); this replaces the corner sheet above. The camera ("photography") opens her film photos; mock up a tablet desk with four pieces on each side of the typewriter. Joe.
+- 2026-12-10: The tablet desk (four links each side of the typewriter, 900-1180px) ships to Pearl's preview ("y"). Joe.
