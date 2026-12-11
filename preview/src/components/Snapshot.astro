@@ -1,6 +1,7 @@
 ---
-// A photo of hers as a rectangular print on white paper, filling the box its parent gives it. Her photos used to
-// be cut into paper blobs here; Joe, 2026-12-11: "make it so all the photos are rectangles and not blobs".
+// A photo of hers as a rectangular print on white paper, filling the box its parent gives it: her portraits and the
+// postcard front (Joe, 2026-12-11: "all the photos are rectangles and not blobs"). The landing pages' covers stay
+// cut into blobs (Cut.astro), which Pearl likes there.
 import Photo from './Photo.astro';
 interface Props { src: string; alt?: string; class?: string; sizes?: string; priority?: boolean }
 const { src, alt = '', class: cls = '', sizes, priority = false } = Astro.props;

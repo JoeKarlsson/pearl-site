@@ -1,13 +1,14 @@
 ---
 import Cutout from '../Cutout.astro';
 import Deco from '../Deco.astro';
-import Snapshot from '../Snapshot.astro';
+import Cut from '../Cut.astro';
 import Photo from '../Photo.astro';
 import Contents from '../Contents.astro';
 import { field } from '../../lib/tina';
 import { groups, type Series } from '../../data/site';
 interface Props { series: Series[] }
 const { series } = Astro.props;
+const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25'];
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
 const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink'];
 ---
@@ -23,7 +24,7 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
         <h2>{g.title}</h2>
       </div>
       <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
-        <a class="cover-link big" href={`/work/${first.slug}`} aria-label={first.title} data-tina-field={field(first, 'cover')}><Snapshot src={first.cover} sizes="(max-width: 760px) 50vw, 30vw" /></a>
+        <a class="cover-link big" href={`/work/${first.slug}`} aria-label={first.title} data-tina-field={field(first, 'cover')}><Cut src={first.cover} shape={shapes[gi % shapes.length]} sizes="(max-width: 760px) 50vw, 30vw" /></a>
         {rest.slice(0, 4).map((s, i) => (
           <a class="taped cover-link small" href={`/work/${s.slug}`} aria-label={s.title} data-tina-field={field(s, 'cover')} style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
             <Cutout class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />

@@ -232,7 +232,7 @@ test('titles are stamped in as they scroll into view, and one on screen at load 
 });
 
 // Is any of her words or pictures under the sheet? Sampled across it, looking past it, so a page lying under
-// another one doesn't count.
+// another one doesn't count; a photo cut into a blob is masked, so only the oval in its box is picture.
 const coveredUnderSheet = (sheet) => sheet.evaluate((sh) => {
   const s = sh.getBoundingClientRect();
   const under = [];
@@ -240,6 +240,8 @@ const coveredUnderSheet = (sheet) => sheet.evaluate((sh) => {
     const x = s.left + s.width * (i + .5) / 7, y = s.top + s.height * (j + .5) / 4;
     const u = document.elementsFromPoint(x, y).find((el) => !sh.contains(el));
     if (!u?.closest('h1, h2, h3, p, li, blockquote, figure, picture, img, .taped, a') || u.closest('.deco, .stuck-on')) continue;
+    const cut = u.closest('.cut');
+    if (cut) { const c = cut.getBoundingClientRect(); const cx = (x - c.left) / c.width - .5, cy = (y - c.top) / c.height - .5; if (cx * cx + cy * cy > .25) continue; }
     under.push(`${u.tagName.toLowerCase()} ${(u.textContent || u.getAttribute('alt') || '').trim().slice(0, 30)}`);
   }
   return [...new Set(under)];

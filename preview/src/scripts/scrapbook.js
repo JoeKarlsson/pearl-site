@@ -468,6 +468,13 @@ if (sheets.length) {
       const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
       const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el) && !el.closest('.deco, .sticker')) : boxesUnder(sheet, x, y).at(-1);
       if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
+      // a photo cut into a blob is masked, so only the oval inside its box is picture
+      const cut = under.closest('.cut');
+      if (cut) {
+        const c = cut.getBoundingClientRect();
+        const cx = (x - c.left) / c.width - .5, cy = (y - c.top) / c.height - .5;
+        if (cx * cx + cy * cy > .25) continue;
+      }
       return true;
     }
     return false;
