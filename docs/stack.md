@@ -37,7 +37,7 @@ How: each page's editable part is a body component (`src/components/bodies/`) in
 Planned, per the editing model in `DECISIONS.md`:
 - **Blocks** she can add and reorder on a page (hero, poem, photo series, collage spread, product, quote, text, full-bleed image), and a few **theme settings** (background color from pairs that pass contrast, heading font, which stickers decorate pages).
 
-What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`).
+What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`), and a series or product she adds gets its share card there too (`scripts/og-cards.mjs --missing`).
 
 ## Runner-up and ruled out
 

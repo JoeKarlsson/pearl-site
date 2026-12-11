@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "node ../scripts/photo-variants.mjs && astro build",
+    "build": "node ../scripts/photo-variants.mjs && node ../scripts/og-cards.mjs --missing && astro build",
     "preview": "astro preview",
     "deploy": "npm run admin && npm test && wrangler deploy --config dist/server/wrangler.json",
     "test": "npm run build && playwright test",

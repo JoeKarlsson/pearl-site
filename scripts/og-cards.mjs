@@ -1,9 +1,10 @@
 // Social share cards (1200x630) for every page of the scrapbook direction (B), built from Pearl's
 // own work and the kit cut from her sheets. Writes preview/public/og/<page>.jpg; the B layout
 // points og:image at the file named after the page's path (see ogName in components/Layout.astro).
-// Run after adding a page, series or product: node scripts/og-cards.mjs
+// Run after adding a page, or to redraw every card: node scripts/og-cards.mjs. The build runs it with --missing,
+// which draws only the cards not there yet, so a series or product Pearl adds in the editor gets its card.
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { site, series, products, bibliography } from '../preview/src/data/site.ts';
@@ -49,16 +50,20 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 <img class="k" src="kit/ref/blob-13.webp" style="left:600px;top:40px;width:50px">
 </body></html>`;
 
+const cardFile = (name) => new URL(`${name}.jpg`, out).pathname;
+const todo = process.argv.includes('--missing') ? cards.filter(([name]) => !existsSync(cardFile(name))) : cards;
+if (!todo.length) process.exit(0);
+
 // each card is a local file whose <base> is public/, so fonts and pictures load straight from disk
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 const html = join(tmpdir(), 'pearl-og-card.html');
-for (const [name, title, img, shape] of cards) {
+for (const [name, title, img, shape] of todo) {
   writeFileSync(html, page(title, img, shape));
   await tab.goto(`file://${html}`, { waitUntil: 'load' });
   await tab.evaluate(() => document.fonts.ready);
-  await tab.screenshot({ path: new URL(`${name}.jpg`, out).pathname, type: 'jpeg', quality: 82 });
+  await tab.screenshot({ path: cardFile(name), type: 'jpeg', quality: 82 });
 }
 await browser.close();
 rmSync(html);
-console.log(`${cards.length} cards in ${out.pathname}`);
+console.log(`${todo.length} cards in ${out.pathname}`);
