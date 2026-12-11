@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { site, about, series, products, bibliography } from '../preview/src/data/site.ts';
+import { site, series, products, bibliography } from '../preview/src/data/site.ts';
 
 const pub = new URL('../preview/public/', import.meta.url);
 const out = new URL('og/', pub);
@@ -15,7 +15,7 @@ mkdirSync(out, { recursive: true });
 // [file name, title on the slip, picture, blob shape]; the file name is the page path with / as -
 const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
 const cards = [
-  ['home', about.hello, site.portrait, 'blob-35'],
+  ['home', site.greeting, site.portrait, 'blob-35'],
   ['about', 'about', site.selfPortrait, 'blob-07'],
   ['work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
   ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
