@@ -48,7 +48,7 @@ Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowle
 - An old link (`https://ontheshelfstudio.com/store/p/gift-card`) lands on `/shop/gift-card`.
 - Google's Rich Results Test on a product page; a real share on one network (opengraph.xyz first).
 - A buy button opens Stripe; Plausible's realtime view shows the visit.
-- Real iPhone Safari, in dark mode, on cellular; desktop Safari on the home notebook's second spread (headless WebKit draws a turned page's back mirrored; check it isn't real).
+- Real iPhone Safari, in dark mode, on cellular, including dragging a jewel off the sticker sheet with a finger; desktop Safari on the home notebook's second spread (headless WebKit draws a turned page's back mirrored; check it isn't real).
 - A few days later: Search Console coverage, and the 404 paths in Plausible (301 any real one hit more than once).
 
 ## Done on the preview (2026-12-10)
