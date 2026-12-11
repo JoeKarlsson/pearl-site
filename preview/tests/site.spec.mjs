@@ -49,10 +49,15 @@ for (const path of sitemap) {
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
     // an uncaught exception is not a console message, so the line above never sees a script crashing
     page.on('pageerror', (e) => problems.push(`uncaught: ${e.message}`));
-    page.on('requestfailed', (r) => problems.push(`failed (${r.failure()?.errorText}): ${r.url()}`));
+    // a lazy picture with sizes="auto" can drop the copy it started for a bigger one once the layout settles, which
+    // the browser reports as a failed request (phone /shop, 2026-12-11); the check after load sees the copy it kept
+    const swapped = (r) => r.resourceType() === 'image' && /ERR_ABORTED|cancelled/i.test(r.failure()?.errorText ?? '');
+    page.on('requestfailed', (r) => swapped(r) || problems.push(`failed (${r.failure()?.errorText}): ${r.url()}`));
     page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(problems).toEqual([]);
+    const broken = await page.$$eval('img', (imgs) => imgs.filter((i) => i.complete && i.currentSrc && !i.naturalWidth).map((i) => i.currentSrc));
+    expect(broken, 'pictures that loaded but show nothing').toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll').toBe(0);
     expect(await cutText(page), 'text past the screen edge').toEqual([]);
     if (info.project.name === 'phone') {
