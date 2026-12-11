@@ -1,55 +1,53 @@
-# Pearl Monroe's website
+# Pearl, this is your website
 
-Pearl Monroe is a poet, artist and photographer in Saint Paul, Minnesota. This repo is the new home for her site as she leaves Squarespace (ontheshelfstudio.com) and her Canva draft (pearlmonroe.my.canva.site), rebranding under her own name.
+This folder holds your new site: the scrapbook you picked, with the typewriter at the top, the spiral notebook, your work, your shop and your postcards. It runs under your own name and replaces the Squarespace and Canva sites.
 
-Right now it holds the planning: the knowledge base in `docs/`, her logo and favicons in `brand/`, and a script that pulls every image and font from both old sites. She picked the scrapbook direction; `preview/` is that site, being fine-tuned before launch.
+**See it here: https://pearl-preview.joekarlsson1.workers.dev**
 
-## Layout
+That's a private preview address. Search engines are told to skip it, so only people you send the link to will find it. It moves to your own domain once you buy one.
 
-| Path | What |
+## The pages
+
+| Page | What's on it |
 |---|---|
-| `docs/` | Knowledge base: brief, inventory of both sites, stack, store and membership, domain and hosting, brand |
-| `brand/` | Oyster sticker, favicons, web manifest |
-| `scripts/pull-assets.mjs` | Crawls both old sites and saves every image and font to `assets/` (gitignored, ~190 MB) with `assets/manifest.json` |
-| `preview/` | The scrapbook site (Astro), live for review at https://pearl-preview.joekarlsson1.workers.dev. Rebuild the share cards with `node scripts/og-cards.mjs` after adding a page |
-| `.mockups/` | Earlier design rounds and the editor bake-off (gitignored, local only) |
-| `DECISIONS.md` | Every verdict from Joe and Pearl, dated. Outranks everything else here |
-| `pearl-fonts/`, `pastel-font/` | Separate repos for the hand-made fonts (gitignored here) |
+| [Home](https://pearl-preview.joekarlsson1.workers.dev/) | The typewriter types your hello, the notebook turns its pages as you scroll, and the oracle draw pairs a quote with a piece of your art |
+| [My work](https://pearl-preview.joekarlsson1.workers.dev/work) | Every series. Click one to see the pieces as clean tiles, uncropped, with nothing on top of them |
+| [Shop](https://pearl-preview.joekarlsson1.workers.dev/shop) | Your products, each with its own "buy now" button |
+| [Postcards](https://pearl-preview.joekarlsson1.workers.dev/postcards) | How to send you a postcard, with a front and back example |
+| [Bibliography](https://pearl-preview.joekarlsson1.workers.dev/bibliography) | Your reading list. Every book links out |
+| [About](https://pearl-preview.joekarlsson1.workers.dev/about) | Your story, with your digital garden as the last spread |
+| [Contact](https://pearl-preview.joekarlsson1.workers.dev/contact) | How people reach you |
 
-## Pull the old sites' assets
+## Changing things yourself
 
-```sh
-npm install
-npx playwright install chromium   # once
-npm run pull-assets
-```
+You can change every word, photo, link, price and list on the site without touching code. You can also change the order of the menu, your series, your products and your books.
 
-## Update the preview
+1. Go to **https://pearl-preview.joekarlsson1.workers.dev/admin/index.html**.
+2. Sign in. Joe adds you as an editor first.
+3. Pick a section on the left (Site details, About page, My work, Shop and so on) and make your change.
+4. Press **Save**. The site updates on its own about ten minutes later.
 
-Every push to `main` deploys on its own once CI's tests pass (`.github/workflows/test.yml`), including Pearl's saves from the editor. By hand:
+If something looks wrong after a save, tell Joe. Every save is kept, so any change can be undone.
 
-```sh
-cd preview
-npm install
-npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx wrangler login` once)
-```
+## What's still needed from you
 
-## Edit the content
+These are the last things the site is waiting on, and you can fill in all three in the editor:
 
-Pearl's words, photos, products and lists are JSON files in `preview/src/content/`, edited in TinaCMS:
+- **A Stripe link for each product.** In Stripe, make a Payment Link for each thing you sell, then paste it into Shop → that product → "Stripe Payment Link". Until then the "buy now" buttons don't go anywhere. ([How to make a Payment Link](https://docs.stripe.com/payment-links/create))
+- **Your PO box**, in Site details → "PO box". The postcards page says "PO BOX [needed]" until it's filled in.
+- **Check the poem words.** The words in your poem pictures are typed out as text so screen readers can read them aloud. Look them over in My work → each poem series → "Words in the pictures". One word in "a spell for building your power" couldn't be read, so it's marked `[illegible]`.
 
-```sh
-cd preview
-npm run cms   # site at http://localhost:4321, editor at http://localhost:4321/admin/index.html (local mode: Save writes the files)
-```
+After that, you buy your domain and Joe moves the site onto it.
 
-See `docs/stack.md` for the schema, the accounts and how they move to Pearl.
+## Resources
 
-## Tests
+- **Your preview site:** https://pearl-preview.joekarlsson1.workers.dev
+- **Your editor:** https://pearl-preview.joekarlsson1.workers.dev/admin/index.html
+- **Using the editor:** [TinaCMS editor guide](https://tina.io/docs/using-tina-editor)
+- **Selling with Stripe:** [Stripe Payment Links](https://docs.stripe.com/payment-links) · [your Payment Links in Stripe](https://dashboard.stripe.com/payment-links)
+- **Buying your domain:** [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) sells domains at cost, with no markup
+- **Questions:** ask Joe
 
-```sh
-cd preview
-npm test   # builds, serves it with wrangler dev, and runs Playwright at desktop and phone sizes
-```
+## For Joe
 
-`tests/site.spec.mjs` checks every page: metadata, axe, no sideways scroll, nothing decorative over text or Pearl's work, image weight. `tests/decisions.spec.mjs` pins the verdicts in `DECISIONS.md`; when a verdict changes, change its test. GitHub Actions runs both on every push and pull request, and keeps a trace of any failure as the `test-results` artifact.
+Building, deploying and testing the site: [docs/developing.md](docs/developing.md). Everything you and Joe have decided is in [DECISIONS.md](DECISIONS.md).
