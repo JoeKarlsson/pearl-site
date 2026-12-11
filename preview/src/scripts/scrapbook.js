@@ -601,11 +601,12 @@ if (!still && 'IntersectionObserver' in window) {
   // Pieces scrapbook.js stepped aside (beside the pinned notebook) stay out.
   const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')].filter((el) => el.style.visibility !== 'hidden');
   const queue = [];
-  let flying = 0;
   const pump = () => {
-    if (!queue.length || flying >= MAX_MOVING) return;
+    if (!queue.length) return;
+    // the 3 at once counts every move on the page, the edges' and pokes' too; when it's full, look again soon,
+    // since those moves don't call back here when they end
+    if (movingCount() >= MAX_MOVING) return void setTimeout(pump, 150);
     const el = queue.shift();
-    flying++;
     el.classList.remove('wait');
     const fromLeft = el.classList.contains('l');
     const dist = 120 + Math.random() * 60;
@@ -613,7 +614,7 @@ if (!still && 'IntersectionObserver' in window) {
     play(el, .42 + dist / 1200, (t) => {
       const e = back(t);
       return { x: (fromLeft ? -dist : dist) * (1 - e), y: 18 * (1 - out(t)), r: turn * (1 - e) };
-    }, () => { flying--; pump(); });
+    }, pump);
     // a lead and the ones after it, never an even stagger
     setTimeout(pump, 90 + Math.random() * 220);
   };

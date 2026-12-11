@@ -67,6 +67,23 @@ test('margin pieces paste in after load, then keep moving at the edges, 3 at mos
   expect(moved.length, 'pieces that moved').toBeGreaterThanOrEqual(3);
 });
 
+// A slow machine's paste-in still runs when the edges' first move starts: the 3 counts both
+test('the paste-in counts moves already under way toward the 3 at once, and finishes once they end', async ({ page }) => {
+  desktopOnly();
+  // two moves under way before the paste-in starts (it starts 250ms after the script)
+  await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+    [...document.querySelectorAll('.deco')].slice(0, 2).forEach((el) => { el.dataset.moving = 'test'; });
+  }));
+  await page.goto('/about');
+  await scriptReady(page);
+  const { most } = await watchMoves(page, 2000);
+  expect(most, 'most moving at once').toBeLessThanOrEqual(3);
+  await page.evaluate(() => document.querySelectorAll('[data-moving="test"]').forEach((el) => delete el.dataset.moving));
+  await expect.poll(() => page.locator('.scatter:not(.pinned) .piece').evaluateAll((els) => els
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })
+    .some((el) => el.classList.contains('wait'))), 'every piece on screen pastes in').toBe(false);
+});
+
 test('poking a margin piece sticks it back down at a new angle', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });
