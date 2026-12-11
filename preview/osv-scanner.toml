@@ -1,0 +1,7 @@
+# Joe dismissed this one on 2026-12-10 (the same call as Dependabot alert 2): zod 3 runs only in Tina's local CLI to
+# check its schema and never ships in the site; there's no patched 3.x, and zod 4 breaks @tinacms/schema-tools.
+# Look again when TinaCMS moves to zod 4.
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-03-10
+reason = "dev-only zod 3 inside Tina's CLI; no patched 3.x; revisit when TinaCMS moves to zod 4"
