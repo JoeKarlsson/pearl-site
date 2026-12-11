@@ -91,3 +91,4 @@
 - 2026-12-11: The home notebook always peeks up above the fold, on tall screens too: "I need to have like something peeking up so it's clear that you scroll down and you see more on the site". Joe.
 - 2026-12-11: Visiting hands come in only from the sides of the screen, "never from like the middle of the page". Joe.
 - 2026-12-11: Visiting hands always face the same way, never upside down ("I want them kind of facing the same way, or just you may have to mirror it"): the hand from the right is the mirror image of the one from the left, not the same hand turned round. Joe.
+- 2026-12-11: Hands round 2: "I like A1": her hand picks a margin piece up, carries it to a new spot and leaves; not A2, taking one away and bringing a different one back. Joe.
