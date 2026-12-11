@@ -401,17 +401,25 @@ if (sheets.length) {
   // Is any of her words or pictures under the sheet? Sampled across it, looking past the sheet itself, so a
   // page lying under another one doesn't count.
   const WORDS = 'h1, h2, h3, p, li, blockquote, figure, picture, img, .taped, a';
+  // A point off the screen has nothing under it for elementsFromPoint, so there it asks which of the page's
+  // words and pictures have their box over the point (a tall spread's corner is still below the screen when
+  // the sheet hops to it).
+  const boxesUnder = (sheet, x, y) => [...(sheet.closest('.spread, .nb') ?? document).querySelectorAll(WORDS)]
+    .filter((el) => !sheet.contains(el) && !el.closest('.deco, .stuck-on, .sticker-sheet'))
+    .filter((el) => { const b = el.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
   const covers = (sheet) => {
     const r = sheet.getBoundingClientRect();
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
-      const under = document.elementsFromPoint(r.left + r.width * (i + .5) / 5, r.top + r.height * (j + .5) / 3).find((el) => !sheet.contains(el));
+      const x = r.left + r.width * (i + .5) / 5, y = r.top + r.height * (j + .5) / 3;
+      const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+      const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el)) : boxesUnder(sheet, x, y).at(-1);
       if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
       // a photo cut into a blob is masked, so only the oval inside its box is picture
       const cut = under.closest('.cut');
       if (cut) {
         const c = cut.getBoundingClientRect();
-        const x = (r.left + r.width * (i + .5) / 5 - c.left) / c.width - .5, y = (r.top + r.height * (j + .5) / 3 - c.top) / c.height - .5;
-        if (x * x + y * y > .25) continue;
+        const cx = (x - c.left) / c.width - .5, cy = (y - c.top) / c.height - .5;
+        if (cx * cx + cy * cy > .25) continue;
       }
       return true;
     }

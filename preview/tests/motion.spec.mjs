@@ -343,6 +343,14 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   const r = await target.boundingBox();
   await dragTo(page, sheet.locator('button').nth(3), r.x + r.width * .8, r.y + 40);
   await expect(target.locator('.stuck-on')).toHaveCount(1);
+  // the digital garden is taller than the screen: reading its middle, the sheet's seat at its foot is still
+  // below the screen, and it must still land clear of her cards (it landed on the last one, 2026-12-10)
+  const garden = page.locator('#garden');
+  await garden.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2));
+  await expect(garden.locator('[data-stickers]'), 'went along to the garden').toHaveCount(1);
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'landed').toBe(0);
+  await sheet.scrollIntoViewIfNeeded();
+  expect(await coveredUnderSheet(sheet), 'under the sheet by the garden').toEqual([]);
 });
 
 // "put one in the lower right-hand corner on the homepage ... above the fold but out of the way and in the corner"
