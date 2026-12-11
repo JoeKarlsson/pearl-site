@@ -197,9 +197,12 @@ test('the home desk runs wall to wall with every link and label on screen and cl
         if (r.left < 0 || r.right > innerWidth) out.push(`off screen: ${el.textContent.trim()}`);
       }
       for (const slip of desk.querySelectorAll('.slip')) {
+        // a label below the fold is checked where it scrolls into view
+        slip.scrollIntoView({ block: 'center' });
         const r = box(slip);
         if (!slip.closest('.obj').contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) out.push(`label covered: ${slip.textContent}`);
       }
+      scrollTo(0, 0);
       for (const word of document.querySelectorAll('.site-head .bar, .topnav a')) for (const o of [...links, ...desk.querySelectorAll(':scope > .deco')])
         if (getComputedStyle(o).display !== 'none' && hit(box(word), box(o.querySelector(':scope > img, .photo') ?? o))) out.push(`"${word.textContent.trim()}" behind ${o.getAttribute('href') ?? 'a jewel'}`);
       const column = box(document.querySelector('main'));

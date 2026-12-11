@@ -13,20 +13,20 @@ import { site, about } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 type Piece = { label: string; href: string; x: number; y: number; w: number; r: number; } & ({ tool: string } | { print: string; tape: string });
 const pieces: Piece[] = [
-  { tool: 'scissors', label: 'collage', href: '/work/collages', x: 2, y: 14, w: 20, r: -14 },
-  { tool: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 77, y: 12, w: 21, r: 5 },
-  { tool: 'camera-super8', label: 'photography', href: '/work/portraits', x: 19, y: 59, w: 17, r: 8 },
-  { tool: 'lips', label: 'about me', href: '/about', x: 65, y: 62, w: 17, r: -6 },
-  { print: 'blackout-poems-1', tape: 'tape-grid', label: 'blackout poems', href: '/work/blackout-poems', x: 25, y: 24, w: 9, r: -6 },
-  { print: 'sketchbook-red-figure', tape: 'tape-polka-black', label: 'sketchbook', href: '/work/sketchbook', x: 66, y: 22, w: 9, r: 6 },
-  { print: 'upcycled-bow-jacket', tape: 'tape-cream', label: 'upcycled', href: '/work/upcycled', x: 5, y: 55, w: 8.5, r: 4 },
-  { print: 'portraits-5', tape: 'tape-pink', label: 'portraits', href: '/work/portraits', x: 87, y: 54, w: 8.5, r: -5 },
+  { tool: 'scissors', label: 'collage', href: '/work/collages', x: 0, y: 17, w: 24, r: -14 },
+  { tool: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 75, y: 13, w: 24, r: 5 },
+  { tool: 'camera-super8', label: 'photography', href: '/work/portraits', x: 16, y: 60, w: 22, r: 8 },
+  { tool: 'lips', label: 'about me', href: '/about', x: 59, y: 62, w: 22, r: -6 },
+  { print: 'blackout-poems-1', tape: 'tape-grid', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 25, w: 12, r: -6 },
+  { print: 'sketchbook-red-figure', tape: 'tape-polka-black', label: 'sketchbook', href: '/work/sketchbook', x: 62, y: 26, w: 12, r: 6 },
+  { print: 'upcycled-bow-jacket', tape: 'tape-cream', label: 'upcycled', href: '/work/upcycled', x: 2, y: 50, w: 12, r: 4 },
+  { print: 'portraits-5', tape: 'tape-pink', label: 'portraits', href: '/work/portraits', x: 85, y: 48, w: 12, r: -5 },
 ];
-// a few jewels on the desk, never on a link; the two by the typewriter step out when it fills more of a narrower window
+// a few jewels on the desk, never on a print
 const jewels = [
-  { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 36, y: 50, w: 2.6, r: 0, byMachine: true },
-  { name: 'gem-pink-oval', x: 62, y: 46, w: 2.4, r: -18, byMachine: true }, { name: 'bow-velvet-red', x: 82, y: 47, w: 5, r: 18 },
-  { name: 'heart-gem-yellow', x: 38, y: 80, w: 2.4, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 3.5, r: 10 },
+  { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 38, y: 90, w: 2.6, r: 0 },
+  { name: 'gem-pink-oval', x: 45, y: 91, w: 2.4, r: -18 }, { name: 'bow-velvet-red', x: 11, y: 91, w: 5, r: 18 },
+  { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 2.4, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 3.5, r: 10 },
 ];
 const width = (w: number) => `min(${w}cqi, ${w * 20}px)`;
 const typewriter = await sizeOf('/kit/ref/typewriter.webp');
@@ -47,7 +47,7 @@ const typewriter = await sizeOf('/kit/ref/typewriter.webp');
       <span class="slip">{p.label}</span>
     </a>
   ))}
-  {jewels.map((j) => <Deco class={j.byMachine ? 'by-machine' : ''} name={j.name} x={`${j.x}%`} y={`calc(${j.y}% * var(--k, 1) + var(--dy, 0px))`} w={width(j.w)} r={j.r} settle={false} z={1} />)}
+  {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`calc(${j.y}% * var(--k, 1) + var(--dy, 0px))`} w={width(j.w)} r={j.r} settle={false} z={1} />)}
   <StickerSheet corner />
 </section>
 <style is:global>
@@ -63,11 +63,13 @@ const typewriter = await sizeOf('/kit/ref/typewriter.webp');
   .sheet-in .untyped { color: transparent; }
   .sheet-in p { font-size: max(0.9375rem, 3.9cqi); line-height: 1.5; margin: 0; }
   .typewriter { position: relative; width: 100%; margin-top: -29cqi; z-index: 2; pointer-events: none; }
-  .obj { position: absolute; left: var(--x); top: calc(var(--y) * var(--k, 1) + var(--dy, 0px)); width: var(--w); z-index: 3; text-decoration: none; display: block; }
-  .obj.print { z-index: 4; }
+  /* the pieces overlap a little, tucked under the typewriter and each other ("I kind of like how they overlap
+     a little bit", Joe). Prints come after the tools, so they lie on them; every label sits on top of everything, never hidden */
+  .obj { position: absolute; left: var(--x); top: calc(var(--y) * var(--k, 1) + var(--dy, 0px)); width: var(--w); text-decoration: none; display: block; }
+  .obj .slip { position: relative; z-index: 5; }
   /* the header's words are a fixed width and the pieces sit at percentages: on narrower windows every
      piece moves down, the top ones out from behind the nav, the lowest ones barely */
-  @container (max-width: 1259px) { .obj, .desk > .deco { --k: .8; --dy: 120px; } .desk > .by-machine { display: none; } }
+  @container (max-width: 1299px) { .obj, .desk > .deco { --k: .8; --dy: 120px; } }
   .obj > img, .obj .photo { display: block; rotate: var(--r); }
   .obj .photo { position: relative; background: #fff; padding: 22% 6% 6%; outline: 3px solid #fff; }
   .obj .photo > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
