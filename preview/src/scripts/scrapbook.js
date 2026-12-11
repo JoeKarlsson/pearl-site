@@ -655,7 +655,7 @@ if (!still && 'IntersectionObserver' in window) {
       if (now === turned) return;
       turned = now;
       jewels.filter((el) => !('moving' in el.dataset)).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5))
-        .forEach((el, i) => setTimeout(() => gesture(el), i * (120 + Math.random() * 160)));
+        .forEach((el, i) => setTimeout(() => { if (movingCount() < MAX_MOVING) gesture(el); }, i * (120 + Math.random() * 160)));
 
     }), { passive: true });
   }
