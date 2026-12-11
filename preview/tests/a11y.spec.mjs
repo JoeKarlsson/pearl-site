@@ -54,7 +54,7 @@ for (const path of sitemap) {
         // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest
         const frame = () => new Promise(requestAnimationFrame);
         for (let still = 0, y = scrollY; still < 3; await frame()) still = scrollY === y ? still + 1 : ((y = scrollY), 0);
-        await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+        await Promise.all(document.getAnimations().map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
         el.dataset.stop ??= String(document.querySelectorAll('[data-stop]').length);
         const style = getComputedStyle(el);
         const r = el.getBoundingClientRect();

@@ -10,7 +10,7 @@ const WORK = '.tiles img, img.work';
 // text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
 // (a title being stamped in starts a little big and turned, so it waits for running animations to land first)
 export const cutText = (page) => page.evaluate(async () => {
-  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+  await Promise.all(document.getAnimations().map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
   const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
   const cut = [];
   for (let n; (n = walker.nextNode());) {

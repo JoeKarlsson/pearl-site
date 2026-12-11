@@ -2,7 +2,7 @@
 // sticker and font they use into assets/<site>/, plus assets/manifest.json
 // (source URL, the pages it appears on, saved file). Re-run any time:
 //   npm run pull-assets
-import { chromium } from 'playwright';
+import { chromium, errors } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -45,7 +45,9 @@ async function scrollEverything(page) {
     if (!moved) break;
   }
   // Some pages (embeds) never go network-idle; lazy images are in by 10 s.
-  await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 10000 }).catch((e) => {
+    if (!(e instanceof errors.TimeoutError)) throw e;
+  });
 }
 
 async function crawl(browser, site) {
