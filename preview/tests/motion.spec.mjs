@@ -2,7 +2,7 @@
 // paste-up as pieces load in, then life at the edges, never more than 3 moving at once; the notebook's
 // jewels pin with it and move only on a page turn; the typewriter types her hello; titles are stamped in;
 // a sticker sheet visitors collage with. With reduced motion, nothing moves.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

@@ -1,6 +1,6 @@
 // Pearl's content files against the editor's schema (tina/schema.ts). Tina saves only the fields its schema
 // names, so a key in a file that the schema lacks would be deleted the first time she clicks Save.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections, pageSlug } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
