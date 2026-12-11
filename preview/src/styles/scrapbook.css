@@ -225,3 +225,10 @@ h1.on-red { color: #fff; }
 /* no one-word last lines in body text; headings break evenly */
 body { text-wrap: pretty; }
 h1, h2 { text-wrap: balance; }
+
+/* The visiting hand (scrapbook.js), in the margin layer or on the home desk: its (0,0) is her pinch, so it turns
+   about her fingertips. Above the loose piece she holds and the desk's props, below its prints and link labels (Desk.astro). Hidden
+   between visits. */
+.hand { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; visibility: hidden; pointer-events: none; }
+.hand img { position: absolute; max-width: none; height: auto; }
+.hand i { position: absolute; }
