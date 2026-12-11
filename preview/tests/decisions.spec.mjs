@@ -175,3 +175,38 @@ test('every product shows its description', async ({ page }) => {
     expect(readFileSync(join(dist, html), 'utf8'), html).not.toContain('description needed');
   }
 });
+
+// "the above the fold section to take up the full width of the page", on plain red with die-cut stickers,
+// spread out over the whole width; the rest stays in the column. Every link and its label whole on screen,
+// uncovered, and never behind the nav's words
+test('the home desk runs wall to wall with every link and label on screen and clear', async ({ page }) => {
+  desktopOnly();
+  for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1220, height: 800 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const problems = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      const desk = document.querySelector('.desk');
+      const out = [];
+      if (Math.round(box(desk).width) !== innerWidth || box(desk).top > 0) out.push('desk is not wall to wall from the top');
+      const links = [...desk.querySelectorAll('.obj')];
+      if (links.length !== 8) out.push(`${links.length} links`);
+      for (const el of desk.querySelectorAll('.obj, .slip')) {
+        const r = box(el);
+        if (r.left < 0 || r.right > innerWidth) out.push(`off screen: ${el.textContent.trim()}`);
+      }
+      for (const slip of desk.querySelectorAll('.slip')) {
+        const r = box(slip);
+        if (!slip.closest('.obj').contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) out.push(`label covered: ${slip.textContent}`);
+      }
+      for (const word of document.querySelectorAll('.site-head .bar, .topnav a')) for (const o of [...links, ...desk.querySelectorAll(':scope > .deco')])
+        if (getComputedStyle(o).display !== 'none' && hit(box(word), box(o.querySelector(':scope > img, .photo') ?? o))) out.push(`"${word.textContent.trim()}" behind ${o.getAttribute('href') ?? 'a jewel'}`);
+      const column = box(document.querySelector('main'));
+      const next = desk.nextElementSibling;
+      if (next && (box(next).left < column.left - 1 || box(next).right > column.right + 1)) out.push('the page under the desk leaves the column');
+      return out;
+    });
+    expect(problems, `${size.width}x${size.height}`).toEqual([]);
+  }
+});

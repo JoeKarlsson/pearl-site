@@ -354,15 +354,17 @@ test('the home page has a small sticker sheet in the lower right corner of the f
     const sheet = page.locator('.desk .sticker-sheet.corner');
     const box = await sheet.boundingBox();
     expect(box, `shows at ${size.width}px`).not.toBeNull();
-    expect(box.y + box.height, `above the fold at ${size.width}px`).toBeLessThanOrEqual(size.height);
+    // the desk is at least 900px tall, so on a shorter screen only the sheet's top shows above the fold
+    if (size.height >= 900) expect(box.y + box.height, `above the fold at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height);
+    else expect(box.y + 40, `peeks in above the fold at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height);
     expect(box.x + box.width, `on screen at ${size.width}px`).toBeLessThanOrEqual(size.width);
-    // right of the desk, and on a very wide screen still in the margin by the page, not off at the screen's edge
-    const desk = await page.locator('.desk').boundingBox();
-    expect(box.x, `right of the desk at ${size.width}px`).toBeGreaterThan(desk.x + desk.width * 0.85);
-    expect(box.x + box.width - (desk.x + desk.width), `near the page at ${size.width}px`).toBeLessThanOrEqual(240);
+    // at the right of the page's column, and on a very wide screen still in the margin by it, not off at the screen's edge
+    const column = await page.locator('main').boundingBox();
+    expect(box.x, `at the right at ${size.width}px`).toBeGreaterThan(column.x + column.width * 0.85);
+    expect(box.x + box.width - (column.x + column.width), `near the page at ${size.width}px`).toBeLessThanOrEqual(240);
     const onDesk = await sheet.evaluate((el) => {
       const s = el.getBoundingClientRect();
-      return [...document.querySelectorAll('.desk .obj, .desk .machine')].map((o) => o.getBoundingClientRect())
+      return [...document.querySelectorAll('.desk .obj, .desk .machine, .desk > .deco')].map((o) => o.getBoundingClientRect())
         .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
     });
     expect(onDesk, `desk things under it at ${size.width}px`).toBe(0);

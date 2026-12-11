@@ -4,8 +4,7 @@
 // margins too... I like the sparseness" (Joe, 2026-12-10). One piece a side every ROW px, alternating between by the page and out
 // toward the screen edge. Picked from the page's path: each page its own mix, the same every
 // visit. About one in three drifts with the scroll (src/scripts/scrapbook.js), which also hides
-// pieces beside the notebook while it's pinned, so that screen holds still. The home page gets a few
-// more above the fold ("a little bit more full ... on the home page above the fold", Joe, 2026-12-10).
+// pieces beside the notebook while it's pinned, so that screen holds still.
 // src/scripts/scrapbook.js pastes them in and keeps them moving at the edges; a click re-sticks one.
 import Deco from './Deco.astro';
 interface Props { rows?: number }
@@ -38,18 +37,14 @@ const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math
     name: pick(list),
   };
 }));
-// side, slot, edge, y, name, width, turn
-const aboveFold = [
-  ['l', 'out', 58, 200, 'bow-velvet-red', 140, -14], ['l', 'in', 12, 430, 'pearl-heart', 60, 10], ['l', 'out', 66, 640, 'flower-crystal', 80, 22],
-  ['r', 'in', 8, 130, 'star-pearl', 64, -8], ['r', 'out', 62, 380, 'bow-velvet-wine', 130, 18], ['r', 'in', 18, 700, 'gem-ruby', 54, -24],
-] as const;
-if (/^\/(index\.html)?$/.test(Astro.url.pathname)) {
-  for (const [side, slot, edge, y, name, w, r] of aboveFold) pieces.push({ side, slot, edge, y, name, w, r, drift: undefined, fold: true });
-}
+// the home page's first screen is her wall-to-wall desk (Desk.astro), which covers the margins: the
+// collage starts below it, so no piece sits half under the desk's edge
+const home = /^\/(index\.html)?$/.test(Astro.url.pathname);
+const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
 ---
 <div class="scatter" aria-hidden="true">
-  {pieces.map((p) => (
-    <div class:list={['piece', p.side, p.slot, { fold: 'fold' in p }]} style={`top:${p.y}px;--edge:${p.edge};width:${p.w}px`}>
+  {shown.map((p) => (
+    <div class:list={['piece', p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};width:${p.w}px`}>
       <Deco name={p.name} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />
     </div>
   ))}
@@ -69,8 +64,6 @@ if (/^\/(index\.html)?$/.test(Astro.url.pathname)) {
   }
   @media (max-width: 760px) {
     .scatter .piece { scale: .6; }
-    /* phones have no margin to fill, and these would hold up the typewriter's loading */
-    .scatter .piece.fold { display: none; }
   }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }

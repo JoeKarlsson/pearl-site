@@ -36,7 +36,7 @@ Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type
 | Body | Pearl Typewriter | 1.0625rem | 400 | 1.6 | `body`, `scrapbook.css` |
 | Page title, section heading | Pearl Stamp | clamp(2.5rem, 5.6vw, 4.5rem) | 400 | 1 | `h1.page-title, h2`, `scrapbook.css` |
 | Footer name | Pearl Stamp, white | clamp(3.75rem, 13vw, 11rem) | 400 | .9 | `.colophon .name`, `scrapbook.css` |
-| Desk hello | Pearl Stamp | max(1.75rem, 3.6cqi); 2.5rem at 760px and under | 400 | 1 | `.sheet-in h1`, `Desk.astro` |
+| Desk hello | Pearl Stamp | 9.5cqi of the typewriter's width; 2.5rem at 1180px and under | 400 | 1 | `.sheet-in h1`, `Desk.astro` |
 | Notebook series title | Pearl Stamp | clamp(2rem, 3.4vw, 3.125rem) | 400 | 1.05 | `.notes-title`, `SeriesNotes.astro` |
 | Shop group heading | Pearl Stamp | 2.125rem; clamp(1.5rem, 7vw, 2.125rem) at 480px and under | 400 | inherited | `h3.group`, `h2.group`, `scrapbook.css` |
 | Postcard prompt | Pearl Stamp | clamp(1.75rem, 3.4vw, 2.625rem) | 400 | 1.15 | `.prompt`, `scrapbook.css` |
@@ -62,7 +62,7 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 - **Spacing:** no token scale. Recurring values in `scrapbook.css`: page padding clamp(22px, 3.4vw, 48px), with clamp(34px, 4vw, 60px) on the spine side; space under a spread clamp(40px, 6vw, 80px); under a desk, shelf or postcard clamp(50px, 8vw, 100px) (`Desk.astro`, `ShopShelf.astro`, `WishCard.astro`); under an index card clamp(48px, 7vw, 96px).
 - **The spread:** two `.page`s in a 1fr 1fr grid with the spiral (`/kit/ref/spiral-v.png`, 80px wide) down the middle. `.spread.single` is one page with no spiral on desktop (`scrapbook.css`).
 - **Grids:** series covers `repeat(auto-fill, minmax(min(200px, 100%), 1fr))`, gap 40px 26px; shop goods minmax 240px, gap 48px 32px (`scrapbook.css`); home shop shelf minmax 220px, gap 50px 34px (`ShopShelf.astro`); series tiles 3 columns (`pages/work/[slug].astro`); product page 1.1fr / 1fr; footer 3 columns; contents list 1.4fr / 1fr beside its cover (`Contents.astro`).
-- **The desk:** a 16:10 container (`container-type: inline-size`) with the typewriter centred at 38% width and tools placed by percent (`Desk.astro`).
+- **The desk:** the one full-width section. Above 1180px it runs wall to wall on plain red, pulled up 212px under the header, at least `max(100svh, 900px)` tall (`container-type: inline-size`). The typewriter is centred at `clamp(290px, 23cqi, 500px)`. Eight links (four tools, four prints) and six jewels are placed by percent, each width `min(Ncqi, N×20px)` so they stop growing past a 2000px window. Under 1260px every piece moves down (`top × .8 + 120px`) to clear the nav, and the two jewels by the typewriter hide. Everything below it stays in the 1240px column (`Desk.astro`).
 - **The margin collage:** one piece a side every 260px (`ROW` in `Scatter.astro`, so 520px between pieces on one side), alternating near the page and out toward the screen edge, 30 rows by default and 50 on the home page (`collageRows` in `pages/index.astro`). Each page gets its own mix, seeded from its path. Bows 40% (110-170px), gems 35% (50-90px), pearls 25% (40-80px). The home page adds six fixed pieces above the fold (`aboveFold`, `.piece.fold`).
 - **The notebook's own jewels:** six pieces in a `.scatter.pinned` layer inside the notebook's sticky stage, shown only while it is pinned (`FlipBook.astro`, `book.css`).
 - **The sticker sheets:** a small paper sheet of nine jewels in three places: on the home notebook's about page, on the first page of /about, and a 104px one in the home page's lower right corner above the fold (1200px and up). It goes along as you read: in the open notebook it lies over the pages, above every leaf, and hops to the book's lower left or lower right corner as each page lands, whichever covers none of her words or pictures; on /about it flies to a free corner of the spread you're reading. A jewel dropped on a page sticks on that page (`.stuck-on`) and turns with it; dropped on the red table or clicked, it sticks behind the pages (`.stuck-layer`). Not on phones (760px and down); on a tablet a long press drags the jewel instead of opening the save-image menu (`StickerSheet.astro`, `scrapbook.js`)
@@ -71,10 +71,12 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 
 | Breakpoint | What changes | Source |
 |---|---|---|
-| min 1200px | The home page's small corner sticker sheet shows, in the lower right of the first screen, right of the desk | `StickerSheet.astro` |
+| min 1200px | The home page's small corner sticker sheet shows, in the lower right corner of the full-width desk | `StickerSheet.astro` |
+| max 1259px | The full-width desk's pieces move down out from behind the nav; the jewels by the typewriter hide | `Desk.astro` |
+| max 1180px | The desk goes back into the page's column: the typewriter (at most 400px) over two columns of links, capped at 500px wide, its jewels hidden. The corner sticker sheet shows only from 1200px | `Desk.astro`, `StickerSheet.astro` |
 | max 1240px | Margin pieces move from the margins to just inside the screen edge, behind the pages, peeking out between them | `Scatter.astro` |
 | max 900px | The postcard's message moves off the postcard onto a paper card under it (postcard writing would drop under 15px) | `WishCard.astro` |
-| max 760px | Spreads become top-bound notepads: one column, the spiral across the top (`spiral-h.png`, 48px). The home notebook stops turning and shows as stacked spreads. The desk becomes the typewriter over two columns of tools, capped at 500px wide, its stickers hidden. Contents drops its side cover for a 52px thumbnail on each line. Series tiles go to 2 columns, the product page and the footer to 1. Margin pieces scale to .6 and the home page's above-the-fold pieces hide. The sticker sheets and any stuck jewels hide: a phone has no margin to collage in. The viewer's previous and next buttons move to the bottom | `scrapbook.css`, `book.css`, `Desk.astro`, `Contents.astro`, `pages/work/[slug].astro`, `Scatter.astro` |
+| max 760px | Spreads become top-bound notepads: one column, the spiral across the top (`spiral-h.png`, 48px). The home notebook stops turning and shows as stacked spreads. Contents drops its side cover for a 52px thumbnail on each line. Series tiles go to 2 columns, the product page and the footer to 1. Margin pieces scale to .6. The sticker sheets and any stuck jewels hide: a phone has no margin to collage in. The viewer's previous and next buttons move to the bottom | `scrapbook.css`, `book.css`, `Desk.astro`, `Contents.astro`, `pages/work/[slug].astro`, `Scatter.astro` |
 | min 761px | The home notebook pins (`position: sticky`, 100vh) and turns a page per series, with its own jewels beside it, if motion is allowed | `book.css` |
 | max 600px | Stickers and decorations scale to .7. The top gallery nav hides. The home shop shelf goes to 2 columns | `Deco.astro`, `Sticker.astro`, `scrapbook.css`, `ShopShelf.astro` |
 | max 480px | Header tightens: 20px top padding, oyster 68px (from 88px), nav 1.25rem with 18px gaps | `scrapbook.css` |
@@ -83,7 +85,7 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 Measured headless at HEAD 7827bc4 (Chromium, built site served by `wrangler dev`) on 11 pages (home, about, my work, a series, shop, a product, postcards, bibliography, contact, blackout poems, 404):
 
 - **No sideways scroll** at 320, 390, 1440 or 2560px on any of them.
-- **320px:** the nav wraps to three centred rows (132px tall); the desk is the typewriter with the hello on its paper, the tools in two columns below.
+- **320px:** the nav wraps to three centred rows (132px tall); the desk is the typewriter with the hello on its paper, the links in two columns below.
 - **390px:** the nav takes two rows (88px).
 - **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them, and the home page's corner sticker sheet stays in the margin by the page, not at the screen's far edge. Below 1540px it sits centred above the footer.
 
@@ -132,7 +134,7 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 | Taped mat (`.taped`) | White mat, tape centred on its top edge, never over the work | n/a | n/a | n/a | n/a |
 | Series cover, shop good (`.covers`, `.good`) | Mat tilted by `--tilt` | Straightens to 0deg | Not styled | Global | n/a |
 | Home shop card (`ShopShelf.astro`) | Mat tilted -2 to 2deg | Straightens, lifts 6px | Not styled | Same as hover | n/a |
-| Desk tool (`Desk.astro`) | Cutout with drop shadow, white label slip | Lifts 6px, longer shadow | Not styled | Same as hover | n/a |
+| Desk link (`Desk.astro`) | Die-cut sticker: a 3px white edge round the cutout (four hard white drop shadows) or round the print (`outline`), the desk's drop shadow, and a white label with a 2px ink border, underlined, ending in →. Labels at the window's right edge hang left | Lifts 8px, longer shadow | 3px ink outline, 6px offset | Same as hover | n/a |
 | Notebook cover (`.cover-link`) | Blob-cut or taped, tilted | Straightens, scale 1.03 | Not styled | Out of tab order (`tabindex="-1"`); "see all" is the keyboard link | n/a |
 | Notebook mini picture (`SeriesNotes.astro`) | Tilted ±5deg | Straightens, scale 1.05, comes to front | Not styled | Out of tab order | n/a |
 | Notebook blob (`.mini .deco`) | Turned `--r` | Turns 40deg more, scale 1.15 | Not styled | n/a | n/a |

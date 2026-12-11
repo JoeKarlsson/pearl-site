@@ -62,14 +62,14 @@ const jewels = [
     /* room under the hello, kept when the sheet hops on, so nothing above you moves */
     .spread .page.sheet-room { padding-bottom: 110px; }
   }
-  /* the home page's corner one: small, in the lower right of the first screen, right of the desk, only where
-     the screen is wide enough to leave it room; on a very wide screen it stays in the margin by the page ("out of the way ... and still letting other things speak") */
+  /* the home page's corner one: small, in the lower right of the first screen on the wall-to-wall desk, only where
+     the screen is wide enough to leave it room; on a very wide screen it stays in the margin by the page's column ("out of the way ... and still letting other things speak") */
   .sticker-sheet.corner { display: none; }
   /* a phone has no margin to collage in, so no sheet there (Joe, 2026-12-10, on his iPhone: "very messy") */
   @media (max-width: 760px) { .sticker-sheet, .stuck-layer, .stuck-on { display: none; } }
   @media (min-width: 1200px) {
     .sticker-sheet.corner { display: block; position: absolute; z-index: 3; margin: 0; width: 104px; padding: 6px 7px 7px; rotate: 4deg;
-      right: max(calc((100% - 100vw) / 2 + 8px), -230px); top: min(calc(100svh - 400px), calc(100% - 170px)); }
+      right: max(8px, 50% - 790px); bottom: 30px; }
     .sticker-sheet.corner p { font-size: .75rem; }
     .sticker-sheet.corner button { min-height: 30px; padding: 2px; }
   }
