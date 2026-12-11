@@ -28,7 +28,7 @@ The accounts start as Joe's and move to Pearl's later; nothing tied to an accoun
 
 ### What Pearl controls
 
-Now: every word, link, price, photo and list on the site (site details and menu, about, contact, postcards, bibliography, each series and its pictures, each product and its Stripe link), and the order of the menu, series, products and books. In the editor she clicks text or a photo on the page to jump to its field, and the page changes as she types.
+Now: every word, link, price, photo and list on the site (site details and menu, about, contact, postcards, bibliography, the page-not-found note and its sticker labels, each series and its pictures, each product and its Stripe link), and the order of the menu, series, products and books. In the editor she clicks text or a photo on the page to jump to its field, and the page changes as she types.
 
 How: each page's editable part is a body component (`src/components/bodies/`) inside `<Island>`. The built site renders it from the JSON; in the editor, `/tina-island/[name]` (`src/lib/islands.ts`) re-renders it from Tina's copy of the data, which carries the field paths. That route needs a server, so `npm run cms` turns on the Node adapter (`TINA_EDIT=1` in `astro.config.mjs`) and the published build stays all static pages, with no Tina script (the site's CSP forbids inline scripts).
 

@@ -7,6 +7,7 @@ import AboutBody from '../components/bodies/AboutBody.astro';
 import BibliographyBody from '../components/bodies/BibliographyBody.astro';
 import ContactBody from '../components/bodies/ContactBody.astro';
 import HomeAboutBody from '../components/bodies/HomeAboutBody.astro';
+import NotFoundBody from '../components/bodies/NotFoundBody.astro';
 import PostcardsBody from '../components/bodies/PostcardsBody.astro';
 import ProductBody from '../components/bodies/ProductBody.astro';
 import SeriesBody from '../components/bodies/SeriesBody.astro';
@@ -41,6 +42,8 @@ export const islands: IslandRegistry = {
     ([p, s]) => ({ postcards: p.data.postcards, site: s.data.site })),
   bibliography: island(() => load(q.bibliography({ relativePath: 'bibliography.json' })), BibliographyBody,
     ([b]) => ({ bibliography: b.data.bibliography })),
+  notFound: island(() => load(q.notFound({ relativePath: 'not-found.json' }), site(), shop()), NotFoundBody,
+    ([n, s, sh]) => ({ notFound: n.data.notFound, site: s.data.site, products: sh.data.shop.products })),
   work: island(() => load(work()), WorkBody, ([w]) => ({ series: w.data.work.series })),
   series: island(() => load(work()), SeriesBody, ([w], params) => ({ series: w.data.work.series, slug: params.get('slug') })),
   shop: island(() => load(shop()), ShopBody, ([s]) => ({ products: s.data.shop.products })),

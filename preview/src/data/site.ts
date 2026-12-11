@@ -7,6 +7,7 @@ import aboutFile from '../content/pages/about.json' with { type: 'json' };
 import contactFile from '../content/pages/contact.json' with { type: 'json' };
 import postcardsFile from '../content/pages/postcards.json' with { type: 'json' };
 import bibliographyFile from '../content/pages/bibliography.json' with { type: 'json' };
+import notFoundFile from '../content/pages/not-found.json' with { type: 'json' };
 import workFile from '../content/work/work.json' with { type: 'json' };
 import shopFile from '../content/shop/shop.json' with { type: 'json' };
 
@@ -18,6 +19,7 @@ export const about = aboutFile;
 export const contact = contactFile;
 export const postcards = postcardsFile;
 export const bibliography = bibliographyFile;
+export const notFound = notFoundFile;
 
 export const groups = [
   { id: 'poetry', title: 'poetry' },

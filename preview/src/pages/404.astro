@@ -1,95 +1,11 @@
 ---
-// The 404: a note in her typewriter (Joe's pick, DECISIONS.md 2026-12-10). The typewriter types the note,
-// the guessed page shows up in it once found (scrapbook.js [data-closest]), and die-cut stickers of her work
-// round it are the way back in, each with its label slip.
 import Layout from '../components/Layout.astro';
-import Photo from '../components/Photo.astro';
-import Cutout from '../components/Cutout.astro';
-import Deco from '../components/Deco.astro';
-import { site, products } from '../data/site';
-import { sizeOf } from '../data/imageSize';
-const typewriter = await sizeOf('/kit/ref/typewriter.webp');
-// x, y and w place each sticker on a computer; at 1200px and under they stack two by two under the typewriter
-// the pet portrait is one of her shop products, which she can rename or drop in the editor
-const pet = products.find((p) => p.slug === 'custom-pet-portrait');
-const stickers = [
-  { photo: '/kit/collages-1.jpg', label: 'my work', href: '/work', x: 2, y: 40, w: 15, r: -6, sr: -2 },
-  { photo: '/kit/product-zine-moon-mixologies.jpg', label: 'the shop', href: '/shop', x: 20, y: 330, w: 13, r: 5, sr: 2 },
-  { photo: '/kit/pearl-selfportrait-camera.jpg', label: 'about me', href: '/about', x: 1, y: 480, w: 14, r: 4, sr: -2 },
-  { cut: '/kit/envelope.webp', label: 'postcards', href: '/postcards', x: 79, y: 30, w: 17, r: 7, sr: 3 },
-  ...(pet?.image ? [{ photo: pet.image, label: 'pet portraits', href: `/shop/${pet.slug}`, x: 68, y: 300, w: 13, r: -5, sr: -2 }] : []),
-  { cut: '/kit/ref/lips.webp', label: 'say hello', href: '/contact', x: 85, y: 470, w: 11, r: -8, sr: -3 },
-];
+import Island from '../components/Island.astro';
+import NotFoundBody from '../components/bodies/NotFoundBody.astro';
+import { notFound, site, products } from '../data/site';
 ---
 <Layout title="page not found" description="This page isn't in the scrapbook." noindex>
   <section class="wrap lost" data-page="not-found">
-    <div class="lost-desk">
-      <Deco name="pearl-heart" x="24%" y="40px" w="60px" r={-10} settle={false} />
-      <Deco name="sequin" x="72%" y="560px" w="46px" r={20} settle={false} />
-      <Deco name="bow-velvet-red" x="30%" y="640px" w="120px" r={16} settle={false} />
-
-      <div class="lost-machine">
-        <div class="note" data-typewriter>
-          <h1>wrong page</h1>
-          <p>i looked all over for <code data-asked>this page</code> and it isn't here.</p>
-          <p class="meant" data-closest hidden>did you mean <a href="/"></a>?</p>
-          <p>i'm probably <span data-probably={JSON.stringify(site.probably)}>{site.probably[0]}</span> right now. pick a sticker and i'll take you somewhere real, or go back to <a href="/">the front page</a>.</p>
-        </div>
-        <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} alt="" aria-hidden="true" />
-      </div>
-
-      <ul class="stickers">
-        {stickers.map((s) => (
-          <li class={s.cut ? 'cut' : undefined} style={`--x:${s.x}%;--y:${s.y}px;--w:${s.w}%;--r:${s.r}deg;--sr:${s.sr}deg`}>
-            <a href={s.href}>
-              {s.photo ? <span class="art"><Photo src={s.photo} sizes="(max-width: 1200px) 45vw, 200px" /></span> : <Cutout src={s.cut!} fallback="240px" />}
-              <span class="slip">{s.label}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <Island name="notFound"><NotFoundBody notFound={notFound} site={site} products={products} /></Island>
   </section>
 </Layout>
-<style>
-  .lost-desk { position: relative; min-height: 820px; padding-top: 30px; container-type: inline-size; }
-  .lost-machine { position: relative; z-index: 5; width: clamp(320px, 36cqi, 480px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; container-type: inline-size; }
-  .note { position: relative; width: 76%; background: #fff; padding: 7cqi 7cqi 33cqi; z-index: 1; }
-  .note h1 { font-family: var(--stamp); font-weight: 400; font-size: 10cqi; line-height: 1; margin: 0 0 4cqi; }
-  .note p { font-size: max(0.9375rem, 3.9cqi); line-height: 1.5; margin: 0 0 3cqi; }
-  .note code { font-family: inherit; text-decoration: underline wavy var(--red-ink); text-underline-offset: 4px; overflow-wrap: anywhere; }
-  .note .meant a { display: inline-block; padding-block: 10px; font-family: var(--stamp); font-size: 1.5em; color: var(--red-ink); }
-  /* the part of the note not typed yet (scrapbook.js) holds its place, unseen */
-  .note :global(.untyped) { color: transparent; }
-  .typewriter { width: 100%; margin-top: -29cqi; position: relative; z-index: 2; pointer-events: none; }
-  /* design-ok: one light source over the desk, as on the home desk */
-  .typewriter, .art, .cut :global(img) { filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
-
-  .stickers { list-style: none; margin: 0; padding: 0; }
-  .stickers li { position: absolute; left: var(--x); top: var(--y); width: var(--w); rotate: var(--r); z-index: 3; }
-  .stickers a { display: block; text-decoration: none; }
-  /* die-cut stickers (Joe's pick for the clickable pieces, 2026-12-10): a white edge round every one */
-  .art { display: block; background: #fff; padding: 6%; outline: 3px solid #fff; }
-  .art :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  /* design-ok: the die-cut edge is stacked hard drop-shadows; the last one is the desk light */
-  .cut :global(img) { width: 100%; filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
-  /* every sticker names where it goes, always showing (no hover needed on a phone), under the piece */
-  .slip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; white-space: nowrap; padding: 6px 14px; background: #fff; color: var(--ink);
-    font-size: 1.0625rem; text-decoration: underline; text-underline-offset: 4px; border: 2px solid var(--ink); rotate: var(--sr); }
-  .stickers a:focus-visible { outline: 3px solid var(--ink); outline-offset: 8px; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .stickers li { transition: translate var(--dur-hover) var(--ease-paper), rotate var(--dur-hover) var(--ease-paper); }
-    .stickers li:hover { translate: 0 -8px; rotate: 0deg; }
-    .stickers li:hover .slip { background: var(--ink); color: #fff; }
-  }
-
-  /* tablets and phones: the typewriter on top, the stickers two by two under it, capped so they stay sticker sized */
-  @media (max-width: 1200px) {
-    .lost-desk { min-height: 0; padding-bottom: 20px; }
-    .lost-desk > :global(.deco) { display: none; }
-    .lost-machine { width: min(100%, 360px); }
-    .stickers { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 30px; max-width: 560px; margin: 40px auto 0; padding-bottom: 30px; }
-    .stickers li { position: relative; left: auto; top: auto; width: auto; }
-    .stickers li.cut { width: 70%; justify-self: center; align-self: center; }
-  }
-</style>
