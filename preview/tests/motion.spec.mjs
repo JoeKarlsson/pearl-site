@@ -157,12 +157,17 @@ test('the notebook\'s jewels skip their page-turn move while 3 other moves play'
   await page.goto('/', { waitUntil: 'networkidle' });
   await scriptReady(page);
   await expect(page.locator('.scatter.pinned .deco').first()).toBeVisible();
-  // three moves playing elsewhere on the page
-  await page.evaluate(() => [...document.querySelectorAll('.desk img')].slice(0, 3).forEach((el) => { el.dataset.moving = 'held'; }));
+  // three moves playing elsewhere on the page, held once nothing else is moving (an edge move already under
+  // way would make 4 before the page turns)
+  await page.waitForFunction(() => {
+    if (document.querySelector('[data-moving]')) return false;
+    [...document.querySelectorAll('.desk img')].slice(0, 3).forEach((el) => { el.dataset.moving = 'held'; });
+    return true;
+  }, null, { polling: 'raf' });
   const book = page.locator('[data-book]');
   await book.evaluate((b) => scrollTo(0, b.getBoundingClientRect().top + scrollY + 0.3 * (b.offsetHeight - innerHeight)));
-  const { most } = await watchMoves(page, 1200);
-  expect(most, 'most moving at once').toBe(3);
+  const { most, moved } = await watchMoves(page, 1200);
+  expect(most, `most moving at once (moved: ${moved.join(', ')})`).toBe(3);
 });
 
 test('the typewriter types her hello on every visit, and screen readers get it whole', async ({ page }) => {
