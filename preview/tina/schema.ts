@@ -69,6 +69,44 @@ const about = page('about', 'About page', 'src/content/pages', 'about', '/about'
   paragraph('now', 'What you are doing now'),
   paragraph('themes', 'Themes'),
   paragraph('soldAt', 'Where your work has sold'),
+  {
+    type: 'object',
+    name: 'garden',
+    label: 'Digital garden (last spread)',
+    fields: [
+      text('title', 'Title'),
+      text('subtitle', 'Subtitle'),
+      {
+        type: 'object',
+        name: 'notes',
+        label: 'Notes',
+        list: true,
+        description: 'Each note is an index card with a link under it, such as a video that inspires you.',
+        ui: { itemProps: (item: { text?: string }) => ({ label: item?.text }) },
+        fields: [paragraph('text', 'Note', { required: true }), text('label', 'Link text', { required: true }), text('link', 'Link', { required: true })],
+      },
+      text('poemsTitle', 'Poems heading'),
+      {
+        type: 'object',
+        name: 'poems',
+        label: 'Poems',
+        list: true,
+        ui: { itemProps: (item: { title?: string }) => ({ label: item?.title }) },
+        fields: [text('title', 'Title', { required: true }), text('by', 'Poet', { required: true }), text('link', 'Link', { required: true })],
+      },
+      {
+        type: 'object',
+        name: 'readings',
+        label: 'Readings',
+        list: true,
+        description: 'Cards under the poems, each with a link to a reading.',
+        ui: { itemProps: (item: { text?: string }) => ({ label: item?.text }) },
+        fields: [paragraph('text', 'Note', { required: true }), text('label', 'Link text', { required: true }), text('link', 'Link', { required: true })],
+      },
+      { type: 'image', name: 'picture', label: 'Picture' },
+      text('pictureAlt', 'What the picture shows', { description: 'For people who can’t see it.' }),
+    ],
+  },
 ]);
 
 const contact = page('contact', 'Contact page', 'src/content/pages', 'contact', '/contact', [

@@ -13,7 +13,7 @@ Nav: contact, projects (home), bibliography, digital garden, store. Fonts: Lora,
 | `/blackout-poems` | Blackout poems 2012, 2018, 2026 | poetry |
 | `/collages`, `/portraits`, `/digital-illustrations`, `/sketchbook`, `/film-photos`, `/upcycled`, `/self-shelf`, `/large-works` | Galleries | work, one page each |
 | `/bibliography` | "syllabus for selfhood", 18 books | bibliography |
-| `/diggarden` | Digital garden: inspiration notes, "poems i love" | Pearl decides: keep or fold into about |
+| `/diggarden` | Digital garden: inspiration notes, "poems i love" | about, its last spread (`/about#garden`) |
 | `/contact` | Bio, contact | about + contact |
 | `/store` + `/store/{gift-ceritificate,digital-illustration,photography,digital-downloads}` | Store and categories | shop |
 

@@ -9,5 +9,83 @@
   ],
   "now": "currently, I am building a postcard art project and self publishing practice, shooting portraits, and happy to take photography clients, digital illustration and upcycled clothing commissions.",
   "soldAt": "My work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.",
-  "themes": "I'm a gemini, and I can't choose one medium to work in. I love to follow my curiosities, but my work usually centers on themes of magical thinking, self expression, literacy, femininity, queerness, an emphasis on analog crafting, and the uses of the erotic."
+  "themes": "I'm a gemini, and I can't choose one medium to work in. I love to follow my curiosities, but my work usually centers on themes of magical thinking, self expression, literacy, femininity, queerness, an emphasis on analog crafting, and the uses of the erotic.",
+  "garden": {
+    "title": "my digital garden",
+    "subtitle": "inspiration / collection / seeds for the future",
+    "notes": [
+      {
+        "text": "Cindy Sherman is a chameleon- exploring self image and how we view subjects of portraits.",
+        "label": "watch: Cindy Sherman in “Transformation”, Art21",
+        "link": "https://www.youtube.com/watch?v=61gkZUOYRlk"
+      },
+      {
+        "text": "Simone Rocha’s focus on embellishment and femininity and practicality calls so deeply to me.",
+        "label": "watch: The World of Simone Rocha, Farfetch",
+        "link": "https://www.youtube.com/watch?v=m8uTT1D4O8o"
+      },
+      {
+        "text": "Joy! Collaboration! Skill!",
+        "label": "watch: Sampha: Tiny Desk Concert, NPR Music",
+        "link": "https://www.youtube.com/watch?v=WyXFfKYbtQU&t=638s"
+      },
+      {
+        "text": "Childhood reclamation. Finding your way as a designer. Sandy Liang’s work is so inspiring.",
+        "label": "watch: Sandy Liang: Still Dreaming, Salomon TV",
+        "link": "https://www.youtube.com/watch?v=ol4aHU1Syy0&t=75s"
+      },
+      {
+        "text": "The divine feminine. Rage. Healing.",
+        "label": "watch: Mannequin Pussy: Tiny Desk Concert, NPR Music",
+        "link": "https://www.youtube.com/watch?v=mA_fuhvOD64"
+      },
+      {
+        "text": "Oh, to live a life where my work and my impact nourish others.",
+        "label": "watch: Corita Kent: The Pop Art Nun, PBS SoCal",
+        "link": "https://www.youtube.com/watch?v=Hoe9h1_T224"
+      }
+    ],
+    "poemsTitle": "poems i love",
+    "poems": [
+      {
+        "title": "i carry your heart with me(i carry it in]",
+        "by": "e e cummings",
+        "link": "https://www.poetryfoundation.org/poetrymagazine/poems/49493/i-carry-your-heart-with-mei-carry-it-in"
+      },
+      {
+        "title": "“what I mean when I say I'm sharpening my oyster knife”",
+        "by": "Eve L. Ewing",
+        "link": "https://poetrysociety.org/poems-essays/eve-l-ewing-on-what-i-mean-when-i-say-im-sharpening-my-oyster-knife"
+      },
+      {
+        "title": "Cicadas",
+        "by": "Margaret Atwood",
+        "link": "https://betterlivingthroughbeowulf.com/cicada-love-song/"
+      },
+      {
+        "title": "Once The World Was Perfect",
+        "by": "Joy Harjo",
+        "link": "https://www.poetryfoundation.org/poems/141846/once-the-world-was-perfect"
+      }
+    ],
+    "readings": [
+      {
+        "text": "Well known for a reason.",
+        "label": "listen: “Wild Geese”, read by Mary Oliver",
+        "link": "https://www.youtube.com/watch?v=T_nKg3TBzpU"
+      },
+      {
+        "text": "Poet laureate of Minneapolis, the resplendent Junauda.",
+        "label": "listen: Junauda Petrus reads “Give the Police Departments to the Grandmothers”",
+        "link": "https://vimeo.com/426276718"
+      },
+      {
+        "text": "Always love to hang with these homies. The best way to wake up on a Sunday.",
+        "label": "listen: the homies mixing R&B and burning grilled cheese",
+        "link": "https://www.youtube.com/watch?v=qage_dJcIBE&t=1948s"
+      }
+    ],
+    "picture": "/kit/garden-flower.webp",
+    "pictureAlt": "A paper collage: a red cut-paper flower in a black pot, a white bra and two pairs of red lips"
+  }
 }

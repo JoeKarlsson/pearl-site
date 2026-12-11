@@ -141,6 +141,7 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 | Series tile (`pages/work/[slug].astro`) | Square white tile, whole piece, `object-fit: contain` | Picture scale 1.03 | Not styled | Global | n/a |
 | Poem words (`details.words`, under a series tile) | "read it as text" summary, underlined, 44px min; her words in `pre-line` below when open | Not styled | Opens and closes | Ink outline, 2px offset | n/a |
 | Index card (`.card`) | White, -1deg, pinned | n/a | n/a | n/a | n/a |
+| Garden card (`.garden .cards li`, /about) | White, 1px `--edge`, tilted ±1.5deg by `--tilt`, tape on every third; her note, then an underlined link out | Link turns red ink | Not styled | Global | n/a |
 | Order sheet (`.board`, `.sheet`) | Clipboard photo clip over a tan board, white sheet | n/a | n/a | n/a | n/a |
 | Photo needed (`.missing`) | 4:5 white box, 2px dashed ink | n/a | n/a | n/a | n/a |
 | Margin piece (`.scatter .deco`) | Behind the pages, `cursor: pointer` | Scale 1.05, the desk's lifted shadow | Click: peels up and sticks back down at a new angle | Not focusable (`aria-hidden` layer) | n/a |

@@ -146,7 +146,7 @@ test('the footer says what Pearl is probably doing, one of her lines', async ({ 
 test('old direction links land on the page in one hop', async ({ request }) => {
   for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop'],
     // her old Squarespace URLs
-    ['/dirty-kiss', '/work/dirty-kiss'], ['/store', '/shop'], ['/store/p/boudoir-phography', '/shop/boudoir-portraits']]) {
+    ['/dirty-kiss', '/work/dirty-kiss'], ['/diggarden', '/about'], ['/store', '/shop'], ['/store/p/boudoir-phography', '/shop/boudoir-portraits']]) {
     const r = await request.get(from, { maxRedirects: 0 });
     expect(r.status(), from).toBe(301);
     expect(new URL(r.headers().location, 'http://x').pathname, from).toBe(to);
@@ -280,7 +280,7 @@ test('at 2560 wide every page stays in the centered column', async ({ page }, in
 test('every redirect lands on a real page', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   const targets = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/)[1]);
-  expect(targets.filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
+  expect(targets.map((t) => t.split('#')[0]).filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
 });
 
 test('the first Tab offers to skip the header, and it lands on the page', async ({ page }, info) => {
