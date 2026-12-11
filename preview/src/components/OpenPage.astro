@@ -4,10 +4,10 @@
 // as it scrolls in ([data-typed]); with reduced motion or no JS the line is simply there.
 import Island from './Island.astro';
 import BeliefBody from './bodies/BeliefBody.astro';
-import { about } from '../data/site';
+import { site } from '../data/site';
 ---
 <section class="open-page">
-  <Island name="belief"><BeliefBody about={about} /></Island>
+  <Island name="belief"><BeliefBody site={site} /></Island>
 </section>
 
 <style is:global>

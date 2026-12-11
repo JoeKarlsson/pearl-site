@@ -13,7 +13,7 @@ import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
 import Oracle from '../components/Oracle.astro';
-import { site, about } from '../data/site';
+import { site } from '../data/site';
 ---
 <Layout title={site.name} collageRows={50}>
   <PersonLd />
@@ -21,7 +21,7 @@ import { site, about } from '../data/site';
 
   <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
     <div class="home-about">
-      <Island name="home" primary><HomeAboutBody about={about} site={site} /></Island>
+      <Island name="home" primary><HomeAboutBody site={site} /></Island>
     </div>
   </FlipBook>
 
@@ -37,6 +37,6 @@ import { site, about } from '../data/site';
   .home-about h2 { margin-bottom: 10px; }
   .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
   .home-about p { margin: 0 0 12px; font-size: 0.9375rem; }
-  .home-about .hi { font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.45; }
+  .home-about .lead > p:first-child { font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.45; }
   @media (max-width: 760px) { .home-about .self { float: none; margin: 0 auto 16px; width: 70%; } }
 </style>

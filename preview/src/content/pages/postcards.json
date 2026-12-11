@@ -1,22 +1,7 @@
 {
-  "intro": [
-    "Do you remember Postsecret? I spent many hours in highschool and college looking at the secrets that were sent in by mail. There was something magical about seeing the work of people- their deep secrets- sent without an envelope to a stranger.",
-    "During COVID, when I was seeking more connection and less phone time, I joined a postcard club on Facebook. We made sets of art postcards and sent them out to each other. I would receive art to my mailbox- so many mediums and ideas being worked on. It felt like a grounding kind of magic. Here we are- separate- but present- creative- connected.",
-    "I have this idea that I can't let go of that combines these- a veritable paper quilt of many small art pieces- weathered by the processing of the post. An easy art prompt where you send out your intention and can be a part of a collective of artists yearning for expression and reflecting on a theme.",
-    "This idea is still blooming, but I would love to welcome you to participate."
-  ],
+  "firstPage": "Do you remember Postsecret? I spent many hours in highschool and college looking at the secrets that were sent in by mail. There was something magical about seeing the work of people- their deep secrets- sent without an envelope to a stranger.\n\nDuring COVID, when I was seeking more connection and less phone time, I joined a postcard club on Facebook. We made sets of art postcards and sent them out to each other. I would receive art to my mailbox- so many mediums and ideas being worked on. It felt like a grounding kind of magic. Here we are- separate- but present- creative- connected.\n\nI have this idea that I can't let go of that combines these- a veritable paper quilt of many small art pieces- weathered by the processing of the post. An easy art prompt where you send out your intention and can be a part of a collective of artists yearning for expression and reflecting on a theme.\n\nThis idea is still blooming, but I would love to welcome you to participate.\n",
   "label": "art/wish",
   "prompt": "PROMPT ONE: What are you yearning for in the New Year?",
-  "front": [
-    "Postcards are measured 4x6 inches.",
-    "Create a piece of art about what your heart wants in 2027. Make it a wish- a feeling- use whatever medium or combination of things that feels good to you.",
-    "My advice: make sure the art can get processed in the mail- it needs to be relatively flat and secure so that parts are not lost in processing."
-  ],
-  "template": "https://postalmuseum.si.edu/make-your-own-postcard",
-  "ideas": "collage / poetry / drawing / painting / a printed photo / a block print / etc.",
-  "back": [
-    "Address and stamp the card.",
-    "You will send your art/wish to me!"
-  ],
-  "credit": "If you want your name connected to the art in future sharings, please feel free to share your name and where people can find your work."
+  "thirdPage": "## step one / the front\n\nPostcards are measured 4x6 inches.\n\nCreate a piece of art about what your heart wants in 2027. Make it a wish- a feeling- use whatever medium or combination of things that feels good to you.\n\nMy advice: make sure the art can get processed in the mail- it needs to be relatively flat and secure so that parts are not lost in processing.\n\n<postcard show=\"front\" />\n\nHere is a template for postcards if you need it: [postalmuseum.si.edu/make-your-own-postcard](https://postalmuseum.si.edu/make-your-own-postcard)\n\nSome ideas I have: collage / poetry / drawing / painting / a printed photo / a block print / etc.\n",
+  "fourthPage": "## step two / the back\n\nAddress and stamp the card.\n\nYou will send your art/wish to me!\n\n<postcard show=\"address\" />\n\n<postcard show=\"back\" />\n\nIf you want your name connected to the art in future sharings, please feel free to share your name and where people can find your work.\n"
 }

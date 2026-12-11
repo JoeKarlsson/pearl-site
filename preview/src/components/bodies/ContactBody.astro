@@ -1,17 +1,17 @@
 ---
 import Deco from '../Deco.astro';
 import Cut from '../Cut.astro';
+import RichText from '../RichText.astro';
 import { field } from '../../lib/tina';
-import type { contact as contactData, site as siteData, about as aboutData } from '../../data/site';
-interface Props { contact: typeof contactData; site: typeof siteData; about: typeof aboutData }
-const { contact, site, about } = Astro.props;
+import type { contact as contactData, site as siteData } from '../../data/site';
+interface Props { contact: typeof contactData; site: typeof siteData }
+const { contact, site } = Astro.props;
 ---
 <section class="spread contact-spread">
   <div class="page">
     <Deco name="bow-velvet-red" x="calc(100% - 150px)" y="-50px" w="150px" r={-10} />
     <h1 class="page-title">contact</h1>
-    <p class="offer" data-tina-field={field(contact, 'offer')}>{contact.offer}</p>
-    <p data-tina-field={field(contact, 'clothing')}>{contact.clothing}</p>
+    <div class="lead" data-tina-field={field(contact, 'firstPage')}><RichText content={contact.firstPage} /></div>
     <ul class="reach">
       <li><a href={`mailto:${site.email}`}>email</a> <span data-tina-field={field(site, 'email')}>{site.email}</span></li>
       <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram</a></li>
@@ -30,7 +30,6 @@ const { contact, site, about } = Astro.props;
 <section class="spread single">
   <div class="page">
     <Deco name="star-gold-big" x="calc(100% - 100px)" y="-40px" w="100px" r={-10} />
-    <p data-tina-field={field(about, 'intro')}>{about.intro}</p>
-    <p data-tina-field={field(about, 'soldAt')}>{about.soldAt}</p>
+    <div data-tina-field={field(contact, 'secondPage')}><RichText content={contact.secondPage} /></div>
   </div>
 </section>

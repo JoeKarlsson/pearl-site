@@ -46,10 +46,10 @@ const island = (fetch: () => Promise<Docs>, component: any, propsFromData: (docs
 });
 
 export const islands: IslandRegistry = {
-  home: island(() => load(about(), site()), HomeAboutBody, ([a, s]) => ({ about: a.data.about, site: s.data.site })),
+  home: island(() => load(site()), HomeAboutBody, ([s]) => ({ site: s.data.site })),
   about: island(() => load(about(), site()), AboutBody, ([a, s]) => ({ about: a.data.about, site: s.data.site })),
-  contact: island(() => load(q.contact({ relativePath: 'contact.json' }), site(), about()), ContactBody,
-    ([c, s, a]) => ({ contact: c.data.contact, site: s.data.site, about: a.data.about })),
+  contact: island(() => load(q.contact({ relativePath: 'contact.json' }), site()), ContactBody,
+    ([c, s]) => ({ contact: c.data.contact, site: s.data.site })),
   postcards: island(() => load(postcards(), site()), PostcardsBody,
     ([p, s]) => ({ postcards: p.data.postcards, site: s.data.site })),
   bibliography: island(() => load(q.bibliography({ relativePath: 'bibliography.json' })), BibliographyBody,
@@ -64,8 +64,8 @@ export const islands: IslandRegistry = {
   nav: island(() => loadBeside(site()), SiteNavBody, ([s], params) => ({ nav: s.data.site.nav, current: params.get('current') ?? undefined })),
   colophon: island(() => loadBeside(site()), ColophonBody, ([s]) => ({ site: s.data.site, nav: s.data.site.nav })),
   // the home page's pieces outside its notebook page
-  desk: island(() => loadBeside(about(), site()), DeskNoteBody, ([a, s]) => ({ about: a.data.about, site: s.data.site })),
-  belief: island(() => loadBeside(about()), BeliefBody, ([a]) => ({ about: a.data.about })),
+  desk: island(() => loadBeside(site()), DeskNoteBody, ([s]) => ({ site: s.data.site })),
+  belief: island(() => loadBeside(site()), BeliefBody, ([s]) => ({ site: s.data.site })),
   shelf: island(() => loadBeside(shop()), ShelfBody, ([s]) => ({ products: s.data.shop.products })),
   wish: island(() => loadBeside(postcards()), WishNoteBody, ([p]) => ({ postcards: p.data.postcards })),
   seriesNotes: island(() => loadBeside(work()), SeriesNotes, ([w], params) => ({

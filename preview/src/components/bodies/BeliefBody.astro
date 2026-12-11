@@ -1,8 +1,8 @@
 ---
-// The home page's open page: the first of her "I believe" lines (about page).
+// The home page's open page: one line typed out (site details).
 import { field } from '../../lib/tina';
-import type { about as aboutData } from '../../data/site';
-interface Props { about: typeof aboutData }
-const { about } = Astro.props;
+import type { site as siteData } from '../../data/site';
+interface Props { site: typeof siteData }
+const { site } = Astro.props;
 ---
-<p data-typed data-tina-field={field(about, 'beliefs', 0)}>{about.beliefs[0]}</p>
+<p data-typed data-tina-field={field(site, 'homeLine')}>{site.homeLine}</p>

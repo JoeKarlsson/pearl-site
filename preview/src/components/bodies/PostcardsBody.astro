@@ -1,7 +1,7 @@
 ---
 import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
-import PostcardExample from '../PostcardExample.astro';
+import RichText from '../RichText.astro';
 import { field } from '../../lib/tina';
 import type { postcards as postcardsData, site as siteData } from '../../data/site';
 interface Props { postcards: typeof postcardsData; site: typeof siteData }
@@ -11,7 +11,7 @@ const { postcards, site } = Astro.props;
   <div class="page">
     <Sticker name="starGold" x="calc(100% - 80px)" y="-40px" size="96px" rotate={-14} />
     <h1 class="page-title">postcard project</h1>
-    {postcards.intro.map((p, i) => <p data-tina-field={field(postcards, 'intro', i)}>{p}</p>)}
+    <div data-tina-field={field(postcards, 'firstPage')}><RichText content={postcards.firstPage} /></div>
   </div>
   <div class="page graph">
     <p class="cap" data-tina-field={field(postcards, 'label')}>{postcards.label}</p>
@@ -32,19 +32,11 @@ const { postcards, site } = Astro.props;
 ]} />
 
 <section class="spread post">
-  <div class="page">
-    <h2>step one / the front</h2>
-    {postcards.front.map((p, i) => <p data-tina-field={field(postcards, 'front', i)}>{p}</p>)}
-    <PostcardExample side="front" />
-    <p>Here is a template for postcards if you need it: <a data-tina-field={field(postcards, 'template')} href={postcards.template} target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">{postcards.template.replace('https://', '')}</a></p>
-    <p>Some ideas I have: <span data-tina-field={field(postcards, 'ideas')}>{postcards.ideas}</span></p>
+  <div class="page" data-tina-field={field(postcards, 'thirdPage')}>
+    <RichText content={postcards.thirdPage} />
   </div>
   <div class="page">
     <Sticker name="pushpin" x="calc(100% - 70px)" y="-20px" size="56px" rotate={10} />
-    <h2>step two / the back</h2>
-    {postcards.back.map((p, i) => <p data-tina-field={field(postcards, 'back', i)}>{p}</p>)}
-    <p class="hi">{site.name}<br /><span data-tina-field={field(site, 'poBox')}>{site.poBox || 'PO BOX [needed]'}</span></p>
-    <PostcardExample side="back" />
-    <p data-tina-field={field(postcards, 'credit')}>{postcards.credit}</p>
+    <div data-tina-field={field(postcards, 'fourthPage')}><RichText content={postcards.fourthPage} site={site} /></div>
   </div>
 </section>

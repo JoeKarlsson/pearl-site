@@ -96,3 +96,26 @@ test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload sta
   expect(kitPath(`${cdn}just-uploaded.jpg`)).toBe(`${cdn}just-uploaded.jpg`);
   expect(kitPath('/kit/ref/typewriter.webp')).toBe('/kit/ref/typewriter.webp');
 });
+
+// A page she writes in one box is Markdown in the file; the site parses it with Tina's parser. Anything it can't
+// read, an embed the site doesn't know, or a link to somewhere unsafe would stop the build after she saves.
+test('every page box parses, and its links and postcard pieces are ones the site shows', async () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  const { toTree, safeHref } = await import('../src/lib/richText.ts');
+  const walk = (nodes) => nodes.flatMap((n) => [n, ...walk(n.children ?? [])]);
+  let boxes = 0;
+  for (const c of collections) {
+    const data = JSON.parse(readFileSync(`${c.path}/${c.match.include}.${c.format}`, 'utf8'));
+    for (const f of c.fields.filter((x) => x.type === 'rich-text')) {
+      boxes++;
+      const nodes = walk(await toTree(data[f.name]));
+      expect(nodes.filter((n) => ['invalid_markdown', 'html', 'html_inline'].includes(n.type)).map((n) => `${c.name}.${f.name}: ${n.type}`)).toEqual([]);
+      for (const a of nodes.filter((n) => n.type === 'a')) expect(() => safeHref(a.url), `${c.name}.${f.name}`).not.toThrow();
+      for (const e of nodes.filter((n) => n.type.startsWith('mdxJsx'))) expect(['front', 'back', 'address'], `${c.name}.${f.name}`).toContain(e.props?.show);
+    }
+  }
+  expect(boxes).toBeGreaterThan(0);
+  expect(() => safeHref('javascript:alert(1)')).toThrow();
+  expect(() => safeHref('//evil.example')).toThrow();
+  expect(safeHref('/shop')).toBe('/shop');
+});

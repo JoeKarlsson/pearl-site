@@ -4,8 +4,9 @@ import PersonLd from '../components/PersonLd.astro';
 import AboutBody from '../components/bodies/AboutBody.astro';
 import Island from '../components/Island.astro';
 import { site, about } from '../data/site';
+import { firstParagraph } from '../lib/richText';
 ---
-<Layout title="about" current="about" description={about.intro}>
+<Layout title="about" current="about" description={await firstParagraph(about.firstPage)}>
   <PersonLd />
   <Island name="about" primary><AboutBody about={about} site={site} /></Island>
 </Layout>

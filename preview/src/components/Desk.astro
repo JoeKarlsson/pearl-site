@@ -11,7 +11,7 @@ import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
 import Island from './Island.astro';
 import DeskNoteBody from './bodies/DeskNoteBody.astro';
-import { site, about } from '../data/site';
+import { site } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 type Piece = { label: string; href: string; x: number; y: number; w: number; r: number; tc: number; tr: number } & ({ tool: string } | { print: string; tape: string });
 const pieces: Piece[] = [
@@ -36,7 +36,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 <section class="desk" aria-label="my desk">
   <div class="machine">
     <div class="sheet-in" data-typewriter>
-      <Island name="desk"><DeskNoteBody about={about} site={site} /></Island>
+      <Island name="desk"><DeskNoteBody site={site} /></Island>
     </div>
     <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} fetchpriority="high" alt="" aria-hidden="true" />
   </div>

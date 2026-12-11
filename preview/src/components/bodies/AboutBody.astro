@@ -4,6 +4,7 @@ import StickerField from '../StickerField.astro';
 import Photo from '../Photo.astro';
 import Deco from '../Deco.astro';
 import StickerSheet from '../StickerSheet.astro';
+import RichText from '../RichText.astro';
 import { field } from '../../lib/tina';
 import type { about as aboutData, site as siteData } from '../../data/site';
 interface Props { about: typeof aboutData; site: typeof siteData }
@@ -16,8 +17,7 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
   <div class="page graph sheet-room">
     <Sticker name="starGold" x="calc(100% - 100px)" y="-36px" size="104px" rotate={10} />
     <h1 class="page-title">about</h1>
-    <p class="hi"><span data-tina-field={field(about, 'hello')}>{about.hello}</span> <span data-tina-field={field(about, 'intro')}>{about.intro}</span></p>
-    <p data-tina-field={field(about, 'story')}>{about.story}</p>
+    <div class="lead" data-tina-field={field(about, 'firstPage')}><RichText content={about.firstPage} /></div>
     <StickerSheet />
   </div>
   <div class="page bleed" data-tina-field={field(site, 'portrait')}><Photo src={site.portrait} alt="Pearl in a white eyelet dress, holding a red apple" sizes="(max-width: 760px) 90vw, 45vw" priority /></div>
@@ -42,11 +42,7 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
   </div>
   <div class="page">
     <Sticker name="oyster" x="calc(100% - 120px)" y="-50px" size="130px" rotate={8} />
-    <h2>i believe</h2>
-    {about.beliefs.map((b, i) => <p data-tina-field={field(about, 'beliefs', i)}>{b}</p>)}
-    <p data-tina-field={field(about, 'now')}>{about.now}</p>
-    <p data-tina-field={field(about, 'themes')}>{about.themes}</p>
-    <p data-tina-field={field(about, 'soldAt')}>{about.soldAt}</p>
+    <div data-tina-field={field(about, 'secondPage')}><RichText content={about.secondPage} /></div>
   </div>
 </section>
 

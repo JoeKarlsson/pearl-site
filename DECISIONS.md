@@ -70,3 +70,4 @@
 - 2026-12-10: The tablet desk (four links each side of the typewriter, 900-1180px) ships to Pearl's preview ("y"). Joe.
 - 2026-12-10: The repo goes public on GitHub (replaces "Repo is private" above), so CI's minutes are free and its tests split across two machines: "You can make this repo public and split it up". Joe.
 - 2026-12-11: Add to the site's tests: a weekly check of links to other sites, a reader's text spacing, keyboard focus, Windows' high contrast mode, and type, dead-code, secrets and dependency checks in CI ("Yeah, you can add all those"). Joe.
+- 2026-12-11: The CMS stops splitting her writing into many named boxes ("way too prescriptive ... It really locks in the site and makes it difficult to change"): each notebook page of about, contact and postcards is one free-text box she writes in with headings, paragraphs, lists and links. Lists that drive the layout (series, products, books, menu, garden cards) stay lists. Joe.

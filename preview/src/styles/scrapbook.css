@@ -108,7 +108,7 @@ h1.on-red { color: #fff; }
 .needed { color: #6b6862; }
 
 .about p, .post p { margin: 0 0 1em; max-width: 46ch; }
-.hi { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.45; }
+.hi, .lead > p:first-child { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.45; }
 .biblio ol { padding: 0 0 0 2.4em; margin: 0; }
 .biblio li { margin: 0 0 4px; }
 /* each book is its own row, so its link gets a full tap height; the heading wraps before the corner sticker */

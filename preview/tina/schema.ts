@@ -6,8 +6,37 @@ const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   ({ type: 'string', name, label, ...extra }) as TinaField;
 const paragraph = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   text(name, label, { ui: { component: 'textarea' }, ...extra });
-// a list of strings gets one box per item; Tina's textarea widget would show the whole list joined by commas
-const paragraphs = (name: string, label: string) => text(name, label, { list: true });
+// A whole notebook page in one box: she writes it like a document (headings, paragraphs, lists, links), so a
+// page can change shape without new fields. Rendered by src/components/RichText.astro.
+const pageTemplates = {
+  postcard: {
+    name: 'postcard',
+    label: 'Postcard picture or address',
+    fields: [
+      text('show', 'Show', {
+        required: true,
+        options: [
+          { value: 'front', label: 'a finished front' },
+          { value: 'back', label: 'a finished back' },
+          { value: 'address', label: 'your postcard address (from Site details)' },
+        ],
+      }),
+    ],
+  },
+};
+const richPage = (name: string, label: string, description: string, templates: (keyof typeof pageTemplates)[] = []) =>
+  ({
+    type: 'rich-text',
+    name,
+    label,
+    description,
+    templates: templates.map((t) => pageTemplates[t]),
+    // in a JSON file Tina defaults to plain Markdown, which reads the postcard embeds as raw HTML
+    parser: { type: 'mdx' },
+    overrides: { toolbar: ['heading', 'bold', 'italic', 'link', 'ul', 'ol', 'quote', ...(templates.length ? ['embed' as const] : [])], headingLevels: ['h2', 'h3'] },
+  }) as TinaField;
+// what the site parses every page box with (src/lib/richText.ts): any page's embeds
+export const pageField = richPage('page', 'Page', '', ['postcard']);
 
 // One file, opened from the sidebar; she can't delete it or make a second one.
 const page = (name: string, label: string, path: string, file: string, url: string, fields: TinaField[]): Collection => ({
@@ -42,6 +71,9 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   link('instagram', 'Instagram link'),
   link('pinterest', 'Pinterest link'),
   text('poBox', 'PO box', { description: 'Where postcards go. Until it is filled in, the postcard pages say it is needed.' }),
+  text('greeting', 'Greeting', { description: 'Typed on the paper in the typewriter on the home page.' }),
+  richPage('homeAbout', 'Home page about note', 'The about page in the home page’s notebook. Its first paragraph is set large.'),
+  text('homeLine', 'Home page open page', { description: 'Typed out on the notebook’s open page on the home page.' }),
   text('probably', 'Pearl is probably…', {
     list: true,
     description: 'The footer finishes "Pearl is probably" with one of these, a different one on each visit.',
@@ -63,13 +95,8 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
 ]);
 
 const about = page('about', 'About page', 'src/content/pages', 'about', '/about', [
-  text('hello', 'Hello'),
-  paragraph('intro', 'Intro'),
-  paragraph('story', 'Your story'),
-  paragraphs('beliefs', 'I believe'),
-  paragraph('now', 'What you are doing now'),
-  paragraph('themes', 'Themes'),
-  paragraph('soldAt', 'Where your work has sold'),
+  richPage('firstPage', 'First page', 'Beside your portrait. Its first paragraph is set large.'),
+  richPage('secondPage', 'Second page', 'Beside the sketchbook picture.'),
   {
     type: 'object',
     name: 'garden',
@@ -111,19 +138,16 @@ const about = page('about', 'About page', 'src/content/pages', 'about', '/about'
 ]);
 
 const contact = page('contact', 'Contact page', 'src/content/pages', 'contact', '/contact', [
-  paragraph('offer', 'What you offer'),
-  paragraph('clothing', 'Clothing note'),
+  richPage('firstPage', 'First page', 'Above your email and links. Its first paragraph is set large.'),
+  richPage('secondPage', 'Last page', 'The page under the first one.'),
 ]);
 
 const postcards = page('postcards', 'Postcards page', 'src/content/pages', 'postcards', '/postcards', [
-  paragraphs('intro', 'Intro'),
-  text('label', 'Project name'),
-  text('prompt', 'Prompt'),
-  paragraphs('front', 'The front'),
-  text('ideas', 'Ideas'),
-  link('template', 'Template link'),
-  paragraphs('back', 'The back'),
-  paragraph('credit', 'Credit note'),
+  richPage('firstPage', 'First page', 'Under the page title.'),
+  text('label', 'Project name', { description: 'Over the prompt, here and on the home page’s postcard.' }),
+  text('prompt', 'Prompt', { description: 'Beside the envelope, and on the home page’s postcard.' }),
+  richPage('thirdPage', 'Third page', 'Add a postcard picture from the Embed menu.', ['postcard']),
+  richPage('fourthPage', 'Fourth page', 'Add a postcard picture or your postcard address from the Embed menu.', ['postcard']),
 ]);
 
 const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', 'bibliography', '/bibliography', [

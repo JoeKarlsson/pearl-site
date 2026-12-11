@@ -1,15 +1,6 @@
 {
-  "hello": "Hi! I'm Pearl.",
-  "intro": "I'm an artist working in Saint Paul, Minnesota. I'm non-binary, a gemini, and...",
-  "story": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning.",
-  "beliefs": [
-    "I believe in the power of writing and reading.",
-    "I believe photography is a powerful tool for self love and manifestation.",
-    "I believe art making and the creative process brings us closer to ourselves and helps us to make sense of our lives."
-  ],
-  "now": "currently, I am building a postcard art project and self publishing practice, shooting portraits, and happy to take photography clients, digital illustration and upcycled clothing commissions.",
-  "soldAt": "My work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.",
-  "themes": "I'm a gemini, and I can't choose one medium to work in. I love to follow my curiosities, but my work usually centers on themes of magical thinking, self expression, literacy, femininity, queerness, an emphasis on analog crafting, and the uses of the erotic.",
+  "firstPage": "Hi! I'm Pearl. I'm an artist working in Saint Paul, Minnesota. I'm non-binary, a gemini, and...\n\nI've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning.\n",
+  "secondPage": "## i believe\n\nI believe in the power of writing and reading.\n\nI believe photography is a powerful tool for self love and manifestation.\n\nI believe art making and the creative process brings us closer to ourselves and helps us to make sense of our lives.\n\ncurrently, I am building a postcard art project and self publishing practice, shooting portraits, and happy to take photography clients, digital illustration and upcycled clothing commissions.\n\nI'm a gemini, and I can't choose one medium to work in. I love to follow my curiosities, but my work usually centers on themes of magical thinking, self expression, literacy, femininity, queerness, an emphasis on analog crafting, and the uses of the erotic.\n\nMy work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.\n",
   "garden": {
     "title": "my digital garden",
     "subtitle": "inspiration / collection / seeds for the future",
