@@ -10,3 +10,9 @@ exclude = [
   # answers 429 to GitHub's runners on the first request; the profile loads fine from a home connection (checked 2026-12-11)
   "^https://www\\.instagram\\.com/",
 ]
+
+# Open Library answers slowly when hit in parallel: at max_concurrency 8 its /works pages timed out from
+# GitHub's runner (16 of them on 2026-12-11), while each loads fine on its own.
+[hosts."openlibrary.org"]
+concurrency = 1
+request_interval = "1s"
