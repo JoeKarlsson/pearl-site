@@ -46,6 +46,19 @@ test('poking a margin piece sticks it back down at a new angle', async ({ page }
   await expect.poll(angle).not.toBe(before);
 });
 
+test('a poke lands even while the piece is in the middle of a move', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const piece = page.locator('.scatter:not(.pinned) .piece:not(.wait) .deco').first();
+  await expect(piece).toBeVisible();
+  const angle = () => piece.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
+  const before = await angle();
+  // an edge gesture as scrapbook.js plays one: a long added animation, flagged as moving
+  await piece.evaluate((el) => { el.dataset.moving = ''; el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(3deg)' }], { duration: 60_000, composite: 'add' }); });
+  await piece.click({ force: true });
+  await expect.poll(angle).not.toBe(before);
+});
+
 test('the notebook\'s jewels hold still with it, and move only when a page turns', async ({ page }) => {
   desktopOnly();
   await page.goto('/', { waitUntil: 'networkidle' });

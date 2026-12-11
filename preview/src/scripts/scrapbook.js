@@ -389,7 +389,8 @@ function play(el, seconds, pose, onEnd) {
   });
   el.dataset.moving = '';
   const anim = el.animate(frames, { duration: seconds * 1000, composite: 'add' });
-  const done = () => delete el.dataset.moving;
+  // a cancelled move settles after the poke that cancelled it has started; it must not clear that one's flag
+  const done = () => { if (!el.getAnimations().length) delete el.dataset.moving; };
   anim.finished.then(() => { done(); onEnd?.(); }, done);
   return anim;
 }
@@ -495,7 +496,9 @@ if (!still && 'IntersectionObserver' in window) {
 // ---- Poke a margin piece and it peels up and sticks back down at a new angle (with reduced motion, it just turns).
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest?.('.scatter .deco');
-  if (!el || 'moving' in el.dataset) return;
+  if (!el) return;
+  // a poke wins over an edge gesture already playing, so a click never does nothing
+  el.getAnimations().forEach((anim) => anim.cancel());
   const d = (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 20);
   if (still) return commitTurn(el, d);
   play(el, .7, (t) => {

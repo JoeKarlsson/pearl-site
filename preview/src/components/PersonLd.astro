@@ -13,4 +13,4 @@ const person = {
   sameAs: [site.instagram, site.pinterest],
 };
 ---
-<script type="application/ld+json" set:html={JSON.stringify(person)} />
+<script type="application/ld+json" set:html={JSON.stringify(person).replaceAll('<', '\\u003c')} />

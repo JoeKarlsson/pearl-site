@@ -13,6 +13,18 @@ const htmlFiles = (dir) => readdirSync(dir).filter((f) => !notDeployed.includes(
 });
 const pathOf = (file) => file.slice(dist.length - 1).replace(/(index)?\.html$/, '') || '/';
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+// text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
+const cutText = (page) => page.evaluate(() => {
+  const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
+  const cut = [];
+  for (let n; (n = walker.nextNode());) {
+    if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) if (r.width && (r.right > innerWidth + 1 || r.left < -1)) cut.push(n.textContent.trim().slice(0, 40));
+  }
+  return [...new Set(cut)];
+});
 const meta = (html, attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
 
 test.describe('every built page', () => {
@@ -34,7 +46,7 @@ test.describe('every built page', () => {
       const sameTab = [...html.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].map((m) => m[0]).filter((a) => !/target="_blank"/.test(a));
       expect(sameTab, `${path}: links to other sites open in a new tab`).toEqual([]);
       // Joe: prices only on a product's own page, once
-      const prices = html.match(/>(from )?\$\d+</g) ?? [];
+      const prices = html.match(/>(from )?\$[\d,.]+</g) ?? [];
       expect(prices.length, `${path}: prices shown`).toBe(path.startsWith('/shop/') ? 1 : 0);
     }
     for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');
@@ -52,9 +64,11 @@ for (const path of sitemap) {
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(problems).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll').toBe(0);
+    expect(await cutText(page), 'text past the screen edge').toEqual([]);
     if (info.project.name === 'phone') {
       await page.setViewportSize({ width: 320, height: 640 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll at 320').toBe(0);
+      expect(await cutText(page), 'text past the screen edge at 320').toEqual([]);
     }
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
@@ -74,6 +88,10 @@ for (const path of sitemap) {
       await page.setViewportSize({ width: 1440, height: 900 });
       expect(await coveredText(page)).toEqual([]);
       expect(await coveredWork(page)).toEqual([]);
+    }
+    if (info.project.name === 'phone') {
+      await page.setViewportSize({ width: 320, height: 640 });
+      expect(await coveredText(page), 'at 320').toEqual([]);
     }
   });
 }
@@ -199,7 +217,7 @@ test('every product page describes itself to search as a Product with its price'
     const html = readFileSync(join(dist, `${path}.html`), 'utf8');
     const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Product');
     expect(ld, path).toBeTruthy();
-    const shown = Number(html.match(/>(?:from )?\$(\d+)</)[1]);
+    const shown = Number(html.match(/>(?:from )?\$([\d,.]+)</)[1].replaceAll(',', ''));
     expect(Number(ld.offers.price ?? ld.offers.lowPrice), `${path} price matches the page`).toBe(shown);
     expect(ld.offers.priceCurrency).toBe('USD');
   }
@@ -247,4 +265,15 @@ test('every redirect lands on a real page', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   const targets = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/)[1]);
   expect(targets.filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
+});
+
+test('the first Tab offers to skip the header, and it lands on the page', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'a keyboard');
+  await page.goto('/about');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'skip to the page' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
 });

@@ -30,7 +30,7 @@ const first = series.find((s) => s.group === groups[0].id)!;
     </div>
     <figure class="peek" aria-hidden="true">
       <Cutout class="tape" src="/kit/ref/tape-pink.webp" fallback="120px" />
-      <Photo src={first.cover} sizes="320px" eager />
+      <Photo src={first.cover} sizes="320px" priority />
       <figcaption>{first.title}</figcaption>
     </figure>
   </div>
@@ -55,10 +55,20 @@ const first = series.find((s) => s.group === groups[0].id)!;
   .tape { position: absolute; top: -16px; left: 50%; translate: -50% 0; width: 120px; rotate: -4deg; }
 
   @media (max-width: 760px) {
-    .contents > .page { grid-template-columns: 1fr; }
+    /* minmax(0, ...) and a count that wraps, so a long count can't push past the paper on a phone */
+    .contents > .page { grid-template-columns: minmax(0, 1fr); }
+    .n { white-space: normal; text-align: end; }
     .peek { display: none; }
     a { align-items: center; }
     a :global(.thumb) { display: block; flex: none; width: 52px; height: 52px; object-fit: contain; background: #fff; }
     a::after { translate: 0 6px; }
+  }
+  /* a small phone can't fit thumb, a long one-word title ("illustrations"), leader and count on one row:
+     the count goes under the title rather than the type getting smaller */
+  @media (max-width: 400px) {
+    a { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; }
+    a :global(.thumb) { grid-row: span 2; }
+    a::after { display: none; }
+    .n { text-align: start; }
   }
 </style>

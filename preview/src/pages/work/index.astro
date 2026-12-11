@@ -55,8 +55,12 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
   .pasted.n3 .small:nth-of-type(3) { top: 58%; }
   /* the corner sticker sits at the heading's right end: a long group title wraps before it */
   .work-spread h2 { padding-right: 90px; }
+  /* the left page holds only its heading: centred, below the corner sticker, so it isn't a page with an empty stretch
+     (DECISIONS.md 2026-12-10) and a one-word heading like "photography" can't wrap out from under the sticker */
+  .work-spread > .page:first-child { display: grid; align-content: center; }
+  .work-spread > .page:first-child h2 { margin-top: 44px; }
   @media (max-width: 760px) {
     .pasted { min-height: 0; aspect-ratio: 4 / 5; }
-    .pasted.n4, .pasted.n5 { min-height: 0; aspect-ratio: 3 / 4; }
+    .pasted.n3, .pasted.n4, .pasted.n5 { min-height: 0; aspect-ratio: 3 / 4; }
   }
 </style>

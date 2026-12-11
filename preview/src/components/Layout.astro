@@ -62,13 +62,14 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <link rel="preload" href="/fonts/PearlTypewriter.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body>
+  <a class="skip" href="#main">skip to the page</a>
   <div class="wrap">
     <Scatter rows={collageRows} />
     <header class="site-head">
       <a class="bar" href="/" aria-label={`${site.name}, home`}>
         <span class="name">PEARL MONROE</span>
         <span class="slashes">///</span>
-        <img class="mark" src="/kit/oyster-176.webp" width="176" height="176" alt="" fetchpriority="high" />
+        <img class="mark" src="/kit/oyster-176.webp" width="176" height="176" alt="" />
       </a>
       <nav aria-label="main">
         <ul class="topnav">
@@ -78,7 +79,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
         </ul>
       </nav>
     </header>
-    <main>
+    <main id="main">
       <slot />
     </main>
     <footer class="colophon">

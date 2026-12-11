@@ -3,7 +3,7 @@ import Cutout from '../../components/Cutout.astro';
 import Layout from '../../components/Layout.astro';
 import Sticker from '../../components/Sticker.astro';
 import StickerField from '../../components/StickerField.astro';
-import { products } from '../../data/site';
+import { products, site } from '../../data/site';
 import Photo from '../../components/Photo.astro';
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
@@ -11,7 +11,7 @@ export function getStaticPaths() {
 const { p } = Astro.props;
 const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
 // schema.org Product, for search and AI answers; "from $25" is a lowest price, "$5" a price
-const amount = p.price.match(/\d+(\.\d+)?/)?.[0];
+const amount = p.price.replaceAll(',', '').match(/\d+(\.\d+)?/)?.[0];
 if (!amount) throw new Error(`${p.slug}: no number in price "${p.price}"`);
 const url = new URL(`/shop/${p.slug}`, Astro.site).href;
 const productLd = {
@@ -21,14 +21,14 @@ const productLd = {
   url,
   ...(p.image && { image: new URL(p.image, Astro.site).href }),
   ...(p.description && { description: p.description }),
-  brand: { '@type': 'Brand', name: 'Pearl Monroe' },
+  brand: { '@type': 'Brand', name: site.name },
   offers: p.price.startsWith('from')
     ? { '@type': 'AggregateOffer', lowPrice: amount, priceCurrency: 'USD', url }
     : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
 };
 ---
 <Layout title={p.title} current="shop" description={`${p.title}, from Pearl Monroe.`}>
-  <script type="application/ld+json" set:html={JSON.stringify(productLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">
