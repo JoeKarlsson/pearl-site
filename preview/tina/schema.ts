@@ -147,22 +147,22 @@ const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', '
 
 // The page someone gets for an address that isn't on the site. The words in {braces} are filled in on the page.
 const notFound = page('notFound', 'Page not found', 'src/content/pages', 'not-found', '/404', [
-  text('title', 'Title'),
-  paragraph('lost', 'First line', { description: '{address} becomes the address they typed.' }),
-  paragraph('guess', 'Guess', { description: 'Shown only when the address is close to a real page, such as a typo. {page} becomes a link to that page.' }),
-  paragraph('note', 'Note', { description: '{probably} becomes one of your “probably” lines from Site details; {front page} becomes the link to the front page.' }),
-  text('frontPage', 'Front page link text'),
+  text('title', 'Title', { required: true }),
+  paragraph('lost', 'First line', { required: true, description: '{address} becomes the address they typed.' }),
+  paragraph('guess', 'Guess', { required: true, description: 'Shown only when the address is close to a real page, such as a typo. {page} becomes a link to that page.' }),
+  paragraph('note', 'Note', { required: true, description: '{probably} becomes one of your “probably” lines from Site details; {front page} becomes the link to the front page.' }),
+  text('frontPage', 'Front page link text', { required: true }),
   {
     type: 'object',
     name: 'stickers',
     label: 'Sticker labels',
     fields: [
-      text('work', 'My work'),
-      text('shop', 'The shop'),
-      text('about', 'About'),
-      text('postcards', 'Postcards'),
-      text('pet', 'Pet portraits', { description: 'This sticker shows your custom pet portrait from the shop, while it’s there.' }),
-      text('contact', 'Contact'),
+      text('work', 'My work', { required: true }),
+      text('shop', 'The shop', { required: true }),
+      text('about', 'About', { required: true }),
+      text('postcards', 'Postcards', { required: true }),
+      text('pet', 'Pet portraits', { required: true, description: 'This sticker shows your custom pet portrait from the shop, while it’s there.' }),
+      text('contact', 'Contact', { required: true }),
     ],
   },
 ]);
