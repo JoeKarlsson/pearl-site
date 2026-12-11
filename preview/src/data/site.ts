@@ -11,7 +11,12 @@ export const site = {
   instagram: 'https://www.instagram.com/languageofpearls/',
   pinterest: 'https://www.pinterest.com/languageofpearls/',
   poBox: null as string | null, // needed
-  probably: null as string | null, // needed: the footer's "Pearl is probably ... right now", hers to write and change
+  // the footer's "Pearl is probably ... right now": one of these, a different one on each visit. Hers to change.
+  probably: [
+    'making a blackout poem', 'writing a postcard', 'at the thrift store', 'reading a book', 'sewing a patch on a jacket',
+    'waiting on a roll of film', 'gluing a pearl onto something', 'following a curiosity', 'being a gemini',
+    'writing a poem', 'eating', 'cooking a soup', 'painting',
+  ],
   portrait: '/kit/pearl-portrait-apple.jpg',
   selfPortrait: '/kit/pearl-selfportrait-camera.jpg',
 };

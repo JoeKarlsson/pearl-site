@@ -254,3 +254,10 @@ if (clock) {
   setInterval(tick, 30000);
   clock.hidden = false;
 }
+
+// [data-probably]: the footer's "Pearl is probably ... right now" picks one of her lines on each visit.
+const probably = document.querySelector('[data-probably]');
+if (probably) {
+  const lines = JSON.parse(probably.dataset.probably);
+  probably.textContent = lines[Math.floor(Math.random() * lines.length)];
+}

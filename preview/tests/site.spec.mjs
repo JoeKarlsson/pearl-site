@@ -113,6 +113,14 @@ test('a visitor makes a blackout poem from the words they keep', async ({ page }
   await expect(poem.locator('.bo-text button[aria-hidden]')).toHaveCount(0);
 });
 
+test('the footer says what Pearl is probably doing, one of her lines', async ({ page }) => {
+  await page.goto('/');
+  const line = page.locator('[data-probably]');
+  const lines = JSON.parse(await line.getAttribute('data-probably'));
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines).toContain((await line.textContent()).trim());
+});
+
 test('old direction links land on the page in one hop', async ({ request }) => {
   for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop']]) {
     const r = await request.get(from, { maxRedirects: 0 });
