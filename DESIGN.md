@@ -25,7 +25,7 @@ Colors brand.md doesn't list:
 | Viewer backdrop | `#1c0606` | Behind a piece opened in the detail viewer | `pages/work/[slug].astro` |
 | Theme color | `#ff0b0b` | Browser chrome | `Layout.astro` |
 
-The red is the ground, not an accent. The accent on paper is red ink, rationed to link and button hover (`.good a:hover`, `.act:hover`, `.bo-bar button:hover`), contents group headings and hovered titles (`Contents.astro`), the 2px rule under index-card headings (`.card h1, .card h2`, in `--red`), and the circle round a kept word in the blackout poem. Buttons are ink and turn red ink on hover. `--pearl` is defined but no rule uses it.
+The red is the ground, not an accent. The accent on paper is red ink, rationed to link and button hover (`.good a:hover`, `.act:hover`, `.bo-bar button:hover`), contents group headings and hovered titles (`Contents.astro`), the 2px rule under index-card headings (`.card h1, .card h2`, in `--red`), the circle round a kept word in the blackout poem, and the sticker sheet's 2px focus outline (`StickerSheet.astro`). Buttons are ink and turn red ink on hover. `--pearl` is defined but no rule uses it.
 
 ## Typography
 
@@ -54,7 +54,7 @@ Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type
 | Blackout poem controls | Lora italic, underlined | 1.125rem | 700 | inherited | `.bo-bar button`, `BlackoutPoem.astro` |
 | Caption, kicker, small print | Pearl Typewriter | .9375rem (`.cap`, `.kicker`); .875rem (`.hint`, `.by`) | 400 | inherited | `scrapbook.css`, `book.css` |
 
-Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` with `font-display: swap`. Pearl Typewriter is preloaded in `Layout.astro`. Lora 700 italic, Lora 400 and Courier Prime are subset to Latin and Latin Extended-A from the full files in `preview/fonts-src/` (the command is in the `base.css` comment). Lowercase is the voice: nav labels, headings and buttons are written lowercase in `src/data/site.ts` and the pages, not transformed by CSS.
+Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` with `font-display: swap`. Pearl Typewriter is preloaded in `Layout.astro`. Lora 700 italic, Lora 400 and Courier Prime are subset to Latin and Latin Extended-A from the full files in `preview/fonts-src/` (the command is in the `base.css` comment). Body text uses `text-wrap: pretty` and `h1, h2` use `text-wrap: balance` (`scrapbook.css`). Lowercase is the voice: nav labels, headings and buttons are written lowercase in `src/data/site.ts` and the pages, not transformed by CSS.
 
 ## Layout
 
@@ -63,34 +63,38 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 - **The spread:** two `.page`s in a 1fr 1fr grid with the spiral (`/kit/ref/spiral-v.png`, 80px wide) down the middle. `.spread.single` is one page with no spiral on desktop (`scrapbook.css`).
 - **Grids:** series covers `repeat(auto-fill, minmax(min(200px, 100%), 1fr))`, gap 40px 26px; shop goods minmax 240px, gap 48px 32px (`scrapbook.css`); home shop shelf minmax 220px, gap 50px 34px (`ShopShelf.astro`); series tiles 3 columns (`pages/work/[slug].astro`); product page 1.1fr / 1fr; footer 3 columns; contents list 1.4fr / 1fr beside its cover (`Contents.astro`).
 - **The desk:** a 16:10 container (`container-type: inline-size`) with the typewriter centred at 38% width and tools placed by percent (`Desk.astro`).
-- **The margin collage:** one piece a side every 260px (`ROW` in `Scatter.astro`, so 520px between pieces on one side), alternating near the page and out toward the screen edge, 30 rows by default and 50 on the home page (`collageRows` in `pages/index.astro`). Each page gets its own mix, seeded from its path. Bows 40% (110-170px), gems 35% (50-90px), pearls 25% (40-80px).
+- **The margin collage:** one piece a side every 260px (`ROW` in `Scatter.astro`, so 520px between pieces on one side), alternating near the page and out toward the screen edge, 30 rows by default and 50 on the home page (`collageRows` in `pages/index.astro`). Each page gets its own mix, seeded from its path. Bows 40% (110-170px), gems 35% (50-90px), pearls 25% (40-80px). The home page adds six fixed pieces above the fold (`aboveFold`, `.piece.fold`).
+- **The notebook's own jewels:** six pieces in a `.scatter.pinned` layer inside the notebook's sticky stage, shown only while it is pinned (`FlipBook.astro`, `book.css`).
+- **The sticker sheet:** a 220px paper sheet of nine jewels between `main` and the footer on every page, with a `.stuck-layer` behind the pages for the jewels visitors stick down (`StickerSheet.astro`, `Layout.astro`).
 
 ## Responsive behavior
 
 | Breakpoint | What changes | Source |
 |---|---|---|
+| min 1540px | The sticker sheet leaves the flow and waits fixed at the screen's lower right, 132px wide | `StickerSheet.astro` |
 | max 1240px | Margin pieces move from the margins to just inside the screen edge, behind the pages, peeking out between them | `Scatter.astro` |
 | max 900px | The postcard's message moves off the postcard onto a paper card under it (postcard writing would drop under 15px) | `WishCard.astro` |
-| max 760px | Spreads become top-bound notepads: one column, the spiral across the top (`spiral-h.png`, 48px). The home notebook stops turning and shows as stacked spreads. The desk becomes the typewriter over two columns of tools, capped at 500px wide, its stickers hidden. Contents drops its side cover for a 52px thumbnail on each line. Series tiles go to 2 columns, the product page and the footer to 1. Margin pieces scale to .6. The viewer's previous and next buttons move to the bottom | `scrapbook.css`, `book.css`, `Desk.astro`, `Contents.astro`, `pages/work/[slug].astro`, `Scatter.astro` |
-| min 761px | The home notebook pins (`position: sticky`, 100vh) and turns a page per series, if motion is allowed | `book.css` |
+| max 760px | Spreads become top-bound notepads: one column, the spiral across the top (`spiral-h.png`, 48px). The home notebook stops turning and shows as stacked spreads. The desk becomes the typewriter over two columns of tools, capped at 500px wide, its stickers hidden. Contents drops its side cover for a 52px thumbnail on each line. Series tiles go to 2 columns, the product page and the footer to 1. Margin pieces scale to .6 and the home page's above-the-fold pieces hide. The viewer's previous and next buttons move to the bottom | `scrapbook.css`, `book.css`, `Desk.astro`, `Contents.astro`, `pages/work/[slug].astro`, `Scatter.astro` |
+| min 761px | The home notebook pins (`position: sticky`, 100vh) and turns a page per series, with its own jewels beside it, if motion is allowed | `book.css` |
 | max 600px | Stickers and decorations scale to .7. The top gallery nav hides. The home shop shelf goes to 2 columns | `Deco.astro`, `Sticker.astro`, `scrapbook.css`, `ShopShelf.astro` |
 | max 480px | Header tightens: 20px top padding, oyster 68px (from 88px), nav 1.25rem with 18px gaps | `scrapbook.css` |
+| max 400px | On the contents page, each line's piece count moves under its title and the dotted leader goes | `Contents.astro` |
 
-Measured headless (Chromium, built site served by `wrangler dev`) on 11 pages (home, about, my work, a series, shop, a product, postcards, bibliography, contact, blackout poems, 404):
+Measured headless at HEAD 7827bc4 (Chromium, built site served by `wrangler dev`) on 11 pages (home, about, my work, a series, shop, a product, postcards, bibliography, contact, blackout poems, 404):
 
 - **No sideways scroll** at 320, 390, 1440 or 2560px on any of them.
 - **320px:** the nav wraps to three centred rows (132px tall); the desk is the typewriter with the hello on its paper, the tools in two columns below.
 - **390px:** the nav takes two rows (88px).
-- **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them.
+- **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them, and the sticker sheet is fixed at the lower right. Below 1540px it sits centred above the footer.
 
-Tap targets: nav links, gallery nav, viewer buttons, contents lines and blackout-poem controls are at least 44px tall; most other links get 10-12px vertical padding. Every hover effect is behind `@media (hover: hover) and (prefers-reduced-motion: no-preference)`, so touch screens get no sticky hover. There are no `(pointer: coarse)` rules.
+Tap targets: nav links, gallery nav, viewer buttons, contents lines, blackout-poem controls and sticker-sheet buttons are at least 44px tall; most other links get 10-12px vertical padding. Every hover effect is behind `@media (hover: hover) and (prefers-reduced-motion: no-preference)`, so touch screens get no sticky hover. There are no `(pointer: coarse)` rules.
 
 ## Shapes and depth
 
 - **Radii:** notebook pages 14px on the outer corners, 3px at the spine (`.page`, `.half`, `.face`); a lone page 14px all round; gallery nav and viewer buttons 10px; buttons and the series tile tray 4px; the order sheet and the blackout page 3px; the clipboard 26px (`scrapbook.css`, `book.css`, `pages/work/[slug].astro`, `BlackoutPoem.astro`). Photos, tape and stickers have no radius; blob photos are masked to the shape of one of her paper blobs (`Cut.astro`).
 - **Tilt is the depth:** mats, cards and stickers sit turned a few degrees (`--tilt`, `--r`, `rotate`). Index cards -1deg, the blackout page -.5deg, the postcard ±1deg.
 - **Borders:** 1px `--edge` outline round a matted picture; 2px red rule under an index card's heading; 2px dashed ink round a "photo needed" blank (`.missing`); 2px dotted ink leaders on the contents page; 3px dotted paper edge on the postcard stamp.
-- **Shadows:** drop shadows only, never box shadows. The notebook and spreads: `drop-shadow(0 10px 14px rgb(0 0 0 / .28))` (`scrapbook.css`, `book.css`). Desk tools and typewriter: `drop-shadow(0 6px 6px rgb(0 0 0 / .3))`, lifted on hover to `0 14px 10px` (`Desk.astro`). The big postcard: `drop-shadow(0 8px 10px rgb(0 0 0 / .25))` (`WishCard.astro`).
+- **Shadows:** drop shadows only, never box shadows. A hovered margin piece gets the desk's lifted shadow, `0 14px 10px` (`Scatter.astro`). The notebook and spreads: `drop-shadow(0 10px 14px rgb(0 0 0 / .28))` (`scrapbook.css`, `book.css`). Desk tools and typewriter: `drop-shadow(0 6px 6px rgb(0 0 0 / .3))`, lifted on hover to `0 14px 10px` (`Desk.astro`). The big postcard: `drop-shadow(0 8px 10px rgb(0 0 0 / .25))` (`WishCard.astro`).
 
 ## Components
 
@@ -100,6 +104,7 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 
 | Variant | Rest | Hover | Pressed | Focus | Disabled |
 |---|---|---|---|---|---|
+| Skip link (`.skip`, first in `body`) | Paper chip, ink, 1.125rem, off screen at top -100px | n/a | Not styled | Drops to 12px from the top; ink outline, 2px offset (`base.css`) | n/a |
 | Text link (`a`) | Inherits color, underlined, 4px offset | Not styled | Not styled | Global ink outline | Not styled |
 | Nav (`.topnav a`) | Lora 700 italic, white, no underline, 44px min | 2px underline, 6px offset | Not styled | Global | n/a |
 | Nav, current page | Ink, underlined | Same | Not styled | Global | n/a |
@@ -117,6 +122,7 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 | Viewer button (`.viewer button`) | Paper, ink, 10px radius, 44px min | Not styled | Not styled | 3px white outline, 2px offset | n/a |
 | Viewer shop link | Paper, ink | White, red-ink text | Not styled | Global | n/a |
 | Blackout control (`.bo-bar button`) | Lora 700 italic, underlined, 44px min | Red ink | Not styled | Ink outline, 2px offset | n/a |
+| Sticker-sheet jewel (`.sticker-sheet button`) | Her jewel cutout in a 3-column grid, `cursor: grab`, 44px min | Not styled | Drag it off and drop it, or click it: it sticks in the margin | 2px red-ink outline, 1px offset | n/a |
 | Blackout word (pressed state is `aria-pressed`) | Plain word, 2px transparent border | Not styled | Kept: red-ink blob circle | Ink outline, 2px offset | After "black out the rest": unkept words become ink bars, out of the tab order |
 
 **Pictures and cards**
@@ -134,24 +140,36 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 | Index card (`.card`) | White, -1deg, pinned | n/a | n/a | n/a | n/a |
 | Order sheet (`.board`, `.sheet`) | Clipboard photo clip over a tan board, white sheet | n/a | n/a | n/a | n/a |
 | Photo needed (`.missing`) | 4:5 white box, 2px dashed ink | n/a | n/a | n/a | n/a |
+| Margin piece (`.scatter .deco`) | Behind the pages, `cursor: pointer` | Scale 1.05, the desk's lifted shadow | Click: peels up and sticks back down at a new angle | Not focusable (`aria-hidden` layer) | n/a |
+| Stuck jewel (`.stuck-layer img`) | 80px, turned up to ±20deg, behind the pages; kept per page in `localStorage` | Not styled | Click: peels it off | Not focusable (`aria-hidden` layer) | n/a |
 
-**Distinctive pieces:** the desk (`Desk.astro`), the turning notebook (`FlipBook.astro`, `book.css`), the open page (`OpenPage.astro`, one line on full-bleed paper), the blackout poem (`BlackoutPoem.astro`), the contents page (`Contents.astro`), the art/wish postcard (`WishCard.astro`), the postcard how-to (`PostcardExample.astro`), the detail viewer (`<dialog class="viewer">`, `pages/work/[slug].astro`), the colophon footer (`Layout.astro`).
+**Distinctive pieces:** the desk (`Desk.astro`), the turning notebook (`FlipBook.astro`, `book.css`), the open page (`OpenPage.astro`, one line on full-bleed paper), the blackout poem (`BlackoutPoem.astro`), the contents page (`Contents.astro`), the art/wish postcard (`WishCard.astro`), the postcard how-to (`PostcardExample.astro`), the detail viewer (`<dialog class="viewer">`, `pages/work/[slug].astro`), the sticker sheet (`StickerSheet.astro`), the colophon footer (`Layout.astro`). The 404 heading is a `page-title on-red`, white stamp on the red.
 
 ## Motion
 
-Tokens in `base.css`: `--ease-paper: cubic-bezier(.22, 1, .36, 1)` (a quick ease-out, no bounce) and `--dur-hover: .22s`. No `@keyframes` anywhere; all motion is transitions or scroll-linked script (`src/scripts/scrapbook.js`).
+Tokens in `base.css`: `--ease-paper: cubic-bezier(.22, 1, .36, 1)` (a quick ease-out, no bounce) and `--dur-hover: .22s`. Hover and settle are CSS transitions. Everything else is `scrapbook.js`: scroll-linked styles, and Web Animations (`el.animate`) for the collage. There are no CSS `@keyframes`.
+
+**The collage moves on twos.** The paste-up, edge gestures, pokes, stamps and stuck jewels play stepped poses at 12 a second (`FPS = 12`, `easing: 'steps(1, end)'`). The in-between poses get up to 1.5px and .4deg of jitter, and moves land with an easeOutBack snap (`back()`, c = 1.45). At most 3 pieces move at once (`MAX_MOVING`). Moves add onto a piece's own place and turn (`composite: 'add'`), and a turn is kept when the move ends (`commitTurn`). Her work and her words never move: the edge gestures skip anything inside `.taped`, `.tiles` or the notebook (`scrapbook.js`).
 
 | What | How | Source |
 |---|---|---|
-| Hover lifts and straightens | `rotate`, `translate`, `scale`, `filter` over .22s, `--ease-paper` | `scrapbook.css`, `book.css`, `Desk.astro`, `ShopShelf.astro`, `SeriesNotes.astro` |
+| Hover lifts and straightens | `rotate`, `translate`, `scale`, `filter` over .22s, `--ease-paper` | `scrapbook.css`, `book.css`, `Desk.astro`, `ShopShelf.astro`, `SeriesNotes.astro`, `Scatter.astro` |
 | Settle | A sticker scrolling in starts 1.12x and 9deg off, presses down over .42s (`--ease-paper`). Pieces already on screen at load start settled | `Deco.astro`, `scrapbook.js` |
+| Paste-up | Margin pieces wait hidden (`.piece.wait`), then each slides in 120-180px from its own screen edge, turned 10-20deg, and snaps down. They come top to bottom, one at a time, 90-310ms apart, starting 250ms after load and then as you scroll to them | `scrapbook.js`, `Scatter.astro` |
+| Life at the edges | Every 1.2-3.2s, one piece on screen (a decoration or a desk tool) makes its own small move: bows sway, tape lifts, gems and stars turn 20-45deg and keep the turn, blobs and postcards press, scissors snip, anything else hops. Starts 2.5s after load; pauses in a hidden tab and skips hovered pieces | `scrapbook.js` `gestures` |
+| Poke | Click a margin piece: it lifts 18px, scales 1.08, then sticks back down 12-32deg turned (.7s) | `scrapbook.js` |
 | Drift | About a third of margin pieces move against the scroll at ±.06 of their distance from mid-screen; only pieces near the screen update | `Scatter.astro`, `scrapbook.js` |
 | Notebook turn | Scroll-linked `rotateY` from 0 to -180deg, each turn using the middle 60% of its stretch of scroll, ease-in-out, so the spread lies still between turns. Tabbing into a page scrolls to where it lies open | `scrapbook.js`, `book.css` |
-| Margin beside the notebook | Pieces next to the pinned notebook are hidden so that screen holds still | `scrapbook.js` `clearBesideBooks` |
-| Typed line | The open page types once at 60% in view: 45ms a character, 90ms after a space. The untyped rest is there in transparent text, so nothing reflows | `scrapbook.js` |
+| The notebook's jewels | The margin pieces beside the pinned notebook are hidden (`clearBesideBooks`). The notebook's own jewels pin with it and hold still; when a page turns, one or two of them make their gesture | `scrapbook.js`, `FlipBook.astro` |
+| Typewriter hello | Her hello and tagline type key by key, once a visit (`sessionStorage`), 500ms after load, about 2.5s whatever the length (at most 70ms a key, four times longer after punctuation). The typewriter jolts 2px on each key (70ms). The untyped rest is there in transparent text (`.untyped`), so nothing reflows | `scrapbook.js`, `Desk.astro` |
+| Stamped titles | Every `h1` and `h2` in `main` (except the desk's) waits at `opacity: 0` (`.unstamped`) and is stamped in as it scrolls into view: from 1.18x and -6deg down to its place over 500ms on twos, with a fixed ink-grain mask (`.stamped`). Opacity rather than visibility keeps an unstamped title in the accessibility tree, find-in-page and print | `scrapbook.js`, `scrapbook.css` |
+| Sticking a jewel | A jewel from the sheet lands 1.25x big and -6deg turned, then presses down with a small overshoot, 500ms on twos | `scrapbook.js` |
+| Typed line | The open page types once at 60% in view: 45ms a character, 90ms after a space, the untyped rest in transparent text | `scrapbook.js` |
 | Blackout | Unkept words fade to ink bars, background .35s, color .2s | `BlackoutPoem.astro` |
 
-Nothing animates on first paint: `scrapbook.js` loads with `blocking="render"` (`Layout.astro`) so the collage and notebook are placed before the first frame. With `prefers-reduced-motion: reduce`, everything is settled, nothing drifts, the notebook shows as stacked spreads, the line is simply there and hover transitions are off. Without JS the page is the same page standing still.
+**Load.** `scrapbook.js` loads with `blocking="render"` (`Layout.astro`) and does its measuring on the first animation frame, so the collage and notebook are placed before first paint in every engine. What moves after that is deliberate: the margin paste-up (250ms in; "Fine, keep it", DECISIONS.md 2026-12-10), the typewriter (500ms in) and the stamped titles already on screen (200ms in).
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): everything is settled and in place. Nothing pastes in, drifts or gestures, the notebook shows as stacked spreads, the hello and the open-page line are simply there, titles aren't hidden, hover transitions are off, a poke just turns a piece and a stuck jewel just appears. Without JS the page is the same page standing still, and the sticker sheet's buttons do nothing.
 
 ## Do's and don'ts
 
@@ -168,14 +186,17 @@ From `DECISIONS.md`:
 - Margins hold only bows, gems (sequins, jewels, diamonds) and pearls, sparse: one piece a side every 520px. 760px was "Massive overcorrect", 440px "too much going on" (2026-12-10).
 - Bows' loops are cut clean, no white paper inside (2026-12-10).
 - One collage system on the home page, the margin collage; no pinned clusters mixed with scrolling pieces (2026-12-10).
-- Motion: margin pieces paste in as they load and move in small gestures at the edges, 2-4 at once at most; no dragging (2026-12-10). Jewels beside the pinned notebook must not move while the page holds still (2026-12-10).
+- Motion: margin pieces paste in as they load (slide in from the edge and snap, one at a time) and keep moving in small gestures at the edges, 2-4 at once at most; not C, dragging the margin pieces (2026-12-10). The load-in at first paint stays ("Fine, keep it", 2026-12-10).
+- Jewels beside the pinned notebook don't move while the page holds still ("looks fucking weird"); they pin with it and react only to page turns (2026-12-10).
+- Keep her typewriter typing her hello, titles rubber-stamped in, and the sticker sheet visitors collage with ("a,b,g", 2026-12-10).
+- The site works with the computer in dark or light mode by looking the same in both: light locked (2026-12-10).
 - Prices show only on a product's own page, never on share cards, the home page or the shop index (2026-12-10). Say "shop" plainly; "stamps for sale" read as something else (2026-12-10).
 - No placeholder links on the shop; each product gets its own Stripe "buy now" button (2026-12-10).
 - Links to other sites open in a new tab (2026-12-10).
 - Don't use Joe Pastel; it is Joe's handwriting (`CLAUDE.md`).
 - Pearl edits blocks in the CMS, so a design must survive her content (`docs/stack.md`, "What Pearl controls"); her words go on verbatim.
 
-Patterns the code avoids on purpose: box shadows and gradient fills (the one gradient is the graph-paper ruling, `scrapbook.css`); small white text on red (white there is 24px+ or 19px+ bold; smaller text on red is ink, `docs/brand.md` and the `.colophon` comment); dark mode; keyframe animation; hover effects on touch screens.
+Patterns the code avoids on purpose: box shadows and gradient fills (the one gradient is the graph-paper ruling, `scrapbook.css`); small white text on red (white there is 24px+ or 19px+ bold; smaller text on red is ink, `docs/brand.md` and the `.colophon` comment); dark mode; CSS keyframe animation; smooth tweened collage motion (it steps on twos); hover effects on touch screens.
 
 ## Example prompts
 
@@ -191,9 +212,9 @@ Patterns the code avoids on purpose: box shadows and gradient fills (the one gra
 - **Footer links hover:** not styled.
 - **Viewer buttons hover:** not styled.
 - **`(pointer: coarse)`:** no rules; touch relies on `(hover: hover)` gating only.
-- **Small tap targets** (measured): the 404 page's links are 22px tall; one-letter words in the blackout poem ("a", "I") are 20px wide (37px tall).
-- **Motion decided but not built here:** margin pieces pasting in at first paint (slide in from the edge and snap) and moving at the edges (2-4 at once), and jewels beside the pinned notebook pinning with it and reacting to page turns (DECISIONS.md 2026-12-10). The code still hides pieces beside the notebook (`clearBesideBooks` in `scrapbook.js`) and only drifts a third of them with the scroll.
-- **Ideas picked but not built:** her typewriter typing her hello, titles rubber-stamped in, and the visitor sticker sheet ("a,b,g", 2026-12-10).
+- **Small tap targets** (measured): one-letter words in the blackout poem ("a", "I") are 20px wide (37px tall).
+- **Sticker-sheet buttons hover:** not styled.
+- **Stuck jewels and the keyboard:** a stuck jewel peels off only by click; it sits in an `aria-hidden` layer with no keyboard or screen-reader way to remove it (`StickerSheet.astro`, `scrapbook.js`).
 - **Fonts:** Pearl Stamp Circle is in `docs/brand.md` but not shipped or loaded. Lora 400 is declared in `base.css` but no rule sets non-italic Lora.
 - **`--pearl`** is defined in `base.css` but unused.
 - **CMS theme settings** (background color, heading font choice, `docs/stack.md`) don't exist yet; today every value is hard-coded in the CSS.
