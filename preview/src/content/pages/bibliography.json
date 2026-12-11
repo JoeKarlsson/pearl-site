@@ -1,0 +1,95 @@
+{
+  "title": "syllabus for selfhood",
+  "books": [
+    {
+      "title": "Self-Reliance",
+      "author": "Ralph Waldo Emerson",
+      "link": "https://openlibrary.org/works/OL62189W"
+    },
+    {
+      "title": "A Room of One's Own",
+      "author": "Virginia Woolf",
+      "link": "https://openlibrary.org/works/OL39379W"
+    },
+    {
+      "title": "Living Like Weasels",
+      "author": "Annie Dillard",
+      "link": "https://openlibrary.org/works/OL14857923W"
+    },
+    {
+      "title": "Their Eyes Were Watching God",
+      "author": "Zora Neale Hurston",
+      "link": "https://openlibrary.org/works/OL27778127W"
+    },
+    {
+      "title": "The Awakening",
+      "author": "Kate Chopin",
+      "link": "https://openlibrary.org/works/OL65430W"
+    },
+    {
+      "title": "Just Kids",
+      "author": "Patti Smith",
+      "link": "https://openlibrary.org/works/OL15474046W"
+    },
+    {
+      "title": "Leaves of Grass",
+      "author": "Walt Whitman",
+      "link": "https://openlibrary.org/works/OL16333W"
+    },
+    {
+      "title": "The Stranger",
+      "author": "Albert Camus",
+      "link": "https://openlibrary.org/works/OL1230613W"
+    },
+    {
+      "title": "Sister Outsider",
+      "author": "Audre Lorde",
+      "link": "https://openlibrary.org/works/OL2191789W"
+    },
+    {
+      "title": "All About Love",
+      "author": "bell hooks",
+      "link": "https://openlibrary.org/works/OL31111W"
+    },
+    {
+      "title": "Pleasure Activism",
+      "author": "adrienne maree brown",
+      "link": "https://openlibrary.org/works/OL20159876W"
+    },
+    {
+      "title": "When God Was a Woman",
+      "author": "Merlin Stone",
+      "link": "https://openlibrary.org/works/OL4477500W"
+    },
+    {
+      "title": "Women Who Run with the Wolves: Myths and Stories of the Wild Woman Archetype",
+      "author": "Clarissa Pinkola Estés",
+      "link": "https://openlibrary.org/works/OL2960639W"
+    },
+    {
+      "title": "The Second Sex",
+      "author": "Simone de Beauvoir",
+      "link": "https://openlibrary.org/works/OL767941W"
+    },
+    {
+      "title": "The New Jim Crow",
+      "author": "Michelle Alexander",
+      "link": "https://openlibrary.org/works/OL13826369W"
+    },
+    {
+      "title": "The Fire This Time",
+      "author": "James Baldwin",
+      "link": "https://openlibrary.org/works/OL2683364W"
+    },
+    {
+      "title": "Braiding Sweetgrass",
+      "author": "Robin Wall Kimmerer",
+      "link": "https://openlibrary.org/works/OL16819897W"
+    },
+    {
+      "title": "The Artist's Way",
+      "author": "Julia Cameron",
+      "link": "https://openlibrary.org/works/OL14856321W"
+    }
+  ]
+}

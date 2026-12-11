@@ -1,0 +1,160 @@
+// The fields Pearl edits, one collection per content file in src/content. Kept apart from config.ts so the
+// tests can read it without loading the editor (tests/content.spec.mjs).
+import type { Collection, TinaField } from 'tinacms';
+
+const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
+  ({ type: 'string', name, label, ...extra }) as TinaField;
+const paragraph = (name: string, label: string, extra: Partial<TinaField> = {}) =>
+  text(name, label, { ui: { component: 'textarea' }, ...extra });
+const paragraphs = (name: string, label: string) => paragraph(name, label, { list: true });
+
+// One file, opened from the sidebar; she can't delete it or make a second one.
+const page = (name: string, label: string, path: string, file: string, url: string, fields: TinaField[]): Collection => ({
+  name,
+  label,
+  path,
+  format: 'json',
+  match: { include: file },
+  ui: { allowedActions: { create: false, delete: false }, router: () => url },
+  fields,
+});
+
+const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
+  text('name', 'Name', { required: true }),
+  paragraph('tagline', 'Tagline'),
+  text('place', 'Where you are'),
+  text('email', 'Email'),
+  text('instagram', 'Instagram link'),
+  text('pinterest', 'Pinterest link'),
+  text('poBox', 'PO box', { description: 'Where postcards go. Until it is filled in, the postcard pages say it is needed.' }),
+  text('probably', 'Pearl is probably…', {
+    list: true,
+    description: 'The footer finishes "Pearl is probably" with one of these, a different one on each visit.',
+  }),
+  { type: 'image', name: 'portrait', label: 'Portrait (about page)' },
+  { type: 'image', name: 'selfPortrait', label: 'Self-portrait' },
+  {
+    type: 'object',
+    name: 'nav',
+    label: 'Menu',
+    list: true,
+    description: 'Drag to change the order. Each item goes to one of the site’s pages.',
+    ui: { itemProps: (item: { label?: string }) => ({ label: item?.label }) },
+    fields: [
+      text('label', 'Shown as', { required: true }),
+      text('href', 'Page', { required: true, options: ['about', 'work', 'shop', 'postcards', 'bibliography', 'contact'] }),
+    ],
+  },
+]);
+
+const about = page('about', 'About page', 'src/content/pages', 'about', '/about', [
+  text('hello', 'Hello'),
+  paragraph('intro', 'Intro'),
+  paragraph('story', 'Your story'),
+  paragraphs('beliefs', 'I believe'),
+  paragraph('now', 'What you are doing now'),
+  paragraph('themes', 'Themes'),
+  paragraph('soldAt', 'Where your work has sold'),
+]);
+
+const contact = page('contact', 'Contact page', 'src/content/pages', 'contact', '/contact', [
+  paragraph('offer', 'What you offer'),
+  paragraph('clothing', 'Clothing note'),
+]);
+
+const postcards = page('postcards', 'Postcards page', 'src/content/pages', 'postcards', '/postcards', [
+  paragraphs('intro', 'Intro'),
+  text('label', 'Project name'),
+  text('prompt', 'Prompt'),
+  paragraphs('front', 'The front'),
+  text('ideas', 'Ideas'),
+  text('template', 'Template link'),
+  paragraphs('back', 'The back'),
+  paragraph('credit', 'Credit note'),
+]);
+
+const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', 'bibliography', '/bibliography', [
+  text('title', 'Title'),
+  {
+    type: 'object',
+    name: 'books',
+    label: 'Books',
+    list: true,
+    ui: { itemProps: (item: { title?: string }) => ({ label: item?.title }) },
+    fields: [
+      text('title', 'Title', { required: true }),
+      text('author', 'Author', { required: true }),
+      text('link', 'Link', { description: 'Optional. Where to read or buy it, such as its Open Library page.' }),
+    ],
+  },
+]);
+
+const slugField = text('slug', 'Web address', {
+  required: true,
+  description: 'The end of the page’s address: lowercase words joined by hyphens. Changing it breaks old links to the page.',
+  ui: { validate: (v?: string) => (v && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? 'Use lowercase letters, numbers and hyphens' : undefined) },
+});
+
+const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
+  {
+    type: 'object',
+    name: 'series',
+    label: 'Series',
+    list: true,
+    description: 'Drag to change the order they appear in.',
+    ui: { itemProps: (item: { title?: string }) => ({ label: item?.title }) },
+    fields: [
+      text('title', 'Title', { required: true }),
+      slugField,
+      text('group', 'Section', {
+        required: true,
+        options: [
+          { value: 'poetry', label: 'poetry' },
+          { value: 'photography', label: 'photography' },
+          { value: 'art', label: 'collage, drawing and illustration' },
+          { value: 'clothing', label: 'upcycled clothing' },
+        ],
+      }),
+      text('note', 'Note', { description: 'Optional, shown under the title.' }),
+      { type: 'image', name: 'cover', label: 'Cover', required: true },
+      { type: 'image', name: 'images', label: 'Pictures', list: true },
+      {
+        type: 'object',
+        name: 'shop',
+        label: 'Shop button',
+        description: 'Optional: a button to buy or book work like this.',
+        fields: [text('label', 'Button text'), text('href', 'Goes to', { description: 'e.g. /shop or /shop/custom-pet-portrait' })],
+      },
+      paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
+    ],
+  },
+]);
+
+const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
+  {
+    type: 'object',
+    name: 'products',
+    label: 'Products',
+    list: true,
+    description: 'Drag to change the order they appear in.',
+    ui: { itemProps: (item: { title?: string; price?: string }) => ({ label: `${item?.title ?? ''} ${item?.price ?? ''}` }) },
+    fields: [
+      text('title', 'Name', { required: true }),
+      slugField,
+      text('price', 'Price', { required: true, description: 'As buyers see it, e.g. $5 or from $25.' }),
+      text('kind', 'Kind', { required: true, options: ['zine', 'download', 'commission', 'shoot', 'gift card'] }),
+      { type: 'image', name: 'image', label: 'Photo' },
+      paragraph('description', 'Description'),
+      text('action', 'Button', {
+        required: true,
+        options: [
+          { value: 'buy', label: 'Buy now (Stripe)' },
+          { value: 'book', label: 'Book a shoot (contact page)' },
+        ],
+      }),
+      text('checkout', 'Stripe Payment Link', { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
+    ],
+  },
+]);
+
+export const collections = [site, about, contact, postcards, bibliography, work, shop];

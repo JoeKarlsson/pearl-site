@@ -9,3 +9,6 @@ dist/
 .wrangler/
 test-results/
 playwright-report/
+# TinaCMS: the built editor and its generated client
+preview/public/admin/
+preview/tina/__generated__/

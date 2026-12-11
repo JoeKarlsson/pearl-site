@@ -1,0 +1,69 @@
+{
+  "products": [
+    {
+      "title": "\"and still, we bloom\" zine",
+      "slug": "and-still-we-bloom-zine",
+      "price": "$5",
+      "kind": "zine",
+      "image": "/kit/product-zine-and-still-we-bloom.jpg",
+      "description": "A tiny zine reflecting on the inspiration of flowers in the face of hardship.",
+      "action": "buy"
+    },
+    {
+      "title": "moon mixologies zine, color version",
+      "slug": "moon-mixologies-zine",
+      "price": "$10",
+      "kind": "zine",
+      "image": "/kit/product-zine-moon-mixologies.jpg",
+      "action": "buy"
+    },
+    {
+      "title": "sweater kit / digital download only",
+      "slug": "sweater-kit",
+      "price": "$5",
+      "kind": "download",
+      "image": "/kit/product-sweater-kit.jpg",
+      "action": "buy"
+    },
+    {
+      "title": "custom pet portrait",
+      "slug": "custom-pet-portrait",
+      "price": "$20",
+      "kind": "commission",
+      "image": "/kit/product-pet-portrait.jpg",
+      "action": "buy"
+    },
+    {
+      "title": "dreamy headshots",
+      "slug": "dreamy-headshots",
+      "price": "$100",
+      "kind": "shoot",
+      "image": "/kit/product-headshots.jpg",
+      "action": "book"
+    },
+    {
+      "title": "artist at work portraits",
+      "slug": "artist-at-work-portraits",
+      "price": "$200",
+      "kind": "shoot",
+      "image": "/kit/product-artist-at-work.jpg",
+      "action": "book"
+    },
+    {
+      "title": "boudoir portraits",
+      "slug": "boudoir-portraits",
+      "price": "$200",
+      "kind": "shoot",
+      "image": "/kit/product-boudoir.jpg",
+      "action": "book"
+    },
+    {
+      "title": "gift card",
+      "slug": "gift-card",
+      "price": "from $25",
+      "kind": "gift card",
+      "image": "/kit/product-gift-card.jpg",
+      "action": "buy"
+    }
+  ]
+}

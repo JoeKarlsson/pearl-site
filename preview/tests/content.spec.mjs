@@ -1,0 +1,30 @@
+// Pearl's content files against the editor's schema (tina/schema.ts). Tina saves only the fields its schema
+// names, so a key in a file that the schema lacks would be deleted the first time she clicks Save.
+import { test, expect } from '@playwright/test';
+import { readFileSync, existsSync } from 'node:fs';
+import { collections } from '../tina/schema.ts';
+
+const keysMissingFromSchema = (value, fields, at) => {
+  if (Array.isArray(value)) return value.flatMap((item, i) => keysMissingFromSchema(item, fields, `${at}[${i}]`));
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]) => {
+    const field = fields.find((f) => f.name === key);
+    if (!field) return [`${at}.${key}`];
+    return field.type === 'object' ? keysMissingFromSchema(child, field.fields, `${at}.${key}`) : [];
+  });
+};
+
+test('every field in her content files is one the editor keeps', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  for (const c of collections) {
+    const file = `${c.path}/${c.match.include}.${c.format}`;
+    expect(existsSync(file), `${c.name}: ${file}`).toBe(true);
+    expect(keysMissingFromSchema(JSON.parse(readFileSync(file, 'utf8')), c.fields, file)).toEqual([]);
+  }
+});
+
+test('the editor never drops a field: an unknown key is reported', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure check');
+  const fields = [{ name: 'books', type: 'object', fields: [{ name: 'title', type: 'string' }] }];
+  expect(keysMissingFromSchema({ books: [{ title: 'x', year: 1 }], extra: 1 }, fields, 'f')).toEqual(['f.books[0].year', 'f.extra']);
+});

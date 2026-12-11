@@ -1,34 +1,47 @@
 # Stack
 
-Researched 2026-12-09. Prices change; re-check before signing up.
+Researched 2026-12-09; CMS changed to TinaCMS on 2026-12-10 (see `DECISIONS.md`). Prices change; re-check before signing up.
 
 | Layer | Pick | Cost |
 |---|---|---|
-| Site | **Astro 7** (7.4.14 on 2026-12-09; MIT; Cloudflare acquired the Astro company in Jan 2026) | free |
-| CMS | **Storyblok**, Starter plan: 1 space, 2 seats, visual editor | free |
-| Hosting | **Cloudflare Workers static assets**; rebuilt by a Storyblok webhook when she publishes | free |
+| Site | **Astro 7** (MIT; Cloudflare acquired the Astro company in Jan 2026) | free |
+| CMS | **TinaCMS** with **Tina Cloud**'s free plan ("$0 Forever", 2 users): her edits become commits to the repo | free |
+| Hosting | **Cloudflare Workers static assets**, rebuilt when a commit lands on `main` | free |
 | Selling | **Stripe Payment Links**, one per product (see `store-and-membership.md`) | no monthly fee; card fees only |
 | Domain | see `domain-and-hosting.md` | ~$10–11/yr at cost |
 
-## Why Storyblok
+## Why Tina
 
-Pearl wants to change the look herself without code or AI; Joe wants to own the styling. Storyblok is the only free option where she can add, reorder and fill sections on a live visual preview of the real site. Joe writes each section as an Astro component, and she uses them like Canva blocks.
+Her content stays in her own git repo as plain JSON (`preview/src/content/`), so nothing is locked in a vendor's database: if Tina's free plan ends, the site and every word of it are still hers. Tina Cloud only signs her in and turns Save into a commit. Nothing runs on Joe's server.
 
-Production stays a static site. A second, server-rendered copy runs only as her live preview.
+The accounts start as Joe's and move to Pearl's later; nothing tied to an account is in the code (`TINA_CLIENT_ID`, `TINA_TOKEN` and the Cloudflare login are settings):
+
+| Piece | Moving it to Pearl |
+|---|---|
+| GitHub repo | Settings → Transfer ownership; history and Actions come along, the old URL redirects |
+| Tina Cloud | She makes a free account, connects the repo, and the two keys are swapped |
+| Cloudflare | She logs in and the same deploy runs once from her account. Her domain is bought in her account from the start, since moving a registered domain between accounts is the slow part |
+
+## Editing it
+
+`cd preview && npm run cms` starts the site with the editor at http://localhost:4321/admin/index.html, in local mode (no account; Save writes the files). `tina/schema.ts` is what she can edit; `src/data/site.ts` reads the files for the pages. `tests/content.spec.mjs` fails if a content file has a field the schema lacks, since Tina would drop it on her first save.
 
 ### What Pearl controls
 
-- **Blocks** she can add and reorder on any page: hero, poem (real text, line breaks kept), photo series, single artwork plate, collage spread, product, quote, bibliography entry, postcard prompt, text, full-bleed image.
-- **Site settings** (one Storyblok entry → CSS variables): background color (her red by default), heading font (Lora italic, Pearl Typewriter, Pearl Stamp), which stickers decorate pages, the nav order.
-- **Products**: title, price, photos, description, Stripe Payment Link.
+Now: every word, link, price, photo and list on the site (site details and menu, about, contact, postcards, bibliography, each series and its pictures, each product and its Stripe link), and the order of the menu, series, products and books.
 
-What she can't do: break the layout grid, pick unreadable color pairs (the color setting offers only pairs that pass contrast), or upload a 20 MB photo into the page (Storyblok's image service resizes).
+Planned, per the editing model in `DECISIONS.md`:
+- **Live preview** while she types: Tina's Astro islands need one request-time route (`/tina-island/[name]`), which runs as a small Worker beside the static pages.
+- **Blocks** she can add and reorder on a page (hero, poem, photo series, collage spread, product, quote, text, full-bleed image), and a few **theme settings** (background color from pairs that pass contrast, heading font, which stickers decorate pages).
+
+What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`).
 
 ## Runner-up and ruled out
 
 | Option | Why not first |
 |---|---|
-| TinaCMS (free, 2 users) | Content stays in git, which is nice, but block editing happens in a sidebar rather than on the page. The runner-up if Storyblok's free plan changes |
+| Storyblok (free, 2 seats) | The best on-page visual editor, but her content would live in Storyblok's database rather than her repo |
+| Self-hosted Tina backend | Needs its own database (MongoDB or Vercel KV) and login system, documented for Vercel or Netlify; more for her to own, nothing gained |
 | CloudCannon | Strong git-based visual editor, but $49–55/mo |
 | Sanity | Free tier is generous, but Astro visual editing needs server output and reloads on each edit |
 | Keystatic, Decap | Free, but forms only; no page building |
@@ -38,4 +51,4 @@ What she can't do: break the layout grid, pick unreadable color pairs (the color
 
 ## Sources
 
-[Storyblok pricing](https://www.storyblok.com/pricing) · [Storyblok Astro live preview](https://www.storyblok.com/mp/announcing-stable-live-preview-for-storybloks-astro-sdk) · [Tina pricing](https://tina.io/pricing) · [Tina Astro](https://tina.io/docs/contextual-editing/astro) · [CloudCannon pricing](https://cloudcannon.com/pricing/) · [Sanity pricing](https://www.sanity.io/pricing) · [Keystatic](https://keystatic.com/) · [Decap blog](https://decapcms.org/blog/) · [Payload joins Figma](https://www.figma.com/blog/payload-joins-figma/) · [Directus pricing](https://directus.com/pricing) · [Cloudflare acquires Astro](https://www.cloudflare.com/press/press-releases/2026/cloudflare-acquires-astro-to-accelerate-the-future-of-high-performance-web-development/) · [Astro 6](https://astro.build/blog/astro-6)
+[Tina self-hosted](https://tina.io/docs/self-hosted/overview) · [Storyblok pricing](https://www.storyblok.com/pricing) · [Storyblok Astro live preview](https://www.storyblok.com/mp/announcing-stable-live-preview-for-storybloks-astro-sdk) · [Tina pricing](https://tina.io/pricing) · [Tina Astro](https://tina.io/docs/contextual-editing/astro) · [CloudCannon pricing](https://cloudcannon.com/pricing/) · [Sanity pricing](https://www.sanity.io/pricing) · [Keystatic](https://keystatic.com/) · [Decap blog](https://decapcms.org/blog/) · [Payload joins Figma](https://www.figma.com/blog/payload-joins-figma/) · [Directus pricing](https://directus.com/pricing) · [Cloudflare acquires Astro](https://www.cloudflare.com/press/press-releases/2026/cloudflare-acquires-astro-to-accelerate-the-future-of-high-performance-web-development/) · [Astro 6](https://astro.build/blog/astro-6)

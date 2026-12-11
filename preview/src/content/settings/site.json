@@ -1,0 +1,51 @@
+{
+  "name": "Pearl Monroe",
+  "tagline": "my work focuses on magical thinking, literacy, creative alchemy, and the erotic underworld.",
+  "place": "Saint Paul, Minnesota",
+  "email": "hellopearlmonroe@gmail.com",
+  "instagram": "https://www.instagram.com/languageofpearls/",
+  "pinterest": "https://www.pinterest.com/languageofpearls/",
+  "probably": [
+    "making a blackout poem",
+    "writing a postcard",
+    "at the thrift store",
+    "reading a book",
+    "sewing a patch on a jacket",
+    "waiting on a roll of film",
+    "gluing a pearl onto something",
+    "following a curiosity",
+    "being a gemini",
+    "writing a poem",
+    "eating",
+    "cooking a soup",
+    "painting"
+  ],
+  "portrait": "/kit/pearl-portrait-apple.jpg",
+  "selfPortrait": "/kit/pearl-selfportrait-camera.jpg",
+  "nav": [
+    {
+      "href": "about",
+      "label": "about"
+    },
+    {
+      "href": "work",
+      "label": "my work"
+    },
+    {
+      "href": "shop",
+      "label": "shop"
+    },
+    {
+      "href": "postcards",
+      "label": "postcards"
+    },
+    {
+      "href": "bibliography",
+      "label": "bibliography"
+    },
+    {
+      "href": "contact",
+      "label": "contact"
+    }
+  ]
+}

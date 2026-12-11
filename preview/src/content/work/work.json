@@ -1,0 +1,207 @@
+{
+  "series": [
+    {
+      "slug": "dirty-kiss",
+      "title": "dirty kiss",
+      "group": "poetry",
+      "note": "collected poems",
+      "cover": "/kit/dirty-kiss-1.jpg",
+      "images": [
+        "/kit/dirty-kiss-1.jpg",
+        "/kit/dirty-kiss-2.jpg",
+        "/kit/dirty-kiss-3.jpg",
+        "/kit/dirty-kiss-4.jpg",
+        "/kit/dirty-kiss-5.jpg",
+        "/kit/dirty-kiss-6.jpg",
+        "/kit/dirty-kiss-7.jpg"
+      ]
+    },
+    {
+      "slug": "blackout-poems",
+      "title": "blackout poems",
+      "group": "poetry",
+      "cover": "/kit/self-shelf-8.jpg",
+      "blackout": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning.",
+      "images": [
+        "/kit/blackout-poems-1.jpg",
+        "/kit/blackout-poems-2.jpg",
+        "/kit/blackout-poems-3.jpg",
+        "/kit/blackout-poems-4.jpg",
+        "/kit/blackout-poems-5.jpg",
+        "/kit/blackout-poems-6.jpg",
+        "/kit/blackout-poems-7.jpg",
+        "/kit/blackout-poems-8.jpg",
+        "/kit/blackout-poems-9.jpg",
+        "/kit/blackout-poems-10.jpg",
+        "/kit/self-shelf-4.jpg",
+        "/kit/self-shelf-6.jpg",
+        "/kit/self-shelf-8.jpg"
+      ]
+    },
+    {
+      "slug": "portraits",
+      "title": "portraits",
+      "group": "photography",
+      "cover": "/kit/portraits-5.jpg",
+      "images": [
+        "/kit/portraits-1.jpg",
+        "/kit/portraits-2.jpg",
+        "/kit/portraits-3.jpg",
+        "/kit/portraits-4.jpg",
+        "/kit/portraits-5.jpg",
+        "/kit/portraits-6.jpg",
+        "/kit/portraits-7.jpg",
+        "/kit/portraits-8.jpg",
+        "/kit/portraits-9.jpg",
+        "/kit/portraits-10.jpg"
+      ],
+      "shop": {
+        "href": "/shop#shoots",
+        "label": "book a shoot"
+      }
+    },
+    {
+      "slug": "film-photos",
+      "title": "black and white film photos from 2019-2022",
+      "group": "photography",
+      "cover": "/kit/film-photos-4.jpg",
+      "images": [
+        "/kit/film-photos-1.jpg",
+        "/kit/film-photos-2.jpg",
+        "/kit/film-photos-3.jpg",
+        "/kit/film-photos-4.jpg",
+        "/kit/film-photos-5.jpg",
+        "/kit/film-photos-6.jpg",
+        "/kit/film-photos-7.jpg",
+        "/kit/film-photos-8.jpg",
+        "/kit/film-photos-9.jpg",
+        "/kit/film-photos-10.jpg"
+      ],
+      "shop": {
+        "href": "/shop#shoots",
+        "label": "book a shoot"
+      }
+    },
+    {
+      "slug": "color-film",
+      "title": "color film",
+      "group": "photography",
+      "cover": "/kit/film-ferris-wheel.jpg",
+      "images": [
+        "/kit/film-ferris-wheel.jpg",
+        "/kit/film-cheese-curds.jpg",
+        "/kit/film-crop-art-show.jpg",
+        "/kit/film-state-fair.jpg"
+      ],
+      "shop": {
+        "href": "/shop#shoots",
+        "label": "book a shoot"
+      }
+    },
+    {
+      "slug": "collages",
+      "title": "collages",
+      "group": "art",
+      "cover": "/kit/collages-1.jpg",
+      "images": [
+        "/kit/collages-1.jpg",
+        "/kit/collages-2.jpg",
+        "/kit/collages-3.jpg",
+        "/kit/collages-4.jpg",
+        "/kit/collages-5.jpg",
+        "/kit/collages-6.jpg",
+        "/kit/collages-7.jpg",
+        "/kit/collages-8.jpg",
+        "/kit/collages-9.jpg",
+        "/kit/collages-10.jpg",
+        "/kit/collage-flower-bw.webp"
+      ]
+    },
+    {
+      "slug": "digital-illustrations",
+      "title": "digital illustrations",
+      "group": "art",
+      "cover": "/kit/digital-illustrations-3.jpg",
+      "images": [
+        "/kit/digital-illustrations-1.jpg",
+        "/kit/digital-illustrations-2.jpg",
+        "/kit/digital-illustrations-3.jpg",
+        "/kit/digital-illustrations-4.jpg",
+        "/kit/digital-illustrations-5.jpg",
+        "/kit/digital-illustrations-6.jpg",
+        "/kit/digital-illustrations-7.jpg",
+        "/kit/digital-illustrations-8.jpg",
+        "/kit/digital-illustrations-9.jpg",
+        "/kit/digital-illustrations-10.jpg",
+        "/kit/illustration-pug.jpg"
+      ],
+      "shop": {
+        "href": "/shop/custom-pet-portrait",
+        "label": "order a custom pet portrait"
+      }
+    },
+    {
+      "slug": "sketchbook",
+      "title": "sketchbook",
+      "group": "art",
+      "cover": "/kit/sketchbook-red-figure.jpg",
+      "images": [
+        "/kit/sketchbook-red-figure.jpg",
+        "/kit/sketchbook-1.jpg",
+        "/kit/sketchbook-2.jpg",
+        "/kit/sketchbook-3.jpg",
+        "/kit/sketchbook-4.jpg",
+        "/kit/sketchbook-5.jpg",
+        "/kit/sketchbook-6.jpg",
+        "/kit/sketchbook-7.jpg",
+        "/kit/sketchbook-8.jpg",
+        "/kit/sketchbook-9.jpg",
+        "/kit/sketchbook-10.jpg"
+      ]
+    },
+    {
+      "slug": "self-shelf",
+      "title": "self/shelf exhibit",
+      "group": "art",
+      "cover": "/kit/self-shelf-1.jpg",
+      "images": [
+        "/kit/self-shelf-1.jpg",
+        "/kit/self-shelf-2.jpg",
+        "/kit/self-shelf-3.jpg",
+        "/kit/self-shelf-5.jpg",
+        "/kit/self-shelf-7.jpg",
+        "/kit/self-shelf-9.jpg",
+        "/kit/self-shelf-10.jpg"
+      ]
+    },
+    {
+      "slug": "large-works",
+      "title": "larger pieces",
+      "group": "art",
+      "cover": "/kit/large-works-2.jpg",
+      "images": [
+        "/kit/large-works-1.jpg",
+        "/kit/large-works-2.jpg"
+      ]
+    },
+    {
+      "slug": "upcycled",
+      "title": "upcycled clothing",
+      "group": "clothing",
+      "cover": "/kit/upcycled-bow-jacket.jpg",
+      "images": [
+        "/kit/upcycled-bow-jacket.jpg",
+        "/kit/upcycled-1.jpg",
+        "/kit/upcycled-2.jpg",
+        "/kit/upcycled-3.jpg",
+        "/kit/upcycled-4.jpg",
+        "/kit/upcycled-5.jpg",
+        "/kit/upcycled-6.jpg",
+        "/kit/upcycled-7.jpg",
+        "/kit/upcycled-8.jpg",
+        "/kit/upcycled-9.jpg",
+        "/kit/upcycled-10.jpg"
+      ]
+    }
+  ]
+}

@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node ../scripts/photo-variants.mjs && astro build",
     "preview": "astro preview",
     "deploy": "npm test && wrangler deploy",
-    "test": "astro build && playwright test"
+    "test": "npm run build && playwright test",
+    "cms": "tinacms dev -c \"ASTRO_DEV_BACKGROUND=0 astro dev\""
   },
   "dependencies": {
     "astro": "^7.5.0"
@@ -15,6 +16,10 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@tinacms/cli": "^4.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tinacms": "^3.15.2",
     "wrangler": "^4.173.1"
   },
   "overrides": {

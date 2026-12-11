@@ -32,6 +32,17 @@ npm install
 npm run deploy   # builds, tests, then uploads to Cloudflare Workers (needs `npx wrangler login` once)
 ```
 
+## Edit the content
+
+Pearl's words, photos, products and lists are JSON files in `preview/src/content/`, edited in TinaCMS:
+
+```sh
+cd preview
+npm run cms   # site at http://localhost:4321, editor at http://localhost:4321/admin/index.html (local mode: Save writes the files)
+```
+
+See `docs/stack.md` for the schema, the accounts and how they move to Pearl.
+
 ## Tests
 
 ```sh

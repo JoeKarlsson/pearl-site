@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { coveredText, coveredWork } from './covered-text.mjs';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
-const htmlFiles = (dir) => readdirSync(dir).flatMap((f) => {
+// what dist/.assetsignore keeps out of the deploy (the local editor build) isn't part of the site
+const notDeployed = readFileSync(join(dist, '.assetsignore'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
+const htmlFiles = (dir) => readdirSync(dir).filter((f) => !notDeployed.includes(f)).flatMap((f) => {
   const p = join(dir, f);
   return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [];
 });

@@ -1,7 +1,7 @@
 // Writes WebP copies of every photo in preview/public/kit (480 and 960 px wide, and full size) to kit/w/,
 // for the srcset that components/Photo.astro builds. Run after adding photos:
 //   node scripts/photo-variants.mjs
-// Pearl's uploads will come from Storyblok's image service instead, which resizes on request.
+// `npm run build` runs it too, so a photo Pearl uploads in the editor gets its copies when the site builds.
 import { readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
