@@ -195,10 +195,13 @@ test('the typewriter types her hello on every visit, and screen readers get it w
   expect((await h1.textContent()).trim(), 'whole while typing').toBe(hello);
   await expect.poll(() => page.locator('[data-typewriter] .untyped').allTextContents(), { timeout: 6000 }).toEqual(['', '']);
   expect((await h1.textContent()).trim()).toBe(hello);
-  // and again on the next visit; typing starts 500 ms after the script runs and ends near 3 s, and on a slow
-  // runner the load event (images and all) can come after it ends, so wait only for the document
+  // and again on the next visit: only typing splits the line into typed and untyped, and the split stays once
+  // it's done, so this holds however late the reload returns (on a slow runner the ~3 s of typing can be over
+  // first; desktop Safari failed a check for text still untyped twice on 2026-12-11)
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect.poll(() => h1.locator('.untyped').textContent(), 'types again').not.toBe('');
+  await expect(h1.locator('.untyped'), 'types again').toHaveCount(1);
+  await expect.poll(() => h1.locator('.untyped').textContent(), { timeout: 6000 }).toBe('');
+  expect((await h1.textContent()).trim()).toBe(hello);
 });
 
 // on a busy page timers fire late; typing follows the clock, so the hello still finishes near its 2.5 s
