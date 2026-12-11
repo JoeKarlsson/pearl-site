@@ -7,4 +7,6 @@ retry_wait_time = 5
 exclude = [
   # answers 403 to anything that isn't a person's browser, even with a browser's user agent (checked 2026-12-10)
   "^https://postalmuseum\\.si\\.edu/",
+  # answers 429 to GitHub's runners on the first request; the profile loads fine from a home connection (checked 2026-12-11)
+  "^https://www\\.instagram\\.com/",
 ]
