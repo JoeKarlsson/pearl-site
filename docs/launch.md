@@ -4,12 +4,14 @@ The site passes the launch checklist on the preview (pearl-preview.joekarlsson1.
 
 ## 1. From Pearl, before launch
 
+She can type most of these into the editor herself (TinaCMS, `npm run cms` in `preview/`).
+
 | What | Where it goes | Until then |
 |---|---|---|
-| A Stripe Payment Link for each "buy now" product (5) | `checkout` in `preview/src/data/site.ts`; issue #1 | the buttons go nowhere; the `fixme` test in `tests/decisions.spec.mjs` turns on when they're in |
-| Descriptions for 6 products | `description` in `site.ts` | the page shows "description needed" |
-| Her PO box | `site.poBox` | postcards shows "PO BOX [needed]" |
-| The text of her poems (dirty kiss, blackout poems) and a line about each piece | new `alt`/text per image in the series data | poems are pictures only: screen readers, Google and AI answers can't read them |
+| A Stripe Payment Link for each "buy now" product (5) | Shop → each product → "Stripe Payment Link"; issue #1 | the buttons go nowhere; the `fixme` test in `tests/decisions.spec.mjs` turns on when they're in |
+| Descriptions for 6 products | Shop → each product → description | the page shows "description needed" |
+| Her PO box | Settings → "PO box" | postcards shows "PO BOX [needed]" |
+| The text of her poems (dirty kiss, blackout poems) and a line about each piece | needs a text field per picture in `tina/schema.ts` (not built) | poems are pictures only: screen readers, Google and AI answers can't read them |
 | Whether AI training crawlers may read the site | DECISIONS.md, then the zone's AI Crawl Control | all crawlers are allowed |
 | The digital garden: keep or fold into about | `docs/inventory.md` | `/diggarden` gets the 404's closest-page guess |
 

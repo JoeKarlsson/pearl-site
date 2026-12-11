@@ -8,6 +8,25 @@ import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+// scrapbook.js sets up on the first frame, which a loaded machine can hold past the load event
+const scriptReady = (page) => page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
+// A margin piece that has pasted in and whose middle a click reaches (not off screen, not under a page),
+// tagged so the test keeps reading that one piece while others finish pasting in around it.
+const pokeablePiece = async (page) => {
+  await expect.poll(() => page.evaluate(() => {
+    const hit = [...document.querySelectorAll('.scatter:not(.pinned) .piece:not(.wait) .deco')].find((el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return x > 0 && x < innerWidth && y > 0 && y < innerHeight && document.elementFromPoint(x, y)?.closest('.deco') === el;
+    });
+    if (hit) hit.dataset.testPiece = '';
+    return !!hit;
+  })).toBe(true);
+  const piece = page.locator('[data-test-piece]');
+  // the margin never holds still, so Playwright's wait for a stable element would never end: click its middle
+  piece.poke = async () => { const r = await piece.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); };
+  return piece;
+};
 const desktopOnly = () => test.skip(!test.info().project.name.startsWith('desktop'), 'checks motion once');
 
 // every 100 ms for `ms`: the most pieces moving at once, and which pieces moved
@@ -25,6 +44,7 @@ const watchMoves = (page, ms) => page.evaluate((ms) => new Promise((done) => {
 test('margin pieces paste in after load, then keep moving at the edges, 3 at most at once', async ({ page }) => {
   desktopOnly();
   await page.goto('/about');
+  await scriptReady(page);
   const onScreen = () => page.locator('.scatter:not(.pinned) .piece').evaluateAll((els) => els
     .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })
     .map((el) => el.classList.contains('wait')));
@@ -38,28 +58,24 @@ test('margin pieces paste in after load, then keep moving at the edges, 3 at mos
 test('poking a margin piece sticks it back down at a new angle', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });
-  // scrapbook.js sets up on the first frame, which a loaded machine can hold past networkidle
-  await page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
-  const piece = page.locator('.scatter:not(.pinned) .piece:not(.wait) .deco').first();
-  await expect(piece).toBeVisible();
+  await scriptReady(page);
+  const piece = await pokeablePiece(page);
   const angle = () => piece.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
   const before = await angle();
-  await piece.click({ force: true });
+  await piece.poke();
   await expect.poll(angle).not.toBe(before);
 });
 
 test('a poke lands even while the piece is in the middle of a move', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });
-  // scrapbook.js sets up on the first frame, which a loaded machine can hold past networkidle
-  await page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
-  const piece = page.locator('.scatter:not(.pinned) .piece:not(.wait) .deco').first();
-  await expect(piece).toBeVisible();
+  await scriptReady(page);
+  const piece = await pokeablePiece(page);
   const angle = () => piece.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
   const before = await angle();
   // an edge gesture as scrapbook.js plays one: a long added animation, flagged as moving
   await piece.evaluate((el) => { el.dataset.moving = ''; el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(3deg)' }], { duration: 60_000, composite: 'add' }); });
-  await piece.click({ force: true });
+  await piece.poke();
   await expect.poll(angle).not.toBe(before);
 });
 
