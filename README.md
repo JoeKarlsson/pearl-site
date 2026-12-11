@@ -23,7 +23,7 @@ That's a private preview address. Search engines are told to skip it, so only pe
 You can change every word, photo, link, price and list on the site without touching code. You can also change the order of the menu, your series, your products and your books.
 
 1. Go to **https://pearl-preview.joekarlsson1.workers.dev/admin/**.
-2. Sign in. Joe adds you as an editor first.
+2. Sign in with your TinaCMS account. You're already set up as an admin.
 3. Pick a section on the left (Site details, About page, My work, Shop and so on) and make your change.
 4. Press **Save**. The site updates on its own about ten minutes later.
 
