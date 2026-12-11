@@ -145,4 +145,5 @@ test('every menu item goes to a page that exists', async () => {
   const { nav } = JSON.parse(readFileSync('src/content/settings/site.json', 'utf8'));
   const pages = filesOf(collections.find((c) => c.name === 'pages')).map((f) => f.replace(/^.*\/|\.json$/g, ''));
   expect(nav.map((n) => n.href).filter((href) => !['work', 'shop', 'bibliography', ...pages].includes(href))).toEqual([]);
+  expect(pages, 'the footer links the privacy page').toContain('privacy');
 });

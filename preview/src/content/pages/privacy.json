@@ -1,0 +1,9 @@
+{
+  "title": "privacy",
+  "sections": [
+    {
+      "text": "## visits\n\nVisits are counted with Plausible: no cookies, nothing that follows you from site to site. It counts which pages are read and where visitors came from, never who you are.\n\n## stickers\n\nStickers you stick on a page stay in your own browser, so they're there when you come back. They never leave your computer.\n\n## buying something\n\nThe buy now buttons open Stripe's checkout. Stripe takes your payment and shipping details; this site never sees your card.\n\n## writing to me\n\nIf you email me, I keep your message to write back. I don't share it or add you to a mailing list.\n",
+      "_template": "onePage"
+    }
+  ]
+}

@@ -19,6 +19,6 @@ const { site, nav } = Astro.props;
     <p data-tina-field={field(site, 'place')}>{site.place}</p>
     <p><span data-clock hidden>it's <time></time> in Saint Paul. </span>Pearl is probably <span data-probably={JSON.stringify(site.probably)} data-tina-field={field(site, 'probably')}>{site.probably[0]}</span> right now.</p>
     <p>set in Pearl's typewriter, a custom font made from scratch, and Lora.</p>
-    <p>Visits are counted with Plausible: no cookies, nothing that follows you.</p>
+    <p><a href="/privacy">privacy</a></p>
   </div>
 </div>
