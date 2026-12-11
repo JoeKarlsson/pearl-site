@@ -19,13 +19,26 @@ const page = (name: string, label: string, path: string, file: string, url: stri
   fields,
 });
 
+// A link field takes only a web address (or, where allowed, a page on this site), so a mistyped or pasted
+// `javascript:` or bare `instagram.com/...` value is caught in the editor instead of going live as a broken link.
+const link = (name: string, label: string, { prefix = 'https://', sitePath = false } = {}, extra: Partial<TinaField> = {}) =>
+  text(name, label, {
+    ...extra,
+    ui: {
+      validate: (v?: string) =>
+        !v || v.startsWith(prefix) || (sitePath && /^\/(?!\/)/.test(v))
+          ? undefined
+          : `Start with ${prefix}${sitePath ? ' or / for a page on this site' : ''}`,
+    },
+  });
+
 const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   text('name', 'Name', { required: true }),
   paragraph('tagline', 'Tagline'),
   text('place', 'Where you are'),
   text('email', 'Email'),
-  text('instagram', 'Instagram link'),
-  text('pinterest', 'Pinterest link'),
+  link('instagram', 'Instagram link'),
+  link('pinterest', 'Pinterest link'),
   text('poBox', 'PO box', { description: 'Where postcards go. Until it is filled in, the postcard pages say it is needed.' }),
   text('probably', 'Pearl is probably…', {
     list: true,
@@ -68,7 +81,7 @@ const postcards = page('postcards', 'Postcards page', 'src/content/pages', 'post
   text('prompt', 'Prompt'),
   paragraphs('front', 'The front'),
   text('ideas', 'Ideas'),
-  text('template', 'Template link'),
+  link('template', 'Template link'),
   paragraphs('back', 'The back'),
   paragraph('credit', 'Credit note'),
 ]);
@@ -84,7 +97,7 @@ const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', '
     fields: [
       text('title', 'Title', { required: true }),
       text('author', 'Author', { required: true }),
-      text('link', 'Link', { description: 'Optional. Where to read or buy it, such as its Open Library page.' }),
+      link('link', 'Link', {}, { description: 'Optional. Where to read or buy it, such as its Open Library page.' }),
     ],
   },
 ]);
@@ -123,7 +136,7 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
         name: 'shop',
         label: 'Shop button',
         description: 'Optional: a button to buy or book work like this.',
-        fields: [text('label', 'Button text'), text('href', 'Goes to', { description: 'e.g. /shop or /shop/custom-pet-portrait' })],
+        fields: [text('label', 'Button text'), link('href', 'Goes to', { sitePath: true }, { description: 'e.g. /shop or /shop/custom-pet-portrait' })],
       },
       {
         type: 'object',
@@ -164,7 +177,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
           { value: 'book', label: 'Book a shoot (contact page)' },
         ],
       }),
-      text('checkout', 'Stripe Payment Link', { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
+      link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
     ],
   },
 ]);

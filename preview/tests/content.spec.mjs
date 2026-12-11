@@ -23,6 +23,43 @@ test('every field in her content files is one the editor keeps', () => {
   }
 });
 
+const fieldsFailingValidation = (value, fields, at) => {
+  if (Array.isArray(value)) return value.flatMap((item, i) => fieldsFailingValidation(item, fields, `${at}[${i}]`));
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]) => {
+    const field = fields.find((f) => f.name === key);
+    if (field?.type === 'object') return fieldsFailingValidation(child, field.fields, `${at}.${key}`);
+    const error = typeof child === 'string' && field?.ui?.validate?.(child);
+    return error ? [`${at}.${key}: ${error}`] : [];
+  });
+};
+
+test('every value in her content files passes the editor’s checks', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  for (const c of collections) {
+    const file = `${c.path}/${c.match.include}.${c.format}`;
+    expect(fieldsFailingValidation(JSON.parse(readFileSync(file, 'utf8')), c.fields, file)).toEqual([]);
+  }
+});
+
+test('link fields refuse anything but a web address or, where allowed, a page on this site', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure check');
+  const field = (collection, ...path) =>
+    path.reduce((parent, name) => parent.fields.find((f) => f.name === name), collections.find((c) => c.name === collection));
+  const check = (f, v) => f.ui.validate(v) ?? 'ok';
+  const instagram = field('site', 'instagram');
+  const buttonHref = field('work', 'series', 'shop', 'href');
+  const checkout = field('shop', 'products', 'checkout');
+  expect(check(instagram, 'https://www.instagram.com/x/')).toBe('ok');
+  expect(check(instagram, '')).toBe('ok');
+  expect(check(instagram, 'javascript:alert(1)')).not.toBe('ok');
+  expect(check(instagram, 'instagram.com/x')).not.toBe('ok');
+  expect(check(buttonHref, '/shop#shoots')).toBe('ok');
+  expect(check(buttonHref, '//evil.example')).not.toBe('ok');
+  expect(check(checkout, 'https://buy.stripe.com/abc')).toBe('ok');
+  expect(check(checkout, 'https://stripe.evil.example/abc')).not.toBe('ok');
+});
+
 test('the editor never drops a field: an unknown key is reported', () => {
   test.skip(test.info().project.name !== 'desktop', 'pure check');
   const fields = [{ name: 'books', type: 'object', fields: [{ name: 'title', type: 'string' }] }];
