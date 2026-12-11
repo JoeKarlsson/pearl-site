@@ -55,10 +55,12 @@ for (const file of pieces) {
 writeFileSync(sourcesFile, `${JSON.stringify(sources, Object.keys(sources).sort(), 2)}\n`);
 // Each photo's and piece's width and height, for Photo.astro and Cutout.astro: the editor's live preview renders
 // them on Cloudflare, where there's no disk to read. A source listed here has its copies, made above.
+// `cutout` marks a picture with see-through parts (a piece cut out of its paper), which the oracle leaves out.
 const sizes = {};
 for (const file of current.sort()) {
   const { width, height } = await sharp(kit + file).metadata();
-  sizes[`/kit/${file}`] = { width, height };
+  const { isOpaque } = await sharp(kit + file).stats();
+  sizes[`/kit/${file}`] = isOpaque ? { width, height } : { width, height, cutout: true };
 }
 writeFileSync(new URL('../preview/src/data/kit-sizes.json', import.meta.url), `${JSON.stringify(sizes, null, 2)}\n`);
 console.log(`${made} new variants in ${out}`);

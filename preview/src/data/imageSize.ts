@@ -15,7 +15,7 @@ export function kitPath(src: string) {
 }
 
 export function sizeOf(publicPath: string, { required }: { required: boolean }) {
-  const size = (sizes as Record<string, { width: number; height: number }>)[publicPath];
+  const size = (sizes as Record<string, { width: number; height: number; cutout?: boolean }>)[publicPath];
   if (!size && required) throw new Error(`No sizes for ${publicPath}: run node scripts/photo-variants.mjs`);
   return size;
 }

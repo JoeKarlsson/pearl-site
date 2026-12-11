@@ -154,16 +154,17 @@ test('every poem picture has its words on the page', async ({ page }) => {
   }
 });
 
-// "a random quote with a random work of her art ... like 25 quotes and as many drawings as we can get"
-test('the oracle draws from 25+ quotes and her art across series, never the poems', async ({ page }) => {
+// "a random quote with a random work of her art ... like 25 quotes", and (2026-12-11) "only shows the collage
+// rectangle collage photos ... rectangles and not blobs"
+test('the oracle draws from 25+ quotes and only her rectangular collages', async ({ page }) => {
   desktopOnly();
   await page.goto('/');
-  const art = await page.locator('[data-oracle] template[data-art]').evaluate((t) => [...t.content.querySelectorAll('a')].map((a) => a.getAttribute('href')));
+  const art = await page.locator('[data-oracle] template[data-art]').evaluate((t) => [...t.content.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.querySelector('img').getAttribute('src')]));
   const quotes = await page.locator('[data-oracle] template[data-quotes]').evaluate((t) => t.content.querySelectorAll('figcaption').length);
   expect(quotes).toBeGreaterThanOrEqual(25);
-  expect(art.length).toBeGreaterThanOrEqual(50);
-  expect(new Set(art).size, 'series it draws from').toBeGreaterThan(5);
-  expect(art.filter((h) => /dirty-kiss|blackout/.test(h))).toEqual([]);
+  expect(art.length).toBeGreaterThanOrEqual(10);
+  expect(new Set(art.map(([href]) => href)), 'series it draws from').toEqual(new Set(['/work/collages']));
+  expect(art.map(([, src]) => src), 'the flower cut out of its paper').not.toContain('/kit/collage-flower-bw.webp');
 });
 
 // her own product descriptions from the old store, word for word, paragraphs kept

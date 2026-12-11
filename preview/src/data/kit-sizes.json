@@ -41,19 +41,23 @@
   },
   "/kit/camera.webp": {
     "width": 400,
-    "height": 232
+    "height": 232,
+    "cutout": true
   },
   "/kit/clipboard-clip.webp": {
     "width": 490,
-    "height": 290
+    "height": 290,
+    "cutout": true
   },
   "/kit/clipboard.webp": {
     "width": 989,
-    "height": 1400
+    "height": 1400,
+    "cutout": true
   },
   "/kit/collage-flower-bw.webp": {
     "width": 1083,
-    "height": 1400
+    "height": 1400,
+    "cutout": true
   },
   "/kit/collages-1.jpg": {
     "width": 1050,
@@ -165,7 +169,8 @@
   },
   "/kit/envelope.webp": {
     "width": 1000,
-    "height": 663
+    "height": 663,
+    "cutout": true
   },
   "/kit/film-cheese-curds.jpg": {
     "width": 1050,
@@ -241,11 +246,13 @@
   },
   "/kit/oyster-176.webp": {
     "width": 176,
-    "height": 176
+    "height": 176,
+    "cutout": true
   },
   "/kit/oyster.webp": {
     "width": 600,
-    "height": 600
+    "height": 600,
+    "cutout": true
   },
   "/kit/pearl-portrait-apple.jpg": {
     "width": 1049,
@@ -257,7 +264,8 @@
   },
   "/kit/pearl.webp": {
     "width": 400,
-    "height": 400
+    "height": 400,
+    "cutout": true
   },
   "/kit/portraits-1.jpg": {
     "width": 1050,
@@ -333,335 +341,418 @@
   },
   "/kit/pushpin.webp": {
     "width": 355,
-    "height": 400
+    "height": 400,
+    "cutout": true
   },
   "/kit/ref/blob-01.webp": {
     "width": 290,
-    "height": 341
+    "height": 341,
+    "cutout": true
   },
   "/kit/ref/blob-02.webp": {
     "width": 205,
-    "height": 229
+    "height": 229,
+    "cutout": true
   },
   "/kit/ref/blob-03.webp": {
     "width": 207,
-    "height": 246
+    "height": 246,
+    "cutout": true
   },
   "/kit/ref/blob-04.webp": {
     "width": 74,
-    "height": 65
+    "height": 65,
+    "cutout": true
   },
   "/kit/ref/blob-05.webp": {
     "width": 252,
-    "height": 262
+    "height": 262,
+    "cutout": true
   },
   "/kit/ref/blob-06.webp": {
     "width": 239,
-    "height": 231
+    "height": 231,
+    "cutout": true
   },
   "/kit/ref/blob-07.webp": {
     "width": 391,
-    "height": 439
+    "height": 439,
+    "cutout": true
   },
   "/kit/ref/blob-08.webp": {
     "width": 162,
-    "height": 119
+    "height": 119,
+    "cutout": true
   },
   "/kit/ref/blob-09.webp": {
     "width": 217,
-    "height": 307
+    "height": 307,
+    "cutout": true
   },
   "/kit/ref/blob-10.webp": {
     "width": 150,
-    "height": 163
+    "height": 163,
+    "cutout": true
   },
   "/kit/ref/blob-11.webp": {
     "width": 242,
-    "height": 303
+    "height": 303,
+    "cutout": true
   },
   "/kit/ref/blob-12.webp": {
     "width": 158,
-    "height": 125
+    "height": 125,
+    "cutout": true
   },
   "/kit/ref/blob-13.webp": {
     "width": 137,
-    "height": 141
+    "height": 141,
+    "cutout": true
   },
   "/kit/ref/blob-14.webp": {
     "width": 151,
-    "height": 137
+    "height": 137,
+    "cutout": true
   },
   "/kit/ref/blob-15.webp": {
     "width": 75,
-    "height": 72
+    "height": 72,
+    "cutout": true
   },
   "/kit/ref/blob-16.webp": {
     "width": 221,
-    "height": 332
+    "height": 332,
+    "cutout": true
   },
   "/kit/ref/blob-17.webp": {
     "width": 187,
-    "height": 158
+    "height": 158,
+    "cutout": true
   },
   "/kit/ref/blob-18.webp": {
     "width": 205,
-    "height": 323
+    "height": 323,
+    "cutout": true
   },
   "/kit/ref/blob-19.webp": {
     "width": 181,
-    "height": 244
+    "height": 244,
+    "cutout": true
   },
   "/kit/ref/blob-20.webp": {
     "width": 215,
-    "height": 226
+    "height": 226,
+    "cutout": true
   },
   "/kit/ref/blob-21.webp": {
     "width": 173,
-    "height": 192
+    "height": 192,
+    "cutout": true
   },
   "/kit/ref/blob-22.webp": {
     "width": 212,
-    "height": 228
+    "height": 228,
+    "cutout": true
   },
   "/kit/ref/blob-23.webp": {
     "width": 166,
-    "height": 192
+    "height": 192,
+    "cutout": true
   },
   "/kit/ref/blob-24.webp": {
     "width": 112,
-    "height": 84
+    "height": 84,
+    "cutout": true
   },
   "/kit/ref/blob-25.webp": {
     "width": 308,
-    "height": 374
+    "height": 374,
+    "cutout": true
   },
   "/kit/ref/blob-26.webp": {
     "width": 196,
-    "height": 183
+    "height": 183,
+    "cutout": true
   },
   "/kit/ref/blob-27.webp": {
     "width": 77,
-    "height": 77
+    "height": 77,
+    "cutout": true
   },
   "/kit/ref/blob-28.webp": {
     "width": 375,
-    "height": 363
+    "height": 363,
+    "cutout": true
   },
   "/kit/ref/blob-29.webp": {
     "width": 178,
-    "height": 139
+    "height": 139,
+    "cutout": true
   },
   "/kit/ref/blob-30.webp": {
     "width": 74,
-    "height": 70
+    "height": 70,
+    "cutout": true
   },
   "/kit/ref/blob-31.webp": {
     "width": 231,
-    "height": 186
+    "height": 186,
+    "cutout": true
   },
   "/kit/ref/blob-32.webp": {
     "width": 157,
-    "height": 172
+    "height": 172,
+    "cutout": true
   },
   "/kit/ref/blob-33.webp": {
     "width": 79,
-    "height": 77
+    "height": 77,
+    "cutout": true
   },
   "/kit/ref/blob-34.webp": {
     "width": 198,
-    "height": 249
+    "height": 249,
+    "cutout": true
   },
   "/kit/ref/blob-35.webp": {
     "width": 323,
-    "height": 286
+    "height": 286,
+    "cutout": true
   },
   "/kit/ref/blob-36.webp": {
     "width": 288,
-    "height": 358
+    "height": 358,
+    "cutout": true
   },
   "/kit/ref/blob-37.webp": {
     "width": 340,
-    "height": 283
+    "height": 283,
+    "cutout": true
   },
   "/kit/ref/blob-38.webp": {
     "width": 255,
-    "height": 182
+    "height": 182,
+    "cutout": true
   },
   "/kit/ref/blob-39.webp": {
     "width": 188,
-    "height": 240
+    "height": 240,
+    "cutout": true
   },
   "/kit/ref/blob-40.webp": {
     "width": 281,
-    "height": 245
+    "height": 245,
+    "cutout": true
   },
   "/kit/ref/blob-41.webp": {
     "width": 135,
-    "height": 195
+    "height": 195,
+    "cutout": true
   },
   "/kit/ref/blob-42.webp": {
     "width": 265,
-    "height": 361
+    "height": 361,
+    "cutout": true
   },
   "/kit/ref/blob-43.webp": {
     "width": 239,
-    "height": 250
+    "height": 250,
+    "cutout": true
   },
   "/kit/ref/blob-44.webp": {
     "width": 198,
-    "height": 332
+    "height": 332,
+    "cutout": true
   },
   "/kit/ref/blob-45.webp": {
     "width": 123,
-    "height": 156
+    "height": 156,
+    "cutout": true
   },
   "/kit/ref/blob-46.webp": {
     "width": 145,
-    "height": 185
+    "height": 185,
+    "cutout": true
   },
   "/kit/ref/blob-47.webp": {
     "width": 105,
-    "height": 125
+    "height": 125,
+    "cutout": true
   },
   "/kit/ref/bow-orange.webp": {
     "width": 479,
-    "height": 257
+    "height": 257,
+    "cutout": true
   },
   "/kit/ref/bow-velvet-red.webp": {
     "width": 492,
-    "height": 312
+    "height": 312,
+    "cutout": true
   },
   "/kit/ref/bow-velvet-wine.webp": {
     "width": 588,
-    "height": 410
+    "height": 410,
+    "cutout": true
   },
   "/kit/ref/camera-super8.webp": {
     "width": 435,
-    "height": 365
+    "height": 365,
+    "cutout": true
   },
   "/kit/ref/flower-crystal-pink.webp": {
     "width": 218,
-    "height": 221
+    "height": 221,
+    "cutout": true
   },
   "/kit/ref/flower-crystal.webp": {
     "width": 204,
-    "height": 206
+    "height": 206,
+    "cutout": true
   },
   "/kit/ref/gem-pink-oval.webp": {
     "width": 162,
-    "height": 213
+    "height": 213,
+    "cutout": true
   },
   "/kit/ref/gem-ruby.webp": {
     "width": 129,
-    "height": 161
+    "height": 161,
+    "cutout": true
   },
   "/kit/ref/heart-gem-yellow.webp": {
     "width": 209,
-    "height": 213
+    "height": 213,
+    "cutout": true
   },
   "/kit/ref/lips.webp": {
     "width": 422,
-    "height": 332
+    "height": 332,
+    "cutout": true
   },
   "/kit/ref/notebook-spread.webp": {
     "width": 1235,
-    "height": 925
+    "height": 925,
+    "cutout": true
   },
   "/kit/ref/notepad.webp": {
     "width": 440,
-    "height": 644
+    "height": 644,
+    "cutout": true
   },
   "/kit/ref/pearl-blob.webp": {
     "width": 322,
-    "height": 295
+    "height": 295,
+    "cutout": true
   },
   "/kit/ref/pearl-heart.webp": {
     "width": 256,
-    "height": 248
+    "height": 248,
+    "cutout": true
   },
   "/kit/ref/postcard-back-1.webp": {
     "width": 1257,
-    "height": 843
+    "height": 843,
+    "cutout": true
   },
   "/kit/ref/postcard-back-2.webp": {
     "width": 1231,
-    "height": 811
+    "height": 811,
+    "cutout": true
   },
   "/kit/ref/scissors.webp": {
     "width": 700,
-    "height": 350
+    "height": 350,
+    "cutout": true
   },
   "/kit/ref/sequin.webp": {
     "width": 169,
-    "height": 169
+    "height": 169,
+    "cutout": true
   },
   "/kit/ref/shell.webp": {
     "width": 349,
-    "height": 305
+    "height": 305,
+    "cutout": true
   },
   "/kit/ref/spiral-h.png": {
     "width": 108,
-    "height": 66
+    "height": 66,
+    "cutout": true
   },
   "/kit/ref/spiral-v.png": {
     "width": 80,
-    "height": 120
+    "height": 120,
+    "cutout": true
   },
   "/kit/ref/star-chrome-small.webp": {
     "width": 119,
-    "height": 114
+    "height": 114,
+    "cutout": true
   },
   "/kit/ref/star-gold-big.webp": {
     "width": 185,
-    "height": 188
+    "height": 188,
+    "cutout": true
   },
   "/kit/ref/star-pearl-small.webp": {
     "width": 121,
-    "height": 149
+    "height": 149,
+    "cutout": true
   },
   "/kit/ref/star-pearl.webp": {
     "width": 176,
-    "height": 222
+    "height": 222,
+    "cutout": true
   },
   "/kit/ref/stars-pearl-pair.webp": {
     "width": 225,
-    "height": 184
+    "height": 184,
+    "cutout": true
   },
   "/kit/ref/tape-black.webp": {
     "width": 680,
-    "height": 136
+    "height": 136,
+    "cutout": true
   },
   "/kit/ref/tape-clear.webp": {
     "width": 690,
-    "height": 233
+    "height": 233,
+    "cutout": true
   },
   "/kit/ref/tape-cream.webp": {
     "width": 700,
-    "height": 244
+    "height": 244,
+    "cutout": true
   },
   "/kit/ref/tape-glitter-gold.webp": {
     "width": 683,
-    "height": 290
+    "height": 290,
+    "cutout": true
   },
   "/kit/ref/tape-grid.webp": {
     "width": 700,
-    "height": 233
+    "height": 233,
+    "cutout": true
   },
   "/kit/ref/tape-pink.webp": {
     "width": 493,
-    "height": 209
+    "height": 209,
+    "cutout": true
   },
   "/kit/ref/tape-polka-black.webp": {
     "width": 700,
-    "height": 355
+    "height": 355,
+    "cutout": true
   },
   "/kit/ref/tape-polka-rust.webp": {
     "width": 646,
-    "height": 211
+    "height": 211,
+    "cutout": true
   },
   "/kit/ref/typewriter.webp": {
     "width": 424,
-    "height": 440
+    "height": 440,
+    "cutout": true
   },
   "/kit/self-shelf-1.jpg": {
     "width": 1050,
@@ -749,35 +840,43 @@
   },
   "/kit/star-chrome-black.webp": {
     "width": 400,
-    "height": 378
+    "height": 378,
+    "cutout": true
   },
   "/kit/star-gold.webp": {
     "width": 400,
-    "height": 395
+    "height": 395,
+    "cutout": true
   },
   "/kit/star-pink.webp": {
     "width": 388,
-    "height": 400
+    "height": 400,
+    "cutout": true
   },
   "/kit/star-silver.webp": {
     "width": 394,
-    "height": 400
+    "height": 400,
+    "cutout": true
   },
   "/kit/stars-confetti.webp": {
     "width": 400,
-    "height": 369
+    "height": 369,
+    "cutout": true
   },
   "/kit/tape-gingham.webp": {
     "width": 400,
-    "height": 140
+    "height": 140,
+    "cutout": true
   },
   "/kit/tape-strip.webp": {
     "width": 400,
-    "height": 144
+    "height": 144,
+    "cutout": true
   },
   "/kit/tape-vertical.webp": {
     "width": 226,
-    "height": 400
+    "height": 400,
+    "cutout": true
   },
   "/kit/upcycled-1.jpg": {
     "width": 1050,

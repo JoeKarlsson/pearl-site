@@ -3,12 +3,16 @@
 // out and turns over to a random piece of her art, whole, with a random line from her syllabus
 // (src/scripts/scrapbook.js, [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
 // Joe: "Can we have like a random quote with a random work of her art? ... as many drawings as we can get"
-// (2026-12-10): every piece in every series but the poems, which are words already.
+// (2026-12-10). Since 2026-12-11 only her collages, and only the rectangular ones (Joe: "only shows the collage
+// rectangle collage photos ... rectangles and not blobs"): a piece cut out of its paper is left out.
 import Photo from './Photo.astro';
 import { series, oracle } from '../data/site';
-const art = series
-  .filter((s) => s.group !== 'poetry')
-  .flatMap((s) => s.images.map((src, i) => ({ src, href: `/work/${s.slug}`, alt: `${s.title}, ${i + 1} of ${s.images.length}` })));
+import { kitPath, sizeOf } from '../data/imageSize';
+const collages = series.find((s) => s.slug === 'collages');
+const art = (collages?.images ?? [])
+  .map((src, i) => ({ src, href: `/work/${collages!.slug}`, alt: `${collages!.title}, ${i + 1} of ${collages!.images.length}` }))
+  .filter(({ src }) => !sizeOf(kitPath(src), { required: Astro.isPrerendered })?.cutout);
+if (!art.length) throw new Error('The oracle has no rectangular collages to draw: is the series still at /work/collages?');
 ---
 <section class="oracle" data-oracle aria-label="oracle draw">
   <div class="table">
