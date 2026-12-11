@@ -73,6 +73,7 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 |---|---|---|
 | max 1200px | The 404's stickers leave their places round the typewriter and stack two by two under it, capped at 560px | `pages/404.astro` |
 | max 1379px | The full-width desk's pieces move down out from behind the nav | `Desk.astro` |
+| 900-1180px | Tablet desk: the typewriter in the middle column of five, two links by two on each side (`--tc`, `--tr`), cutouts at 130% of their cell, labels on one line | `Desk.astro` |
 | max 1180px | The desk goes back into the page's column: the typewriter (at most 400px) over two columns of links, capped at 500px wide, its jewels hidden | `Desk.astro` |
 | max 1240px | Margin pieces move from the margins to just inside the screen edge, behind the pages, peeking out between them | `Scatter.astro` |
 | max 900px | The postcard's message moves off the postcard onto a paper card under it (postcard writing would drop under 15px) | `WishCard.astro` |

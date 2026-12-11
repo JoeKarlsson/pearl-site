@@ -4,22 +4,23 @@
 // a white edge and a typed label, so it reads as something to press ("a plain red background ... the
 // jewels and the die cut and the typewriter", Joe, 2026-12-10; DECISIONS.md).
 // x, y: % of the desk, which runs from the top of the page under the header; w: % of the window's
-// width, never wider than at a 2000px window. Order is the phone order, two by two.
+// width, never wider than at a 2000px window. Order is the phone order, two by two; tc, tr: the piece's
+// column and row on a tablet, two by two each side of the typewriter.
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
 import { site, about } from '../data/site';
 import { sizeOf } from '../data/imageSize';
-type Piece = { label: string; href: string; x: number; y: number; w: number; r: number; } & ({ tool: string } | { print: string; tape: string });
+type Piece = { label: string; href: string; x: number; y: number; w: number; r: number; tc: number; tr: number } & ({ tool: string } | { print: string; tape: string });
 const pieces: Piece[] = [
-  { tool: 'scissors', label: 'collage', href: '/work/collages', x: 0, y: 17, w: 24, r: -14 },
-  { tool: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 75, y: 13, w: 24, r: 5 },
-  { tool: 'camera-super8', label: 'photography', href: '/work/film-photos', x: 16, y: 60, w: 22, r: 8 },
-  { tool: 'lips', label: 'about me', href: '/about', x: 59, y: 62, w: 22, r: -6 },
-  { print: 'blackout-poems-1', tape: 'tape-grid', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 25, w: 12, r: -6 },
-  { print: 'sketchbook-red-figure', tape: 'tape-polka-black', label: 'sketchbook', href: '/work/sketchbook', x: 62, y: 26, w: 12, r: 6 },
-  { print: 'upcycled-bow-jacket', tape: 'tape-cream', label: 'upcycled', href: '/work/upcycled', x: 2, y: 50, w: 12, r: 4 },
-  { print: 'portraits-5', tape: 'tape-pink', label: 'portraits', href: '/work/portraits', x: 85, y: 48, w: 12, r: -5 },
+  { tool: 'scissors', label: 'collage', href: '/work/collages', x: 0, y: 17, w: 24, r: -14, tc: 1, tr: 1 },
+  { tool: 'postcard-back-1', label: 'the postcard project', href: '/postcards', x: 75, y: 13, w: 24, r: 5, tc: 5, tr: 1 },
+  { tool: 'camera-super8', label: 'photography', href: '/work/film-photos', x: 16, y: 60, w: 22, r: 8, tc: 2, tr: 2 },
+  { tool: 'lips', label: 'about me', href: '/about', x: 59, y: 62, w: 22, r: -6, tc: 4, tr: 2 },
+  { print: 'blackout-poems-1', tape: 'tape-grid', label: 'blackout poems', href: '/work/blackout-poems', x: 23, y: 25, w: 12, r: -6, tc: 2, tr: 1 },
+  { print: 'sketchbook-red-figure', tape: 'tape-polka-black', label: 'sketchbook', href: '/work/sketchbook', x: 62, y: 26, w: 12, r: 6, tc: 4, tr: 1 },
+  { print: 'upcycled-bow-jacket', tape: 'tape-cream', label: 'upcycled', href: '/work/upcycled', x: 2, y: 50, w: 12, r: 4, tc: 1, tr: 2 },
+  { print: 'portraits-5', tape: 'tape-pink', label: 'portraits', href: '/work/portraits', x: 85, y: 48, w: 12, r: -5, tc: 5, tr: 2 },
 ];
 // a few jewels on the desk, never on a print
 const jewels = [
@@ -39,7 +40,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} fetchpriority="high" alt="" aria-hidden="true" />
   </div>
   {pieces.map((p, i) => (
-    <a class:list={['obj', { print: 'print' in p, end: p.x + p.w > 90 }]} href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${width(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg`}>
+    <a class:list={['obj', { print: 'print' in p, end: p.x + p.w > 90 }]} href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${width(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr}`}>
       {'tool' in p
         ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" loading="eager" />
         : <span class="photo"><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={`/kit/${p.print}.jpg`} sizes="(max-width: 760px) 40vw, 10vw" /></span>}
@@ -119,5 +120,21 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     .obj.end { display: block; }
     .slip, .obj.end .slip { display: inline-block; max-width: 100%; margin: 10px 0 0 4%; padding: 5px 10px; font-size: 0.9375rem; white-space: normal; }
     .slip::after { margin-left: 6px; }
+  }
+  /* tablets: the typewriter in the middle with four pieces two by two on each side, so the first screen
+     holds every link (Joe, 2026-12-10, "four pieces on each side that's fine") */
+  @media (min-width: 900px) and (max-width: 1180px) {
+    .desk { max-width: 1100px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(240px, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 28px 18px; align-items: center; }
+    .machine { grid-column: 3; grid-row: 1 / 3; width: 100%; }
+    .sheet-in { width: 74%; min-height: 80cqi; padding: 6cqi 6cqi 31cqi; }
+    .sheet-in h1 { font-size: 9.5cqi; }
+    .sheet-in p { font-size: max(0.9375rem, 3.9cqi); }
+    .obj { grid-column: var(--tc); grid-row: var(--tr); }
+    /* a cutout is wider than its cell and overlaps its neighbour a little, so it holds its own beside a print */
+    .obj:not(.print) > img { width: 130%; max-width: none; margin-inline: -15%; }
+    /* a label runs past a narrow cell on one line, on top of its neighbour; at the right edge it hangs left */
+    .slip, .obj.end .slip { max-width: none; white-space: nowrap; }
+    .obj.end { display: flex; flex-direction: column; align-items: flex-end; }
+    .obj.end .slip { margin: 10px 4% 0 0; }
   }
 </style>
