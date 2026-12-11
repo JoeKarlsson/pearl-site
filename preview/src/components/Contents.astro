@@ -20,7 +20,7 @@ const first = series.find((s) => s.group === groups[0].id)!;
                 <a href={`/work/${s.slug}`}>
                   <Photo class="thumb" src={s.cover} sizes="64px" />
                   <span class="t">{s.title}</span>
-                  <span class="n">{s.images.length} pieces</span>
+                  <span class="n">{s.images.length} pieces{s.note ? `, ${s.note}` : ''}</span>
                 </a>
               </li>
             ))}

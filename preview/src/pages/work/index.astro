@@ -1,6 +1,6 @@
 ---
-// My work: the contents page, then her notebook: one spread per kind of work. Left page: the series, each a link with
-// its count. Right page: their covers pasted in, the first cut into a blob, the rest taped down.
+// My work: the contents page lists every series, then her notebook: one spread per kind of work. Left page: the
+// group's name. Right page: its covers pasted in, the first cut into a blob, the rest taped down, each a link.
 import Cutout from '../../components/Cutout.astro';
 import Layout from '../../components/Layout.astro';
 import Deco from '../../components/Deco.astro';
@@ -24,16 +24,11 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
         <div class="page">
           <Deco name={marks[gi % marks.length]} x="calc(100% - 120px)" y="-40px" w="120px" r={gi % 2 ? 14 : -12} />
           <h2>{g.title}</h2>
-          <ul class="series-list">
-            {items.map((s) => (
-              <li><a href={`/work/${s.slug}`}>{s.title}</a> <span>{s.images.length} pieces{s.note ? `, ${s.note}` : ''}</span></li>
-            ))}
-          </ul>
         </div>
         <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
-          <a class="cover-link big" href={`/work/${first.slug}`} tabindex="-1" aria-hidden="true"><Cut src={first.cover} shape={shapes[gi % shapes.length]} sizes="(max-width: 760px) 50vw, 30vw" /></a>
+          <a class="cover-link big" href={`/work/${first.slug}`} aria-label={first.title}><Cut src={first.cover} shape={shapes[gi % shapes.length]} sizes="(max-width: 760px) 50vw, 30vw" /></a>
           {rest.slice(0, 4).map((s, i) => (
-            <a class="taped cover-link small" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true" style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
+            <a class="taped cover-link small" href={`/work/${s.slug}`} aria-label={s.title} style={`--i:${i};--tilt:${[4, -5, 3, -3][i % 4]}deg`}>
               <Cutout class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />
             </a>
           ))}
@@ -46,10 +41,6 @@ const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink
 </Layout>
 
 <style is:global>
-  .work-spread .series-list { list-style: none; margin: 0; padding: 0; }
-  .work-spread .series-list li { margin: 0 0 14px; font-size: 0.9375rem; }
-  .work-spread .series-list a { display: inline-block; padding-block: 9px; font-family: var(--stamp); font-size: clamp(1.5rem, 2.4vw, 2.125rem); line-height: 1.1; }
-  .work-spread .series-list span { display: block; }
   /* the right page: covers pasted in */
   .pasted { position: relative; min-height: 460px; }
   .pasted .big { position: absolute; left: 8%; top: 8%; width: 52%; aspect-ratio: 4 / 5; }

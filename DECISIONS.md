@@ -32,3 +32,4 @@
 - 2026-12-10: Then "There's too much going on. They need to be sparser at the margins": keep bows, gems and pearls, fewer of them. Joe.
 - 2026-12-10: Every 760px a side was "Massive overcorrect"; every 440px was "too much going on". Now every 520px. Joe.
 - 2026-12-10: Editorial round (mockup of eight ideas from Joe's saved sites): "a,b,f,g". A, a page left open (one of her lines alone on a full screen of paper, typed as it scrolls in); B, make a blackout poem from her text on the blackout poems page; F, a contents page for my work (dotted leaders, piece counts, the cover beside the list); G, the colophon footer (name huge, links, Saint Paul time, a "probably ... right now" line she writes). Not C (library card), D (spine shelf), E (pull a book) or H (margin footnotes). Joe.
+- 2026-12-10: /work lists each series once, in the contents; the notebook spreads keep their covers (now the links) and drop their lists. Joe picked "1".
