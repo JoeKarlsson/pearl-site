@@ -65,3 +65,4 @@
 - 2026-12-10: The built picture strip and shelf row ship to Pearl's preview after Joe's local look ("y"). Joe.
 - 2026-12-10: Only titles that scroll into view get the rubber stamp; a title already on screen when a page opens is simply there, since stamping it held back the page's first full paint by 0.3-0.9s (Joe: "2 - Yes"). Pearl's missing content and the launch-day steps wait for now ("That's fine. We're going to wait on it", "Yeah, you can wait on that"). Joe.
 - 2026-12-10: The stamp-only-what-scrolls-in change ships to Pearl's preview after Joe's local look ("y"). Joe.
+- 2026-12-10: No VoiceOver screen reader pass before launch ("I'm not gonna do that for the launch"); the automated axe scan and the scripted keyboard, contrast, motion and zoom checks stand in. The sticker-sheet label fix ships to Pearl's preview. Joe.
