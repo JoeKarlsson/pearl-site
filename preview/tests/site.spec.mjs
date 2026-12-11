@@ -155,6 +155,10 @@ test('old direction links land on the page in one hop', async ({ request }) => {
 test('the 404 offers the closest page for a typo, and nothing for nonsense', async ({ page }) => {
   await page.goto('/abuot');
   await expect(page.locator('[data-closest] a')).toHaveAttribute('href', '/about');
+  await expect(page.locator('[data-asked]')).toHaveText('/abuot');
+  // the typewriter types the note round its links, so they're still links when it's done
+  await expect.poll(async () => (await page.locator('[data-typewriter] .untyped').allTextContents()).join(''), { timeout: 6000 }).toBe('');
+  await expect(page.locator('[data-typewriter] a[href="/"]')).toHaveText('the front page');
   await page.goto('/zzzzzzzzzzzzzzzz');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('[data-closest]')).toBeHidden();

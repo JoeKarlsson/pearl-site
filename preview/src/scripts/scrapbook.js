@@ -164,6 +164,7 @@ if (closest) {
     return row[b.length];
   };
   const asked = location.pathname.replace(/\.html$|\/$/g, '').toLowerCase();
+  for (const el of document.querySelectorAll('[data-asked]')) el.textContent = location.pathname;
   fetch('/sitemap.xml')
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`sitemap ${r.status}`))))
     .then((xml) => {
@@ -173,7 +174,7 @@ if (closest) {
       if (!best || best[0] > Math.max(2, best[1].length / 3)) return;
       const a = closest.querySelector('a');
       a.href = best[1];
-      a.textContent = best[1];
+      a.textContent = best[1].split('/').pop().replaceAll('-', ' ');
       closest.hidden = false;
     })
     .catch((err) => console.error('closest page:', err));
@@ -264,9 +265,8 @@ if (clock) {
   clock.hidden = false;
 }
 
-// [data-probably]: the footer's "Pearl is probably ... right now" picks one of her lines on each visit.
-const probably = document.querySelector('[data-probably]');
-if (probably) {
+// [data-probably]: the footer's "Pearl is probably ... right now" (and the 404's note) picks one of her lines on each visit.
+for (const probably of document.querySelectorAll('[data-probably]')) {
   const lines = JSON.parse(probably.dataset.probably);
   probably.textContent = lines[Math.floor(Math.random() * lines.length)];
 }
@@ -639,14 +639,21 @@ const typer = document.querySelector('[data-typewriter]');
 // every time the home page loads (Joe: "weren't we going to type out the typewriter? ... animate up and type that out")
 if (typer && !still) {
   const machine = typer.parentElement.querySelector('.typewriter');
-  const lines = [...typer.querySelectorAll('h1, p')].map((el) => {
-    const text = el.textContent;
+  // every run of text types in turn, so links inside the note stay links; the 404's guess
+  // ([data-closest]) isn't known yet and just appears once it is
+  const walker = document.createTreeWalker(typer, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.textContent.trim() && !n.parentElement.closest('[data-closest]') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  const runs = [];
+  while (walker.nextNode()) runs.push(walker.currentNode);
+  const lines = runs.map((node) => {
+    const text = node.textContent;
     const done = document.createElement('span');
     const rest = document.createElement('span');
     rest.className = 'untyped';
     rest.textContent = text;
-    el.replaceChildren(done, rest);
-    return { text, done, rest };
+    node.replaceWith(done, rest);
+    return { text, done, rest, block: done.parentElement.closest('h1, p') };
   });
   const total = lines.reduce((n, l) => n + l.text.length, 0);
   // the whole hello types in about 2.5 s, however long Pearl makes it
@@ -661,7 +668,8 @@ if (typer && !still) {
     if (ch.trim() && machine) machine.animate([{ transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 70, composite: 'add' });
     if (at < l.text.length) return setTimeout(key, /[.,!?]/.test(ch) ? keyGap * 4 : keyGap * (.6 + Math.random() * .8));
     line++; at = 0;
-    if (line < lines.length) setTimeout(key, 200);
+    // a short breath between lines, none where a link or a word in code style carries on the line
+    if (line < lines.length) setTimeout(key, lines[line].block === l.block ? keyGap : 200);
   };
   setTimeout(key, 500);
 }
