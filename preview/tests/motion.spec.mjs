@@ -266,9 +266,17 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   await scriptReady(page);
   // Joe: "If you're on a page that isn't the first page and you click on the sticker, it just flips back to the first one"
   await toSpread(page, 3);
-  await page.locator('.nb > [data-stickers] button').first().click();
+  // clicked where it has landed, with the mouse: a locator click on a sheet still hopping waits it out and
+  // scrolls it into view first, which turns the page on its own
+  const sheet = page.locator('.nb > [data-stickers]');
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'landed').toBe(0);
+  const button = await sheet.locator('button').first().boundingBox();
+  const scrolled = await page.evaluate(() => scrollY);
+  await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+  await expect(page.locator('.stuck-layer img'), 'the click stuck a jewel').toHaveCount(1);
   // a scroll back would land on the next frames
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  expect(await page.evaluate(() => scrollY), 'the click scrolls nothing').toBe(scrolled);
   expect(await page.locator('[data-book]').getAttribute('data-spread'), 'stays on the spread you were reading').toBe('3');
   // it hops as a page lands
   await toSpread(page, 1);
@@ -299,7 +307,8 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   expect(await stuck.first().evaluate((el) => getComputedStyle(el.parentElement).zIndex)).toBe('0');
   await page.reload({ waitUntil: 'networkidle' });
   await expect(stuck, 'kept').toHaveCount(2);
-  await stuck.first().click();
+  // sent to it: the clicked-off one lands at a random spot and can lie over the other one
+  await stuck.first().dispatchEvent('click');
   // Joe: "it's supposed to do a little animation, but sometimes they just disappear": it peels off, then goes
   expect(await stuck.first().evaluate((el) => el.getAnimations().length), 'peels before it goes').toBe(1);
   await expect(stuck).toHaveCount(1);
