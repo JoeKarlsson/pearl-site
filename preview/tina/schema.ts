@@ -150,7 +150,7 @@ const sections: TinaField = {
           options: [
             { value: 'full', label: 'fills its page' },
             { value: 'taped', label: 'taped on' },
-            { value: 'cutout', label: 'cut into a blob, with a camera and an envelope' },
+            { value: 'cutout', label: 'a print, with a camera and an envelope' },
           ],
         }),
         text('side', 'Picture on the', { options: ['right', 'left'] }),

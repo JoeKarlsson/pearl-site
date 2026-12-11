@@ -1,7 +1,7 @@
 ---
 // The how-to pictures for the postcard project: what a finished front and back look like.
 // front: a 4x6 card with art on it, measured. back: her postcard back, addressed and stamped.
-import Cut from './Cut.astro';
+import Snapshot from './Snapshot.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
@@ -13,7 +13,7 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
 {side === 'front' ? (
   <figure class="pc-example front">
     <div class="pc-card">
-      <Cut src={art} shape="blob-07" class="pc-art" sizes="(max-width: 760px) 50vw, 25vw" />
+      <Snapshot src={art} class="pc-art" sizes="(max-width: 760px) 50vw, 25vw" />
       <Deco name="star-gold-big" x="70%" y="58%" w="18%" r={12} settle={false} />
       <Deco name="blob-26" x="8%" y="62%" w="16%" r={-20} settle={false} />
     </div>

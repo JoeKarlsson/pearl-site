@@ -139,7 +139,7 @@ In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so e
 | Series cover, shop good (`.covers`, `.good`) | Mat tilted by `--tilt` | Straightens to 0deg | Not styled | Global | n/a |
 | Home shop card (`ShopShelf.astro`) | Mat tilted -2 to 2deg | Straightens, lifts 6px | Not styled | Same as hover | n/a |
 | Desk link (`Desk.astro`) | Die-cut sticker: a 3px white edge round the cutout (four hard white drop shadows) or round the print (`outline`), the desk's drop shadow, and a white label with a 2px ink border, underlined, ending in →. Labels at the window's right edge hang left | Lifts 8px, longer shadow | 3px ink outline, 6px offset | Same as hover | n/a |
-| Notebook cover (`.cover-link`) | Blob-cut or taped, tilted | Straightens, scale 1.03 | Not styled | Out of tab order (`tabindex="-1"`); "see all" is the keyboard link | n/a |
+| Notebook cover (`.cover-link`) | A white-bordered print (`Snapshot.astro`) or taped, tilted | Straightens, scale 1.03 | Not styled | Out of tab order (`tabindex="-1"`); "see all" is the keyboard link | n/a |
 | Notebook mini picture (`SeriesNotes.astro`) | Tilted ±5deg | Straightens, scale 1.05, comes to front | Not styled | Out of tab order | n/a |
 | Notebook blob (`.mini .deco`) | Turned `--r` | Turns 40deg more, scale 1.15 | Not styled | n/a | n/a |
 | Series tile (`pages/work/[slug].astro`) | Square white tile, whole piece, `object-fit: contain` | Picture scale 1.03 | Not styled | Global | n/a |
@@ -196,6 +196,7 @@ From `DECISIONS.md`:
 - Do keep the typewriter and the collage on phones; no black background behind sections (2026-12-10). Keep the typewriter a sensible size on tablets (2026-12-10).
 - Margins hold only bows, gems (sequins, jewels, diamonds) and pearls, sparse: one piece a side every 520px. 760px was "Massive overcorrect", 440px "too much going on" (2026-12-10).
 - Bows' loops are cut clean, no white paper inside (2026-12-10).
+- Every photo of hers is a rectangle, never masked into a blob: the blob spots are a print with a 5% white paper border (`Snapshot.astro`), the rest taped. Blobs stay as fabric collage pieces only (2026-12-11).
 - The red and wine velvet bows carry the desk stickers' die-cut white edge wherever they sit (`scrapbook.css`), placed stickers included, so they show against the red table; option A of the bows mockup (2026-12-11).
 - Every oracle card is the same size (500px tall, 300px wide): the picture fits whole (`object-fit: contain`) in what the quote leaves, so a new draw moves nothing on the page (2026-12-11).
 - The open page's paper band is only as tall as its line plus clamp(56px, 10vh, 140px) above and below, not most of a screen (2026-12-11).

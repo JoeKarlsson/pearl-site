@@ -463,18 +463,11 @@ if (sheets.length) {
     .filter((el) => { const b = el.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
   const covers = (sheet) => {
     const r = sheet.getBoundingClientRect();
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
-      const x = r.left + r.width * (i + .5) / 5, y = r.top + r.height * (j + .5) / 3;
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) {
+      const x = r.left + r.width * (i + .5) / 7, y = r.top + r.height * (j + .5) / 4;
       const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
       const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el) && !el.closest('.deco, .sticker')) : boxesUnder(sheet, x, y).at(-1);
       if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
-      // a photo cut into a blob is masked, so only the oval inside its box is picture
-      const cut = under.closest('.cut');
-      if (cut) {
-        const c = cut.getBoundingClientRect();
-        const cx = (x - c.left) / c.width - .5, cy = (y - c.top) / c.height - .5;
-        if (cx * cx + cy * cy > .25) continue;
-      }
       return true;
     }
     return false;

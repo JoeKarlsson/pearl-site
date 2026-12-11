@@ -1,0 +1,12 @@
+---
+// A photo of hers as a rectangular print on white paper, filling the box its parent gives it. Her photos used to
+// be cut into paper blobs here; Joe, 2026-12-11: "make it so all the photos are rectangles and not blobs".
+import Photo from './Photo.astro';
+interface Props { src: string; alt?: string; class?: string; sizes?: string; priority?: boolean }
+const { src, alt = '', class: cls = '', sizes, priority = false } = Astro.props;
+---
+<span class:list={['snapshot', cls]}><Photo src={src} alt={alt} sizes={sizes} priority={priority} /></span>
+<style is:global>
+  .snapshot { display: block; position: relative; z-index: 1; box-sizing: border-box; padding: 5%; background: #fff; }
+  .snapshot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+</style>

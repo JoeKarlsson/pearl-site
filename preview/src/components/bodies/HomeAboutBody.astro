@@ -1,6 +1,6 @@
 ---
 // The home notebook's first page: her about note (site details).
-import Cut from '../Cut.astro';
+import Snapshot from '../Snapshot.astro';
 import StickerSheet from '../StickerSheet.astro';
 import RichText from '../RichText.astro';
 import { field } from '../../lib/tina';
@@ -9,7 +9,7 @@ interface Props { site: typeof siteData }
 const { site } = Astro.props;
 ---
 <h2>about</h2>
-<Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" sizes="(max-width: 760px) 60vw, 25vw" />
+<Snapshot src={site.selfPortrait} alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" sizes="(max-width: 760px) 60vw, 25vw" />
 <div class="lead" data-tina-field={field(site, 'homeAbout')}><RichText content={site.homeAbout} /></div>
 <a class="more" href="/about">more about me</a>
 <p class="hint" aria-hidden="true">scroll to turn the pages</p>
