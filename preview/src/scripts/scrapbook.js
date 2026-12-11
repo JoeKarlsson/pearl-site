@@ -1,5 +1,8 @@
 // The scrapbook's script: motion, which is decoration only (with reduced motion or no JS the page
 // is the same page standing still), and the detail view on series pages.
+// Everything below measures the page, so it waits for the first frame: by then the stylesheets apply in every
+// engine (WebKit runs this deferred script before them, and measured an unstyled page), and it's still before first paint.
+requestAnimationFrame(() => {
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 
@@ -396,9 +399,14 @@ function play(el, seconds, pose, onEnd) {
 }
 
 // A turned piece stays turned: the turn folds into its resting angle when the move ends.
+// A settling sticker transitions its rotate, so the new angle is written with transitions off, or it snaps
+// back to the old one and turns again.
 const commitTurn = (el, degrees) => {
   const now = parseFloat(getComputedStyle(el).getPropertyValue('--r')) || 0;
+  el.style.transition = 'none';
   el.style.setProperty('--r', `${now + degrees}deg`);
+  el.getBoundingClientRect();
+  el.style.transition = '';
 };
 
 // Each kind of piece has its own small move.
@@ -614,3 +622,4 @@ if (oracleBox) {
   deck.addEventListener('click', draw);
   again.addEventListener('click', draw);
 }
+});

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'checks motion once');
+const desktopOnly = () => test.skip(!test.info().project.name.startsWith('desktop'), 'checks motion once');
 
 // every 100 ms for `ms`: the most pieces moving at once, and which pieces moved
 const watchMoves = (page, ms) => page.evaluate((ms) => new Promise((done) => {
@@ -57,6 +57,20 @@ test('a poke lands even while the piece is in the middle of a move', async ({ pa
   await piece.evaluate((el) => { el.dataset.moving = ''; el.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(3deg)' }], { duration: 60_000, composite: 'add' }); });
   await piece.click({ force: true });
   await expect.poll(angle).not.toBe(before);
+});
+
+// "One system: the margin collage" (DECISIONS.md 2026-12-10): nothing scrolls past beside the pinned notebook
+test('the margin collage steps aside beside the notebook', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const beside = await page.evaluate(() => {
+    const book = document.querySelector('[data-book]').getBoundingClientRect();
+    return [...document.querySelectorAll('.scatter:not(.pinned) .piece')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > book.top && r.top < book.bottom; })
+      .map((el) => el.style.visibility);
+  });
+  expect(beside.length).toBeGreaterThan(0);
+  expect(beside.filter((v) => v !== 'hidden')).toEqual([]);
 });
 
 test('the notebook\'s jewels hold still with it, and move only when a page turns', async ({ page }) => {
@@ -110,6 +124,8 @@ test('titles are stamped in as they come into view', async ({ page }) => {
   await page.goto('/about');
   const h2 = page.locator('main h2').last();
   await expect(h2).toHaveClass(/unstamped/);
+  // not stamped yet, but a screen reader still finds it among the headings
+  await expect(page.getByRole('heading', { name: await h2.textContent() })).toHaveCount(1);
   await h2.scrollIntoViewIfNeeded();
   await expect(h2).toHaveClass(/\bstamped/);
   await expect(h2).toBeVisible();

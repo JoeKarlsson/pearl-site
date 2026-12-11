@@ -20,5 +20,7 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'] } },
     // iPhone Safari's engine: layout and scripts that only break in WebKit
     { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    // Safari on a Mac: the motion runs on computers, and WebKit lays out a page its own way
+    { name: 'desktop-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }, testMatch: 'motion.spec.mjs' },
   ],
 });

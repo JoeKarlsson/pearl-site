@@ -184,7 +184,9 @@ h1.on-red { color: #fff; }
 
 /* titles rubber-stamped in (scrapbook.js): unseen until stamped, then the ink takes a little unevenly, like a
    real stamp (a fixed grain, not a moving one) */
-.unstamped { visibility: hidden; }
+/* opacity, not visibility: an unstamped title stays in the accessibility tree, find-in-page and print */
+.unstamped { opacity: 0; }
+@media print { .unstamped { opacity: 1; } }
 .stamped { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.1'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* no one-word last lines in body text; headings break evenly */
