@@ -45,10 +45,60 @@ jobs:
           cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
           npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
           diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
+      # main is what goes live, so its build carries the hosted editor (Pearl's saves are pushes to main).
+      # Tina Cloud indexes each push a minute or so after it lands; the step above already checked the lock, so
+      # this build doesn't wait for that index.
+      - name: Build the hosted editor
+        if: github.event_name == 'push'
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
+          TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
+          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
+        run: npm run admin -- --skip-cloud-checks --skip-search-index --noTelemetry
       - run: npm test
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: preview/dist
+          include-hidden-files: true
+          retention-days: 1
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
           path: preview/test-results
           retention-days: 7
+
+  deploy:
+    needs: site
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # one deploy at a time, in push order; a newer push waiting replaces an older one waiting
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: preview
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: preview/dist
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

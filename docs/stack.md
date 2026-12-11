@@ -20,7 +20,7 @@ The accounts start as Joe's and move to Pearl's later; nothing tied to an accoun
 |---|---|
 | GitHub repo | Settings → Transfer ownership; history and Actions come along, the old URL redirects |
 | Tina Cloud | She makes a free account, connects the repo, and the two keys are swapped |
-| Cloudflare | She logs in and the same deploy runs once from her account. Her domain is bought in her account from the start, since moving a registered domain between accounts is the slow part |
+| Cloudflare | CI deploys with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (GitHub secrets); she makes a Workers token in her account and the two secrets are swapped. Her domain is bought in her account from the start, since moving a registered domain between accounts is the slow part |
 
 ## Editing it
 

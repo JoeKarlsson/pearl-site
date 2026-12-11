@@ -26,10 +26,12 @@ npm run pull-assets
 
 ## Update the preview
 
+Every push to `main` deploys on its own once CI's tests pass (`.github/workflows/test.yml`), including Pearl's saves from the editor. By hand:
+
 ```sh
 cd preview
 npm install
-npm run deploy   # builds, tests, then uploads to Cloudflare Workers (needs `npx wrangler login` once)
+npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx wrangler login` once)
 ```
 
 ## Edit the content
