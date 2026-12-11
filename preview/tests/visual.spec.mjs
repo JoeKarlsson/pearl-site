@@ -19,6 +19,12 @@ for (const [name, path, selector] of [
   test(`${name} looks the same`, async ({ page }) => {
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
+    // the footer's "Pearl is probably" line is drawn at random each visit, and a long one wraps the footer a line
+    // taller on a phone; hidden or not, it takes its space, so every run uses her shortest line
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('[data-probably]'))
+        el.textContent = JSON.parse(el.dataset.probably).reduce((a, b) => (b.length < a.length ? b : a));
+    });
     await expect(page.locator(selector).first()).toHaveScreenshot(`${name}.png`, { animations: 'disabled', style: hide, maxDiffPixelRatio: 0.01 });
   });
 }
