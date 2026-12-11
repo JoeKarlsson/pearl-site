@@ -47,13 +47,21 @@ const watchMoves = (page, ms) => page.evaluate((ms) => new Promise((done) => {
 
 test('margin pieces paste in after load, then keep moving at the edges, 3 at most at once', async ({ page }) => {
   desktopOnly();
+  // count pieces leaving .wait as it happens: the paste-up starts 250ms after load, and a slow runner's goto
+  // could return after the screen's pieces had all landed, so a look "at load" raced it
+  await page.addInitScript(() => {
+    window.pastedIn = 0;
+    new MutationObserver((changes) => {
+      for (const c of changes) if (c.oldValue?.split(' ').includes('wait') && !c.target.classList.contains('wait')) window.pastedIn++;
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+  });
   await page.goto('/about');
   await scriptReady(page);
   const onScreen = () => page.locator('.scatter:not(.pinned) .piece').evaluateAll((els) => els
     .filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })
     .map((el) => el.classList.contains('wait')));
-  expect((await onScreen()).some(Boolean), 'pieces wait off their marks at load').toBe(true);
   const { most, moved } = await watchMoves(page, 9000);
+  expect(await page.evaluate(() => window.pastedIn), 'pieces waited off their marks, then pasted in').toBeGreaterThan(0);
   expect(await onScreen(), 'every piece on screen has pasted in').not.toContain(true);
   expect(most, 'most moving at once').toBeLessThanOrEqual(3);
   expect(moved.length, 'pieces that moved').toBeGreaterThanOrEqual(3);
