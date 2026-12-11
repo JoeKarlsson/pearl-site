@@ -656,6 +656,26 @@ if (!still && 'IntersectionObserver' in window) {
   };
   setTimeout(tick, 2500);
 
+  // ---- The desk's own: every 1-2.5 s one of its links (a tool or a taped print) tips 5-9deg and settles back,
+  // so the way in keeps catching the eye (Joe, 2026-12-11: "slightly more movement ... I don't want it too busy").
+  const deskPieces = [...document.querySelectorAll('.desk .obj > img, .desk .obj .photo')];
+  if (deskPieces.length) {
+    const tip = (el) => {
+      const d = (Math.random() < .5 ? -1 : 1) * (5 + Math.random() * 4);
+      return play(el, .9, (t) => ({ r: t < .4 ? d * out(t / .4) : d * (1 - back((t - .4) / .6)) }));
+    };
+    const deskTick = () => {
+      setTimeout(deskTick, 1000 + Math.random() * 1500);
+      if (document.hidden || movingCount() >= MAX_MOVING) return;
+      const pool = deskPieces.filter((el) => onScreenDesk.has(el.closest('.obj')) && !('moving' in el.dataset) && !el.closest('.obj').matches(':hover'));
+      if (pool.length) tip(pool[Math.floor(Math.random() * pool.length)]);
+    };
+    const onScreenDesk = new Set();
+    const watchDesk = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? onScreenDesk.add(e.target) : onScreenDesk.delete(e.target))));
+    deskPieces.forEach((el) => watchDesk.observe(el.closest('.obj')));
+    setTimeout(deskTick, 1800);
+  }
+
   // ---- The notebook's own jewels: pinned with it, they move only when a page turns (scrapbook.js hides a
   // turned page's front), one or two of them, on the frame it lands.
   const pinned = document.querySelector('.scatter.pinned');
