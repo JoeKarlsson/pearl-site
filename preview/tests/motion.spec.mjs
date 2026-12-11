@@ -149,9 +149,11 @@ test('the oracle draw turns a card over to a collage and a quote, and draws agai
   await page.goto('/', { waitUntil: 'networkidle' });
   const oracle = page.locator('[data-oracle]');
   await oracle.locator('.deck').click();
+  const below = await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
   const face = oracle.locator('.oface');
   await expect(face).toBeVisible();
   await expect.poll(() => oracle.locator('.drawn').evaluate((el) => el.getAnimations().length), 'done turning').toBe(0);
+  expect(await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY), 'turning it over moves nothing below').toBe(below);
   const img = face.locator('img');
   // her collage is shown whole: the box keeps the picture's own shape
   expect(await img.evaluate((el) => Math.abs(el.clientWidth / el.clientHeight - el.naturalWidth / el.naturalHeight))).toBeLessThan(0.01);

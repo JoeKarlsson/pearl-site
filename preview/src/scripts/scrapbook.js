@@ -565,12 +565,12 @@ if (oracleBox) {
     back.className = 'oback';
     const face = document.createElement('figure');
     face.className = 'oface';
-    face.hidden = true;
+    face.style.visibility = 'hidden'; // takes its full height now, so turning it over moves nothing below
     face.append(collages[lastCollage].cloneNode(true), quotes[lastQuote].cloneNode(true));
     card.append(back, face);
     spot.replaceChildren(card);
     await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
-    const reveal = () => { back.hidden = true; face.hidden = false; };
+    const reveal = () => { back.hidden = true; face.style.visibility = ''; };
     if (still) reveal();
     else {
       // slides off the deck to its place at 12 poses a second, settling with a small overshoot
@@ -588,7 +588,7 @@ if (oracleBox) {
       card.getAnimations().forEach((a) => a.cancel());
     }
     deck.querySelector('.b1').hidden = true;
-    again.hidden = false;
+    again.classList.remove('unseen');
     busy = false;
   };
   deck.addEventListener('click', draw);

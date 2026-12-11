@@ -15,7 +15,7 @@ const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) 
     </button>
     <div class="spot" aria-live="polite"></div>
   </div>
-  <button class="again" type="button" hidden>shuffle and draw again</button>
+  <button class="again unseen" type="button">shuffle and draw again</button>
   <template data-collages>
     {collages.map((src, i) => <a href="/work/collages"><Photo src={src} alt={`collages, ${i + 1} of ${collages.length}`} sizes="300px" eager /></a>)}
   </template>
@@ -41,7 +41,8 @@ const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) 
   }
   .oracle .spot { width: 300px; min-height: 300px; flex: none; }
   .oracle .drawn { position: relative; width: 300px; }
-  .oracle .drawn > .oback { position: relative; height: 470px; }
+  /* the back lies over the face until it turns, so the card is its full height from the start */
+  .oracle .drawn > .oback { z-index: 1; }
   .oracle .oface { margin: 0; background: var(--paper); border-radius: 10px; padding: 14px 14px 16px; text-align: left; }
   .oracle .oface img { display: block; width: 100%; height: auto; }
   .oracle .oface figcaption { font-family: var(--type); color: var(--ink); font-size: 1rem; line-height: 1.4; margin-top: 12px; }
@@ -50,6 +51,8 @@ const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) 
   .oracle .oface .src a { color: var(--red-ink); }
   .oracle .again { margin-top: 28px; font-family: var(--type); font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 6px; padding: 12px 18px; min-height: 44px; cursor: pointer; }
   .oracle [hidden] { display: none; }
+  /* holds its place until the first draw, so it appearing moves nothing below */
+  .oracle .again.unseen { visibility: hidden; }
   @media (max-width: 700px) {
     .oracle .table { flex-direction: column; align-items: center; gap: 28px; }
     .oracle .deck { width: 150px; height: 214px; }
