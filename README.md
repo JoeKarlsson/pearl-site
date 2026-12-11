@@ -22,7 +22,7 @@ That's a private preview address. Search engines are told to skip it, so only pe
 
 You can change every word, photo, link, price and list on the site without touching code. You can also change the order of the menu, your series, your products and your books.
 
-1. Go to **https://pearl-preview.joekarlsson1.workers.dev/admin/index.html**.
+1. Go to **https://pearl-preview.joekarlsson1.workers.dev/admin/**.
 2. Sign in. Joe adds you as an editor first.
 3. Pick a section on the left (Site details, About page, My work, Shop and so on) and make your change.
 4. Press **Save**. The site updates on its own about ten minutes later.
@@ -42,7 +42,7 @@ After that, you buy your domain and Joe moves the site onto it.
 ## Resources
 
 - **Your preview site:** https://pearl-preview.joekarlsson1.workers.dev
-- **Your editor:** https://pearl-preview.joekarlsson1.workers.dev/admin/index.html
+- **Your editor:** https://pearl-preview.joekarlsson1.workers.dev/admin/
 - **Using the editor:** [TinaCMS editor guide](https://tina.io/docs/using-tina-editor)
 - **Selling with Stripe:** [Stripe Payment Links](https://docs.stripe.com/payment-links) · [your Payment Links in Stripe](https://dashboard.stripe.com/payment-links)
 - **Buying your domain:** [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) sells domains at cost, with no markup
