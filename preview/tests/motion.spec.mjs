@@ -308,12 +308,18 @@ test('a jewel dropped on a notebook page sticks on that page and turns with it',
 for (const path of sitemap) {
   test(`${path}: with reduced motion nothing moves`, async ({ page }) => {
     desktopOnly();
+    // the page's timers run on a fake clock, so its first 3 s (past the margin's first move at 2.5 s) pass at once
+    await page.clock.install();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path, { waitUntil: 'networkidle' });
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise(requestAnimationFrame); }
-    });
-    await page.waitForTimeout(3000);
+    const { height, screen } = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, screen: innerHeight }));
+    for (let y = 0; y < height; y += screen) {
+      await page.evaluate((y) => scrollTo(0, y), y);
+      // a real frame, for the observers that see what scrolled into view (the fake clock holds requestAnimationFrame)
+      await page.waitForTimeout(20);
+      await page.clock.runFor(20);
+    }
+    await page.clock.runFor(3000);
     const moving = await page.evaluate(() => [
       ...document.getAnimations().filter((a) => a.playState === 'running').map((a) => `running on ${a.effect?.target?.className}`),
       ...[...document.querySelectorAll('.wait, .unstamped, .untyped')].map((el) => `waiting: ${el.className}`),
