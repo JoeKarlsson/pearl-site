@@ -169,3 +169,31 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # GitHub emails a failed run only to whoever started it, and Pearl's saves are started by Tina's bot, so a save
+  # that fails would sit unseen while the editor tells her it saved. An issue assigned to Joe emails him; a save
+  # that fails while one is open adds a comment to it instead of a new issue.
+  tell-joe:
+    needs: [site, deploy]
+    if: failure() && github.event_name == 'push' && github.triggering_actor != github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.triggering_actor }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: |
+          set -euo pipefail
+          gh label create save-failed --color B60205 --description "A push by someone else failed CI and didn't go live" --force
+          body="A push to main by $ACTOR ($GITHUB_SHA) failed CI and didn't go live: $RUN_URL"
+          open=$(gh issue list --label save-failed --state open --json number --jq ".[0].number // empty")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "A save didn't go live: CI failed" --label save-failed --assignee "$OWNER" --body "$body"
+          fi
