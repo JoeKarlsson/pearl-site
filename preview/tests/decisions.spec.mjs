@@ -90,6 +90,28 @@ test('series pages are clean tiles that show each piece whole, and link to where
   await expect(page.locator('#shoots')).toBeInViewport();
 });
 
+// "I love the notebook", "I like the scroll hijacking": scrolling turns its pages, and tabbing to a
+// page that isn't open scrolls the notebook to where that page lies face up
+test('the home notebook turns its pages with the scroll, and opens to a page tabbed into', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-book-live');
+  const leaves = page.locator('[data-book] .leaf');
+  const turn = (i) => leaves.nth(i).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11);
+  expect(await turn(0), 'first page lies flat before scrolling').toBeCloseTo(1);
+  await page.locator('[data-book]').evaluate((book) => scrollTo(0, book.getBoundingClientRect().bottom + scrollY - innerHeight));
+  const lastTurning = (await leaves.count()) - 2;
+  await expect.poll(() => turn(lastTurning), 'every page but the last has turned').toBeCloseTo(-1);
+
+  await page.evaluate(() => scrollTo(0, 0));
+  const link = page.locator('[data-book] .leaf .back a').last();
+  await link.focus();
+  await expect.poll(() => link.evaluate((a) => {
+    const r = a.getBoundingClientRect();
+    return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  }), 'the tabbed-to link is face up on screen').toBe(true);
+});
+
 // "keep the typewriter and the collage on phones"; "the typewriter stays a sensible size on tablets"
 test('the typewriter shows on phones and stays a sensible size on tablets', async ({ page }, info) => {
   const sizes = info.project.name === 'phone' ? [null] : [{ width: 740, height: 900 }, { width: 1024, height: 768 }];
