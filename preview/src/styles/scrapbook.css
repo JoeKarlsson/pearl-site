@@ -72,6 +72,7 @@ h1.on-red { color: #fff; }
 .clip { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: var(--clipw); aspect-ratio: 490 / 290;
   background: url(/kit/clipboard-clip.webp) no-repeat center / 100% 100%;
   /* the photo's board around the clip is a shade off from ours; fade its edges in */
+  /* design-ok: an alpha mask on a photo's edge, not a coloured gradient */
   mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent); }
 .sheet { position: relative; background: #fff; padding: clamp(24px, 4vw, 56px); border-radius: 3px; }
 .sheet h1, .sheet h2 { margin-bottom: 36px; }
@@ -101,6 +102,8 @@ h1.on-red { color: #fff; }
 .strip a { flex: 0 0 auto; display: block; width: 64px; height: 80px; padding: 3px; background: #fff; outline: 1px solid var(--edge); }
 .strip img { width: 100%; height: 100%; object-fit: contain; }
 .strip a[aria-current] { outline: 2px solid var(--ink); }
+/* the edges above outrank the page-wide focus ring, so a thumbnail sets its own */
+.strip a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .strip-count { margin: 4px 0 0; font-size: .875rem; }
 .needed { color: #6b6862; }
 
@@ -125,6 +128,7 @@ h1.on-red { color: #fff; }
 /* the colophon: the back page of a book, her name set huge on the table (Joe's pick, DECISIONS.md 2026-12-10).
    Small text is ink: white under 24px fails contrast on this red. */
 /* red edge to edge (border-image fill, no extra markup), so the margin collage stops where the footer starts */
+/* design-ok: conic-gradient(red 0 0) is one solid red, the only image border-image can fill with */
 .colophon { padding: clamp(48px, 8vw, 96px) 0 56px; border-image: conic-gradient(var(--red) 0 0) fill 0 / / 0 100vmax; }
 .colophon .name { font-family: var(--stamp); color: #fff; font-size: clamp(3.75rem, 13vw, 11rem); line-height: .9; margin: 0 0 clamp(28px, 4vw, 48px); }
 .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; font-size: 1rem; }

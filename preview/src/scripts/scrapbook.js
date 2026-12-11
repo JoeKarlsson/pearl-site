@@ -510,6 +510,8 @@ if (sheets.length) {
     const reading = new IntersectionObserver((entries) => {
       const now = entries.find((e) => e.isIntersecting)?.target;
       if (!now || now === at || !wide.matches) return;
+      // reading by keyboard: a hop ahead of the focus would put the sheet's buttons in the Tab order a second time
+      if (document.activeElement?.matches(':focus-visible') && !follower.contains(document.activeElement)) return;
       if (follow(follower, [[now.querySelector('.page'), false], [now.querySelector('.page:last-of-type'), true]])) at = now;
     }, { rootMargin: '-45% 0px -45% 0px' });
     document.querySelectorAll('.spread').forEach((el) => reading.observe(el));

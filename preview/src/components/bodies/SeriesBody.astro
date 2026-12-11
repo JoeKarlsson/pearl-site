@@ -63,6 +63,7 @@ const group = s && groups.find((g) => g.id === s.group)!;
   .viewer button { position: absolute; min-width: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;
     background: var(--paper); color: var(--ink); font: inherit; font-size: 1.125rem; cursor: pointer; }
   .viewer button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  @media (forced-colors: active) { .viewer button { border: 1px solid ButtonText; } }
   .viewer .close { top: 12px; right: 12px; }
   .viewer .prev { left: 12px; top: 50%; translate: 0 -50%; }
   .viewer .next { right: 12px; top: 50%; translate: 0 -50%; }

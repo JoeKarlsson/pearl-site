@@ -65,7 +65,7 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 - **The desk:** the one full-width section. Above 1180px it runs wall to wall on plain red, pulled up 212px under the header, at least `max(100svh, 900px)` tall (`container-type: inline-size`). The typewriter is centred at `clamp(290px, 23cqi, 500px)`. Eight links (four tools, four prints) and six jewels are placed by percent, each width `min(Ncqi, N×20px)` so they stop growing past a 2000px window. Under 1380px every piece moves down (`top × .88 + 96px`) to clear the nav. Everything below it stays in the 1240px column (`Desk.astro`).
 - **The margin collage:** one piece a side every 260px (`ROW` in `Scatter.astro`, so 520px between pieces on one side), alternating near the page and out toward the screen edge, 30 rows by default and 50 on the home page (`collageRows` in `pages/index.astro`). Each page gets its own mix, seeded from its path. Bows 40% (110-170px), gems 35% (50-90px), pearls 25% (40-80px). The home page adds six fixed pieces above the fold (`aboveFold`, `.piece.fold`).
 - **The notebook's own jewels:** six pieces in a `.scatter.pinned` layer inside the notebook's sticky stage, shown only while it is pinned (`FlipBook.astro`, `book.css`).
-- **The sticker sheets:** a small paper sheet of nine jewels in two places: on the home notebook's about page and on the first page of /about; none on the desk. It goes along as you read: in the open notebook it lies over the pages, above every leaf, and hops to the book's lower left or lower right corner as each page lands, whichever covers none of her words or pictures; on /about it flies to a free corner of the spread you're reading. A jewel dropped on a page sticks on that page (`.stuck-on`) and turns with it; dropped on the red table or clicked, it sticks behind the pages (`.stuck-layer`). Not on phones (760px and down); on a tablet a long press drags the jewel instead of opening the save-image menu (`StickerSheet.astro`, `scrapbook.js`)
+- **The sticker sheets:** a small paper sheet of nine jewels in two places: on the home notebook's about page and on the first page of /about; none on the desk. It goes along as you read: in the open notebook it lies over the pages, above every leaf, and hops to the book's lower left or lower right corner as each page lands, whichever covers none of her words or pictures; on /about it flies to a free corner of the spread you're reading, except while someone moves through the page by keyboard (a hop ahead of the focus would put its buttons in the Tab order twice). A jewel dropped on a page sticks on that page (`.stuck-on`) and turns with it; dropped on the red table or clicked, it sticks behind the pages (`.stuck-layer`). Not on phones (760px and down); on a tablet a long press drags the jewel instead of opening the save-image menu (`StickerSheet.astro`, `scrapbook.js`)
 
 ## Responsive behavior
 
@@ -101,7 +101,9 @@ Tap targets: nav links, gallery nav, viewer buttons, contents lines, blackout-po
 
 ## Components
 
-Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3px` (`:focus-visible`, `scrapbook.css`). No component styles `:active` or `:disabled`.
+Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3px` (`:focus-visible`, `scrapbook.css`; the product picture strip sets it again, since its thumbnails' 1px edge outranks it). No component styles `:active` or `:disabled`.
+
+In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so every button drawn by its fill (skip link, buy now, `.act`, shop links, series previous/next, the viewer's buttons) gets a 1px `ButtonText` border there and nowhere else (`base.css`, `SeriesBody.astro`). `tests/a11y.spec.mjs` fails on a new filled button without one.
 
 **Links**
 

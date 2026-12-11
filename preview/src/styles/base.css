@@ -36,5 +36,9 @@ img { max-width: 100%; height: auto; display: block; }
 /* first stop for a keyboard, past the header's seven links; out of sight until it has focus */
 .skip { position: absolute; left: 12px; top: -100px; z-index: 100; padding: 10px 16px; background: var(--paper); color: var(--ink); font-size: 1.125rem; }
 .skip:focus-visible { top: 12px; outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Windows' high contrast mode drops fills, so a button drawn by its fill alone would read as loose words (the viewer's buttons set their own) */
+@media (forced-colors: active) {
+  :is(.skip, .buy, .act, .shop-link a, a.shop-link, .gallery-nav a) { border: 1px solid ButtonText; }
+}
 /* the editor's click-to-edit regions (lib/tina.ts) wrap a page's sections without changing its layout */
 .island { display: contents; }
