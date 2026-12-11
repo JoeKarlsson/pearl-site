@@ -61,6 +61,8 @@ for (const path of sitemap) {
   test(`${path} loads clean, fits the screen and passes axe`, async ({ page }, info) => {
     const problems = [];
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+    // an uncaught exception is not a console message, so the line above never sees a script crashing
+    page.on('pageerror', (e) => problems.push(`uncaught: ${e.message}`));
     page.on('requestfailed', (r) => problems.push(`failed: ${r.url()}`));
     page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
     await page.goto(path, { waitUntil: 'networkidle' });
@@ -211,6 +213,19 @@ test('security.txt is served and a month from lapsing at the latest', async ({ r
   expect(text).toMatch(/^Contact: mailto:/m);
   const expires = new Date(text.match(/^Expires: (.+)$/m)[1]);
   expect(expires.getTime() - Date.now(), 'renew Expires in src/pages/.well-known/security.txt.ts').toBeGreaterThan(30 * 864e5);
+});
+
+// _headers is only a file until the Worker serves it: a page the Worker renders itself, or a rule whose path stops
+// matching, goes out with none of these
+test('every page and the 404 go out with the security headers', async ({ request }) => {
+  test.skip(test.info().project.name !== 'desktop', 'reads headers, once is enough');
+  for (const path of [...sitemap, '/no-such-page']) {
+    const headers = (await request.get(path, { maxRedirects: 0 })).headers();
+    for (const name of ['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'x-frame-options']) {
+      expect(headers[name], `${path}: ${name}`).toBeTruthy();
+    }
+    expect(headers['content-security-policy'], path).toContain("object-src 'none'");
+  }
 });
 
 test('links to other sites open safely', () => {
