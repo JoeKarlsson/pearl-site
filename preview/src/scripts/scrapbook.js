@@ -707,11 +707,11 @@ if (!still && 'IntersectionObserver' in window) {
       h.frame.style.cssText = `width:${HAND.width}px;left:${-gx}px;top:${-gy}px`;
       h.pinch.style.cssText = `left:${tx - gx}px;top:${ty - gy}px`;
     };
-    // a pose: her pinch at x,y in the layer, turned r; m = -1 mirrors her for the right edge. In the frames her
-    // arm runs down-left from her fingers, so 45deg points it straight at the left edge.
-    const at = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${p.m}, 1) rotate(${p.r.toFixed(2)}deg)`;
+    // a pose: her pinch at x,y in the layer, turned r, at size k; m = -1 mirrors her for the right edge. In the
+    // frames her arm runs down-left from her fingers, so 45deg points it straight at the left edge.
+    const at = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${(p.m * p.k).toFixed(3)}, ${p.k.toFixed(3)}) rotate(${p.r.toFixed(2)}deg)`;
     const offstage = (p) => {
-      const d = HAND.reach + 140, a = (p.r + 135) * Math.PI / 180;
+      const d = (HAND.reach + 140) * p.k, a = (p.r + 135) * Math.PI / 180;
       return { ...p, x: p.x + p.m * d * Math.cos(a), y: p.y + d * Math.sin(a) };
     };
     // a carried piece follows her pinch: the offset it had, plus how far the pinch has gone since she took it
@@ -726,7 +726,7 @@ if (!still && 'IntersectionObserver' in window) {
       for (let i = 1; i <= steps; i++) {
         const e = ease(i / steps), j = i < steps;
         if (frames) show(h, frames[Math.min(frames.length - 1, i - 1)]);
-        h.el.style.transform = at({ x: lerp(from.x, to.x, e) + (j ? jitter(1.5) : 0), y: lerp(from.y, to.y, e) + (j ? jitter(1.5) : 0), r: lerp(from.r, to.r, e) + (j ? jitter(.4) : 0), m: to.m });
+        h.el.style.transform = at({ x: lerp(from.x, to.x, e) + (j ? jitter(1.5) : 0), y: lerp(from.y, to.y, e) + (j ? jitter(1.5) : 0), r: lerp(from.r, to.r, e) + (j ? jitter(.4) : 0), m: to.m, k: to.k });
         follow(h);
         await wait(STEP);
       }
@@ -741,44 +741,81 @@ if (!still && 'IntersectionObserver' in window) {
     // notebook (where the margin steps aside so that screen holds still); on the desk, its links and typewriter
     const coversIn = (layer) => [...(layer.matches('.desk') ? layer.querySelectorAll('.obj, .machine') : document.querySelectorAll('.desk, [data-book]'))]
       .map((el) => el.getBoundingClientRect());
-    // on the desk she passes under the prints and labels, so she only goes where the strip from her fingers to the
-    // screen edge is clear of them, or she'd show as a few fingertips ("I can barely see it", Joe, 2026-12-11)
+    // on the desk she passes under the prints and labels, so she only goes where her arm is clear of them, or she'd
+    // show as a few fingertips ("I can barely see it", Joe, 2026-12-11)
     const inTheWayOnDesk = () => [...document.querySelectorAll('.desk .obj.print, .desk .slip')].map((el) => el.getBoundingClientRect());
-    const armClear = (p, inTheWay) => {
-      const arm = p.x < innerWidth / 2 ? { left: 0, right: p.x + 20 } : { left: p.x - 20, right: innerWidth };
-      return inTheWay.every((r) => !overlaps({ ...arm, top: p.y - 70, bottom: p.y + 70 }, r));
+
+    // Her arm comes in on a slant from the nearer top or bottom corner, TILT off straight across, so more of her shows
+    // in a narrow margin ("I want to see it in the corners", Joe). All that shows of her is her arm from her fingers
+    // to the screen edge, so she is sized to where she works, her fingers about 85% of her arm's length in, never
+    // under half size: in a narrow margin a smaller whole hand, not fingertips ("it looks like a mistake", Joe). She
+    // works at least MIN_IN from the edge, and her wrist's cut stays off screen.
+    const TILT = 30, ACROSS = Math.cos(TILT * Math.PI / 180), DOWN = Math.sin(TILT * Math.PI / 180), MIN_IN = 70;
+    const fromEdge = (x) => Math.min(x, innerWidth - x);
+    const sizeFor = (x) => Math.min(1, Math.max(.5, fromEdge(x) / (.85 * ACROSS * HAND.reach)));
+    const inReach = (x, k) => fromEdge(x) >= MIN_IN && fromEdge(x) <= ACROSS * k * HAND.reach - 10;
+    // the red strip beside the pages, out to the screen edge: her pages are .wrap's content box
+    const gutter = () => {
+      const wrap = document.querySelector('.wrap');
+      return wrap ? wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft) : innerWidth / 2;
     };
+    // her size for a piece: in the margin as big as the strip lets her be, so not a toy hand beside a big gem
+    // ("I can barely see it", Joe); on the desk, for where the piece lies
+    const sizeForPiece = (el) => sizeFor(el.closest('.desk') ? centreOf(el).x : Math.max(fromEdge(centreOf(el).x), gutter() * .9));
+    // her arm from p out to the screen edge, as boxes a hand's width across, clear of everything in the way
+    const armClear = (p, up, k, inTheWay) => {
+      const sx = p.x < innerWidth / 2 ? -1 : 1, sy = up ? -1 : 1, len = fromEdge(p.x) / ACROSS, w = 45 * k;
+      return Array.from({ length: Math.ceil(len / w) + 1 }, (_, i) => Math.min(i * w, len)).every((t) => {
+        const x = p.x + sx * t * ACROSS, y = p.y + sy * t * DOWN;
+        return inTheWay.every((r) => !overlaps({ left: x - w, right: x + w, top: y - w, bottom: y + w }, r));
+      });
+    };
+    // somewhere new 90-200px off in any direction, in her reach, clear of the other pieces and of anything that would
+    // hide it or that it mustn't land on (a desk jewel stays on the desk; the margin runs the page's whole length)
+    const freeSpotFor = (el, k, up, deskWay) => {
+      const layer = el.parentElement, onDesk = layer.matches('.desk');
+      const box = el.getBoundingClientRect(), c = centreOf(el);
+      const others = looseIn(layer).filter((p) => p !== el && p.checkVisibility({ visibilityProperty: true })).map(centreOf);
+      const covers = coversIn(layer), g = gutter(); // in the margin, set down all in the red strip, not half under a page
+      const bounds = onDesk ? layer.getBoundingClientRect() : { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+      return Array.from({ length: 24 }, () => {
+        const a = Math.random() * 2 * Math.PI, d = 90 + Math.random() * 110;
+        return { x: c.x + d * Math.cos(a), y: c.y + d * Math.sin(a) };
+      }).find((p) => {
+        const ring = { left: p.x - box.width / 2 - 16, right: p.x + box.width / 2 + 16, top: p.y - box.height / 2 - 16, bottom: p.y + box.height / 2 + 16 };
+        return inReach(p.x, k) && (p.x < innerWidth / 2) === (c.x < innerWidth / 2) && p.y > 80 && p.y < innerHeight - 80
+          && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100) && covers.every((r) => !overlaps(ring, r))
+          && ring.left > bounds.left && ring.right < bounds.right && ring.top > bounds.top && ring.bottom < bounds.bottom && (onDesk ? armClear(p, up, k, deskWay) : ring.right < g || ring.left > innerWidth - g);
+      });
+    };
+    let lastMoved = null; // she moves something different each time ("it keeps readjusting the same one", Joe)
 
     const visit = async () => {
-      if (!wide.matches) return;
-      const reach = HAND.reach * .8;
-      const fromEdge = (x) => Math.min(x, innerWidth - x);
-      // a piece that has pasted in, isn't stepped aside or mid-move, and sits on screen within her reach
+      if (!wide.matches) return false;
+      // a piece that has pasted in, isn't stepped aside or mid-move, sits on screen in her band and has somewhere to go
       const deskWay = inTheWayOnDesk();
-      const pickable = layersWithLoosePieces.flatMap(looseIn).filter((el) => {
-        if (el.matches('.wait') || !el.checkVisibility({ visibilityProperty: true }) || el.getAnimations().length || el.matches('[data-moving]') || el.querySelector('[data-moving]')) return false;
+      const choices = layersWithLoosePieces.flatMap(looseIn).filter((el) => {
+        if (el === lastMoved || el.matches('.wait') || !el.checkVisibility({ visibilityProperty: true }) || el.getAnimations().length || el.matches('[data-moving]') || el.querySelector('[data-moving]')) return false;
+        // one by the very edge too, as she'll carry it in to where all her hand shows; pieces further in come first
+        const c = centreOf(el), k = sizeForPiece(el);
+        return fromEdge(c.x) >= 25 && fromEdge(c.x) <= ACROSS * k * HAND.reach - 10 && c.y > 30 && c.y < innerHeight - 30 && (!el.closest('.desk') || armClear(c, c.y < innerHeight / 2, k, deskWay));
+      }).map((el) => ({ el, rank: (fromEdge(centreOf(el).x) >= MIN_IN ? 0 : 1) + Math.random() })).sort((a, b) => a.rank - b.rank).map((o) => o.el);
+      let el, spot, k, up;
+      for (el of choices) {
         const c = centreOf(el);
-        return fromEdge(c.x) > 0 && fromEdge(c.x) < reach && c.y > 100 && c.y < innerHeight - 100 && (!el.closest('.desk') || armClear(c, deskWay));
-      });
-      if (!pickable.length) return;
-      const el = pickable[Math.floor(Math.random() * pickable.length)];
+        k = sizeForPiece(el);
+        up = c.y < innerHeight / 2;
+        if ((spot = freeSpotFor(el, k, up, deskWay))) break;
+      }
+      if (!spot) return false;
+      lastMoved = el;
       const layer = el.parentElement, h = handIn(layer);
       const flag = el.querySelector('.deco') ?? el; // what the edge gestures check before moving a piece
-      const box = el.getBoundingClientRect(), c = centreOf(el), m = c.x < innerWidth / 2 ? 1 : -1;
-      // somewhere 90-170px up or down from it, in her reach, clear of the other pieces and of anything that would
-      // hide it or that it mustn't land on; with nowhere free she sets it back down where it was
-      const others = looseIn(layer).filter((p) => p !== el && p.checkVisibility({ visibilityProperty: true })).map(centreOf);
-      const covers = coversIn(layer), onDesk = layer.matches('.desk');
-      // a desk jewel stays on the desk; the margin runs the page's whole length
-      const bounds = onDesk ? layer.getBoundingClientRect() : { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
-      const spot = Array.from({ length: 12 }, () => ({ x: c.x + jitter(40), y: c.y + (Math.random() < .5 ? -1 : 1) * (90 + Math.random() * 80) }))
-        .find((p) => {
-          const e = fromEdge(p.x), ring = { left: p.x - box.width / 2 - 16, right: p.x + box.width / 2 + 16, top: p.y - box.height / 2 - 16, bottom: p.y + box.height / 2 + 16 };
-          return e > 20 && e < reach && p.y > 80 && p.y < innerHeight - 80 && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100) && covers.every((r) => !overlaps(ring, r)) && ring.left > bounds.left && ring.right < bounds.right && ring.top > bounds.top && ring.bottom < bounds.bottom && (!onDesk || armClear(p, deskWay));
-        }) ?? c;
+      const c = centreOf(el), m = c.x < innerWidth / 2 ? 1 : -1;
       const origin = layer.getBoundingClientRect();
-      const grab = { x: c.x - origin.left, y: c.y - origin.top, r: 45 + jitter(8), m };
-      const set = { x: spot.x - origin.left, y: spot.y - origin.top, r: grab.r + jitter(3), m };
+      // 45deg points her arm straight at the edge; more turns it up toward the top corner, less down toward the bottom
+      const grab = { x: c.x - origin.left, y: c.y - origin.top, r: 45 + (up ? TILT : -TILT) + jitter(5), m, k };
+      const set = { x: spot.x - origin.left, y: spot.y - origin.top, r: grab.r + jitter(3), m, k };
       flag.dataset.moving = 'hand';
       try {
         show(h, 0);
@@ -799,10 +836,13 @@ if (!still && 'IntersectionObserver' in window) {
         h.el.style.visibility = '';
         if (flag.dataset.moving === 'hand') delete flag.dataset.moving;
       }
+      return true;
     };
-    // she comes 2-3.5 s after her frames load, then every 8-12 s, while the tab is in view and 3 aren't already moving
+    // she comes 2-3.5 s after her frames load, then every 8-12 s, while the tab is in view and 3 aren't already moving;
+    // with 3 already moving or nothing in her reach she looks again in a second, not after a whole wait
     const visits = (delay) => setTimeout(() => {
-      (document.hidden || movingCount() >= MAX_MOVING ? Promise.resolve() : visit()).finally(() => visits(8000 + Math.random() * 4000));
+      (document.hidden || movingCount() >= MAX_MOVING ? Promise.resolve(false) : visit())
+        .then((came) => visits(came ? 8000 + Math.random() * 4000 : 1000), (error) => { visits(8000); throw error; });
     }, delay);
     if (wide.matches) Promise.all(srcs.map((src) => Object.assign(new Image(), { src }).decode())).then(() => visits(2000 + Math.random() * 1500));
   }
