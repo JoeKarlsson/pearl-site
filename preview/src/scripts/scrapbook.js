@@ -379,6 +379,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const MAX_MOVING = 3;
 const movingCount = () => document.querySelectorAll('[data-moving]').length;
 
+let moves = 0;
 // Plays stepped poses from pose(t) -> { x, y, r, sx, sy }, added on top of the piece's own place and turn.
 function play(el, seconds, pose, onEnd) {
   const n = Math.max(2, Math.round(seconds * FPS));
@@ -390,10 +391,12 @@ function play(el, seconds, pose, onEnd) {
       easing: 'steps(1, end)',
     };
   });
-  el.dataset.moving = '';
+  // each move flags the piece with its own id: a cancelled move settles after the poke that cancelled it has
+  // started, and must not clear that one's flag
+  const id = String(++moves);
+  el.dataset.moving = id;
   const anim = el.animate(frames, { duration: seconds * 1000, composite: 'add' });
-  // a cancelled move settles after the poke that cancelled it has started; it must not clear that one's flag
-  const done = () => { if (!el.getAnimations().length) delete el.dataset.moving; };
+  const done = () => { if (el.dataset.moving === id) delete el.dataset.moving; };
   anim.finished.then(() => { done(); onEnd?.(); }, done);
   return anim;
 }
