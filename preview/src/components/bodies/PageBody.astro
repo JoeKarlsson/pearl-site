@@ -6,6 +6,7 @@ import Sticker from '../Sticker.astro';
 import Photo from '../Photo.astro';
 import WritingPage from '../sections/WritingPage.astro';
 import PicturePage from '../sections/PicturePage.astro';
+import Postcard from '../sections/Postcard.astro';
 import { field } from '../../lib/tina';
 import { sectionKind, type Page, type Card } from '../../data/pages';
 import type { site as siteData } from '../../data/site';
@@ -74,6 +75,10 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
     <section class="spread single sec" id={id}>
       <WritingPage content={s.text} field={field(s, 'text')} sticker={s.sticker} site={site} {...at(i)} />
     </section>
+  );
+  if (kind === 'postcard') return (
+    <Postcard content={s.text} field={field(s, 'text')} stamp={s.stamp} stampField={field(s, 'stamp')} id={id} site={site}
+      title={at(i).title} titleField={at(i).titleField} />
   );
   if (kind === 'envelope') return (
     <section class="spread sec" id={id}>

@@ -1,0 +1,65 @@
+---
+// The back of one of her postcards (Joe picked it for contact's last section, 2026-12-11): her writing is the
+// message, the address lines carry her name, town and email from Site details, and one of her pictures is the
+// stamp, whole. Drawn in CSS rather than over the scanned card, so it grows with whatever she writes and the
+// address text always sits on its lines.
+import RichText from '../RichText.astro';
+import Photo from '../Photo.astro';
+import Deco from '../Deco.astro';
+import { field } from '../../lib/tina';
+import type { RichContent } from '../../lib/richText';
+import type { site as siteData } from '../../data/site';
+interface Props { content?: RichContent | null; field?: string; stamp?: string | null; stampField?: string; title?: string; titleField?: string; id?: string; site: typeof siteData }
+const { content, field: textField, stamp, stampField, title, titleField, id, site } = Astro.props;
+---
+<section class="postcard-sec sec" id={id}>
+  <div class="postcard">
+    <Deco name="tape-clear" x="-34px" y="-20px" w="110px" r={-34} />
+    <Deco name="star-gold-big" x="calc(100% - 52px)" y="calc(100% - 56px)" w="84px" r={14} />
+    <div class="pb-head">
+      <p class="pb-word" aria-hidden="true">PostCard</p>
+      <p class="pb-space" aria-hidden="true">this space for writing messages</p>
+    </div>
+    <div class="pb-stamp" data-tina-field={stampField}>
+      {stamp ? <Photo src={stamp} sizes="140px" /> : <span aria-hidden="true">place stamp here</span>}
+    </div>
+    <div class="pb-msg">
+      {title && <h1 class="page-title" data-tina-field={titleField}>{title}</h1>}
+      <div class="writing" data-tina-field={textField}><RichText content={content} site={site} /></div>
+    </div>
+    <ul class="pb-to" aria-label="where to find Pearl">
+      <li data-tina-field={field(site, 'name')}>{site.name}</li>
+      <li data-tina-field={field(site, 'place')}>{site.place}</li>
+      <li data-tina-field={field(site, 'email')}><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li aria-hidden="true"></li>
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .postcard-sec { margin: 80px 0 clamp(40px, 6vw, 80px); }
+  .postcard { position: relative; max-width: 940px; margin: 0 auto; aspect-ratio: 3 / 2; background: #f3ecdb; border-radius: 3px;
+    padding: clamp(22px, 4%, 44px); rotate: 1deg;
+    /* design-ok: the binder's drop shadow (.spread), so the card lies on the same table */
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28));
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "head stamp" "msg to"; grid-template-rows: auto 1fr; column-gap: 0; }
+  .pb-head { grid-area: head; }
+  .pb-word { margin: 0; font-family: var(--serif); font-variant: small-caps; font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1; letter-spacing: .02em; }
+  .pb-space { margin: 6px 0 0; font-family: var(--serif); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
+  .pb-stamp { grid-area: stamp; justify-self: end; width: clamp(84px, 14%, 120px); min-height: 100px; border: 1.5px solid var(--ink); padding: 6px;
+    display: grid; place-items: center; text-align: center; font-family: var(--serif); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; line-height: 1.6; }
+  .pb-stamp img { display: block; width: 100%; height: auto; outline: 5px solid #fff; rotate: 3deg; }
+  /* the message side, then the printed rule down the middle */
+  .pb-msg { grid-area: msg; padding: 24px 6% 0 0; border-right: 1.5px solid var(--ink); }
+  .pb-msg .page-title { font-size: clamp(2rem, 4vw, 3rem); }
+  .pb-msg p { max-width: none; }
+  .pb-to { grid-area: to; align-self: center; list-style: none; margin: 0; padding: 24px 0 24px 8%; font-size: .9375rem; }
+  .pb-to li { min-height: 2.75em; display: flex; align-items: flex-end; padding: 0 0 4px 4px; border-bottom: 1.5px solid var(--ink); overflow-wrap: anywhere; }
+  .pb-to a { display: inline-block; padding-top: 10px; }
+  @media (max-width: 600px) {
+    .postcard { aspect-ratio: auto; rotate: .6deg; grid-template-columns: 1fr auto; grid-template-areas: "head stamp" "msg msg" "to to"; column-gap: 12px; }
+    .pb-stamp { width: 84px; min-height: 96px; }
+    .pb-msg { border-right: 0; border-bottom: 1.5px solid var(--ink); padding: 20px 0 8px; }
+    .pb-to { padding: 12px 0 28px; }
+  }
+</style>

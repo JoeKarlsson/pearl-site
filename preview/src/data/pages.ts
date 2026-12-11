@@ -19,11 +19,12 @@ type Section = Tagged &
     | { text: RichContent; sticker?: Corner }
     | { left: RichContent; right: RichContent; leftCards?: Maybe<Card[]>; rightCards?: Maybe<Card[]>; leftSticker?: Corner;
         rightSticker?: Corner; tapedPicture?: Maybe<string>; tapedPictureAlt?: Maybe<string> }
+    | { text: RichContent; stamp?: Maybe<string> }
     | { strip: 'confetti' | 'tape' }
   );
 export type Page = { slug: string; title: string; stickerSheet?: Maybe<boolean>; sections?: Maybe<Section[]>; seo?: Seo };
 
-const kinds = ['writingPicture', 'twoPages', 'onePage', 'envelope', 'cards', 'stickers'] as const;
+const kinds = ['writingPicture', 'twoPages', 'onePage', 'postcard', 'envelope', 'cards', 'stickers'] as const;
 export type SectionKind = (typeof kinds)[number];
 export const sectionKind = (section: Tagged): SectionKind => {
   const name = section._template ?? section.__typename?.replace(/^PagesSections/, '').replace(/^./, (c) => c.toLowerCase());

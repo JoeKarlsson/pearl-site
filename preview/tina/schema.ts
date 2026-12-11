@@ -171,6 +171,16 @@ const sections: TinaField = {
       fields: [richPage('text', 'Writing'), cornerSticker('sticker', 'Sticker'), anchor],
     },
     {
+      name: 'postcard',
+      label: 'Writing on a postcard',
+      ui: row('Writing on a postcard', 'text'),
+      fields: [
+        richPage('text', 'Message', 'On the back of a postcard. Beside it: your name, town and email, from Site details.'),
+        { type: 'image', name: 'stamp', label: 'Stamp', description: 'Optional: one of your pictures as the stamp. Without one the stamp box is empty.' },
+        anchor,
+      ],
+    },
+    {
       name: 'envelope',
       label: 'Writing and the postcard envelope',
       ui: row('Writing and the postcard envelope', 'text'),
