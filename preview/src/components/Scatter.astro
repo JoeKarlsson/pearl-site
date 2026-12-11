@@ -65,6 +65,10 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
   @media (max-width: 760px) {
     .scatter .piece { scale: .6; }
   }
+  /* the visiting hand (scrapbook.js): its (0,0) is her pinch, so it turns about her fingertips; hidden between visits */
+  .scatter .hand { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 1; visibility: hidden; }
+  .scatter .hand img { position: absolute; max-width: none; height: auto; }
+  .scatter .hand i { position: absolute; }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }
 </style>

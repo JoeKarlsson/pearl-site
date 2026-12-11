@@ -537,6 +537,7 @@ const FPS = 12;
 const jitter = (amount) => (Math.random() * 2 - 1) * amount;
 const back = (t, c = 1.45) => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
 const out = (t) => 1 - (1 - t) ** 3;
+const accel = (t) => t ** 3; // exits speed up as they go
 const lerp = (a, b, t) => a + (b - a) * t;
 const MAX_MOVING = 3;
 const movingCount = () => document.querySelectorAll('[data-moving]').length;
@@ -667,6 +668,115 @@ if (!still && 'IntersectionObserver' in window) {
     const watchDesk = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? onScreenDesk.add(e.target) : onScreenDesk.delete(e.target))));
     deskPieces.forEach((el) => watchDesk.observe(el.closest('.obj')));
     setTimeout(deskTick, 1800);
+  }
+
+  // ---- A visiting hand (Joe, 2026-12-11: "I like a visiting hand", "Let's try like 10 seconds"). About every 10 s a
+  // hand reaches in from the left or right edge of the screen, never mid-page, picks up a margin piece within its
+  // reach, sets it down a little way off in the same margin and leaves. It moves in the margin layer, behind the
+  // pages, so it never covers her words or work. From the right it is the left one mirrored, never upside down.
+  // The frames are a stand-in, cut out of a free Pexels clip (video 4276286), until Pearl films her own hands.
+  const margin = document.querySelector('.scatter:not(.pinned)');
+  if (margin) {
+    // per frame, the pinch between her fingers in frame pixels; `reach` is how far back along the arm the
+    // frame's cut edge is (the hand stays that close to the screen edge, so the cut never shows)
+    const HAND = { width: 485, reach: 297, tips: [[191, 114], [200, 86], [208, 81], [207, 67], [205, 55], [205, 52], [199, 37], [199, 36], [199, 35], [198, 33], [208, 64], [210, 94]] };
+    const GRIP = 6, RELEASE = 9, STEP = 1000 / FPS;
+    // the pages (.wrap, 1240px) leave her at least 80px of margin a side; narrower, only a sliver of her would show
+    // past the page's edge, a blot rather than a hand, so phones and small laptops don't get her (or load her frames)
+    const wide = matchMedia('(min-width: 1400px)');
+    const srcs = HAND.tips.map((_, i) => `/kit/hand/hand-${String(i).padStart(2, '0')}.webp`);
+    const hand = document.createElement('div');
+    hand.className = 'hand';
+    const frame = Object.assign(document.createElement('img'), { alt: '' });
+    const pinch = document.createElement('i');
+    hand.append(frame, pinch);
+    margin.append(hand);
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const show = (i) => {
+      const [gx, gy] = HAND.tips[GRIP], [tx, ty] = HAND.tips[i];
+      frame.src = srcs[i];
+      frame.style.cssText = `width:${HAND.width}px;left:${-gx}px;top:${-gy}px`;
+      pinch.style.cssText = `left:${tx - gx}px;top:${ty - gy}px`;
+    };
+    // a pose: her pinch at x,y in the margin layer, turned r; m = -1 mirrors her for the right edge. In the
+    // frames her arm runs down-left from her fingers, so 45deg points it straight at the left edge.
+    const at = (p) => `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${p.m}, 1) rotate(${p.r.toFixed(2)}deg)`;
+    const offstage = (p) => {
+      const d = HAND.reach + 140, a = (p.r + 135) * Math.PI / 180;
+      return { ...p, x: p.x + p.m * d * Math.cos(a), y: p.y + d * Math.sin(a) };
+    };
+    // a carried piece follows her pinch: the offset it had, plus how far the pinch has gone since she took it
+    let held = null;
+    const follow = () => {
+      if (!held) return;
+      const r = pinch.getBoundingClientRect();
+      held.el.style.transform = `translate(${held.x + r.left - held.from.x}px, ${held.y + r.top - held.from.y}px)`;
+    };
+    // poses on twos, a little jitter on the in-betweens, with frames shown alongside if given
+    const go = async (from, to, steps, ease, frames) => {
+      for (let i = 1; i <= steps; i++) {
+        const e = ease(i / steps), j = i < steps;
+        if (frames) show(frames[Math.min(frames.length - 1, i - 1)]);
+        hand.style.transform = at({ x: lerp(from.x, to.x, e) + (j ? jitter(1.5) : 0), y: lerp(from.y, to.y, e) + (j ? jitter(1.5) : 0), r: lerp(from.r, to.r, e) + (j ? jitter(.4) : 0), m: to.m });
+        follow();
+        await wait(STEP);
+      }
+    };
+    const playFrames = async (frames) => { for (const i of frames) { show(i); follow(); await wait(STEP); } };
+    const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const offsetOf = (el) => (el.style.transform.match(/-?[\d.]+/g) || [0, 0]).map(Number);
+
+    const visit = async () => {
+      if (!wide.matches) return;
+      const reach = HAND.reach * .8;
+      const box = margin.getBoundingClientRect();
+      const pieces = [...margin.querySelectorAll(':scope > .piece')];
+      // a piece that has pasted in, isn't stepped aside or mid-move, and sits on screen within her reach
+      const fromEdge = (el, x) => (el.classList.contains('l') ? x : innerWidth - x);
+      const pickable = pieces.filter((el) => {
+        if (el.matches('.wait') || el.style.visibility === 'hidden' || el.getAnimations().length || el.querySelector('[data-moving]')) return false;
+        const c = centreOf(el), e = fromEdge(el, c.x);
+        return e > 0 && e < reach && c.y > 100 && c.y < innerHeight - 100;
+      });
+      if (!pickable.length) return;
+      const el = pickable[Math.floor(Math.random() * pickable.length)];
+      const deco = el.querySelector('.deco');
+      const c = centreOf(el), m = el.classList.contains('l') ? 1 : -1;
+      // somewhere 90-170px up or down the same margin, in her reach and clear of the other pieces; a crowded
+      // margin gets it set back down where it was
+      const others = pieces.filter((p) => p !== el && p.style.visibility !== 'hidden').map(centreOf);
+      const spot = Array.from({ length: 10 }, () => ({ x: c.x + jitter(40), y: c.y + (Math.random() < .5 ? -1 : 1) * (90 + Math.random() * 80) }))
+        .find((p) => { const e = fromEdge(el, p.x); return e > 20 && e < reach && p.y > 80 && p.y < innerHeight - 80 && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100); }) ?? c;
+      const grab = { x: c.x - box.left, y: c.y - box.top, r: 45 + jitter(8), m };
+      const set = { x: spot.x - box.left, y: spot.y - box.top, r: grab.r + jitter(3), m };
+      hand.dataset.moving = 'hand';
+      deco.dataset.moving = 'hand'; // the edge gestures leave it alone while it's in her hand
+      try {
+        show(0);
+        hand.style.transform = at(offstage(grab));
+        hand.style.visibility = 'visible';
+        await go(offstage(grab), grab, 4, out);
+        await playFrames([1, 2, 3, 4, 5, GRIP]);
+        const [x, y] = offsetOf(el), p = pinch.getBoundingClientRect();
+        held = { el, x, y, from: { x: p.left, y: p.top } };
+        // carry it, her fingers shifting through the holding frames
+        await go(grab, set, 10, out, [7, 8, 7, 6, 7, 8, RELEASE, 8, 7, RELEASE]);
+        held = null;
+        play(el, .5, (t) => { const k = 1.1 - .1 * back(t); return { sx: k, sy: k }; });
+        await playFrames([10, 11]);
+        await go(set, offstage(set), 4, accel);
+      } finally {
+        held = null;
+        hand.style.visibility = '';
+        delete hand.dataset.moving;
+        if (deco.dataset.moving === 'hand') delete deco.dataset.moving;
+      }
+    };
+    // she comes every 8-12 s, on top of the edges' moves, while the tab is in view and 3 aren't already moving
+    const visits = () => setTimeout(() => {
+      (document.hidden || movingCount() >= MAX_MOVING ? Promise.resolve() : visit()).finally(visits);
+    }, 8000 + Math.random() * 4000);
+    if (wide.matches) Promise.all(srcs.map((src) => Object.assign(new Image(), { src }).decode())).then(visits);
   }
 
   // ---- The notebook's own jewels: pinned with it, they move only when a page turns (scrapbook.js hides a

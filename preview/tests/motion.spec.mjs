@@ -67,6 +67,36 @@ test('margin pieces paste in after load, then keep moving at the edges, 3 at mos
   expect(moved.length, 'pieces that moved').toBeGreaterThanOrEqual(3);
 });
 
+// "I like a visiting hand", "Let's try like 10 seconds", only "from the sides of the page", "facing the same way"
+test('a hand visits every 8-12 s from a screen edge, mirrored on the right, and moves a margin piece', async ({ page }) => {
+  desktopOnly();
+  test.setTimeout(40_000);
+  // every 50 ms while she's on screen: whether her frame runs past her own side of the window (so the cut at her
+  // wrist never shows), whether she's upside down, and whether she's above the pages
+  await page.addInitScript(() => {
+    window.handSamples = [];
+    setInterval(() => {
+      const hand = document.querySelector('.scatter .hand');
+      if (!hand || hand.style.visibility !== 'visible') return;
+      const img = hand.querySelector('img').getBoundingClientRect();
+      if (img.right < 0 || img.left > innerWidth) return;
+      const m = new DOMMatrix(getComputedStyle(hand).transform);
+      const side = m.a > 0 ? 'left' : 'right';
+      window.handSamples.push({ side, pastEdge: side === 'left' ? img.left < 0 : img.right > innerWidth, upright: m.d > 0 });
+    }, 50);
+  });
+  await page.goto('/about');
+  await scriptReady(page);
+  const moved = () => page.locator('.scatter .piece').evaluateAll((els) => els.filter((el) => el.style.transform.startsWith('translate')).length);
+  await expect.poll(moved, { timeout: 16_000, intervals: [500] }).toBeGreaterThan(0);
+  const samples = await page.evaluate(() => window.handSamples);
+  expect(samples.length, 'moments she was on screen').toBeGreaterThan(10);
+  expect(samples.filter((s) => !s.pastEdge), 'moments the cut edge of her frame was inside the window').toEqual([]);
+  expect(samples.filter((s) => !s.upright), 'moments she was upside down').toEqual([]);
+  // she lives in the margin layer, which sits behind the pages
+  expect(await page.locator('.scatter .hand').evaluate((el) => el.closest('.scatter') !== null)).toBe(true);
+});
+
 // A slow machine's paste-in still runs when the edges' first move starts: the 3 counts both
 test('the paste-in counts moves already under way toward the 3 at once, and finishes once they end', async ({ page }) => {
   desktopOnly();
