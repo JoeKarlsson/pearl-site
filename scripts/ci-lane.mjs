@@ -4,6 +4,8 @@
 //   full     anything else: every browser and every spec
 // An empty list is "full", since a push whose files can't be listed is no proof that nothing changed.
 
+import { pathToFileURL } from 'node:url';
+
 const isContent = (path) => path.startsWith('preview/src/content/');
 const isDocs = (path) => path.startsWith('docs/') || (path.endsWith('.md') && !path.startsWith('preview/'));
 
@@ -14,7 +16,7 @@ export function pickLane(paths) {
   return 'full';
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const input = await new Response(process.stdin).text();
   const paths = input.split('\n').map((line) => line.trim()).filter(Boolean);
   process.stdout.write(`${pickLane(paths)}\n`);

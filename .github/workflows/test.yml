@@ -140,7 +140,11 @@ jobs:
           set -euo pipefail
           git fetch --quiet origin main
           deploy=true
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ] && [ "$(git diff --name-only "$GITHUB_SHA" origin/main | node ../scripts/ci-lane.mjs)" != docs ]; then
+          newer=docs
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            newer=$(git diff --name-only "$GITHUB_SHA" origin/main | node ../scripts/ci-lane.mjs)
+          fi
+          if [ "$newer" != docs ]; then
             deploy=false
             echo "::notice::main has a newer push that deploys; skipping this one"
           fi
