@@ -219,11 +219,13 @@ const phoneHidesSheet = async (page) => {
 };
 
 // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
-test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto each spread, and covers none of her words or pictures', async ({ page }) => {
-  desktopOnly();
-  // Chromium covers the screen sizes; the Safari project is there for the engine, so one size will do
-  const sizes = test.info().project.name === 'desktop-safari' ? [[1440, 900]] : [[1440, 900], [1280, 720], [1024, 700]];
-  for (const [width, height] of sizes) {
+// One test per screen size: every spread waits out the sheet's 700ms hop, and three sizes in one test ran
+// past the 30s test timeout on a busy CI runner
+for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700]]) {
+  test(`the notebook's sticker sheet stays over the pages as they turn, hops onto each spread, and covers none of her words or pictures (${width}x${height})`, async ({ page }) => {
+    desktopOnly();
+    // Chromium covers the screen sizes; the Safari project is there for the engine, so one size will do
+    test.skip(test.info().project.name === 'desktop-safari' && width !== 1440, 'one size in Safari');
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
     await scriptReady(page);
@@ -234,11 +236,17 @@ test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto
       await toSpread(page, k);
       await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'landed').toBe(0);
       const box = await sheet.boundingBox();
-      expect(box.y + box.height, `${width}x${height} spread ${k}: on screen`).toBeLessThanOrEqual(height);
-      expect(await sheet.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `${width}x${height} spread ${k}: on top of the pages`).toBe(true);
-      expect(await coveredUnderSheet(sheet), `${width}x${height} spread ${k}: under the sheet`).toEqual([]);
+      expect(box.y + box.height, `spread ${k}: on screen`).toBeLessThanOrEqual(height);
+      expect(await sheet.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `spread ${k}: on top of the pages`).toBe(true);
+      expect(await coveredUnderSheet(sheet), `spread ${k}: under the sheet`).toEqual([]);
     }
-  }
+  });
+}
+
+test('clicking the notebook\'s sticker sheet keeps the spread you were reading, and the sheet hops as a page lands', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await scriptReady(page);
   // Joe: "If you're on a page that isn't the first page and you click on the sticker, it just flips back to the first one"
   await toSpread(page, 3);
   await page.locator('.nb > [data-stickers] button').first().click();
