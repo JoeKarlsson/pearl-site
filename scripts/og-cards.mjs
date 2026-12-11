@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync, rmSync, existsSync, readdirSync, readFileSync
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { site, series, products, bibliography } from '../preview/src/data/site.ts';
+import { site, series, products, bibliography, notFound } from '../preview/src/data/site.ts';
 
 const pub = new URL('../preview/public/', import.meta.url);
 // her notebook pages (src/data/pages.ts reads the same folder); one whose share picture she picked needs no card
@@ -23,6 +23,7 @@ const drawn = {
   about: [site.selfPortrait, 'blob-07'],
   postcards: ['/kit/ref/postcard-back-1.webp', null],
   contact: [site.selfPortrait, 'blob-37'],
+  privacy: ['/kit/ref/postcard-back-1.webp', null],
 };
 const out = new URL('og/', pub);
 mkdirSync(out, { recursive: true });
@@ -36,6 +37,8 @@ const cards = [
   ['shop', 'shop', products[0].image, 'blob-25'],
   ...products.map((p, i) => [`shop-${p.slug}`, p.title, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
   ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
+  // the 404 is a note in her typewriter (Joe: a share card for it too, 2026-12-11)
+  ['404', notFound.title, '/kit/ref/typewriter.webp', null],
   ...notebook.map((p, i) => [p.slug, p.title, ...(drawn[p.slug] ?? [firstPicture(p), shapes[(i + 4) % shapes.length]])]),
 ];
 
