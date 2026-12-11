@@ -181,8 +181,9 @@ test('the typewriter types her hello on every visit, and screen readers get it w
   expect((await h1.textContent()).trim(), 'whole while typing').toBe(hello);
   await expect.poll(() => page.locator('[data-typewriter] .untyped').allTextContents(), { timeout: 6000 }).toEqual(['', '']);
   expect((await h1.textContent()).trim()).toBe(hello);
-  // and again on the next visit
-  await page.reload();
+  // and again on the next visit; typing starts 500 ms after the script runs and ends near 3 s, and on a slow
+  // runner the load event (images and all) can come after it ends, so wait only for the document
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await expect.poll(() => h1.locator('.untyped').textContent(), 'types again').not.toBe('');
 });
 
