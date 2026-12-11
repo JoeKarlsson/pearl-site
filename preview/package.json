@@ -24,6 +24,10 @@
   },
   "overrides": {
     "css-select": "^7.0.0",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "altair-express-middleware": "^8.5.8",
+    "altair-static": "^8.5.8",
+    "postcss-selector-parser": "^6.1.6",
+    "katex": "^0.18.2"
   }
 }
