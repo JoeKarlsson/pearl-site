@@ -1,12 +1,13 @@
 ---
 // Her notebook lying open; scrolling turns one page per series (src/scripts/scrapbook.js, [data-book]).
 // The left page is the slot; after that each left page is SeriesNotes, a collage of the series.
-// Covers alternate: cut into a blob, then taped down whole (Joe: not blobs on everything).
+// Covers alternate: a white-bordered print on a fabric blob, then taped down whole; every photo a rectangle
+// (Joe, 2026-12-11: "all the photos are rectangles and not blobs").
 // Phones and reduced motion get the same series as stacked spreads.
 import Cutout from './Cutout.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
-import Cut from './Cut.astro';
+import Snapshot from './Snapshot.astro';
 import SeriesNotes from './SeriesNotes.astro';
 import Island from './Island.astro';
 import { series } from '../data/site';
@@ -15,7 +16,6 @@ interface Props { slugs: string[] }
 const shown = Astro.props.slugs.map((s) => series.find((x) => x.slug === s)!);
 // leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
 const leaves = [null, ...shown];
-const shapes = ['blob-28', 'blob-07', 'blob-35', 'blob-25', 'blob-06', 'blob-16'];
 const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
 // the notebook's own margin jewels: pinned with it, so that screen holds still while you scroll; they move
 // only when a page turns (scrapbook.js). Joe: margins moving "while the rest of the page doesn't move ... looks weird".
@@ -52,7 +52,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
               ) : (i - 1) % 2 === 0 ? (
                 <div class="cut-page graph">
                   <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="44%" r={i * 23} settle={false} z={0} />
-                  <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[(i - 1) % shapes.length]} /></a>
+                  <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={s.cover} /></a>
                 </div>
               ) : (
                 <div class="taped-page graph">
@@ -73,7 +73,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
     <section class="spread">
       <div class="page"><Island name="seriesNotes" params={{ slug: s.slug, i: String(i), heading: 'h2' }}><SeriesNotes s={s} i={i} heading="h2" /></Island></div>
       {i % 2 === 0 ? (
-        <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cut src={s.cover} shape={shapes[i % shapes.length]} /></a></div>
+        <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={s.cover} /></a></div>
       ) : (
         <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
       )}

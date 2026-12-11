@@ -32,10 +32,10 @@ import { site, seo } from '../data/site';
 </Layout>
 
 <style is:global>
-  /* the notebook rises to meet the desk; while pinned it sits 9vh down the screen anyway. Keyed on the same
+  /* the notebook rises to meet the desk (`.desk ~` outranks book.css's margin whatever order the styles load in). Keyed on the same
      condition the script turns the book on with (scrapbook.js), not on its flag, which can land after the first
      paint, when the notebook is on screen and would jump */
-  @media (prefers-reduced-motion: no-preference) { .book { margin-top: -7vh; } }
+  @media (prefers-reduced-motion: no-preference) { .desk ~ .book { margin-top: -7vh; } }
   .home-about h2 { margin-bottom: 10px; }
   .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }
   .home-about p { margin: 0 0 12px; font-size: 0.9375rem; }
