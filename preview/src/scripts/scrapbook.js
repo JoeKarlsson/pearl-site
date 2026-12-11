@@ -267,10 +267,11 @@ if (probably) {
 const sheet = document.querySelector('[data-stickers]');
 if (sheet) {
   const layer = document.querySelector('.stuck-layer');
-    const key = `stickers:${location.pathname.replace(/\.html$/, '')}`;
+  const key = `stickers:${location.pathname.replace(/\.html$/, '')}`;
   const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
   const saved = read();
-  const save = () => localStorage.setItem(key, JSON.stringify(saved));
+  // with storage blocked (some private modes) the collage still works, it just isn't kept
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { console.warn('stickers not kept:', err); } };
   const SIZE = 80;
 
   // x from the page's centre line, so a jewel stays put as the window changes width; y from the layer's top
@@ -294,9 +295,9 @@ if (sheet) {
   const place = (name, clientX, clientY) => {
     const box = layer.getBoundingClientRect();
     const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20) };
+    stick(s, true);
     saved.push(s);
     save();
-    stick(s, true);
   };
   const placeInMargin = (name) => {
     const page = document.querySelector('main').getBoundingClientRect();
@@ -451,7 +452,7 @@ if (!still && 'IntersectionObserver' in window) {
   const tick = () => {
     setTimeout(tick, 1200 + Math.random() * 2000);
     if (document.hidden || movingCount() >= MAX_MOVING) return;
-    const pool = [...onScreen].filter((el) => !('moving' in el.dataset) && !el.closest('.piece.wait') && !el.matches(':hover') && el.checkVisibility({ visibilityProperty: true }));
+    const pool = [...onScreen].filter((el) => !('moving' in el.dataset) && !el.closest('.piece.wait') && !el.matches(':hover') && el.checkVisibility?.({ visibilityProperty: true }) !== false);
     if (pool.length) gesture(pool[Math.floor(Math.random() * pool.length)]);
   };
   setTimeout(tick, 2500);
@@ -490,8 +491,9 @@ document.addEventListener('click', (ev) => {
 // ---- [data-typewriter]: her typewriter types her hello, key by key, once a visit, and the machine jolts on
 // each key. The untyped rest holds its place, unseen, so nothing reflows, and the line is always all there for screen readers.
 const typer = document.querySelector('[data-typewriter]');
-if (typer && !still && !sessionStorage.getItem('typed')) {
-  sessionStorage.setItem('typed', '1');
+// once a visit; with storage blocked it types every time rather than not at all
+const typedBefore = () => { try { const seen = sessionStorage.getItem('typed'); sessionStorage.setItem('typed', '1'); return seen; } catch { return null; } };
+if (typer && !still && !typedBefore()) {
   const machine = typer.parentElement.querySelector('.typewriter');
   const lines = [...typer.querySelectorAll('h1, p')].map((el) => {
     const text = el.textContent;

@@ -53,13 +53,15 @@ test('the notebook\'s jewels hold still with it, and move only when a page turns
   await expect(jewels.first()).toBeVisible();
   const book = page.locator('[data-book]');
   const scrollInto = (p) => book.evaluate((b, p) => scrollTo(0, b.getBoundingClientRect().top + scrollY + p * (b.offsetHeight - innerHeight)), p);
+  // scrapbook.js places the book on the next frame after a scroll; two frames and it has
+  const frames = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const boxes = () => jewels.evaluateAll((els) => els.map((el) => { const r = el.parentElement.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}`; }));
   // between two turns the spread lies still: the jewels stay where they are on screen
   await scrollInto(0.02);
-  await page.waitForTimeout(300);
+  await frames();
   const first = await boxes();
   await scrollInto(0.06);
-  await page.waitForTimeout(300);
+  await frames();
   expect(await boxes(), 'pinned with the notebook').toEqual(first);
   // a page turns: one or two of them react
   const watching = watchMoves(page, 1500);
