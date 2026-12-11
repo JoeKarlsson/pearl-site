@@ -1,0 +1,37 @@
+name: links
+
+# A link to another site (a book on the bibliography, a buy button's Stripe Payment Link, her socials) can die
+# between commits, so this runs weekly on the built site and fails the run, which emails Joe.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 # v1.65.2-noble
+    defaults:
+      run:
+        working-directory: preview
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: preview/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --config preview/.lychee.toml --root-dir ${{ github.workspace }}/preview/dist/client preview/dist/client
+          # unauthenticated github.com checks get 503s
+          token: ${{ secrets.GITHUB_TOKEN }}
