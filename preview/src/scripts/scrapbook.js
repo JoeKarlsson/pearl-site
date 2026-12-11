@@ -266,9 +266,12 @@ if (clock) {
 }
 
 // [data-probably]: the footer's "Pearl is probably ... right now" (and the 404's note) picks one of her lines on each visit.
-for (const probably of document.querySelectorAll('[data-probably]')) {
-  const lines = JSON.parse(probably.dataset.probably);
-  probably.textContent = lines[Math.floor(Math.random() * lines.length)];
+// One line for the whole page, so the note and the footer say the same thing.
+const probablies = document.querySelectorAll('[data-probably]');
+if (probablies.length) {
+  const lines = JSON.parse(probablies[0].dataset.probably);
+  const line = lines[Math.floor(Math.random() * lines.length)];
+  for (const el of probablies) el.textContent = line;
 }
 
 // [data-stickers]: a sheet of her jewels. Drag one onto a page and it sticks on that page, so it turns with it

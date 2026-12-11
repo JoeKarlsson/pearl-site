@@ -159,6 +159,9 @@ test('the 404 offers the closest page for a typo, and nothing for nonsense', asy
   // the typewriter types the note round its links, so they're still links when it's done
   await expect.poll(async () => (await page.locator('[data-typewriter] .untyped').allTextContents()).join(''), { timeout: 6000 }).toBe('');
   await expect(page.locator('[data-typewriter] a[href="/"]')).toHaveText('the front page');
+  // one "probably" line for the whole page: the note and the footer agree
+  const probably = await page.locator('[data-probably]').allTextContents();
+  expect(new Set(probably).size, probably.join(' / ')).toBe(1);
   await page.goto('/zzzzzzzzzzzzzzzz');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('[data-closest]')).toBeHidden();

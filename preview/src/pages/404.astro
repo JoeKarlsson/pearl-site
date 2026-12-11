@@ -6,16 +6,18 @@ import Layout from '../components/Layout.astro';
 import Photo from '../components/Photo.astro';
 import Cutout from '../components/Cutout.astro';
 import Deco from '../components/Deco.astro';
-import { site } from '../data/site';
+import { site, products } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 const typewriter = await sizeOf('/kit/ref/typewriter.webp');
 // x, y and w place each sticker on a computer; at 1200px and under they stack two by two under the typewriter
+// the pet portrait is one of her shop products, which she can rename or drop in the editor
+const pet = products.find((p) => p.slug === 'custom-pet-portrait');
 const stickers = [
   { photo: '/kit/collages-1.jpg', label: 'my work', href: '/work', x: 2, y: 40, w: 15, r: -6, sr: -2 },
   { photo: '/kit/product-zine-moon-mixologies.jpg', label: 'the shop', href: '/shop', x: 20, y: 330, w: 13, r: 5, sr: 2 },
   { photo: '/kit/pearl-selfportrait-camera.jpg', label: 'about me', href: '/about', x: 1, y: 480, w: 14, r: 4, sr: -2 },
   { cut: '/kit/envelope.webp', label: 'postcards', href: '/postcards', x: 79, y: 30, w: 17, r: 7, sr: 3 },
-  { photo: '/kit/product-pet-portrait.jpg', label: 'pet portraits', href: '/shop/custom-pet-portrait', x: 68, y: 300, w: 13, r: -5, sr: -2 },
+  ...(pet?.image ? [{ photo: pet.image, label: 'pet portraits', href: `/shop/${pet.slug}`, x: 68, y: 300, w: 13, r: -5, sr: -2 }] : []),
   { cut: '/kit/ref/lips.webp', label: 'say hello', href: '/contact', x: 85, y: 470, w: 11, r: -8, sr: -3 },
 ];
 ---
