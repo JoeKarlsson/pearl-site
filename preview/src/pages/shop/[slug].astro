@@ -14,6 +14,8 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
 const amount = p.price.replaceAll(',', '').match(/\d+(\.\d+)?/)?.[0];
 if (!amount) throw new Error(`${p.slug}: no number in price "${p.price}"`);
 const url = new URL(`/shop/${p.slug}`, Astro.site).href;
+// her description keeps the paragraphs she typed (a blank line between them)
+const paragraphs = p.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
 const productLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -27,7 +29,7 @@ const productLd = {
     : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
 };
 ---
-<Layout title={p.title} current="shop" description={`${p.title}, from Pearl Monroe.`}>
+<Layout title={p.title} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>
   <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
@@ -42,7 +44,7 @@ const productLd = {
         <div>
           <h1>{p.title}</h1>
           <p class="price">{p.price}</p>
-          {p.description ? <p>{p.description}</p> : <p class="needed">description needed</p>}
+          {paragraphs.length ? paragraphs.map((t) => <p>{t}</p>) : <p class="needed">description needed</p>}
           {p.action === 'buy'
             ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
             : <a class="act" href="/contact">Book a shoot</a>}

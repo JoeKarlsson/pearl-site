@@ -15,7 +15,8 @@
       "price": "$10",
       "kind": "zine",
       "image": "/kit/product-zine-moon-mixologies.jpg",
-      "action": "buy"
+      "action": "buy",
+      "description": "A zine that matches each full moon to a seasonal cocktail and mocktail. Witchy, delicious, and connected to the changing seasons."
     },
     {
       "title": "sweater kit / digital download only",
@@ -23,7 +24,8 @@
       "price": "$5",
       "kind": "download",
       "image": "/kit/product-sweater-kit.jpg",
-      "action": "buy"
+      "action": "buy",
+      "description": "Want to make your own cross stitched sweater? I’ve written out the instructions-step by step- and provided my tips that I’ve learned from trial and error.\n\nYou’ll also get access to some of my patterns- including my ‘brat’ pattern- and ample inspiration for your own project."
     },
     {
       "title": "custom pet portrait",
@@ -31,7 +33,8 @@
       "price": "$20",
       "kind": "commission",
       "image": "/kit/product-pet-portrait.jpg",
-      "action": "buy"
+      "action": "buy",
+      "description": "I love drawing people’s pets for them! My style is gestural and black and white.\n\nUpon purchase, you can email me a photo to work from.\n\nYou’ll receive your illustration as a high quality digital file through email that you can use however you would like."
     },
     {
       "title": "dreamy headshots",
@@ -39,7 +42,8 @@
       "price": "$100",
       "kind": "shoot",
       "image": "/kit/product-headshots.jpg",
-      "action": "book"
+      "action": "book",
+      "description": "We’ll shoot for 30 minutes and get you a set of ten edited headshots for your own use. We can span the dreamy- professional spectrum and get multiple shots for your multiple selves."
     },
     {
       "title": "artist at work portraits",
@@ -47,7 +51,8 @@
       "price": "$200",
       "kind": "shoot",
       "image": "/kit/product-artist-at-work.jpg",
-      "action": "book"
+      "action": "book",
+      "description": "This is a package for artists looking to have a record of their creative processes, spaces, and products.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. Then we’ll spend a couple hours shooting you at work. For these, I prefer to shoot dreamy and colorful portraits in situ.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting."
     },
     {
       "title": "boudoir portraits",
@@ -55,7 +60,8 @@
       "price": "$200",
       "kind": "shoot",
       "image": "/kit/product-boudoir.jpg",
-      "action": "book"
+      "action": "book",
+      "description": "This is a package for individuals or partners looking to capture desire and authenticity.\n\nI’m body neutral, anti-racist, sex-positive, and queer. I’ll work my hardest to make you feel comfortable and respected.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. We’ll discuss how you want to be seen, and go over our expectations for this kind of shoot.\n\nThen we’ll spend a couple hours shooting. For these, I can shoot you at my studio, or come to you and bring all the lighting needed.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting.\n\n*must be 18 or older"
     },
     {
       "title": "gift card",
@@ -63,7 +69,8 @@
       "price": "from $25",
       "kind": "gift card",
       "image": "/kit/product-gift-card.jpg",
-      "action": "buy"
+      "action": "buy",
+      "description": "Gift something fun to someone that you love."
     }
   ]
 }
