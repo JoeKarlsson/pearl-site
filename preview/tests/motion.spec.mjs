@@ -187,6 +187,13 @@ const dragTo = async (page, from, x, y) => {
   await page.mouse.up();
 };
 
+// On a phone the sheets and any stuck jewels are hidden; true there, after checking it
+const phoneHidesSheet = async (page) => {
+  if (test.info().project.name.startsWith('desktop')) return false;
+  await expect(page.locator('[data-stickers]:visible, .stuck-layer:visible')).toHaveCount(0);
+  return true;
+};
+
 // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
 test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto each spread, and covers none of her words or pictures', async ({ page }) => {
   desktopOnly();
@@ -225,15 +232,15 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   // Joe: on the corner of the about page of the notebook, not at the bottom of the page
   const sheet = page.locator('[data-book] [data-stickers]');
   await expect(sheet).toHaveCount(1);
+  // Joe, on his iPhone: "very messy". A phone has no margin to collage in, so the sheet isn't there
+  if (await phoneHidesSheet(page)) return;
   await sheet.scrollIntoViewIfNeeded();
   expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
   const stuck = page.locator('.stuck-layer img');
   // a click (or Enter, or a screen reader) puts it in the margin of what's on screen
   await sheet.locator('button').first().click();
   await expect(stuck).toHaveCount(1);
-  // Playwright's mouse doesn't drag on WebKit's touch emulation; a finger drag is checked on a real iPhone (docs/launch.md)
-  if (test.info().project.name === 'iphone') return;
-  // dragged onto the red table (the screen's edge: a phone's margin is narrow): it lands where it's dropped, behind the pages
+  // dragged onto the red table, at the screen's edge: it lands where it's dropped, behind the pages
   await dragTo(page, sheet.locator('button').nth(2), 6, 300);
   await expect(stuck).toHaveCount(2);
   const dropped = await stuck.nth(1).boundingBox();
@@ -241,8 +248,7 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   expect(await stuck.first().evaluate((el) => getComputedStyle(el.parentElement).zIndex)).toBe('0');
   await page.reload({ waitUntil: 'networkidle' });
   await expect(stuck, 'kept').toHaveCount(2);
-  // on a phone it may be tucked mostly behind the page (it was put somewhere random in a narrow margin)
-  await stuck.first().dispatchEvent('click');
+  await stuck.first().click();
   await expect(stuck).toHaveCount(1);
 });
 
@@ -318,12 +324,13 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   const sheet = page.locator('[data-stickers]');
   await expect(sheet).toHaveCount(1);
   await expect(page.locator('.spread').first().locator('[data-stickers]')).toHaveCount(1);
+  // Joe, on his iPhone: "very messy". A phone has no margin to collage in, so the sheet isn't there
+  if (await phoneHidesSheet(page)) return;
   await sheet.scrollIntoViewIfNeeded();
   await expect(sheet).toBeVisible();
   expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
   await sheet.locator('button').first().click();
   await expect(page.locator('.stuck-layer img')).toHaveCount(1);
-  if (!test.info().project.name.startsWith('desktop')) return;
   // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
   const second = page.locator('.spread').nth(1);
   await second.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2));

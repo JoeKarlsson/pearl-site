@@ -387,6 +387,8 @@ if (sheets.length) {
         if (!sheet.contains(onto)) place(name, e.clientX, e.clientY, onto);
       }, { once: true });
     });
+    // a long press on a tablet drags the jewel, not the browser's save-image menu
+    sheet.addEventListener('contextmenu', (ev) => ev.preventDefault());
     // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
     sheet.addEventListener('click', (ev) => {
       const button = ev.target.closest('button[data-name]');
