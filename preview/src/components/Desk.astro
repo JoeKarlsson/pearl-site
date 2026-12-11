@@ -24,8 +24,8 @@ const pieces: Piece[] = [
 ];
 // a few jewels on the desk, never on a print
 const jewels = [
-  { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 38, y: 90, w: 2.6, r: 0 },
-  { name: 'gem-pink-oval', x: 45, y: 91, w: 2.4, r: -18 }, { name: 'bow-velvet-red', x: 11, y: 91, w: 5, r: 18 },
+  { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 37, y: 45, w: 2.6, r: 0 },
+  { name: 'gem-pink-oval', x: 60.5, y: 21, w: 2.4, r: -18 }, { name: 'bow-velvet-red', x: 11, y: 91, w: 5, r: 18 },
   { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 2.4, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 3.5, r: 10 },
 ];
 const width = (w: number) => `min(${w}cqi, ${w * 20}px)`;
@@ -47,7 +47,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
       <span class="slip">{p.label}</span>
     </a>
   ))}
-  {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`calc(${j.y}% * var(--k, 1) + var(--dy, 0px))`} w={width(j.w)} r={j.r} settle={false} z={1} />)}
+  {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`max(calc(${j.y}% * var(--k, 1) + var(--dy, 0px)), 220px)`} w={width(j.w)} r={j.r} settle={false} z={1} />)}
   <StickerSheet corner />
 </section>
 <style is:global>
@@ -65,11 +65,11 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
   .typewriter { position: relative; width: 100%; margin-top: -29cqi; z-index: 2; pointer-events: none; }
   /* the pieces overlap a little, tucked under the typewriter and each other ("I kind of like how they overlap
      a little bit", Joe). Prints come after the tools, so they lie on them; every label sits on top of everything, never hidden */
-  .obj { position: absolute; left: var(--x); top: calc(var(--y) * var(--k, 1) + var(--dy, 0px)); width: var(--w); text-decoration: none; display: block; }
+  .obj { position: absolute; left: var(--x); top: max(calc(var(--y) * var(--k, 1) + var(--dy, 0px)), 220px); width: var(--w); text-decoration: none; display: block; }
   .obj .slip { position: relative; z-index: 5; }
-  /* the header's words are a fixed width and the pieces sit at percentages: on narrower windows every
-     piece moves down, the top ones out from behind the nav, the lowest ones barely */
-  @container (max-width: 1299px) { .obj, .desk > .deco { --k: .8; --dy: 120px; } }
+  /* the header's words are a fixed width and the pieces sit at percentages: nothing starts above 220px,
+     clear of the nav on a short window, and on narrower windows every piece moves down, the lowest ones barely */
+  @container (max-width: 1379px) { .obj, .desk > .deco { --k: .88; --dy: 96px; } }
   .obj > img, .obj .photo { display: block; rotate: var(--r); }
   .obj .photo { position: relative; background: #fff; padding: 22% 6% 6%; outline: 3px solid #fff; }
   .obj .photo > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
@@ -87,6 +87,14 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
   .obj.end { display: flex; flex-direction: column; align-items: flex-end; }
   .obj.end .slip { margin: 10px 8% 0 0; }
   .obj:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+  /* only what you see is a link: a cutout's transparent corners let clicks through, an oval over its body
+     takes them, and the typewriter never blocks a piece tucked under it (only the paper takes clicks) */
+  @media (min-width: 1181px) {
+    .machine { pointer-events: none; }
+    .sheet-in { pointer-events: auto; }
+    .obj:not(.print) > img { pointer-events: none; }
+    .obj:not(.print)::before { content: ""; position: absolute; inset: 8% 10% 3.5em; border-radius: 50%; rotate: var(--r); }
+  }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .obj > img, .obj .photo { transition: translate var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
     .obj:hover > img, .obj:hover .photo, .obj:focus-visible > img, .obj:focus-visible .photo { translate: 0 -8px; }
@@ -103,7 +111,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     .desk { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 18px; width: auto; max-width: 500px; min-height: 0; margin: 10px auto 0; padding-top: 0; background: none; }
     .desk > .deco { display: none; }
     .machine { grid-column: 1 / -1; width: min(94%, 400px); }
-    .sheet-in { width: 88%; padding: 22px 22px 31cqi; }
+    .sheet-in { width: 76%; padding: 22px 22px 31cqi; }
     .sheet-in h1 { font-size: 2.5rem; }
     .sheet-in p { font-size: 1.0625rem; }
     .obj { position: relative; inset: auto; width: auto; }

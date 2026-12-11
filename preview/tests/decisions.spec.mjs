@@ -181,7 +181,7 @@ test('every product shows its description', async ({ page }) => {
 // uncovered, and never behind the nav's words
 test('the home desk runs wall to wall with every link and label on screen and clear', async ({ page }) => {
   desktopOnly();
-  for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1220, height: 800 }]) {
+  for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 }, { width: 1470, height: 830 }, { width: 1320, height: 850 }, { width: 1280, height: 800 }, { width: 1220, height: 800 }]) {
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
     const problems = await page.evaluate(() => {
@@ -255,4 +255,12 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
   for (const path of await page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname)))
     expect(['/shop/artist-at-work-portraits', '/shop/boudoir-portraits', '/shop/dreamy-headshots']).not.toContain(path);
   await expect(page.locator('[data-strip]'), 'no examples, no strip').toHaveCount(0);
+});
+
+// the desk's links are typed into Desk.astro, not the CMS: if a series is renamed or removed, its desk link must not 404
+test('every desk link opens a page', async ({ page, request }) => {
+  desktopOnly();
+  await page.goto('/');
+  for (const href of await page.locator('.desk .obj').evaluateAll((els) => els.map((a) => a.getAttribute('href'))))
+    expect((await request.get(href)).status(), href).toBe(200);
 });
