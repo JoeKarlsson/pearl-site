@@ -53,6 +53,9 @@ const { content, field: textField, stamp, stampField, title, titleField, id, sit
   .pb-msg { grid-area: msg; padding: 24px 6% 0 0; border-right: 1.5px solid var(--ink); }
   .pb-msg .page-title { font-size: clamp(2rem, 4vw, 3rem); }
   .pb-msg p { max-width: none; }
+  /* her headings on a card read as notes under the title, not as titles of their own */
+  .pb-msg .writing :is(h2, h3) { font-size: clamp(1.375rem, 2.2vw, 1.75rem); margin: 1.4em 0 .4em; }
+  .pb-msg .writing > :first-child { margin-top: 0; }
   .pb-to { grid-area: to; align-self: center; list-style: none; margin: 0; padding: 24px 0 24px 8%; font-size: .9375rem; }
   .pb-to li { min-height: 2.75em; display: flex; align-items: flex-end; padding: 0 0 4px 4px; border-bottom: 1.5px solid var(--ink); overflow-wrap: anywhere; }
   .pb-to a { display: inline-block; padding-top: 10px; }
