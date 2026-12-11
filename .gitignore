@@ -12,3 +12,5 @@ playwright-report/
 # TinaCMS: the built editor and its generated client
 preview/public/admin/
 preview/tina/__generated__/
+# the Tina Cloud keys for building the hosted editor on this machine (CI reads them from GitHub secrets)
+preview/.env.cloud

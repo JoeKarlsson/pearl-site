@@ -24,7 +24,7 @@ The accounts start as Joe's and move to Pearl's later; nothing tied to an accoun
 
 ## Editing it
 
-`cd preview && npm run cms` starts the site with the editor at http://localhost:4321/admin/index.html, in local mode (no account; Save writes the files). `tina/schema.ts` is what she can edit; `src/data/site.ts` reads the files for the pages. `tests/content.spec.mjs` fails if a content file has a field the schema lacks, since Tina would drop it on her first save.
+`cd preview && npm run cms` starts the site with the editor at http://localhost:4321/admin/index.html, in local mode (no account; Save writes the files). The published site carries the hosted editor at `/admin/index.html`: she signs in with Tina Cloud and Save commits to `main`. `npm run admin` builds it, with the keys from GitHub secrets in CI or from `preview/.env.cloud` (git-ignored) on a Mac; it overwrites the local editor's `public/admin`, so restart `npm run cms` after it. The hosted editor shows forms only: its pages have no click-to-edit until the live preview below runs where she can reach it. `tina/schema.ts` is what she can edit; `src/data/site.ts` reads the files for the pages. `tests/content.spec.mjs` fails if a content file has a field the schema lacks, since Tina would drop it on her first save.
 
 ### What Pearl controls
 
@@ -33,7 +33,7 @@ Now: every word, link, price, photo and list on the site (site details and menu,
 How: each page's editable part is a body component (`src/components/bodies/`) inside `<Island>`. The built site renders it from the JSON; in the editor, `/tina-island/[name]` (`src/lib/islands.ts`) re-renders it from Tina's copy of the data, which carries the field paths. That route needs a server, so `npm run cms` turns on the Node adapter (`TINA_EDIT=1` in `astro.config.mjs`) and the published build stays all static pages, with no Tina script (the site's CSP forbids inline scripts).
 
 Planned, per the editing model in `DECISIONS.md`:
-- **The hosted editor's live preview**: once Tina Cloud is connected, the island route has to run somewhere she can reach, such as a small Worker beside the static pages; the body components read image sizes from disk, which a Worker can't.
+- **The hosted editor's live preview**: the island route has to run somewhere she can reach, such as a small Worker beside the static pages; the body components read image sizes from disk, which a Worker can't.
 - **Blocks** she can add and reorder on a page (hero, poem, photo series, collage spread, product, quote, text, full-bleed image), and a few **theme settings** (background color from pairs that pass contrast, heading font, which stickers decorate pages).
 
 What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`).

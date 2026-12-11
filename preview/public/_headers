@@ -8,6 +8,12 @@
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   X-Frame-Options: DENY
 
+# Tina's editor: its own scripts, Tina Cloud for sign-in and saving, and no Trusted Types (its React code isn't
+# written for them). Pearl's pages keep the strict policy above.
+/admin/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self' https://*.tinajs.io https://app.tina.io; frame-src 'self' https://*.tinajs.io https://app.tina.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
 # Astro's CSS and JS carry a content hash in the name, so they never change in place
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

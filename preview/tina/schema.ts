@@ -9,6 +9,10 @@ const paragraph = (name: string, label: string, extra: Partial<TinaField> = {}) 
 // a list of strings gets one box per item; Tina's textarea widget would show the whole list joined by commas
 const paragraphs = (name: string, label: string) => text(name, label, { list: true });
 
+// The live preview needs the island route that only `npm run cms` serves (src/lib/island-route.ts), so only
+// that editor opens a page beside its form; elsewhere the router would open a preview with no fields to click.
+const livePreview = process.env.TINA_PUBLIC_LIVE_PREVIEW === '1';
+
 // One file, opened from the sidebar; she can't delete it or make a second one.
 const page = (name: string, label: string, path: string, file: string, url: string, fields: TinaField[]): Collection => ({
   name,
@@ -16,7 +20,7 @@ const page = (name: string, label: string, path: string, file: string, url: stri
   path,
   format: 'json',
   match: { include: file },
-  ui: { allowedActions: { create: false, delete: false }, router: () => url },
+  ui: { allowedActions: { create: false, delete: false }, ...(livePreview && { router: () => url }) },
   fields,
 });
 

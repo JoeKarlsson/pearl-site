@@ -6,9 +6,10 @@
     "dev": "astro dev",
     "build": "node ../scripts/photo-variants.mjs && astro build",
     "preview": "astro preview",
-    "deploy": "npm test && wrangler deploy",
+    "deploy": "npm run admin && npm test && wrangler deploy",
     "test": "npm run build && playwright test",
-    "cms": "tinacms dev -c \"TINA_EDIT=1 ASTRO_DEV_BACKGROUND=0 astro dev\"",
+    "admin": "node --env-file-if-exists=.env.cloud node_modules/@tinacms/cli/bin/tinacms build --datalayer-port 9100 -p 4101",
+    "cms": "TINA_PUBLIC_LIVE_PREVIEW=1 tinacms dev -c \"TINA_EDIT=1 ASTRO_DEV_BACKGROUND=0 astro dev\"",
     "test:visual:update": "docker run --rm -v \"$PWD/..\":/repo -v /repo/preview/node_modules -w /repo/preview -e CI= mcr.microsoft.com/playwright:v1.65.2-noble bash -c \"npm ci --no-audit --no-fund && npm run build && npx playwright test tests/visual.spec.mjs --project desktop --project phone --update-snapshots\""
   },
   "dependencies": {
