@@ -36,18 +36,19 @@ jobs:
           cache-dependency-path: preview/package-lock.json
       - run: npm ci
       # Tina Cloud reads the schema from tina-lock.json, which only `npm run cms` rewrites; a schema change
-      # committed without it makes the hosted editor's build fail
-      - name: tina-lock.json matches tina/schema.ts
+      # committed without it makes the hosted editor's build fail. Either build below rewrites the lock from
+      # tina/schema.ts, so the diff after it catches one committed out of step.
+      - run: cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
+      # a pull request has no Tina keys, so it builds the editor against the local datalayer
+      - name: Build the local editor
+        if: github.event_name != 'push'
         # Tina's datalayer listens on "localhost" but dials 127.0.0.1; in this container localhost is ::1 first
         env:
           NODE_OPTIONS: --dns-result-order=ipv4first
-        run: |
-          cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
-          npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
-          diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
+        run: npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
       # main is what goes live, so its build carries the hosted editor (Pearl's saves are pushes to main).
-      # Tina Cloud indexes each push a minute or so after it lands; the step above already checked the lock, so
-      # this build doesn't wait for that index.
+      # Tina Cloud indexes each push a minute or so after it lands; the lock check below stands in for that
+      # index, so this build doesn't wait for it.
       - name: Build the hosted editor
         if: github.event_name == 'push'
         env:
@@ -55,6 +56,8 @@ jobs:
           TINA_CLIENT_ID: ${{ secrets.TINA_CLIENT_ID }}
           TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
         run: npm run admin -- --skip-cloud-checks --skip-search-index --noTelemetry
+      - name: tina-lock.json matches tina/schema.ts
+        run: diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
       - run: npm test
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
