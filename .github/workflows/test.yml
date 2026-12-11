@@ -14,20 +14,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # how much of the run this push needs, from the files it changed (scripts/ci-lane.mjs): docs only runs
+  # nothing, Pearl's words and lists only (a Tina save) skip the iPhone and Safari machines and the screenshots
+  lane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lane: ${{ steps.pick.outputs.lane }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node --test scripts/ci-lane.test.mjs
+      - id: pick
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        # a base that isn't in the history (a new branch's all-zero "before") lists no files, which picks the full run
+        run: |
+          set -euo pipefail
+          files=""
+          if git cat-file -e "$BASE^{commit}"; then files=$(git diff --name-only "$BASE" HEAD); fi
+          lane=$(printf '%s\n' "$files" | node scripts/ci-lane.mjs)
+          echo "lane=$lane" >> "$GITHUB_OUTPUT"
+          echo "::notice::$lane lane"
+
   site:
+    needs: lane
+    if: needs.lane.outputs.lane != 'docs'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # the tests split across five machines, one per browser and two for desktop, the biggest; each builds the
-    # site, and the first desktop one's build is the one that deploys
+    # the tests split across machines, one per browser and two for desktop, the biggest; each builds the site, and
+    # the first desktop one's build is the one that deploys. A content push runs Chrome's desktop and phone only.
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { project: desktop, shard: 1, of: 2 }
-          - { project: desktop, shard: 2, of: 2 }
-          - { project: phone, shard: 1, of: 1 }
-          - { project: iphone, shard: 1, of: 1 }
-          - { project: desktop-safari, shard: 1, of: 1 }
+        include: ${{ fromJSON(needs.lane.outputs.lane == 'content' && '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1}]' || '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1},{"project":"iphone","shard":1,"of":1},{"project":"desktop-safari","shard":1,"of":1}]') }}
     # the same browsers and fonts the visual baselines were drawn in (npm run test:visual:update)
     container:
       image: mcr.microsoft.com/playwright@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 # v1.65.2-noble
@@ -36,6 +58,8 @@ jobs:
         working-directory: preview
     env:
       WRANGLER_SEND_METRICS: 'false'
+      # read by playwright.config.mjs
+      CONTENT_ONLY: ${{ needs.lane.outputs.lane == 'content' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,20 +129,39 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # a content run finishes before a full run pushed ahead of it, so without this the slower, older build would
+      # deploy last and take Pearl's newer save off the site. A newer push that changes more than docs deploys its
+      # own build, which has this one's changes in it (if that run fails, they wait for its fix).
+      - name: This is the newest push that deploys
+        id: newest
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          deploy=true
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ] && [ "$(git diff --name-only "$GITHUB_SHA" origin/main | node ../scripts/ci-lane.mjs)" != docs ]; then
+            deploy=false
+            echo "::notice::main has a newer push that deploys; skipping this one"
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+      - if: steps.newest.outputs.deploy == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: preview/package-lock.json
       # wrangler is the one dependency a deploy needs (the build is done), so it skips the editor's and tests' packages
-      - run: npm ci --omit=dev --no-audit --no-fund
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: steps.newest.outputs.deploy == 'true'
+        run: npm ci --omit=dev --no-audit --no-fund
+      - if: steps.newest.outputs.deploy == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: preview/dist
       # the Worker config the build wrote (the .wrangler redirect to it stays behind in the site job)
-      - run: npx wrangler deploy --config dist/server/wrangler.json
+      - if: steps.newest.outputs.deploy == 'true'
+        run: npx wrangler deploy --config dist/server/wrangler.json
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -6,6 +6,9 @@ const port = process.env.PORT ?? 8799;
 // Runs against `wrangler dev` on the built site (`npm test` builds first: the specs read dist/ as they load), so the Worker's real headers, redirects and 404s are tested.
 export default defineConfig({
   testDir: 'tests',
+  // CI's content lane (a push that only changes Pearl's words and lists): the screenshots draw fixed words and
+  // photos, not hers, so only a code push can change them
+  testIgnore: process.env.CONTENT_ONLY ? 'visual.spec.mjs' : undefined,
   fullyParallel: true,
   // CI's runner (a public repo's) has 4 cores, and Playwright's default would use only half of them
   workers: process.env.CI ? 4 : undefined,
