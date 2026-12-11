@@ -161,8 +161,15 @@ test.describe('speed', () => {
   for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/dreamy-headshots', '/contact', '/postcards']) {
     test(`${path}: the largest picture isn't lazy, and images stay under 1.5 MB`, async ({ page }) => {
       let imageBytes = 0;
+      const unread = [];
       page.on('response', async (r) => {
-        if (r.request().resourceType() === 'image') imageBytes += (await r.body().catch(() => Buffer.alloc(0))).length;
+        // a redirect has no body; its target arrives as its own response
+        if (r.request().resourceType() !== 'image' || (r.status() >= 300 && r.status() < 400)) return;
+        try {
+          imageBytes += (await r.body()).length;
+        } catch (err) {
+          unread.push(`${r.url()}: ${err.message}`);
+        }
       });
       await page.goto(path, { waitUntil: 'networkidle' });
       const lcp = await page.evaluate(() => new Promise((done) => new PerformanceObserver((list) => {
@@ -170,6 +177,7 @@ test.describe('speed', () => {
         done(el?.tagName === 'IMG' ? { loading: el.loading, src: el.currentSrc } : null);
       }).observe({ type: 'largest-contentful-paint', buffered: true })));
       if (lcp) expect(lcp.loading, `LCP ${lcp.src}`).not.toBe('lazy');
+      expect(unread, 'images the budget could not weigh').toEqual([]);
       expect(imageBytes, 'image bytes').toBeLessThan(1.5 * 1024 * 1024);
     });
 
