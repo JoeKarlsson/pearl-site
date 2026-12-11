@@ -1,8 +1,9 @@
 ---
 // A sheet of her jewels, tucked on the corner of the about page: the notebook's on the home page, and the
-// first page of /about (Joe: not at the bottom of the page, "on the corner of the about page"). Drag one off, or click it, and it
-// sticks on the red table behind the pages, so it never covers the page; beside the pinned notebook it pins
-// with it. The site keeps your collage in this browser; click a stuck jewel to peel it off again
+// first page of /about (Joe: not at the bottom of the page, "on the corner of the about page"). It goes along
+// as you read: over the notebook's pages as they turn, and to a free corner of each /about spread. Drag a
+// jewel onto a page and it sticks there, turning with the page; drop it on the red table, or click it, and it
+// sticks behind the pages. The site keeps your collage in this browser; click a stuck jewel to peel it off
 // (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
 import Cutout from './Cutout.astro';
 // corner: the small one in the home page's lower right corner, above the fold
@@ -39,19 +40,25 @@ const jewels = [
   .sticker-sheet button { padding: 3px; border: 0; background: none; cursor: grab; touch-action: none; min-height: 44px; }
   .sticker-sheet button:focus-visible { outline: 2px solid var(--red-ink); outline-offset: 1px; }
   .sticker-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  /* stuck on a page: over the paper, and it turns with a notebook page */
+  .stuck-on { position: absolute; z-index: 5; width: 80px; height: auto; cursor: pointer; }
   .sticker-ghost { position: fixed; left: 0; top: 0; width: 80px; height: auto; z-index: 50; pointer-events: none; }
   /* the open notebook: the sheet hangs off the about page's lower left corner, in space kept for it */
   @media (min-width: 761px) {
     [data-book-live] .home-about { padding-bottom: 70px; }
     /* two rows, so it fits under the about text on a short laptop screen too */
-    [data-book-live] .home-about .sticker-sheet { position: absolute; left: -26px; bottom: -24px; margin: 0; width: 210px; }
-    [data-book-live] .home-about .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
-    [data-book-live] .home-about .sticker-sheet button { min-height: 36px; }
-    /* /about: the same two-row sheet on the hello page's lower left corner */
-    .spread.about .page > .sticker-sheet { position: absolute; left: -26px; bottom: -24px; margin: 0; width: 210px; }
-    .spread.about .page > .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
-    .spread.about .page > .sticker-sheet button { min-height: 36px; }
-    .spread.about .page:has(> .sticker-sheet) { padding-bottom: 110px; }
+    /* scrapbook.js lays it over the pages, on the book's lower left corner, above every turning leaf */
+    [data-book-live] .nb > .sticker-sheet { position: absolute; z-index: 41; left: max(-60px, calc((100% - 100vw) / 2 + 6px)); bottom: max(-44px, calc((100% - 100svh) / 2 + 18px)); margin: 0; width: 196px; }
+    [data-book-live] .nb > .sticker-sheet.at-lr { left: auto; right: max(-60px, calc((100% - 100vw) / 2 + 6px)); rotate: 5deg; }
+    [data-book-live] .nb > .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
+    [data-book-live] .nb > .sticker-sheet button { min-height: 36px; }
+    /* /about: the same two-row sheet on a spread's lower left corner, or its lower right (.at-lr) */
+    .spread .page > .sticker-sheet { position: absolute; left: -26px; bottom: -24px; margin: 0; width: 210px; }
+    .spread .page > .sticker-sheet.at-lr { left: auto; right: -26px; rotate: 5deg; }
+    .spread .page > .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
+    .spread .page > .sticker-sheet button { min-height: 36px; }
+    /* room under the hello, kept when the sheet hops on, so nothing above you moves */
+    .spread .page.sheet-room { padding-bottom: 110px; }
   }
   /* the home page's corner one: small, in the lower right of the first screen, right of the desk, only where
      the screen is wide enough to leave it room; on a very wide screen it stays in the margin by the page ("out of the way ... and still letting other things speak") */

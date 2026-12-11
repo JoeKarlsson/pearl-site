@@ -65,13 +65,13 @@ Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` w
 - **The desk:** a 16:10 container (`container-type: inline-size`) with the typewriter centred at 38% width and tools placed by percent (`Desk.astro`).
 - **The margin collage:** one piece a side every 260px (`ROW` in `Scatter.astro`, so 520px between pieces on one side), alternating near the page and out toward the screen edge, 30 rows by default and 50 on the home page (`collageRows` in `pages/index.astro`). Each page gets its own mix, seeded from its path. Bows 40% (110-170px), gems 35% (50-90px), pearls 25% (40-80px). The home page adds six fixed pieces above the fold (`aboveFold`, `.piece.fold`).
 - **The notebook's own jewels:** six pieces in a `.scatter.pinned` layer inside the notebook's sticky stage, shown only while it is pinned (`FlipBook.astro`, `book.css`).
-- **The sticker sheet:** a 220px paper sheet of nine jewels between `main` and the footer on every page, with a `.stuck-layer` behind the pages for the jewels visitors stick down (`StickerSheet.astro`, `Layout.astro`).
+- **The sticker sheets:** a small paper sheet of nine jewels in three places: on the home notebook's about page, on the first page of /about, and a 104px one in the home page's lower right corner above the fold (1200px and up). It goes along as you read: in the open notebook it lies over the pages, above every leaf, and hops to the book's lower left or lower right corner as each page lands, whichever covers none of her words or pictures; on /about it flies to a free corner of the spread you're reading. A jewel dropped on a page sticks on that page (`.stuck-on`) and turns with it; dropped on the red table or clicked, it sticks behind the pages (`.stuck-layer`) (`StickerSheet.astro`, `scrapbook.js`)
 
 ## Responsive behavior
 
 | Breakpoint | What changes | Source |
 |---|---|---|
-| min 1540px | The sticker sheet leaves the flow and waits fixed at the screen's lower right, 132px wide | `StickerSheet.astro` |
+| min 1200px | The home page's small corner sticker sheet shows, in the lower right of the first screen, right of the desk | `StickerSheet.astro` |
 | max 1240px | Margin pieces move from the margins to just inside the screen edge, behind the pages, peeking out between them | `Scatter.astro` |
 | max 900px | The postcard's message moves off the postcard onto a paper card under it (postcard writing would drop under 15px) | `WishCard.astro` |
 | max 760px | Spreads become top-bound notepads: one column, the spiral across the top (`spiral-h.png`, 48px). The home notebook stops turning and shows as stacked spreads. The desk becomes the typewriter over two columns of tools, capped at 500px wide, its stickers hidden. Contents drops its side cover for a 52px thumbnail on each line. Series tiles go to 2 columns, the product page and the footer to 1. Margin pieces scale to .6 and the home page's above-the-fold pieces hide. The viewer's previous and next buttons move to the bottom | `scrapbook.css`, `book.css`, `Desk.astro`, `Contents.astro`, `pages/work/[slug].astro`, `Scatter.astro` |
@@ -85,7 +85,7 @@ Measured headless at HEAD 7827bc4 (Chromium, built site served by `wrangler dev`
 - **No sideways scroll** at 320, 390, 1440 or 2560px on any of them.
 - **320px:** the nav wraps to three centred rows (132px tall); the desk is the typewriter with the hello on its paper, the tools in two columns below.
 - **390px:** the nav takes two rows (88px).
-- **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them, and the sticker sheet is fixed at the lower right. Below 1540px it sits centred above the footer.
+- **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them, and the home page's corner sticker sheet stays in the margin by the page, not at the screen's far edge. Below 1540px it sits centred above the footer.
 
 Tap targets: nav links, gallery nav, viewer buttons, contents lines, blackout-poem controls and sticker-sheet buttons are at least 44px tall; most other links get 10-12px vertical padding. Every hover effect is behind `@media (hover: hover) and (prefers-reduced-motion: no-preference)`, so touch screens get no sticky hover. There are no `(pointer: coarse)` rules.
 

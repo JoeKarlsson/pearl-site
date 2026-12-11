@@ -56,16 +56,22 @@ if (!still && (drifters.length || books.length)) {
       const p = Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
       const leaves = [...book.querySelectorAll('.leaf')];
       const turns = leaves.length - 1;
+      const landed = leaves.map(() => 0);
       leaves.forEach((leaf, i) => {
         // each turn takes the middle 60% of its stretch of scroll, so the spread lies still between turns
         const t = i < turns ? Math.min(Math.max((p * turns * 1.08 - i - .2) / .6, 0), 1) : 0;
         // ease-in-out on each turn, so a page lifts, travels and lands
         const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        landed[i] = e;
         leaf.style.transform = `rotateY(${(-180 * e).toFixed(2)}deg)`;
         leaf.style.zIndex = e > .5 ? 10 + i : 10 + leaves.length - i;
         // a masked cover keeps catching clicks through backface-visibility; a turned front has no links, so hide it
         leaf.querySelector('.front').style.visibility = e > .5 ? 'hidden' : '';
       });
+      // between turns the spread lies still: say which one, once (the sticker sheet hops to it)
+      const settled = landed.every((e) => e === 0 || e === 1);
+      const spread = String(landed.filter((e) => e === 1).length);
+      if (settled && spread !== book.dataset.spread) { book.dataset.spread = spread; book.dispatchEvent(new Event('spread')); }
     });
   };
   function ask() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
@@ -263,8 +269,10 @@ if (probably) {
   probably.textContent = lines[Math.floor(Math.random() * lines.length)];
 }
 
-// [data-stickers]: a sheet of her jewels. Drag one off, or click it, and it sticks on the table behind the
-// pages (.stuck-layer); the collage is kept in this browser. Click a stuck jewel to peel it off.
+// [data-stickers]: a sheet of her jewels. Drag one onto a page and it sticks on that page, so it turns with it
+// in the notebook; drop it on the red table, or click it, and it sticks behind the pages (.stuck-layer). The
+// collage is kept in this browser. Click a stuck jewel to peel it off. The sheet goes along as you read (Joe:
+// it "disappears the second you go to the second page ... animate it, like going over to the new page").
 const sheets = [...document.querySelectorAll('[data-stickers]')];
 if (sheets.length) {
   const makeLayer = (parent) => {
@@ -283,6 +291,9 @@ if (sheets.length) {
     const r = stage.getBoundingClientRect();
     return y >= r.top && y <= r.bottom ? pinLayer : pageLayer;
   };
+  // paper a jewel can stick to: a notebook page (front or back of a leaf, or the left page) or a spread's page
+  const PAPER = '[data-book] .face, [data-book] .half.left, .spread .page';
+  const papers = [...document.querySelectorAll(PAPER)];
   const key = `stickers:${location.pathname.replace(/(index)?\.html$/, '')}`; // each page keeps its own collage
   const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
   const saved = read();
@@ -299,17 +310,36 @@ if (sheets.length) {
     img.sizes = `${SIZE}px`;
     img.src = from.getAttribute('src');
     img.alt = '';
-    img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
-    img.addEventListener('click', () => { img.remove(); saved.splice(saved.indexOf(s), 1); save(); });
-    // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
-    (s.pin && pinLayer && getComputedStyle(pinLayer).display !== 'none' ? pinLayer : pageLayer).append(img);
+    img.addEventListener('click', (ev) => { ev.stopPropagation(); img.remove(); saved.splice(saved.indexOf(s), 1); save(); });
+    if (s.on != null) {
+      // on a page: kept as a share of the page's size, so it stays on the same spot of the paper
+      const paper = papers[s.on];
+      if (!paper) { console.warn('sticker page gone, dropping it:', s); saved.splice(saved.indexOf(s), 1); save(); return; }
+      img.className = 'stuck-on';
+      img.style.cssText = `left:${s.x}%;top:${s.y}%;rotate:${s.r}deg`;
+      paper.append(img);
+    } else {
+      img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
+      // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
+      (s.pin && pinLayer && getComputedStyle(pinLayer).display !== 'none' ? pinLayer : pageLayer).append(img);
+    }
     // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
     if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
       const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
       return { transform: `scale(${(1.25 - .25 * e).toFixed(3)}) rotate(${(-6 * (1 - e)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
     }), { duration: 500, composite: 'add' });
   };
-  const place = (name, clientX, clientY) => {
+  const place = (name, clientX, clientY, onto) => {
+    const paper = onto?.closest(PAPER);
+    if (paper) {
+      const box = paper.getBoundingClientRect();
+      // the whole jewel stays on the paper
+      const share = (v, size) => Math.round(Math.min(Math.max(v - SIZE / 2, 0), size - SIZE) / size * 1000) / 10;
+      const s = { name, on: papers.indexOf(paper), x: share(clientX - box.left, box.width), y: share(clientY - box.top, box.height), r: Math.round(Math.random() * 40 - 20) };
+      stick(s, true);
+      saved.push(s);
+      return save();
+    }
     const layer = layerAt(clientY);
     const box = layer.getBoundingClientRect();
     const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
@@ -351,7 +381,8 @@ if (sheets.length) {
         removeEventListener('pointermove', move);
         if (!ghost) return;
         ghost.remove();
-        if (!sheet.contains(document.elementFromPoint(e.clientX, e.clientY))) place(name, e.clientX, e.clientY);
+        const onto = document.elementFromPoint(e.clientX, e.clientY);
+        if (!sheet.contains(onto)) place(name, e.clientX, e.clientY, onto);
       }, { once: true });
     });
     // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
@@ -360,6 +391,76 @@ if (sheets.length) {
       if (button && !dragged) placeInMargin(button.dataset.name);
       dragged = false;
     });
+  }
+
+  const wide = matchMedia('(min-width: 761px)');
+  // Is any of her words or pictures under the sheet? Sampled across it, looking past the sheet itself, so a
+  // page lying under another one doesn't count.
+  const WORDS = 'h1, h2, h3, p, li, blockquote, figure, picture, img, .taped, a';
+  const covers = (sheet) => {
+    const r = sheet.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+      const under = document.elementsFromPoint(r.left + r.width * (i + .5) / 5, r.top + r.height * (j + .5) / 3).find((el) => !sheet.contains(el));
+      if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
+      // a photo cut into a blob is masked, so only the oval inside its box is picture
+      const cut = under.closest('.cut');
+      if (cut) {
+        const c = cut.getBoundingClientRect();
+        const x = (r.left + r.width * (i + .5) / 5 - c.left) / c.width - .5, y = (r.top + r.height * (j + .5) / 3 - c.top) / c.height - .5;
+        if (x * x + y * y > .25) continue;
+      }
+      return true;
+    }
+    return false;
+  };
+  // The sheet goes along as you read: to the first of its seats ([host, on the right?]) where it covers
+  // nothing, flying there lifted and landing with a small overshoot, on twos. No seat free: it stays put.
+  const follow = (sheet, seats, fly = true) => {
+    const from = sheet.getBoundingClientRect();
+    const was = [sheet.parentElement, sheet.classList.contains('at-lr')];
+    const free = seats.find(([host, right]) => {
+      if (sheet.parentElement !== host) host.append(sheet);
+      sheet.classList.toggle('at-lr', right);
+      return !covers(sheet);
+    });
+    if (!free) { if (sheet.parentElement !== was[0]) was[0].append(sheet); sheet.classList.toggle('at-lr', was[1]); }
+    if (!fly || still) return !!free;
+    const to = sheet.getBoundingClientRect();
+    const dx = from.left - to.left, dy = from.top - to.top;
+    sheet.animate(Array.from({ length: 9 }, (_, i) => {
+      const t = i / 8, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
+      const lift = Math.sin(Math.min(t / .8, 1) * Math.PI);
+      return { transform: `translate(${(dx * (1 - e)).toFixed(1)}px, ${(dy * (1 - e) - 26 * lift).toFixed(1)}px) rotate(${(7 * lift).toFixed(2)}deg) scale(${(1 + .06 * lift).toFixed(3)})`, easing: 'steps(1, end)' };
+    }), { duration: 700, composite: 'add' });
+    return !!free;
+  };
+
+  // In the open notebook the sheet lies over the pages, above every turning leaf, at the book's lower left
+  // or right corner; as each page lands it lifts and sticks down again on the new spread.
+  const book = document.querySelector('[data-book]');
+  const nb = book?.querySelector('.nb');
+  const bookSheet = nb && sheets.find((el) => el.closest('.home-about'));
+  if (bookSheet) {
+    const home = bookSheet.parentElement;
+    const seat = () => {
+      if (wide.matches && root.hasAttribute('data-book-live')) follow(bookSheet, [[nb, false], [nb, true]], false);
+      else { home.append(bookSheet); bookSheet.classList.remove('at-lr'); }
+    };
+    seat();
+    wide.addEventListener('change', seat);
+    book.addEventListener('spread', () => { if (bookSheet.parentElement === nb) follow(bookSheet, [[nb, false], [nb, true]]); });
+  }
+
+  // On /about it hops to the spread you're reading: the first page's lower left or the last page's lower right.
+  const follower = sheets.find((el) => el.parentElement.matches('.spread .page'));
+  if (follower) {
+    let at = follower.closest('.spread');
+    const reading = new IntersectionObserver((entries) => {
+      const now = entries.find((e) => e.isIntersecting)?.target;
+      if (!now || now === at || !wide.matches) return;
+      if (follow(follower, [[now.querySelector('.page'), false], [now.querySelector('.page:last-of-type'), true]])) at = now;
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('.spread').forEach((el) => reading.observe(el));
   }
 }
 
@@ -500,6 +601,7 @@ if (!still && 'IntersectionObserver' in window) {
       turned = now;
       jewels.filter((el) => !('moving' in el.dataset)).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5))
         .forEach((el, i) => setTimeout(() => gesture(el), i * (120 + Math.random() * 160)));
+
     }), { passive: true });
   }
 }

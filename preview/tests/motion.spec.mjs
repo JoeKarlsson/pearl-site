@@ -10,11 +10,14 @@ const dist = new URL('../dist/', import.meta.url).pathname;
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 // scrapbook.js sets up on the first frame, which a loaded machine can hold past the load event
 const scriptReady = (page) => page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
-// A margin piece that has pasted in and whose middle a click reaches (not off screen, not under a page),
-// tagged so the test keeps reading that one piece while others finish pasting in around it.
+// A margin piece that has pasted in and whose middle a click reaches (not off screen, not under a page).
+// Pasted in means its slide has ended, not only that it left .wait: the slide carries it up to 180px, and
+// a busy machine can read its box mid-slide and click where it no longer is.
+// It is tagged so the test keeps reading that one piece while others finish pasting in around it.
 const pokeablePiece = async (page) => {
   await expect.poll(() => page.evaluate(() => {
     const hit = [...document.querySelectorAll('.scatter:not(.pinned) .piece:not(.wait) .deco')].find((el) => {
+      if (el.closest('.piece').getAnimations().length) return false;
       const r = el.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       return x > 0 && x < innerWidth && y > 0 && y < innerHeight && document.elementFromPoint(x, y)?.closest('.deco') === el;
@@ -151,52 +154,116 @@ test('titles are stamped in as they come into view', async ({ page }) => {
   await expect(h2).toBeVisible();
 });
 
-test('the sticker sheet: on the notebook\'s about page; a jewel sticks behind the pages, stays, and peels off', async ({ page }) => {
+// Is any of her words or pictures under the sheet? Sampled across it, looking past it, so a page lying under
+// another one doesn't count; a photo cut into a blob is masked, so only the oval in its box is picture.
+const coveredUnderSheet = (sheet) => sheet.evaluate((sh) => {
+  const s = sh.getBoundingClientRect();
+  const under = [];
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) {
+    const x = s.left + s.width * (i + .5) / 7, y = s.top + s.height * (j + .5) / 4;
+    const u = document.elementsFromPoint(x, y).find((el) => !sh.contains(el));
+    if (!u?.closest('h1, h2, h3, p, li, blockquote, figure, picture, img, .taped, a') || u.closest('.deco, .stuck-on')) continue;
+    const cut = u.closest('.cut');
+    if (cut) { const c = cut.getBoundingClientRect(); const cx = (x - c.left) / c.width - .5, cy = (y - c.top) / c.height - .5; if (cx * cx + cy * cy > .25) continue; }
+    under.push(`${u.tagName.toLowerCase()} ${(u.textContent || u.getAttribute('alt') || '').trim().slice(0, 30)}`);
+  }
+  return [...new Set(under)];
+});
+// scroll the pinned notebook to the still spread after `k` turns (scrapbook.js: each turn takes the middle 60% of its stretch)
+const toSpread = async (page, k) => {
+  await page.evaluate((k) => {
+    const book = document.querySelector('[data-book]');
+    const turns = book.querySelectorAll('.leaf').length - 1;
+    const p = k === 0 ? 0 : Math.min((k + .1) / (turns * 1.08), 1);
+    scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
+  }, k);
+  await expect.poll(() => page.locator('[data-book]').getAttribute('data-spread')).toBe(String(k));
+};
+const dragTo = async (page, from, x, y) => {
+  const r = await from.boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 6 });
+  await page.mouse.up();
+};
+
+// Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
+test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto each spread, and covers none of her words or pictures', async ({ page }) => {
+  desktopOnly();
+  for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await scriptReady(page);
+    const sheet = page.locator('.nb > [data-stickers]');
+    await expect(sheet, 'lies over the pages').toHaveCount(1);
+    const turns = await page.locator('[data-book] .leaf').count() - 1;
+    for (let k = 0; k <= turns; k++) {
+      await toSpread(page, k);
+      await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'landed').toBe(0);
+      const box = await sheet.boundingBox();
+      expect(box.y + box.height, `${width}x${height} spread ${k}: on screen`).toBeLessThanOrEqual(height);
+      expect(await sheet.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `${width}x${height} spread ${k}: on top of the pages`).toBe(true);
+      expect(await coveredUnderSheet(sheet), `${width}x${height} spread ${k}: under the sheet`).toEqual([]);
+    }
+  }
+  // it hops as a page lands
+  await toSpread(page, 1);
+  await expect.poll(() => page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length)).toBe(0);
+  await toSpread(page, 2);
+  expect(await page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length), 'hops onto the new spread').toBeGreaterThan(0);
+});
+
+test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged one sticks where it\'s dropped, both stay, and peel off', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
+  await scriptReady(page);
   // Joe: on the corner of the about page of the notebook, not at the bottom of the page
-  const sheet = page.locator('.home-about [data-stickers]');
+  const sheet = page.locator('[data-book] [data-stickers]');
   await expect(sheet).toHaveCount(1);
   await sheet.scrollIntoViewIfNeeded();
-  // it covers none of the about page's words
-  const overlaps = await sheet.evaluate((el) => {
-    const s = el.getBoundingClientRect();
-    return [...el.closest('.home-about').querySelectorAll('h2, p:not(.hint), a')].filter((t) => !el.contains(t)).map((t) => t.getBoundingClientRect())
-      .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
-  });
-  expect(overlaps, 'about text under the sheet').toBe(0);
+  expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
   const stuck = page.locator('.stuck-layer img');
   // a click (or Enter, or a screen reader) puts it in the margin of what's on screen
   await sheet.locator('button').first().click();
   await expect(stuck).toHaveCount(1);
   // Playwright's mouse doesn't drag on WebKit's touch emulation; a finger drag is checked on a real iPhone (docs/launch.md)
   if (test.info().project.name === 'iphone') return;
-  // dragged: it lands where it's dropped
-  const from = await sheet.locator('button').nth(2).boundingBox();
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(40, 300, { steps: 6 });
-  await page.mouse.up();
+  // dragged onto the red table (the screen's edge: a phone's margin is narrow): it lands where it's dropped, behind the pages
+  await dragTo(page, sheet.locator('button').nth(2), 6, 300);
   await expect(stuck).toHaveCount(2);
   const dropped = await stuck.nth(1).boundingBox();
-  expect(Math.abs(dropped.x + dropped.width / 2 - 40), 'lands where dropped').toBeLessThan(8);
-  // behind the pages, like the margin collage
+  expect(Math.abs(dropped.x + dropped.width / 2 - 6), 'lands where dropped').toBeLessThan(8);
   expect(await stuck.first().evaluate((el) => getComputedStyle(el.parentElement).zIndex)).toBe('0');
-  if (test.info().project.name === 'desktop') {
-    // beside the pinned notebook it pins with it: the screen holds still while you scroll
-    const pinned = page.locator('.stage > .stuck-layer img');
-    await expect(pinned).toHaveCount(2);
-    const at = () => pinned.first().evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    await expect.poll(() => pinned.first().evaluate((el) => el.getAnimations().length), 'pressed down').toBe(0);
-    const before = await at();
-    await page.mouse.wheel(0, 120);
-    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    expect(await at(), 'holds still with the notebook').toBe(before);
-  }
   await page.reload({ waitUntil: 'networkidle' });
   await expect(stuck, 'kept').toHaveCount(2);
   // on a phone it may be tucked mostly behind the page (it was put somewhere random in a narrow margin)
   await stuck.first().dispatchEvent('click');
   await expect(stuck).toHaveCount(1);
+});
+
+// Joe: "I want you to be able to put it on a page, and then I want it to animate as that page like opens and closes"
+test('a jewel dropped on a notebook page sticks on that page and turns with it', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await scriptReady(page);
+  await toSpread(page, 0);
+  // onto the right page: the front of the first leaf
+  const leaf = page.locator('[data-book] .leaf').first();
+  const r = await leaf.boundingBox();
+  await dragTo(page, page.locator('.nb > [data-stickers] button').nth(1), r.x + r.width * .7, r.y + r.height * .2);
+  const onPage = leaf.locator('.front .stuck-on');
+  await expect(onPage, 'stuck on the page').toHaveCount(1);
+  await expect(onPage).toBeVisible();
+  const spot = await onPage.boundingBox();
+  expect(Math.abs(spot.x + spot.width / 2 - (r.x + r.width * .7)), 'lands where dropped').toBeLessThan(8);
+  // the page turns over and takes it along
+  await toSpread(page, 1);
+  await expect(onPage, 'turned away with its page').toBeHidden();
+  await toSpread(page, 0);
+  await expect(onPage, 'back with its page').toBeVisible();
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(leaf.locator('.front .stuck-on'), 'kept on that page').toHaveCount(1);
+  await leaf.locator('.front .stuck-on').dispatchEvent('click');
+  await expect(leaf.locator('.front .stuck-on'), 'peels off').toHaveCount(0);
 });
 
 // "prefers-reduced-motion = fully still", on every page: nothing waits off its mark, nothing runs
@@ -222,11 +289,12 @@ test('the oracle draw turns a card over to a collage and a quote, and draws agai
   await page.goto('/', { waitUntil: 'networkidle' });
   const oracle = page.locator('[data-oracle]');
   await oracle.locator('.deck').click();
+  // WebKit lays out in 1/64 px steps and can re-round a line by a few of them: under half a pixel is no shift
   const below = await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
   const face = oracle.locator('.oface');
   await expect(face).toBeVisible();
   await expect.poll(() => oracle.locator('.drawn').evaluate((el) => el.getAnimations().length), 'done turning').toBe(0);
-  expect(await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY), 'turning it over moves nothing below').toBe(below);
+  expect(await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY), 'turning it over moves nothing below').toBeCloseTo(below, 0);
   const img = face.locator('img');
   // her collage is shown whole: the box keeps the picture's own shape
   expect(await img.evaluate((el) => Math.abs(el.clientWidth / el.clientHeight - el.naturalWidth / el.naturalHeight))).toBeLessThan(0.01);
@@ -238,20 +306,30 @@ test('the oracle draw turns a card over to a collage and a quote, and draws agai
 });
 
 // "I don't see it on the About page": the sheet is on /about too, on the hello page, over none of its words
-test('the about page has the sticker sheet on its first page, covering no text', async ({ page }) => {
+test('the about page has the sticker sheet on its first page, covering no text, and it goes along to the next spread', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });
-  const sheet = page.locator('.spread.about .page [data-stickers]');
+  await scriptReady(page);
+  const sheet = page.locator('[data-stickers]');
   await expect(sheet).toHaveCount(1);
+  await expect(page.locator('.spread').first().locator('[data-stickers]')).toHaveCount(1);
   await sheet.scrollIntoViewIfNeeded();
   await expect(sheet).toBeVisible();
-  const overlaps = await sheet.evaluate((el) => {
-    const s = el.getBoundingClientRect();
-    return [...el.closest('.page').querySelectorAll('h1, p')].filter((t) => !el.contains(t)).map((t) => t.getBoundingClientRect())
-      .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
-  });
-  expect(overlaps, 'text under the sheet').toBe(0);
+  expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
   await sheet.locator('button').first().click();
   await expect(page.locator('.stuck-layer img')).toHaveCount(1);
+  if (!test.info().project.name.startsWith('desktop')) return;
+  // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
+  const second = page.locator('.spread').nth(1);
+  await second.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2));
+  await expect(second.locator('[data-stickers]'), 'went along to the next spread').toHaveCount(1);
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'landed').toBe(0);
+  await expect(sheet).toBeInViewport();
+  expect(await coveredUnderSheet(sheet), 'under the sheet on the next spread').toEqual([]);
+  // dropped on a page, a jewel sticks on that page
+  const target = second.locator('.page').last();
+  const r = await target.boundingBox();
+  await dragTo(page, sheet.locator('button').nth(3), r.x + r.width * .8, r.y + 40);
+  await expect(target.locator('.stuck-on')).toHaveCount(1);
 });
 
 // "put one in the lower right-hand corner on the homepage ... above the fold but out of the way and in the corner"
