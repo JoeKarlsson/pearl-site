@@ -14,3 +14,7 @@ preview/public/admin/
 preview/tina/__generated__/
 # the Tina Cloud keys for building the hosted editor on this machine (CI reads them from GitHub secrets)
 preview/.env.cloud
+# keys and local settings on any machine, not only this one's global gitignore
+.env*
+.dev.vars*
+.claude/settings.local.json
