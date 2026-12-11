@@ -7,6 +7,8 @@ const port = process.env.PORT ?? 8799;
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
+  // CI's runner has 2 cores, and Playwright's default (half of them) ran 356 tests one at a time in 12.5 minutes
+  workers: process.env.CI ? 2 : undefined,
   forbidOnly: !!process.env.CI,
   // CI never draws a missing baseline: one that isn't committed would pass every run
   updateSnapshots: process.env.CI ? 'none' : 'missing',
