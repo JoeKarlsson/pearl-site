@@ -10,14 +10,17 @@ test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'iphone', 'Chromium baselines only');
 });
 
-for (const [name, path, selector] of [
+// The product and tiles shots open whichever thing her shop and work pages list first, since she can rename or
+// remove any one of them, and draw it with fixed words and the oyster mark for every photo
+for (const [name, path, selector, follow] of [
   ['header', '/about', '.site-head'],
   ['footer', '/about', '.colophon'],
-  ['product', '/shop/and-still-we-bloom-zine', '.product'],
-  ['tiles', '/work/portraits', '.tiles'],
+  ['product', '/shop', '.product', '.goods a.buy'],
+  ['tiles', '/work', '.tiles', 'main a[href^="/work/"]'],
 ]) {
   test(`${name} looks the same`, async ({ page }) => {
     await page.goto(path, { waitUntil: 'networkidle' });
+    if (follow) await page.goto(await page.locator(follow).first().getAttribute('href'), { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     // the footer's "Pearl is probably" line is drawn at random each visit, and a long one wraps the footer a line
     // taller on a phone; hidden or not, it takes its space, so every run uses her shortest line
@@ -47,6 +50,30 @@ for (const [name, path, selector] of [
       colophon.querySelector('a[href^="mailto:"]').textContent = 'hellopearlmonroe@gmail.com';
       colophon.querySelector('.foot-cols > div > p').textContent = 'Saint Paul, Minnesota';
     }, [['about', 'about'], ['work', 'my work'], ['shop', 'shop'], ['postcards', 'postcards'], ['bibliography', 'bibliography'], ['contact', 'contact']]);
+    await page.evaluate(async () => {
+      const product = document.querySelector('.product');
+      if (product) {
+        product.querySelectorAll('[data-strip], [data-strip-count]').forEach((el) => el.remove());
+        const title = product.querySelector('h1');
+        title.textContent = '"and still, we bloom" zine';
+        title.parentElement.querySelectorAll(':scope > p:not(.price)').forEach((el) => el.remove());
+        const price = product.querySelector('.price');
+        price.textContent = '$5';
+        price.after(Object.assign(document.createElement('p'), { textContent: 'A tiny zine reflecting on the inspiration of flowers in the face of hardship.' }));
+      }
+      const tiles = document.querySelector('.tiles');
+      if (tiles) {
+        const template = tiles.querySelector('li');
+        template.querySelector('.words')?.remove();
+        tiles.replaceChildren(...Array.from({ length: 10 }, () => template.cloneNode(true)));
+      }
+      const photos = [...document.querySelectorAll('.product img.work, .tiles img')];
+      for (const img of photos) {
+        img.removeAttribute('srcset');
+        Object.assign(img, { loading: 'eager', src: '/kit/oyster-176.webp', width: 176, height: 176 });
+      }
+      await Promise.all(photos.map((img) => img.decode()));
+    });
     await expect(page.locator(selector).first()).toHaveScreenshot(`${name}.png`, { animations: 'disabled', style: hide, maxDiffPixelRatio: 0.01 });
   });
 }
