@@ -26,15 +26,16 @@ Joe Pastel is Joe's handwriting and is not part of Pearl's brand.
 
 ## The oyster
 
-- `brand/oyster-sticker.png`: her drawn oyster on a cut-paper sticker, transparent, from the Canva site.
-- `brand/src/oyster-2000.jpg`: the Squarespace original, 2000px, on white. Ask Pearl for the original drawing or scan.
+- `brand/src/oyster-scan.jpg`: her oyster sticker, scanned at 5000px on white (Pearl, via Joe, 2026-12-10). The source for everything below.
+- `brand/oyster-sticker.png`: that sticker cut out, transparent, 1200px (`scripts/cut-oyster.py brand/src/oyster-scan.jpg out.png 249`); `preview/public/kit/oyster.webp` (600) and `oyster-176.webp` (the header mark) are sized from it.
+- `brand/src/oyster-2000.jpg`: the older Squarespace copy, 2000px, on white.
 
 ## Favicons (`brand/favicon/`)
 
 | File | What |
 |---|---|
 | `favicon-oyster.svg`, `favicon-16.png`, `favicon-32.png` | The sticker's silhouette in white on red, with an enlarged pearl so it reads at 16px |
-| `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` | Her real sticker on red, tilted 4° |
+| `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` | Her real sticker (the 2026-12-10 scan) on red, tilted 4° |
 | `favicon-pearl.svg` | Alternative: just the pearl on red |
 | `site.webmanifest` | Name, icons, red theme |
 
