@@ -710,7 +710,7 @@ if (!still && 'IntersectionObserver' in window) {
     const follow = () => {
       if (!held) return;
       const r = pinch.getBoundingClientRect();
-      held.el.style.transform = `translate(${held.x + r.left - held.from.x}px, ${held.y + r.top - held.from.y}px)`;
+      held.el.style.transform = `translate(${(held.x + r.left - held.from.x).toFixed(1)}px, ${(held.y + r.top - held.from.y).toFixed(1)}px)`; // rounded: offsetOf can't read 5e-14
     };
     // poses on twos, a little jitter on the in-betweens, with frames shown alongside if given
     const go = async (from, to, steps, ease, frames) => {
@@ -745,8 +745,10 @@ if (!still && 'IntersectionObserver' in window) {
       // somewhere 90-170px up or down the same margin, in her reach and clear of the other pieces; a crowded
       // margin gets it set back down where it was
       const others = pieces.filter((p) => p !== el && p.style.visibility !== 'hidden').map(centreOf);
+      // never into the stretch beside a notebook, where the margin steps aside so that screen holds still
+      const books = [...document.querySelectorAll('[data-book]')].map((b) => b.getBoundingClientRect());
       const spot = Array.from({ length: 10 }, () => ({ x: c.x + jitter(40), y: c.y + (Math.random() < .5 ? -1 : 1) * (90 + Math.random() * 80) }))
-        .find((p) => { const e = fromEdge(el, p.x); return e > 20 && e < reach && p.y > 80 && p.y < innerHeight - 80 && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100); }) ?? c;
+        .find((p) => { const e = fromEdge(el, p.x); return e > 20 && e < reach && p.y > 80 && p.y < innerHeight - 80 && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100) && books.every((b) => p.y < b.top - 60 || p.y > b.bottom + 60); }) ?? c;
       const grab = { x: c.x - box.left, y: c.y - box.top, r: 45 + jitter(8), m };
       const set = { x: spot.x - box.left, y: spot.y - box.top, r: grab.r + jitter(3), m };
       hand.dataset.moving = 'hand';
