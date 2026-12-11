@@ -33,7 +33,7 @@ Every push to `main` deploys on its own once CI's tests pass (`.github/workflows
 ```sh
 cd preview
 npm install
-npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx wrangler login` once)
+npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx wrangler login` once, and `TINA_CLIENT_ID` and `TINA_TOKEN` in a gitignored `preview/.env.cloud`, which a new worktree doesn't have: push to main instead)
 ```
 
 ## Edit the content
