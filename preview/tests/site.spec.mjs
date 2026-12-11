@@ -251,7 +251,8 @@ test('at 2560 wide every page stays in the centered column', async ({ page }, in
     const outside = await page.evaluate(() => {
       const col = document.querySelector('.wrap').getBoundingClientRect();
       return [...document.querySelectorAll('.site-head *, main *, footer *')]
-        .filter((el) => !el.closest('[aria-hidden="true"], dialog') && el.getClientRects().length)
+        // the home page's corner sticker sheet lives in the margin on purpose (Joe: "in the lower right-hand corner")
+        .filter((el) => !el.closest('[aria-hidden="true"], dialog, .sticker-sheet.corner') && el.getClientRects().length)
         .map((el) => [el, el.getBoundingClientRect()])
         // a band the full width of the screen is full-bleed on purpose (the page left open); its contents still count
         .filter(([, r]) => r.width && r.width < innerWidth && (r.left < col.left - 1 || r.right > col.right + 1))

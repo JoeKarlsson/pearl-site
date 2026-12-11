@@ -257,7 +257,7 @@ test('the about page has the sticker sheet on its first page, covering no text',
 // "put one in the lower right-hand corner on the homepage ... above the fold but out of the way and in the corner"
 test('the home page has a small sticker sheet in the lower right corner of the first screen, clear of the desk', async ({ page }) => {
   desktopOnly();
-  for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }]) {
+  for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }, { width: 2560, height: 1400 }]) {
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
     const sheet = page.locator('.desk .sticker-sheet.corner');
@@ -265,7 +265,10 @@ test('the home page has a small sticker sheet in the lower right corner of the f
     expect(box, `shows at ${size.width}px`).not.toBeNull();
     expect(box.y + box.height, `above the fold at ${size.width}px`).toBeLessThanOrEqual(size.height);
     expect(box.x + box.width, `on screen at ${size.width}px`).toBeLessThanOrEqual(size.width);
-    expect(box.x + box.width / 2, `in the right-hand corner at ${size.width}px`).toBeGreaterThan(size.width * 0.75);
+    // right of the desk, and on a very wide screen still in the margin by the page, not off at the screen's edge
+    const desk = await page.locator('.desk').boundingBox();
+    expect(box.x, `right of the desk at ${size.width}px`).toBeGreaterThan(desk.x + desk.width * 0.85);
+    expect(box.x + box.width - (desk.x + desk.width), `near the page at ${size.width}px`).toBeLessThanOrEqual(240);
     const onDesk = await sheet.evaluate((el) => {
       const s = el.getBoundingClientRect();
       return [...document.querySelectorAll('.desk .obj, .desk .machine')].map((o) => o.getBoundingClientRect())
