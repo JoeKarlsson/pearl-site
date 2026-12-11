@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -124,7 +124,9 @@ test('the footer says what Pearl is probably doing, one of her lines', async ({ 
 });
 
 test('old direction links land on the page in one hop', async ({ request }) => {
-  for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop']]) {
+  for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop'],
+    // her old Squarespace URLs
+    ['/dirty-kiss', '/work/dirty-kiss'], ['/store', '/shop'], ['/store/p/boudoir-phography', '/shop/boudoir-portraits']]) {
     const r = await request.get(from, { maxRedirects: 0 });
     expect(r.status(), from).toBe(301);
     expect(new URL(r.headers().location, 'http://x').pathname, from).toBe(to);
@@ -172,4 +174,77 @@ test.describe('speed', () => {
       expect(fullSizeOnly).toEqual([]);
     });
   }
+});
+
+test('security.txt is served and a month from lapsing at the latest', async ({ request }) => {
+  const r = await request.get('/.well-known/security.txt');
+  expect(r.status()).toBe(200);
+  const text = await r.text();
+  expect(text).toMatch(/^Contact: mailto:/m);
+  const expires = new Date(text.match(/^Expires: (.+)$/m)[1]);
+  expect(expires.getTime() - Date.now(), 'renew Expires in src/pages/.well-known/security.txt.ts').toBeGreaterThan(30 * 864e5);
+});
+
+test('links to other sites open safely', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  for (const file of htmlFiles(dist)) {
+    const unsafe = [...readFileSync(file, 'utf8').matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]).filter((a) => !/rel="noopener noreferrer"/.test(a));
+    expect(unsafe, pathOf(file)).toEqual([]);
+  }
+});
+
+test('every product page describes itself to search as a Product with its price', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  for (const path of sitemap.filter((p) => p.startsWith('/shop/'))) {
+    const html = readFileSync(join(dist, `${path}.html`), 'utf8');
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Product');
+    expect(ld, path).toBeTruthy();
+    const shown = Number(html.match(/>(?:from )?\$(\d+)</)[1]);
+    expect(Number(ld.offers.price ?? ld.offers.lowPrice), `${path} price matches the page`).toBe(shown);
+    expect(ld.offers.priceCurrency).toBe('USD');
+  }
+});
+
+test('visits are counted under the site\'s own host, and the 404 reports itself', async ({ page }) => {
+  await page.goto('/nope-not-a-page');
+  const host = new URL(readFileSync(join(dist, 'robots.txt'), 'utf8').match(/Sitemap: (\S+)/)[1]).host;
+  await expect(page.locator('script[data-domain]')).toHaveAttribute('data-domain', host);
+  expect(await page.evaluate(() => window.plausible.q?.map((a) => a[0]))).toEqual(['404']);
+});
+
+test('every page reads with JavaScript off', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'once is enough');
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of sitemap) {
+    await page.goto(path);
+    await expect(page.locator('h1'), path).toBeVisible();
+    await expect(page.locator('main'), path).not.toHaveCSS('opacity', '0');
+  }
+  await context.close();
+});
+
+// Joe's 4K ultra-wide: at 2560 the page sits in the one centered column; only the margin collage is outside it
+test('at 2560 wide every page stays in the centered column', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'a computer width');
+  await page.setViewportSize({ width: 2560, height: 1400 });
+  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/gift-card', '/postcards', '/bibliography', '/contact', '/404']) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const outside = await page.evaluate(() => {
+      const col = document.querySelector('.wrap').getBoundingClientRect();
+      return [...document.querySelectorAll('.site-head *, main *, footer *')]
+        .filter((el) => !el.closest('[aria-hidden="true"], dialog') && el.getClientRects().length)
+        .map((el) => [el, el.getBoundingClientRect()])
+        // a band the full width of the screen is full-bleed on purpose (the page left open); its contents still count
+        .filter(([, r]) => r.width && r.width < innerWidth && (r.left < col.left - 1 || r.right > col.right + 1))
+        .map(([el, r]) => `${el.tagName.toLowerCase()}.${el.className} ${Math.round(r.left)}-${Math.round(r.right)}`);
+    });
+    expect(outside, path).toEqual([]);
+  }
+});
+
+test('every redirect lands on a real page', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  const targets = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/)[1]);
+  expect(targets.filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
 });

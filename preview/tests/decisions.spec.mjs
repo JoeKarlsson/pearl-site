@@ -1,5 +1,5 @@
 // Each test pins a verdict from DECISIONS.md, quoted where it helps. When a verdict changes, change its test.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

@@ -33,6 +33,9 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
   <script is:inline src={scrapbookUrl} defer blocking="render"></script>
+  <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->
+  <script is:inline src="/analytics.js" defer></script>
+  <script is:inline src="https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js" data-domain={Astro.site.host} defer></script>
   {!noindex && <link rel="canonical" href={new URL(path, Astro.site)} />}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={site.name} />
@@ -86,13 +89,14 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
         </ul>
         <ul>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-          <li><a href={site.instagram} target="_blank" rel="noopener">instagram</a></li>
-          <li><a href={site.pinterest} target="_blank" rel="noopener">pinterest</a></li>
+          <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram</a></li>
+          <li><a href={site.pinterest} target="_blank" rel="noopener noreferrer">pinterest</a></li>
         </ul>
         <div>
           <p>{site.place}</p>
           <p><span data-clock hidden>it's <time></time> in Saint Paul. </span>Pearl is probably <span data-probably={JSON.stringify(site.probably)}>{site.probably[0]}</span> right now.</p>
           <p>set in Pearl's typewriter, a custom font made from scratch, and Lora.</p>
+          <p>Visits are counted with Plausible: no cookies, nothing that follows you.</p>
         </div>
       </div>
     </footer>
