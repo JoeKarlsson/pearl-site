@@ -151,6 +151,17 @@ test('the typewriter types her hello on every visit, and screen readers get it w
   await expect.poll(() => h1.locator('.untyped').textContent(), 'types again').not.toBe('');
 });
 
+// on a busy page timers fire late; typing follows the clock, so the hello still finishes near its 2.5 s
+test('the typewriter finishes on time on a busy page', async ({ page }) => {
+  desktopOnly();
+  // the main thread is held 40 ms of every 50, so each timer waits for the hold to end
+  await page.addInitScript(() => setInterval(() => { const end = performance.now() + 40; while (performance.now() < end); }, 50));
+  await page.goto('/');
+  const started = Date.now();
+  await expect.poll(() => page.locator('[data-typewriter] .untyped').allTextContents(), { timeout: 15_000 }).toEqual(['', '']);
+  expect(Date.now() - started).toBeLessThan(4500);
+});
+
 test('titles are stamped in as they scroll into view, and one on screen at load is already there', async ({ page }) => {
   desktopOnly();
   await page.goto('/contact');

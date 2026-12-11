@@ -683,20 +683,33 @@ if (typer && !still) {
   const total = lines.reduce((n, l) => n + l.text.length, 0);
   // the whole hello types in about 2.5 s, however long Pearl makes it
   const keyGap = Math.min(70, 2200 / total);
-  let line = 0, at = 0;
-  const key = () => {
-    const l = lines[line];
-    at++;
-    l.done.textContent = l.text.slice(0, at);
-    l.rest.textContent = l.text.slice(at);
-    const ch = l.text[at - 1];
-    if (ch.trim() && machine) machine.animate([{ transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 70, composite: 'add' });
-    if (at < l.text.length) return setTimeout(key, /[.,!?]/.test(ch) ? keyGap * 4 : keyGap * (.6 + Math.random() * .8));
-    line++; at = 0;
-    // a short breath between lines, none where a link or a word in code style carries on the line
-    if (line < lines.length) setTimeout(key, lines[line].block === l.block ? keyGap : 200);
+  // each key's time is set up front and typing follows the clock, so a busy page whose timers fire late catches up
+  // on the keys it owes instead of running long
+  const keys = [];
+  let time = 500;
+  lines.forEach((l, i) => {
+    if (i > 0) time += l.block === lines[i - 1].block ? keyGap : 200; // a short breath between lines, none where a link carries on the line
+    for (let at = 1; at <= l.text.length; at++) {
+      keys.push({ l, at, time });
+      const ch = l.text[at - 1];
+      if (at < l.text.length) time += /[.,!?]/.test(ch) ? keyGap * 4 : keyGap * (.6 + Math.random() * .8);
+    }
+  });
+  const start = performance.now();
+  let next = 0;
+  const type = () => {
+    const now = performance.now() - start;
+    let jolt = false;
+    while (next < keys.length && keys[next].time <= now) {
+      const { l, at } = keys[next++];
+      l.done.textContent = l.text.slice(0, at);
+      l.rest.textContent = l.text.slice(at);
+      jolt ||= Boolean(l.text[at - 1].trim());
+    }
+    if (jolt && machine) machine.animate([{ transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 70, composite: 'add' });
+    if (next < keys.length) setTimeout(type, keys[next].time - now);
   };
-  setTimeout(key, 500);
+  setTimeout(type, 500);
 }
 
 // ---- Titles are rubber-stamped onto the page as they scroll into view: a little big and turned, then
