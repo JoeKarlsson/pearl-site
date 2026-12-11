@@ -34,7 +34,7 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
 </section>
 
 <style is:global>
-  .oracle { position: relative; z-index: 1; max-width: 760px; margin: 64px auto 96px; padding: 0 20px; text-align: center; }
+  .oracle { position: relative; z-index: 1; zoom: var(--big, 1); max-width: 760px; margin: 64px auto 96px; padding: 0 20px; text-align: center; }
   .oracle .table { display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
   .oracle .deck { position: relative; width: 210px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; }
   .oracle .oback { display: block; position: absolute; inset: 0; border-radius: 10px; background: var(--paper) url(/kit/oyster-176.webp) center / 96px no-repeat; outline: 2px solid var(--red-ink); outline-offset: -12px; }
@@ -46,8 +46,15 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
     .oracle .deck .b1 { transition: transform var(--dur-hover) var(--ease-paper); }
     .oracle .deck:hover .b1 { transform: translateY(-6px) rotate(-1deg); }
   }
-  .oracle .spot { width: 300px; min-height: 300px; flex: none; }
-  .oracle .drawn { position: relative; width: 300px; }
+  /* every card is the same size, whatever its picture's shape or its quote's length, so a new draw moves nothing
+     (Joe, 2026-12-11: "make sure that all of the oracle cards are the same size"); the picture fits whole in what
+     the quote leaves */
+  .oracle { --card-h: 500px; }
+  .oracle .spot { width: 300px; height: var(--card-h); flex: none; }
+  .oracle .drawn { position: relative; width: 300px; height: 100%; }
+  .oracle .oface { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+  .oracle .oface > a { flex: 1 1 0; min-height: 120px; display: block; }
+  .oracle .oface > a img { height: 100%; object-fit: contain; }
   /* the back lies over the face until it turns, so the card is its full height from the start */
   .oracle .drawn > .oback { z-index: 1; }
   .oracle .oface { margin: 0; background: var(--paper); border-radius: 10px; padding: 14px 14px 16px; text-align: left; }
@@ -64,6 +71,6 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
     .oracle .table { flex-direction: column; align-items: center; gap: 28px; }
     .oracle .deck { width: 150px; height: 214px; }
     .oracle .pull { bottom: 18px; font-size: .875rem; }
-    .oracle .spot, .oracle .drawn { width: min(300px, 86vw); min-height: 0; }
+    .oracle .spot, .oracle .drawn { width: min(300px, 86vw); }
   }
 </style>

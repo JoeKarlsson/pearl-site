@@ -423,21 +423,29 @@ for (const path of sitemap) {
 test('the oracle draw turns a card over to a piece of her art and a quote, and draws again', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const oracle = page.locator('[data-oracle]');
+  // every card is the same size (Joe: "they kind of like shift the page around if it's a different size"), so
+  // nothing below moves on the first draw or any after it
+  const belowTop = () => page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const below = await belowTop();
   await oracle.locator('.deck').click();
   // WebKit lays out in 1/64 px steps and can re-round a line by a few of them: under half a pixel is no shift
-  const below = await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
   const face = oracle.locator('.oface');
   await expect(face).toBeVisible();
   await expect.poll(() => oracle.locator('.drawn').evaluate((el) => el.getAnimations().length), 'done turning').toBe(0);
-  expect(await page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY), 'turning it over moves nothing below').toBeCloseTo(below, 0);
-  const img = face.locator('img');
-  // her collage is shown whole: the box keeps the picture's own shape
-  expect(await img.evaluate((el) => Math.abs(el.clientWidth / el.clientHeight - el.naturalWidth / el.naturalHeight))).toBeLessThan(0.01);
+  expect(await belowTop(), 'drawing a card moves nothing below').toBeCloseTo(below, 0);
+  // her collage is shown whole, fitted into the card, never cropped
+  await expect(face.locator('img')).toHaveCSS('object-fit', 'contain');
   await expect(face.locator('q')).not.toBeEmpty();
   await expect(face.locator('.src a')).toHaveAttribute('href', '/bibliography');
   const first = await face.textContent();
   await oracle.locator('.again').click();
   await expect.poll(() => oracle.locator('.oface').textContent(), 'a new draw').not.toBe(first);
+  for (let i = 0; i < 4; i++) {
+    await expect(oracle.locator('.again')).toBeEnabled();
+    await oracle.locator('.again').click();
+    await expect.poll(() => oracle.locator('.drawn').evaluate((el) => el.getAnimations().length), 'done turning').toBe(0);
+    expect(await belowTop(), `draw ${i + 3} moves nothing below`).toBeCloseTo(below, 0);
+  }
 });
 
 // "I don't see it on the About page": the sheet is on /about too, on the hello page, over none of its words

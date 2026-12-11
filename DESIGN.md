@@ -89,6 +89,7 @@ Measured headless at HEAD 7827bc4 (Chromium, built site served by `wrangler dev`
 - **320px:** the nav wraps to three centred rows (132px tall); the desk is the typewriter with the hello on its paper, the links in two columns below.
 - **390px:** the nav takes two rows (88px).
 - **1440 and 2560px:** the nav is one row; the column stops at 1240px. At 2560 the margins are 660px a side, held by the sparse bows, gems and pearls with red around them. Below 1540px it sits centred above the footer.
+- **Big screens:** `--big` (`scrapbook.css`) is 1.2 from 1700×1050, 1.45 from 2100×1300 and 1.7 from 2600×1550. The home notebook and the oracle draw are `zoom`ed by it, so on a 2560×1440 screen the notebook is 1636px wide, centred out past the column, and the oracle no longer looks small beside it (2026-12-11).
 
 Tap targets: nav links, gallery nav, viewer buttons, contents lines, blackout-poem controls and sticker-sheet buttons are at least 44px tall; most other links get 10-12px vertical padding. Every hover effect is behind `@media (hover: hover) and (prefers-reduced-motion: no-preference)`, so touch screens get no sticky hover. There are no `(pointer: coarse)` rules.
 
@@ -195,6 +196,9 @@ From `DECISIONS.md`:
 - Do keep the typewriter and the collage on phones; no black background behind sections (2026-12-10). Keep the typewriter a sensible size on tablets (2026-12-10).
 - Margins hold only bows, gems (sequins, jewels, diamonds) and pearls, sparse: one piece a side every 520px. 760px was "Massive overcorrect", 440px "too much going on" (2026-12-10).
 - Bows' loops are cut clean, no white paper inside (2026-12-10).
+- The red and wine velvet bows carry the desk stickers' die-cut white edge wherever they sit (`img:is(.deco, .sticker)[src*="/bow-velvet"]` in `scrapbook.css`), so they show against the red table; option A of the bows mockup (2026-12-11).
+- Every oracle card is the same size (500px tall, 300px wide): the picture fits whole (`object-fit: contain`) in what the quote leaves, so a new draw moves nothing on the page (2026-12-11).
+- The open page's paper band is only as tall as its line plus clamp(56px, 10vh, 140px) above and below, not most of a screen (2026-12-11).
 - One collage system on the home page, the margin collage; no pinned clusters mixed with scrolling pieces (2026-12-10).
 - Motion: margin pieces paste in as they load (slide in from the edge and snap, one at a time) and keep moving in small gestures at the edges, 2-4 at once at most; not C, dragging the margin pieces (2026-12-10). The load-in at first paint stays ("Fine, keep it", 2026-12-10).
 - Jewels beside the pinned notebook don't move while the page holds still ("looks fucking weird"); they pin with it and react only to page turns (2026-12-10).

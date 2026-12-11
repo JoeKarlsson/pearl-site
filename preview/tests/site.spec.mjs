@@ -295,8 +295,10 @@ test('at 2560 wide every page stays in the centered column', async ({ page }, in
       const col = document.querySelector('.wrap').getBoundingClientRect();
       return [...document.querySelectorAll('.site-head *, main *, footer *')]
         // the home page's desk runs wall to wall on purpose (Joe: "the above the fold section to take up the full width of the page"),
-        // and the notebook's sticker sheet hangs off the open book's corner, over the pages as they turn
-        .filter((el) => !el.closest('[aria-hidden="true"], dialog, .desk, .nb > .sticker-sheet') && el.getClientRects().length)
+        // and the notebook's sticker sheet hangs off the open book's corner, over the pages as they turn; the home
+        // notebook itself scales up past the column on a big screen (Joe: "the notebook is kind of small on the page"),
+        // centred, which its own test in decisions.spec checks
+        .filter((el) => !el.closest('[aria-hidden="true"], dialog, .desk, [data-book] .nb') && el.getClientRects().length)
         .map((el) => [el, el.getBoundingClientRect()])
         // a band the full width of the screen is full-bleed on purpose (the page left open); its contents still count
         .filter(([, r]) => r.width && r.width < innerWidth && (r.left < col.left - 1 || r.right > col.right + 1))

@@ -108,6 +108,21 @@ test('series pages are clean tiles that show each piece whole, and link to where
 
 // "I love the notebook", "I like the scroll hijacking": scrolling turns its pages, and tabbing to a
 // page that isn't open scrolls the notebook to where that page lies face up
+// "the notebook is kind of small on the page ... for larger screens, resize elements so they fit a little bit better"
+test('on a big screen the home notebook scales up, centred and whole on the screen', async ({ page }) => {
+  desktopOnly();
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.evaluate(() => scrollTo(0, document.querySelector('.book').getBoundingClientRect().top + scrollY + innerHeight));
+  const box = await page.locator('.book .nb').first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { width: r.width, left: r.left, right: innerWidth - r.right, top: r.top, bottom: innerHeight - r.bottom };
+  });
+  expect(box.width).toBeGreaterThan(1500);
+  expect(Math.abs(box.left - box.right), 'centred').toBeLessThan(4);
+  expect(Math.min(box.top, box.bottom), 'on the screen top to bottom').toBeGreaterThan(0);
+});
+
 test('the home notebook turns its pages with the scroll, and opens to a page tabbed into', async ({ page }) => {
   desktopOnly();
   await page.goto('/', { waitUntil: 'networkidle' });

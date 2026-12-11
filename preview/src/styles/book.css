@@ -50,12 +50,17 @@ a.taped { display: block; }
   [data-book-live] .stage { position: sticky; top: 0; height: 100vh; }
   /* the notebook's own jewels show only while it's pinned, under it */
   [data-book-live] .scatter.pinned { display: block; }
-  [data-book-live] .nb { z-index: 1; }
+  [data-book-live] .nb { z-index: 1; zoom: var(--big, 1); }
   [data-book-live] .hint { display: block; }
   /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
   [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }
   [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }
   [data-book-live] .face { position: absolute; inset: 0; backface-visibility: hidden; }
   [data-book-live] .face.back { transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; }
+}
+/* scaled up on big screens (--big, scrapbook.css): its own width, scaled, out past the 1240px column */
+@media (min-width: 1700px) and (min-height: 1050px) {
+  /* zoom grows it rightward from where the column lays it out; a margin (scaled by zoom too) takes half the growth back */
+  [data-book-live] .nb { width: 1128px; margin-left: calc(564px * (1 - var(--big)) / var(--big)); }
 }
 
