@@ -6,37 +6,36 @@ const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   ({ type: 'string', name, label, ...extra }) as TinaField;
 const paragraph = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   text(name, label, { ui: { component: 'textarea' }, ...extra });
-// A whole notebook page in one box: she writes it like a document (headings, paragraphs, lists, links), so a
-// page can change shape without new fields. Rendered by src/components/RichText.astro.
-const pageTemplates = {
-  postcard: {
-    name: 'postcard',
-    label: 'Postcard picture or address',
-    fields: [
-      text('show', 'Show', {
-        required: true,
-        options: [
-          { value: 'front', label: 'a finished front' },
-          { value: 'back', label: 'a finished back' },
-          { value: 'address', label: 'your postcard address (from Site details)' },
-        ],
-      }),
-    ],
-  },
+// A notebook page in one box: she writes it like a document (headings, paragraphs, lists, links), so a page can
+// change shape without new fields. Rendered by src/components/RichText.astro.
+const insert = {
+  name: 'insert',
+  label: 'Picture or details from your site',
+  fields: [
+    text('show', 'Show', {
+      required: true,
+      options: [
+        { value: 'front', label: 'a finished postcard front' },
+        { value: 'back', label: 'a finished postcard back' },
+        { value: 'address', label: 'your postcard address (from Site details)' },
+        { value: 'reach', label: 'your email, Instagram and Pinterest links (from Site details)' },
+      ],
+    }),
+  ],
 };
-const richPage = (name: string, label: string, description: string, templates: (keyof typeof pageTemplates)[] = []) =>
+const richPage = (name: string, label: string, description = '') =>
   ({
     type: 'rich-text',
     name,
     label,
     description,
-    templates: templates.map((t) => pageTemplates[t]),
-    // in a JSON file Tina defaults to plain Markdown, which reads the postcard embeds as raw HTML
+    templates: [insert],
+    // in a JSON file Tina defaults to plain Markdown, which reads the embeds as raw HTML
     parser: { type: 'mdx' },
-    overrides: { toolbar: ['heading', 'bold', 'italic', 'link', 'ul', 'ol', 'quote', ...(templates.length ? ['embed' as const] : [])], headingLevels: ['h2', 'h3'] },
+    overrides: { toolbar: ['heading', 'bold', 'italic', 'link', 'ul', 'ol', 'quote', 'embed'], headingLevels: ['h2', 'h3'] },
   }) as TinaField;
-// what the site parses every page box with (src/lib/richText.ts): any page's embeds
-export const pageField = richPage('page', 'Page', '', ['postcard']);
+// what the site parses every page box with (src/lib/richText.ts)
+export const pageField = richPage('page', 'Page');
 
 // One file, opened from the sidebar; she can't delete it or make a second one.
 const page = (name: string, label: string, path: string, file: string, url: string, fields: TinaField[]): Collection => ({
@@ -63,6 +62,185 @@ const link = (name: string, label: string, { prefix = 'https://', sitePath = fal
     },
   } as Partial<TinaField>);
 
+// Optional on every page: how it shows in search results and link previews, like Squarespace's SEO tab.
+// Layout.astro falls back to the page's own title, first paragraph and drawn share card.
+const seo: TinaField = {
+  type: 'object',
+  name: 'seo',
+  label: 'Search & sharing',
+  description: 'Optional: how this page shows in Google and when someone shares a link to it. Leave a box empty and the site fills it in from the page.',
+  fields: [
+    text('title', 'Title', { description: 'In the browser tab and search results.' }),
+    paragraph('description', 'Description', { description: 'The line under the title in search results and link previews. About 150 characters; a longer one is cut short.' }),
+    { type: 'image', name: 'image', label: 'Share picture', description: 'The picture in link previews. A wide picture works best (1200 × 630).' },
+  ],
+};
+
+// A sticker on a page's top corner, from her kit (components/CornerSticker.astro places each one)
+const cornerSticker = (name: string, label: string) =>
+  text(name, label, {
+    options: [
+      { value: 'gold-star', label: 'gold star' },
+      { value: 'big-gold-star', label: 'big gold star' },
+      { value: 'pink-star', label: 'pink star' },
+      { value: 'oyster', label: 'oyster' },
+      { value: 'pearl', label: 'pearl' },
+      { value: 'pushpin', label: 'pushpin' },
+      { value: 'bow', label: 'red velvet bow' },
+    ],
+  });
+const anchor = text('anchor', 'Link name', {
+  description: 'Optional: a word to link straight to this section, such as garden for /about#garden.',
+  ui: { validate: (v?: string) => (v && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? 'Use lowercase letters, numbers and hyphens' : undefined) },
+} as Partial<TinaField>);
+// (Tina's editor can't have one field name mean a required field in one layout and an optional one in another)
+const pictureAlt = (name: string) => text(name, 'What the picture shows', { required: name === 'pictureAlt', description: 'For people who can’t see it.' });
+const cards = (name: string, label: string): TinaField => ({
+  type: 'object',
+  name,
+  label,
+  list: true,
+  description: 'Index cards under the writing, each with an optional link, such as a video that inspires you.',
+  ui: { itemProps: (item: { text?: string }) => ({ label: item?.text }) },
+  fields: [paragraph('text', 'Note', { required: true }), text('label', 'Link text'), link('link', 'Link', { sitePath: true })],
+});
+
+// A section's row in the editor's list: its layout and its first words, so two of the same layout tell apart.
+// Writing arrives as Markdown from the file and as a tree of nodes once she has typed in it.
+const words = (value: unknown): string =>
+  typeof value === 'string' ? value
+  : value && typeof value === 'object'
+    ? 'text' in value ? String(value.text) : ((value as { children?: unknown[] }).children ?? []).map(words).join(' ')
+    : '';
+const row = (label: string, writing: string) => ({
+  itemProps: (item: Record<string, unknown>) => {
+    const start = words(item?.[writing]).replace(/<[^>]*>|[#*_>\[\]]|\(http[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    return { label: start ? `${label}: ${start.slice(0, 32)}…` : label };
+  },
+});
+
+// A page is a list of sections, each a spread of the notebook in one of the layouts Joe designed
+// (components/sections). She adds, reorders and deletes them like Squarespace's sections (DECISIONS.md 2026-12-11).
+const sections: TinaField = {
+  type: 'object',
+  name: 'sections',
+  label: 'Sections',
+  list: true,
+  description: 'Each section is a spread of the notebook. Add one with +, drag to change the order, delete from its menu.',
+  templates: [
+    {
+      name: 'writingPicture',
+      label: 'Writing and a picture',
+      ui: row('Writing and a picture', 'text'),
+      fields: [
+        richPage('text', 'Writing'),
+        { type: 'boolean', name: 'bigFirst', label: 'First paragraph in bigger type' },
+        text('paper', 'Paper', { options: [{ value: 'plain', label: 'plain' }, { value: 'graph', label: 'graph paper' }] }),
+        cornerSticker('sticker', 'Sticker on the writing page'),
+        {
+          type: 'image',
+          name: 'picture',
+          label: 'Picture',
+          required: true,
+          // the editor previews a section only once its required fields are filled
+          description: 'The section shows on the page once it has a picture and what the picture shows.',
+        },
+        pictureAlt('pictureAlt'),
+        text('look', 'How the picture sits', {
+          options: [
+            { value: 'full', label: 'fills its page' },
+            { value: 'taped', label: 'taped on' },
+            { value: 'cutout', label: 'cut into a blob, with a camera and an envelope' },
+          ],
+        }),
+        text('side', 'Picture on the', { options: ['right', 'left'] }),
+        anchor,
+      ],
+    },
+    {
+      name: 'twoPages',
+      label: 'Two pages of writing',
+      ui: row('Two pages of writing', 'left'),
+      fields: [richPage('left', 'Left page'), cornerSticker('leftSticker', 'Sticker on the left page'),
+        richPage('right', 'Right page'), cornerSticker('rightSticker', 'Sticker on the right page'), anchor],
+    },
+    {
+      name: 'onePage',
+      label: 'One page of writing',
+      ui: row('One page of writing', 'text'),
+      fields: [richPage('text', 'Writing'), cornerSticker('sticker', 'Sticker'), anchor],
+    },
+    {
+      name: 'envelope',
+      label: 'Writing and the postcard envelope',
+      ui: row('Writing and the postcard envelope', 'text'),
+      fields: [
+        richPage('text', 'Writing', 'Beside it: your postcard project’s name and prompt, from Site details.'),
+        cornerSticker('sticker', 'Sticker on the writing page'),
+        anchor,
+      ],
+    },
+    {
+      name: 'cards',
+      label: 'Index cards',
+      ui: row('Index cards', 'left'),
+      fields: [
+        richPage('left', 'Left page'), cards('leftCards', 'Cards on the left page'), cornerSticker('leftSticker', 'Sticker on the left page'),
+        richPage('right', 'Right page'), cards('rightCards', 'Cards on the right page'), cornerSticker('rightSticker', 'Sticker on the right page'),
+        { type: 'image', name: 'tapedPicture', label: 'Picture', description: 'Optional: taped under the right page’s cards.' },
+        pictureAlt('tapedPictureAlt'),
+        anchor,
+      ],
+    },
+    {
+      name: 'stickers',
+      label: 'Row of stickers',
+      fields: [
+        text('strip', 'Stickers', {
+          required: true,
+          options: [
+            { value: 'confetti', label: 'pearls, a chrome star and confetti stars' },
+            { value: 'tape', label: 'pearls, tape, a chrome star and a pink star' },
+          ],
+        }),
+      ],
+    },
+  ],
+};
+
+// the addresses the site's own pages already use; a new page named like one gets -page on the end
+const reserved = new Set(['index', 'work', 'shop', 'bibliography', '404', 'admin', 'og', 'kit', 'fonts', 'tina-island', 'robots', 'sitemap']);
+export const pageSlug = (title = '') => {
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
+  return reserved.has(slug) ? `${slug}-page` : slug;
+};
+
+// About, contact, postcards and any page she adds: each a file in src/content/pages named for its address.
+const pages: Collection = {
+  name: 'pages',
+  label: 'Pages',
+  path: 'src/content/pages',
+  format: 'json',
+  match: { exclude: '{bibliography,not-found}' },
+  ui: {
+    // a page in a folder would get no address of its own (src/data/pages.ts reads the folder's top level)
+    allowedActions: { createNestedFolder: false },
+    router: ({ document }) => `/${document._sys.filename}`,
+    // its address comes from its first title and stays, so links to it keep working when she renames it
+    filename: {
+      readonly: true,
+      description: 'The end of the page’s address, made from its title.',
+      slugify: (values: { title?: string }) => pageSlug(values.title),
+    },
+  },
+  fields: [
+    text('title', 'Page title', { required: true, isTitle: true, description: 'Stamped at the top of the page, and in the browser tab.' }),
+    { type: 'boolean', name: 'stickerSheet', label: 'Sticker sheet', description: 'A sheet of jewels visitors can peel off and stick on the page.' },
+    sections,
+    seo,
+  ],
+};
+
 const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   text('name', 'Name', { required: true }),
   paragraph('tagline', 'Tagline'),
@@ -73,12 +251,14 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   text('poBox', 'PO box', { description: 'Where postcards go. Until it is filled in, the postcard pages say it is needed.' }),
   text('greeting', 'Greeting', { description: 'Typed on the paper in the typewriter on the home page.' }),
   richPage('homeAbout', 'Home page about note', 'The about page in the home page’s notebook. Its first paragraph is set large.'),
+  text('postcardLabel', 'Postcard project name', { description: 'Over the prompt, beside the envelope on the postcards page and on the home page’s postcard.' }),
+  text('postcardPrompt', 'Postcard prompt', { description: 'Beside the envelope on the postcards page, and on the home page’s postcard.' }),
   text('homeLine', 'Home page open page', { description: 'Typed out on the notebook’s open page on the home page.' }),
   text('probably', 'Pearl is probably…', {
     list: true,
     description: 'The footer finishes "Pearl is probably" with one of these, a different one on each visit.',
   }),
-  { type: 'image', name: 'portrait', label: 'Portrait (about page)' },
+  { type: 'image', name: 'portrait', label: 'Portrait' },
   { type: 'image', name: 'selfPortrait', label: 'Self-portrait' },
   {
     type: 'object',
@@ -89,66 +269,16 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
     ui: { itemProps: (item: { label?: string }) => ({ label: item?.label }) },
     fields: [
       text('label', 'Shown as', { required: true }),
-      text('href', 'Page', { required: true, options: ['about', 'work', 'shop', 'postcards', 'bibliography', 'contact'] }),
+      text('href', 'Page', {
+        required: true,
+        description: 'The end of the page’s address: work, shop or bibliography, or a page from Pages, such as about.',
+        ui: { validate: (v?: string) => (v && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) ? 'Use lowercase letters, numbers and hyphens' : undefined) },
+      } as Partial<TinaField>),
     ],
   },
+  seo,
 ]);
 
-const about = page('about', 'About page', 'src/content/pages', 'about', '/about', [
-  richPage('firstPage', 'First page', 'Beside your portrait. Its first paragraph is set large.'),
-  richPage('secondPage', 'Second page', 'Beside the sketchbook picture.'),
-  {
-    type: 'object',
-    name: 'garden',
-    label: 'Digital garden (last spread)',
-    fields: [
-      text('title', 'Title'),
-      text('subtitle', 'Subtitle'),
-      {
-        type: 'object',
-        name: 'notes',
-        label: 'Notes',
-        list: true,
-        description: 'Each note is an index card with a link under it, such as a video that inspires you.',
-        ui: { itemProps: (item: { text?: string }) => ({ label: item?.text }) },
-        fields: [paragraph('text', 'Note', { required: true }), text('label', 'Link text', { required: true }), text('link', 'Link', { required: true })],
-      },
-      text('poemsTitle', 'Poems heading'),
-      {
-        type: 'object',
-        name: 'poems',
-        label: 'Poems',
-        list: true,
-        ui: { itemProps: (item: { title?: string }) => ({ label: item?.title }) },
-        fields: [text('title', 'Title', { required: true }), text('by', 'Poet', { required: true }), text('link', 'Link', { required: true })],
-      },
-      {
-        type: 'object',
-        name: 'readings',
-        label: 'Readings',
-        list: true,
-        description: 'Cards under the poems, each with a link to a reading.',
-        ui: { itemProps: (item: { text?: string }) => ({ label: item?.text }) },
-        fields: [paragraph('text', 'Note', { required: true }), text('label', 'Link text', { required: true }), text('link', 'Link', { required: true })],
-      },
-      { type: 'image', name: 'picture', label: 'Picture' },
-      text('pictureAlt', 'What the picture shows', { description: 'For people who can’t see it.' }),
-    ],
-  },
-]);
-
-const contact = page('contact', 'Contact page', 'src/content/pages', 'contact', '/contact', [
-  richPage('firstPage', 'First page', 'Above your email and links. Its first paragraph is set large.'),
-  richPage('secondPage', 'Last page', 'The page under the first one.'),
-]);
-
-const postcards = page('postcards', 'Postcards page', 'src/content/pages', 'postcards', '/postcards', [
-  richPage('firstPage', 'First page', 'Under the page title.'),
-  text('label', 'Project name', { description: 'Over the prompt, here and on the home page’s postcard.' }),
-  text('prompt', 'Prompt', { description: 'Beside the envelope, and on the home page’s postcard.' }),
-  richPage('thirdPage', 'Third page', 'Add a postcard picture from the Embed menu.', ['postcard']),
-  richPage('fourthPage', 'Fourth page', 'Add a postcard picture or your postcard address from the Embed menu.', ['postcard']),
-]);
 
 const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', 'bibliography', '/bibliography', [
   text('title', 'Title'),
@@ -164,6 +294,7 @@ const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', '
       link('link', 'Link', {}, { description: 'Optional. Where to read or buy it, such as its Open Library page.' }),
     ],
   },
+  seo,
 ]);
 
 // The page someone gets for an address that isn't on the site. The words in {braces} are filled in on the page.
@@ -239,6 +370,7 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
       paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
     ],
   },
+  seo,
 ]);
 
 const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
@@ -267,6 +399,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
     ],
   },
+  seo,
 ]);
 
-export const collections = [site, about, contact, postcards, bibliography, notFound, work, shop];
+export const collections = [site, pages, bibliography, notFound, work, shop];

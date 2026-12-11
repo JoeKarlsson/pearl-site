@@ -7,6 +7,8 @@
   "pinterest": "https://www.pinterest.com/languageofpearls/",
   "greeting": "Hi! I'm Pearl.",
   "homeAbout": "Hi! I'm Pearl. I'm an artist working in Saint Paul, Minnesota. I'm non-binary, a gemini, and...\n\nMy work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.\n",
+  "postcardLabel": "art/wish",
+  "postcardPrompt": "PROMPT ONE: What are you yearning for in the New Year?",
   "homeLine": "I believe in the power of writing and reading.",
   "probably": [
     "making a blackout poem",

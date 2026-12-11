@@ -13,9 +13,9 @@ import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
 import Oracle from '../components/Oracle.astro';
-import { site } from '../data/site';
+import { site, seo } from '../data/site';
 ---
-<Layout title={site.name} collageRows={50}>
+<Layout seo={seo.home} title={site.name} collageRows={50}>
   <PersonLd />
   <Desk />
 

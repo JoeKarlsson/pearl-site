@@ -3,13 +3,27 @@
 // points og:image at the file named after the page's path (see ogName in components/Layout.astro).
 // Run after adding a page, or to redraw every card: node scripts/og-cards.mjs. The build runs it with --missing,
 // which draws only the cards not there yet, so a series or product Pearl adds in the editor gets its card.
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { site, series, products, bibliography } from '../preview/src/data/site.ts';
 
 const pub = new URL('../preview/public/', import.meta.url);
+// her notebook pages (src/data/pages.ts reads the same folder); one whose share picture she picked needs no card
+const pagesDir = new URL('../preview/src/content/pages/', import.meta.url);
+const notebook = readdirSync(pagesDir)
+  .filter((f) => f.endsWith('.json') && !['bibliography.json', 'not-found.json'].includes(f))
+  .map((f) => ({ slug: f.replace(/\.json$/, ''), ...JSON.parse(readFileSync(new URL(f, pagesDir), 'utf8')) }))
+  .filter((p) => !p.seo?.image);
+// the first picture on the page, for the card of a page she added
+const firstPicture = (p) => p.sections?.find((s) => s.picture)?.picture ?? site.portrait;
+// the pages Joe drew cards for: their own picture and shape
+const drawn = {
+  about: [site.selfPortrait, 'blob-07'],
+  postcards: ['/kit/ref/postcard-back-1.webp', null],
+  contact: [site.selfPortrait, 'blob-37'],
+};
 const out = new URL('og/', pub);
 mkdirSync(out, { recursive: true });
 
@@ -17,14 +31,12 @@ mkdirSync(out, { recursive: true });
 const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
 const cards = [
   ['home', site.greeting, site.portrait, 'blob-35'],
-  ['about', 'about', site.selfPortrait, 'blob-07'],
   ['work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
   ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
   ['shop', 'shop', products[0].image, 'blob-25'],
   ...products.map((p, i) => [`shop-${p.slug}`, p.title, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
-  ['postcards', 'postcard project', '/kit/ref/postcard-back-1.webp', null],
   ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
-  ['contact', 'contact', site.selfPortrait, 'blob-37'],
+  ...notebook.map((p, i) => [p.slug, p.title, ...(drawn[p.slug] ?? [firstPicture(p), shapes[(i + 4) % shapes.length]])]),
 ];
 
 const page = (title, img, shape) => `<!doctype html><html><head><base href="${pub.href}"><style>

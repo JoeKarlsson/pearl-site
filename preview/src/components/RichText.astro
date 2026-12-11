@@ -1,15 +1,17 @@
 ---
 // One notebook page Pearl writes in a single box (a `richPage` in tina/schema.ts): headings, paragraphs, lists,
-// quotes, links, bold and italic, plus the postcard pictures and address she can place among her words.
+// quotes, links, bold and italic, plus the postcard pictures, her postcard address and her email and links,
+// which she can place among her words.
 // Typing `---` or three backticks makes a divider or a code block even though the toolbar has neither, so those
 // show plainly; anything else (raw HTML, images, tables) the editor can't make, and it stops the build.
 import PostcardExample from './PostcardExample.astro';
 import { field } from '../lib/tina';
 import { safeHref, toTree, type RichNode, type RichContent } from '../lib/richText';
 import type { site as siteData } from '../data/site';
-interface Props { content?: RichContent; nodes?: RichNode[]; site?: typeof siteData }
+interface Props { content?: RichContent | null; nodes?: RichNode[]; site?: typeof siteData }
 const { content, site } = Astro.props;
-const nodes = Astro.props.nodes ?? (content === undefined ? [] : await toTree(content));
+// an empty box comes from the editor as null
+const nodes = Astro.props.nodes ?? (content == null ? [] : await toTree(content));
 const outside = (url: string) => (/^https?:/.test(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote']);
 ---
@@ -27,11 +29,21 @@ const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'bloc
     const Tag = node.type as 'p';
     return <Tag><Astro.self nodes={node.children} site={site} /></Tag>;
   }
-  const show = node.type === 'mdxJsxFlowElement' && node.name === 'postcard' ? node.props?.show : undefined;
+  const show = node.type === 'mdxJsxFlowElement' && node.name === 'insert' ? node.props?.show : undefined;
   if (show === 'front' || show === 'back') return <PostcardExample side={show} />;
   if (show === 'address') {
     if (!site) throw new Error('The postcard address needs the site details passed to RichText');
     return <p class="hi">{site.name}<br /><span data-tina-field={field(site, 'poBox')}>{site.poBox || 'PO BOX [needed]'}</span></p>;
+  }
+  if (show === 'reach') {
+    if (!site) throw new Error('The email and links need the site details passed to RichText');
+    return (
+      <ul class="reach">
+        <li><a href={`mailto:${site.email}`}>email</a> <span data-tina-field={field(site, 'email')}>{site.email}</span></li>
+        <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram</a></li>
+        <li><a href={site.pinterest} target="_blank" rel="noopener noreferrer">pinterest</a></li>
+      </ul>
+    );
   }
   throw new Error(`RichText can't show a "${node.type}${node.name ? ` ${node.name}` : ''}" from the editor${node.message ? `: ${node.message}` : ''}`);
 })}

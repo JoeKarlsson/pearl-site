@@ -204,6 +204,7 @@ From `DECISIONS.md`:
 - Links to other sites open in a new tab (2026-12-10).
 - Don't use Joe Pastel; it is Joe's handwriting (`CLAUDE.md`).
 - Pearl edits blocks in the CMS, so a design must survive her content (`docs/stack.md`, "What Pearl controls"); her words go on verbatim.
+- Notebook pages are built from six section layouts Pearl picks, adds and reorders (writing and a picture, two pages, one page, the postcard envelope, index cards, a row of stickers; 2026-12-11). A new layout is a new template in `tina/schema.ts` and a branch in `PageBody.astro`; decoration inside a layout (the collage round a cut-out, the blobs by a taped picture, corner stickers from a short list) is fixed, so whatever she writes stays clear of it.
 
 Patterns the code avoids on purpose: box shadows and gradient fills (the one gradient is the graph-paper ruling, `scrapbook.css`); small white text on red (white there is 24px+ or 19px+ bold; smaller text on red is ink, `docs/brand.md` and the `.colophon` comment); dark mode; CSS keyframe animation; smooth tweened collage motion (it steps on twos); hover effects on touch screens.
 

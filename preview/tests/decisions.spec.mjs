@@ -221,7 +221,7 @@ test('the digital garden is the last spread on /about', async ({ page, request }
   const garden = page.locator('#garden');
   await expect(garden.getByRole('heading', { name: 'my digital garden' })).toBeAttached();
   await expect(garden.locator('.cards li')).toHaveCount(9);
-  await expect(garden.locator('.poems a')).toHaveCount(4);
+  await expect(garden.locator('.writing li a')).toHaveCount(4);
   for (const a of await garden.locator('a').all()) await expect(a).toHaveAttribute('target', '_blank');
   const r = await request.get('/diggarden', { maxRedirects: 0 });
   expect(r.headers().location).toMatch(/\/about#garden$/);

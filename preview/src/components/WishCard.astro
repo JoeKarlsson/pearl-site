@@ -4,12 +4,12 @@ import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
 import Island from './Island.astro';
 import WishNoteBody from './bodies/WishNoteBody.astro';
-import { postcards } from '../data/site';
+import { site } from '../data/site';
 ---
 <section class="card-big project">
   <Cutout class="back" src="/kit/ref/postcard-back-2.webp" fallback="600px" aria-hidden="true" />
   <div class="msg">
-    <Island name="wish"><WishNoteBody postcards={postcards} /></Island>
+    <Island name="wish"><WishNoteBody site={site} /></Island>
     <a class="more" href="/postcards">how to send yours</a>
   </div>
   <Deco name="bow-orange" x="72%" y="10%" w="20%" r={-10} />

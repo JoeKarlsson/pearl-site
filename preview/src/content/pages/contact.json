@@ -1,4 +1,21 @@
 {
-  "firstPage": "I would love to photograph you if you're local to Minnesota. I can draw digital illustrations for just about anyone or anything.\n\ncustom clothing ships within the US.\n",
-  "secondPage": "I'm an artist working in Saint Paul, Minnesota. I'm non-binary, a gemini, and...\n\nMy work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.\n"
+  "title": "contact",
+  "sections": [
+    {
+      "text": "I would love to photograph you if you're local to Minnesota. I can draw digital illustrations for just about anyone or anything.\n\ncustom clothing ships within the US.\n\n<insert show=\"reach\" />\n",
+      "bigFirst": true,
+      "paper": "plain",
+      "sticker": "bow",
+      "picture": "/kit/pearl-selfportrait-camera.jpg",
+      "pictureAlt": "Pearl on a stool, photographing herself in a mirror, black and white",
+      "look": "cutout",
+      "side": "right",
+      "_template": "writingPicture"
+    },
+    {
+      "text": "I'm an artist working in Saint Paul, Minnesota. I'm non-binary, a gemini, and...\n\nMy work has been sold at the Weisman Art Museum, Franconia Sculpture Garden, and the Rochester Art Center, along with local boutiques.\n",
+      "sticker": "big-gold-star",
+      "_template": "onePage"
+    }
+  ]
 }

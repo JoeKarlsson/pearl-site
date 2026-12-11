@@ -1,0 +1,27 @@
+---
+// A sticker on a notebook page's top corner, the one Pearl picks for the page in the editor (tina/schema.ts
+// cornerSticker), hanging off the edge where it covers no words.
+import Sticker from '../Sticker.astro';
+import Deco from '../Deco.astro';
+import type { stickers } from '../../data/site';
+import type { CornerStickerName } from '../../data/pages';
+interface Props { name?: CornerStickerName | null }
+const { name } = Astro.props;
+// a sticker from the kit or a cutout from her sheets (kit/ref); w its width, r its turn, in how far in from the
+// page's right edge, up how far above its top
+type Corner = ({ sticker: keyof typeof stickers } | { cutout: string }) & { w: number; r: number; in: number; up: number };
+const corners: Record<CornerStickerName, Corner> = {
+  'gold-star': { sticker: 'starGold', w: 100, r: 10, in: 100, up: 36 },
+  'pink-star': { sticker: 'starPink', w: 96, r: -10, in: 90, up: 40 },
+  oyster: { sticker: 'oyster', w: 130, r: 8, in: 120, up: 50 },
+  pearl: { sticker: 'pearl', w: 70, r: 0, in: 80, up: 30 },
+  pushpin: { sticker: 'pushpin', w: 56, r: 10, in: 70, up: 20 },
+  bow: { cutout: 'bow-velvet-red', w: 150, r: -10, in: 150, up: 50 },
+  'big-gold-star': { cutout: 'star-gold-big', w: 100, r: -10, in: 100, up: 40 },
+};
+const corner = name ? corners[name] : undefined;
+const x = corner && `calc(100% - ${corner.in}px)`;
+const y = corner && `-${corner.up}px`;
+---
+{corner && 'sticker' in corner && <Sticker name={corner.sticker} x={x} y={y} size={`${corner.w}px`} rotate={corner.r} />}
+{corner && 'cutout' in corner && <Deco name={corner.cutout} x={x} y={y} w={`${corner.w}px`} r={corner.r} />}

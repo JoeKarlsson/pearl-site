@@ -1,0 +1,21 @@
+---
+// Every notebook page (about, contact, postcards and any Pearl adds in the editor): src/content/pages, built from
+// the sections she picks (components/bodies/PageBody.astro).
+import Layout from '../components/Layout.astro';
+import PersonLd from '../components/PersonLd.astro';
+import PageBody from '../components/bodies/PageBody.astro';
+import Island from '../components/Island.astro';
+import { site } from '../data/site';
+import { pages, type Page } from '../data/pages';
+import { firstParagraph } from '../lib/richText';
+
+export const getStaticPaths = () => pages.map((page) => ({ params: { page: page.slug }, props: { page } }));
+interface Props { page: Page }
+const { page } = Astro.props;
+// described by its first paragraph unless she wrote a description under Search & sharing
+const first = page.sections?.map((s) => ('text' in s ? s.text : 'left' in s ? s.left : undefined)).find((text) => text);
+---
+<Layout title={page.title} current={page.slug} description={first && (await firstParagraph(first))} seo={page.seo}>
+  {page.slug === 'about' && <PersonLd />}
+  <Island name="page" params={{ slug: page.slug }} primary><PageBody page={page} site={site} /></Island>
+</Layout>

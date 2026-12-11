@@ -2,45 +2,48 @@
 // names, so a key in a file that the schema lacks would be deleted the first time she clicks Save.
 import { test, expect } from '@playwright/test';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { collections } from '../tina/schema.ts';
+import { collections, pageSlug } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
 
-const keysMissingFromSchema = (value, fields, at) => {
-  if (Array.isArray(value)) return value.flatMap((item, i) => keysMissingFromSchema(item, fields, `${at}[${i}]`));
-  if (typeof value !== 'object' || value === null) return [];
-  return Object.entries(value).flatMap(([key, child]) => {
+// A collection is one file, or (Pages) every file in its folder but the ones it leaves to other collections.
+const filesOf = (c) =>
+  c.match.include
+    ? [`${c.path}/${c.match.include}.${c.format}`]
+    : readdirSync(c.path)
+        .filter((f) => f.endsWith(`.${c.format}`) && !c.match.exclude.replace(/[{}]/g, '').split(',').includes(f.replace(/\.\w+$/, '')))
+        .map((f) => `${c.path}/${f}`);
+// a list of sections names each item's layout in _template, and the layout has the item's fields
+const fieldsFor = (field, item) => (field.templates ? (field.templates.find((t) => t.name === item?._template)?.fields ?? []) : field.fields);
+// every key in a content file, as [where, the field the schema gives it (none if it has none), its value]
+function* entries(value, fields, at) {
+  if (Array.isArray(value)) {
+    for (const [i, item] of value.entries()) yield* entries(item, fields, `${at}[${i}]`);
+    return;
+  }
+  if (typeof value !== 'object' || value === null) return;
+  for (const [key, child] of Object.entries(value)) {
+    if (key === '_template') continue;
     const field = fields.find((f) => f.name === key);
-    if (!field) return [`${at}.${key}`];
-    return field.type === 'object' ? keysMissingFromSchema(child, field.fields, `${at}.${key}`) : [];
-  });
-};
+    yield [`${at}.${key}`, field, child];
+    if (field?.type !== 'object') continue;
+    if (Array.isArray(child)) for (const [i, item] of child.entries()) yield* entries(item, fieldsFor(field, item), `${at}.${key}[${i}]`);
+    else yield* entries(child, fieldsFor(field, child), `${at}.${key}`);
+  }
+}
+const keysMissingFromSchema = (value, fields, at) => [...entries(value, fields, at)].filter(([, field]) => !field).map(([where]) => where);
+const contentFiles = () => collections.flatMap((c) => filesOf(c).map((file) => ({ c, file, data: JSON.parse(readFileSync(file, 'utf8')) })));
 
 test('every field in her content files is one the editor keeps', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
-  for (const c of collections) {
-    const file = `${c.path}/${c.match.include}.${c.format}`;
-    expect(existsSync(file), `${c.name}: ${file}`).toBe(true);
-    expect(keysMissingFromSchema(JSON.parse(readFileSync(file, 'utf8')), c.fields, file)).toEqual([]);
-  }
+  for (const c of collections) expect(filesOf(c).filter((file) => existsSync(file)).length, c.name).toBeGreaterThan(0);
+  for (const { c, file, data } of contentFiles()) expect(keysMissingFromSchema(data, c.fields, file)).toEqual([]);
 });
-
-const fieldsFailingValidation = (value, fields, at) => {
-  if (Array.isArray(value)) return value.flatMap((item, i) => fieldsFailingValidation(item, fields, `${at}[${i}]`));
-  if (typeof value !== 'object' || value === null) return [];
-  return Object.entries(value).flatMap(([key, child]) => {
-    const field = fields.find((f) => f.name === key);
-    if (field?.type === 'object') return fieldsFailingValidation(child, field.fields, `${at}.${key}`);
-    const error = typeof child === 'string' && field?.ui?.validate?.(child);
-    return error ? [`${at}.${key}: ${error}`] : [];
-  });
-};
 
 test('every value in her content files passes the editor’s checks', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
-  for (const c of collections) {
-    const file = `${c.path}/${c.match.include}.${c.format}`;
-    expect(fieldsFailingValidation(JSON.parse(readFileSync(file, 'utf8')), c.fields, file)).toEqual([]);
-  }
+  const failing = contentFiles().flatMap(({ c, file, data }) =>
+    [...entries(data, c.fields, file)].map(([where, field, v]) => typeof v === 'string' && field?.ui?.validate?.(v) && `${where}: ${field.ui.validate(v)}`));
+  expect(failing.filter(Boolean)).toEqual([]);
 });
 
 test('link fields refuse anything but a web address or, where allowed, a page on this site', () => {
@@ -99,22 +102,25 @@ test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload sta
 
 // A page she writes in one box is Markdown in the file; the site parses it with Tina's parser. Anything it can't
 // read, an embed the site doesn't know, or a link to somewhere unsafe would stop the build after she saves.
-test('every page box parses, and its links and postcard pieces are ones the site shows', async () => {
+test('every page box parses, and its links and inserts are ones the site shows', async () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const { toTree, safeHref } = await import('../src/lib/richText.ts');
   const walk = (nodes) => nodes.flatMap((n) => [n, ...walk(n.children ?? [])]);
   let boxes = 0;
-  for (const c of collections) {
-    const data = JSON.parse(readFileSync(`${c.path}/${c.match.include}.${c.format}`, 'utf8'));
-    for (const f of c.fields.filter((x) => x.type === 'rich-text')) {
+  for (const { c, file, data } of contentFiles()) {
+    for (const [where, field, value] of entries(data, c.fields, file)) {
+      if (field?.type !== 'rich-text') continue;
       boxes++;
-      const nodes = walk(await toTree(data[f.name]));
-      expect(nodes.filter((n) => ['invalid_markdown', 'html', 'html_inline'].includes(n.type)).map((n) => `${c.name}.${f.name}: ${n.type}`)).toEqual([]);
-      for (const a of nodes.filter((n) => n.type === 'a')) expect(() => safeHref(a.url), `${c.name}.${f.name}`).not.toThrow();
-      for (const e of nodes.filter((n) => n.type.startsWith('mdxJsx'))) expect(['front', 'back', 'address'], `${c.name}.${f.name}`).toContain(e.props?.show);
+      const nodes = walk(await toTree(value));
+      expect(nodes.filter((n) => ['invalid_markdown', 'html', 'html_inline'].includes(n.type)).map((n) => `${where}: ${n.type}`)).toEqual([]);
+      for (const a of nodes.filter((n) => n.type === 'a')) expect(() => safeHref(a.url), where).not.toThrow();
+      for (const e of nodes.filter((n) => n.type.startsWith('mdxJsx'))) {
+        expect(e.name, where).toBe('insert');
+        expect(['front', 'back', 'address', 'reach'], where).toContain(e.props?.show);
+      }
     }
   }
-  expect(boxes).toBeGreaterThan(0);
+  expect(boxes).toBeGreaterThan(5);
   expect(() => safeHref('javascript:alert(1)')).toThrow();
   expect(() => safeHref('//evil.example')).toThrow();
   expect(safeHref('/shop')).toBe('/shop');
@@ -122,5 +128,21 @@ test('every page box parses, and its links and postcard pieces are ones the site
   expect(safeHref('hello@example.com')).toBe('mailto:hello@example.com');
   // as Tina saves "hello {yes} <3 {": the < escaped, the braces not, which MDX alone can't read
   expect((await toTree('hello {yes} \\<3 {\n')).map((n) => n.type)).toEqual(['p']);
-  expect((await toTree('<postcard show="front" />\n'))[0].props).toEqual({ show: 'front' });
+  expect((await toTree('<insert show="front" />\n'))[0].props).toEqual({ show: 'front' });
+});
+
+// A page she adds gets its address from its title; one named like a page the site already has would collide with it.
+test('a new page’s address comes from its title and never takes an existing page’s', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure check');
+  expect(pageSlug('Zine Club!')).toBe('zine-club');
+  expect(pageSlug('Work')).toBe('work-page');
+  expect(pageSlug('  ')).toBe('page');
+});
+
+// Each menu item goes to a page the site builds (a notebook page she deleted would leave a link to nowhere).
+test('every menu item goes to a page that exists', async () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  const { nav } = JSON.parse(readFileSync('src/content/settings/site.json', 'utf8'));
+  const pages = filesOf(collections.find((c) => c.name === 'pages')).map((f) => f.replace(/^.*\/|\.json$/g, ''));
+  expect(nav.map((n) => n.href).filter((href) => !['work', 'shop', 'bibliography', ...pages].includes(href))).toEqual([]);
 });

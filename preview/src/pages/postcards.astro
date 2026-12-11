@@ -1,9 +1,0 @@
----
-import Layout from '../components/Layout.astro';
-import PostcardsBody from '../components/bodies/PostcardsBody.astro';
-import Island from '../components/Island.astro';
-import { site, postcards } from '../data/site';
----
-<Layout title="postcards" current="postcards" description={`${postcards.label}: ${postcards.prompt}`}>
-  <Island name="postcards" primary><PostcardsBody postcards={postcards} site={site} /></Island>
-</Layout>

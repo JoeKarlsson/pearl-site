@@ -2,10 +2,8 @@
 // types and keeps the parts that are layout, not content (the series groups and the sticker kit).
 // Copy in quotes is hers, verbatim (Canva draft and Squarespace, 2026-12-09); a missing field is a fact we don't
 // have yet, and the page says it's needed.
+import type { Seo } from './pages';
 import siteFile from '../content/settings/site.json' with { type: 'json' };
-import aboutFile from '../content/pages/about.json' with { type: 'json' };
-import contactFile from '../content/pages/contact.json' with { type: 'json' };
-import postcardsFile from '../content/pages/postcards.json' with { type: 'json' };
 import bibliographyFile from '../content/pages/bibliography.json' with { type: 'json' };
 import notFoundFile from '../content/pages/not-found.json' with { type: 'json' };
 import workFile from '../content/work/work.json' with { type: 'json' };
@@ -15,11 +13,11 @@ const { nav: navItems, ...siteFields } = siteFile;
 
 export const site: typeof siteFields & { poBox?: string } = siteFields;
 export const nav = navItems;
-export const about = aboutFile;
-export const contact = contactFile;
-export const postcards = postcardsFile;
 export const bibliography = bibliographyFile;
 export const notFound = notFoundFile;
+// each page's optional "Search & sharing" fields (tina/schema.ts `seo`); the notebook pages carry their own
+const seoOf = (file: object) => (file as { seo?: Seo }).seo;
+export const seo = { home: seoOf(siteFile), work: seoOf(workFile), shop: seoOf(shopFile), bibliography: seoOf(bibliographyFile) };
 
 export const groups = [
   { id: 'poetry', title: 'poetry' },

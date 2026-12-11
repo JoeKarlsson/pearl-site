@@ -3,15 +3,13 @@
 import { requestWithMetadata } from '@tinacms/astro/data';
 import type { IslandRegistry } from '@tinacms/astro/experimental';
 import client from '../../tina/__generated__/client';
-import AboutBody from '../components/bodies/AboutBody.astro';
 import BeliefBody from '../components/bodies/BeliefBody.astro';
 import BibliographyBody from '../components/bodies/BibliographyBody.astro';
 import ColophonBody from '../components/bodies/ColophonBody.astro';
-import ContactBody from '../components/bodies/ContactBody.astro';
 import DeskNoteBody from '../components/bodies/DeskNoteBody.astro';
 import HomeAboutBody from '../components/bodies/HomeAboutBody.astro';
+import PageBody from '../components/bodies/PageBody.astro';
 import NotFoundBody from '../components/bodies/NotFoundBody.astro';
-import PostcardsBody from '../components/bodies/PostcardsBody.astro';
 import ProductBody from '../components/bodies/ProductBody.astro';
 import SeriesBody from '../components/bodies/SeriesBody.astro';
 import ShelfBody from '../components/bodies/ShelfBody.astro';
@@ -32,14 +30,12 @@ const load = (...queries: Promise<unknown>[]) =>
 const loadBeside = (...queries: Promise<unknown>[]) => Promise.all(queries.map((q) => requestWithMetadata(q as never))) as Promise<Docs>;
 
 const q = client.queries;
-const about = () => q.about({ relativePath: 'about.json' });
 const site = () => q.site({ relativePath: 'site.json' });
 const work = () => q.work({ relativePath: 'work.json' });
 const shop = () => q.shop({ relativePath: 'shop.json' });
-const postcards = () => q.postcards({ relativePath: 'postcards.json' });
 
-const island = (fetch: () => Promise<Docs>, component: any, propsFromData: (docs: Docs, params: URLSearchParams) => object) => ({
-  fetch,
+const island = (fetch: (params: URLSearchParams) => Promise<Docs>, component: any, propsFromData: (docs: Docs, params: URLSearchParams) => object) => ({
+  fetch: (_request: Request, params: URLSearchParams) => fetch(params),
   component,
   wrapper: islandWrapper,
   propsFromData: (docs: unknown, params: URLSearchParams) => propsFromData(docs as Docs, params) as Record<string, unknown>,
@@ -47,11 +43,9 @@ const island = (fetch: () => Promise<Docs>, component: any, propsFromData: (docs
 
 export const islands: IslandRegistry = {
   home: island(() => load(site()), HomeAboutBody, ([s]) => ({ site: s.data.site })),
-  about: island(() => load(about(), site()), AboutBody, ([a, s]) => ({ about: a.data.about, site: s.data.site })),
-  contact: island(() => load(q.contact({ relativePath: 'contact.json' }), site()), ContactBody,
-    ([c, s]) => ({ contact: c.data.contact, site: s.data.site })),
-  postcards: island(() => load(postcards(), site()), PostcardsBody,
-    ([p, s]) => ({ postcards: p.data.postcards, site: s.data.site })),
+  // about, contact, postcards and the pages she adds, by the slug the page passes in params
+  page: island((params) => load(q.pages({ relativePath: `${params.get('slug')}.json` }), site()), PageBody,
+    ([p, s], params) => ({ page: { slug: params.get('slug'), ...p.data.pages }, site: s.data.site })),
   bibliography: island(() => load(q.bibliography({ relativePath: 'bibliography.json' })), BibliographyBody,
     ([b]) => ({ bibliography: b.data.bibliography })),
   notFound: island(() => load(q.notFound({ relativePath: 'not-found.json' }), site(), shop()), NotFoundBody,
@@ -67,7 +61,7 @@ export const islands: IslandRegistry = {
   desk: island(() => loadBeside(site()), DeskNoteBody, ([s]) => ({ site: s.data.site })),
   belief: island(() => loadBeside(site()), BeliefBody, ([s]) => ({ site: s.data.site })),
   shelf: island(() => loadBeside(shop()), ShelfBody, ([s]) => ({ products: s.data.shop.products })),
-  wish: island(() => loadBeside(postcards()), WishNoteBody, ([p]) => ({ postcards: p.data.postcards })),
+  wish: island(() => loadBeside(site()), WishNoteBody, ([s]) => ({ site: s.data.site })),
   seriesNotes: island(() => loadBeside(work()), SeriesNotes, ([w], params) => ({
     s: w.data.work.series.find((x: { slug: string }) => x.slug === params.get('slug')),
     i: Number(params.get('i')),

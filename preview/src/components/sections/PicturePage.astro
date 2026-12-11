@@ -1,0 +1,33 @@
+---
+// The picture's page of a "writing and a picture" section, in one of three looks Pearl picks: filling the page,
+// taped on, or cut into a blob with her camera, an envelope and lips pasted round it.
+import Photo from '../Photo.astro';
+import Cut from '../Cut.astro';
+import Deco from '../Deco.astro';
+interface Props { src: string; alt: string; look?: 'full' | 'taped' | 'cutout' | null; priority?: boolean; field?: string }
+const { src, alt, look = 'full', priority = false, field } = Astro.props;
+const sizes = '(max-width: 760px) 90vw, 45vw';
+---
+{(look ?? 'full') === 'full' && (
+  <div class="page bleed" data-tina-field={field}><Photo src={src} alt={alt} sizes={sizes} priority={priority} /></div>
+)}
+{look === 'taped' && (
+  <div class="page">
+    <Deco name="blob-22" x="4%" y="calc(100% - 150px)" w="120px" r={-12} settle={false} drift={0.04} z={0} />
+    <Deco name="pearl-blob" x="80%" y="24px" w="54px" settle={false} z={0} />
+    <div class="taped" data-tina-field={field}>
+      <img class="tape" src="/kit/tape-gingham.webp" alt="" aria-hidden="true" />
+      <Photo class="work" src={src} sizes={sizes} alt={alt} priority={priority} />
+    </div>
+  </div>
+)}
+{look === 'cutout' && (
+  <div class="page graph pasted" data-tina-field={field}>
+    <Cut src={src} shape="blob-35" sizes="(max-width: 760px) 80vw, 40vw" priority={priority} alt={alt} class="me" />
+    <Deco name="camera-super8" x="52%" y="4%" w="44%" r={12} />
+    <img class="env" src="/kit/envelope.webp" alt="" aria-hidden="true" />
+    <Deco name="lips" x="56%" y="66%" w="34%" r={-8} />
+    <Deco name="blob-26" x="4%" y="76%" w="16%" r={20} settle={false} drift={0.05} />
+    <Deco name="stars-pearl-pair" x="40%" y="80%" w="12%" r={-6} />
+  </div>
+)}

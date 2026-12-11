@@ -1,0 +1,141 @@
+---
+// One of Pearl's notebook pages (about, contact, postcards or one she added): its sections in her order, each a
+// spread in the layout she picked in the editor (tina/schema.ts `sections`, src/data/pages.ts).
+import StickerField from '../StickerField.astro';
+import Sticker from '../Sticker.astro';
+import Photo from '../Photo.astro';
+import WritingPage from '../sections/WritingPage.astro';
+import PicturePage from '../sections/PicturePage.astro';
+import { field } from '../../lib/tina';
+import { sectionKind, type Page, type Card } from '../../data/pages';
+import type { site as siteData } from '../../data/site';
+interface Props { page: Page; site: typeof siteData }
+const { page, site } = Astro.props;
+const sections = page.sections ?? [];
+// the title is stamped on the first section with writing in it; the sticker sheet starts there too
+const titled = sections.findIndex((s) => sectionKind(s) !== 'stickers');
+const at = (i: number) => ({ sheetRoom: !!page.stickerSheet, ...(i === titled ? { title: page.title, titleField: field(page, 'title'), sheet: !!page.stickerSheet } : {}) });
+const strips = {
+  confetti: [
+    { name: 'pearl', x: '8%', y: '40px', size: '96px' },
+    { name: 'starChrome', x: '26%', y: '20px', size: '120px', rotate: -10 },
+    { name: 'tapeVertical', x: '48%', y: '0px', size: '60px', rotate: 30 },
+    { name: 'starConfetti', x: '50%', y: '10px', size: '160px' },
+    { name: 'pearl', x: '78%', y: '70px', size: '60px' },
+  ],
+  tape: [
+    { name: 'pearl', x: '6%', y: '40px', size: '80px' },
+    { name: 'tape', x: '22%', y: '60px', size: '180px', rotate: -10 },
+    { name: 'starChrome', x: '48%', y: '10px', size: '120px', rotate: 10 },
+    { name: 'starPink', x: '68%', y: '30px', size: '96px', rotate: -6 },
+    { name: 'pearl', x: '78%', y: '70px', size: '50px' },
+  ],
+} as const;
+const out = (url = '') => (/^https?:/.test(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
+---
+{titled === -1 && (
+  <section class="spread single sec"><div class="page"><h1 class="page-title" data-tina-field={field(page, 'title')}>{page.title}</h1></div></section>
+)}
+{sections.map((section, i) => {
+  const kind = sectionKind(section);
+  // each layout's own fields (src/data/pages.ts Section), which TypeScript can't narrow to from sectionKind
+  const s = section as Record<string, any>;
+  const id = s.anchor || undefined;
+  const cardList = (cards: Card[] | null | undefined, name: string, tilts: number[], taped: boolean) => cards?.length ? (
+    <ul class="cards">
+      {cards.map((card, j) => (
+        <li style={tilt(j, tilts)} data-tina-field={field(s, name, j)}>
+          {taped && j % 3 === 0 && <img class="tape" src="/kit/tape-strip.webp" alt="" aria-hidden="true" />}
+          <p>{card.text}</p>{card.link && <a href={card.link} {...out(card.link)}>{card.label || card.link}</a>}
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+  if (kind === 'stickers') return (
+    <div data-tina-field={field(page, 'sections', i)}><StickerField height={s.strip === 'tape' ? '160px' : '180px'} items={[...strips[s.strip === 'tape' ? 'tape' : 'confetti']]} /></div>
+  );
+  if (kind === 'writingPicture') {
+    const writing = (
+      <WritingPage content={s.text} field={field(s, 'text')} sticker={s.sticker} graph={s.paper === 'graph'} lead={!!s.bigFirst} site={site} {...at(i)}
+        sheetRoom={!!page.stickerSheet && s.side !== 'left'} />
+    );
+    const picture = <PicturePage src={s.picture} alt={s.pictureAlt} look={s.look} priority={i === 0} field={field(s, 'picture')} />;
+    return <section class="spread sec" id={id}>{s.side === 'left' ? [picture, writing] : [writing, picture]}</section>;
+  }
+  if (kind === 'twoPages') return (
+    <section class="spread sec" id={id}>
+      <WritingPage content={s.left} field={field(s, 'left')} sticker={s.leftSticker} site={site} {...at(i)} />
+      <WritingPage content={s.right} field={field(s, 'right')} sticker={s.rightSticker} site={site} />
+    </section>
+  );
+  if (kind === 'onePage') return (
+    <section class="spread single sec" id={id}>
+      <WritingPage content={s.text} field={field(s, 'text')} sticker={s.sticker} site={site} {...at(i)} />
+    </section>
+  );
+  if (kind === 'envelope') return (
+    <section class="spread sec" id={id}>
+      <WritingPage content={s.text} field={field(s, 'text')} sticker={s.sticker} site={site} {...at(i)} />
+      <div class="page graph">
+        <p class="cap" data-tina-field={field(site, 'postcardLabel')}>{site.postcardLabel}</p>
+        <p class="prompt" data-tina-field={field(site, 'postcardPrompt')}>{site.postcardPrompt}</p>
+        <div class="env">
+          <img class="envelope" src="/kit/envelope.webp" width="1000" height="663" alt="" aria-hidden="true" fetchpriority={i === 0 ? 'high' : undefined} />
+          <Sticker name="starConfetti" x="55%" y="2%" size="48%" />
+        </div>
+      </div>
+    </section>
+  );
+  // cards: a spread of index cards under her writing on each page, an optional picture taped under the right's
+  return (
+    <section class="spread sec cards-spread" id={id}>
+      <WritingPage content={s.left} field={field(s, 'left')} sticker={s.leftSticker} graph site={site} {...at(i)}>
+        {cardList(s.leftCards, 'leftCards', [-1.5, 1, -0.5, 1.5, -1, 0.5], true)}
+      </WritingPage>
+      <WritingPage content={s.right} field={field(s, 'right')} sticker={s.rightSticker} site={site}>
+        {cardList(s.rightCards, 'rightCards', [1, -1.5, 0.5], false)}
+        {s.tapedPicture && (
+          <div class="taped flower" data-tina-field={field(s, 'tapedPicture')}>
+            <img class="tape" src="/kit/tape-gingham.webp" alt="" aria-hidden="true" />
+            <Photo class="work" src={s.tapedPicture} alt={s.tapedPictureAlt ?? ''} sizes="240px" />
+          </div>
+        )}
+      </WritingPage>
+    </section>
+  );
+})}
+
+<style is:global>
+  .sec p { margin: 0 0 1em; max-width: 46ch; }
+  .sec li a { padding-block: 11px; }
+  .spread.single.sec .page p { max-width: 60ch; }
+  /* a corner sticker hangs 60px into a single page: its words start below it, so no width of type runs under it */
+  .spread.single.sec .page.corner-sticker > .writing > :first-child { margin-top: 56px; }
+  /* beside her email and links, the big first paragraph steps down a size so the links stay the loudest thing */
+  .sec .lead:has(.reach) > p:first-child { font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; }
+  .sec .reach { list-style: none; margin: 22px 0 0; padding: 0; }
+  .sec .reach a { display: inline-block; padding-block: 8px; font-family: var(--stamp); font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .sec .reach span { display: block; font-size: 0.9375rem; margin: -4px 0 8px; }
+  .sec .pasted { min-height: 520px; }
+  .sec .pasted .me { position: absolute; left: 6%; top: 10%; width: 52%; aspect-ratio: 4 / 5; rotate: -4deg; }
+  .sec .pasted .env { position: absolute; right: 4%; top: 38%; width: 42%; rotate: 8deg; z-index: 1; }
+  .cards-spread .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .cards-spread .cards li { position: relative; background: #fff; padding: 14px 16px 12px; border: 1px solid var(--edge); rotate: var(--tilt); }
+  .cards-spread .cards .tape { position: absolute; width: 90px; top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+  .cards-spread .cards p { margin: 0 0 6px; }
+  .cards-spread .cards a { font-size: .9375rem; padding-block: 10px; }
+  .cards-spread .writing > p:first-of-type:not(:first-child) { margin: -10px 0 24px; }
+  .cards-spread .writing > ul { padding-left: 1.1em; margin: 0 0 28px; }
+  .cards-spread .writing > ul li { margin: 0 0 8px; }
+  .cards-spread .flower { width: min(240px, 70%); margin: 36px auto 0; rotate: 2deg; }
+  .cards-spread .flower .work { width: 100%; height: auto; display: block; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .cards-spread a:hover { color: var(--red-ink); } }
+  @media (max-width: 760px) {
+    .sec .pasted { min-height: 0; aspect-ratio: 1; }
+    .cards-spread .flower { display: none; }
+    .cards-spread .cards { gap: 12px; }
+    .cards-spread .cards li { padding: 10px 12px 8px; }
+  }
+</style>

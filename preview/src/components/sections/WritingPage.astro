@@ -1,0 +1,33 @@
+---
+// One notebook page of Pearl's writing (a rich-text box in a section), with its corner sticker; the page's title
+// is stamped on the first one, and the sticker sheet starts at its foot when the page has one; on such a page each
+// left-hand page keeps room at its foot for the sheet to hop to (scrapbook.js). Anything else that
+// belongs on the page (index cards, a taped picture) goes in the slot, under the writing.
+import RichText from '../RichText.astro';
+import StickerSheet from '../StickerSheet.astro';
+import CornerSticker from './CornerSticker.astro';
+import type { RichContent } from '../../lib/richText';
+import type { CornerStickerName } from '../../data/pages';
+import type { site as siteData } from '../../data/site';
+interface Props {
+  content?: RichContent | null;
+  // data-tina-field of the writing box and of the title
+  field?: string;
+  sticker?: CornerStickerName | null;
+  graph?: boolean;
+  lead?: boolean;
+  title?: string;
+  titleField?: string;
+  sheet?: boolean;
+  sheetRoom?: boolean;
+  site: typeof siteData;
+}
+const { content, field, sticker, graph = false, lead = false, title, titleField, sheet = false, sheetRoom = sheet, site } = Astro.props;
+---
+<div class:list={['page', { graph, 'sheet-room': sheetRoom, 'corner-sticker': sticker }]}>
+  <CornerSticker name={sticker} />
+  {title && <h1 class="page-title" data-tina-field={titleField}>{title}</h1>}
+  <div class:list={['writing', { lead }]} data-tina-field={field}><RichText content={content} site={site} /></div>
+  <slot />
+  {sheet && <StickerSheet />}
+</div>

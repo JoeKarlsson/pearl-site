@@ -2,8 +2,8 @@
 import Layout from '../components/Layout.astro';
 import BibliographyBody from '../components/bodies/BibliographyBody.astro';
 import Island from '../components/Island.astro';
-import { bibliography } from '../data/site';
+import { bibliography, seo } from '../data/site';
 ---
-<Layout title="bibliography" current="bibliography" description={`${bibliography.title}: ${bibliography.books.length} books Pearl Monroe reads and recommends.`}>
+<Layout seo={seo.bibliography} title="bibliography" current="bibliography" description={`${bibliography.title}: ${bibliography.books.length} books Pearl Monroe reads and recommends.`}>
   <Island name="bibliography" primary><BibliographyBody bibliography={bibliography} /></Island>
 </Layout>
