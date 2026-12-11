@@ -28,10 +28,11 @@ export const toTree = async (content: RichContent): Promise<RichNode[]> => {
 };
 
 // A link she types goes to a web address, an email or a page on this site. A bare `instagram.com/...` gets its
-// https:// as a browser would; anything else (a `javascript:` URL) stops the build instead of going live.
+// https:// as a browser would, a bare email address its mailto:; anything else (a `javascript:` URL) stops the build instead of going live.
 export const safeHref = (url = '') => {
   if (/^(https?:\/\/|mailto:|#)/.test(url) || /^\/(?!\/)/.test(url)) return url;
   if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(url)) return `https://${url}`;
+  if (/^[^\s@:/]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(url)) return `mailto:${url}`;
   throw new Error(`A link in the editor's text goes to "${url}": start it with https://, mailto: or / for a page on this site`);
 };
 
