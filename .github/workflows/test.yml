@@ -70,8 +70,8 @@ jobs:
       - name: tina-lock.json matches tina/schema.ts
         run: diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
       # types, and files, exports and dependencies nothing uses (after an editor build, which writes Tina's typed
-      # client); one machine is enough
-      - if: matrix.project == 'desktop' && matrix.shard == 1
+      # client); one machine is enough, the one that finishes first
+      - if: matrix.project == 'iphone'
         run: npm run check
       - run: npm test -- --project ${{ matrix.project }} --shard ${{ matrix.shard }}/${{ matrix.of }}
       - if: github.event_name == 'push' && matrix.project == 'desktop' && matrix.shard == 1
