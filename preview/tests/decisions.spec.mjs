@@ -138,3 +138,40 @@ test('with reduced motion the home page stands still and the notebook reads as s
   ]);
   expect(moving).toEqual([]);
 });
+
+// "Can you read the text off of those poems ... so screen readers can read them?": every picture in the poetry
+// series carries its words under its tile, in the page's text
+test('every poem picture has its words on the page', async ({ page }) => {
+  desktopOnly();
+  for (const slug of ['dirty-kiss', 'blackout-poems']) {
+    await page.goto(`/work/${slug}`);
+    const tiles = page.locator('.tiles > li');
+    const n = await tiles.count();
+    expect(n, slug).toBeGreaterThan(0);
+    await expect(page.locator('.tiles details.words'), slug).toHaveCount(n);
+    await page.locator('.tiles details.words summary').first().click();
+    await expect(page.locator('.tiles details.words p').first(), slug).toBeVisible();
+  }
+});
+
+// "a random quote with a random work of her art ... like 25 quotes and as many drawings as we can get"
+test('the oracle draws from 25+ quotes and her art across series, never the poems', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/');
+  const art = await page.locator('[data-oracle] template[data-art]').evaluate((t) => [...t.content.querySelectorAll('a')].map((a) => a.getAttribute('href')));
+  const quotes = await page.locator('[data-oracle] template[data-quotes]').evaluate((t) => t.content.querySelectorAll('figcaption').length);
+  expect(quotes).toBeGreaterThanOrEqual(25);
+  expect(art.length).toBeGreaterThanOrEqual(50);
+  expect(new Set(art).size, 'series it draws from').toBeGreaterThan(5);
+  expect(art.filter((h) => /dirty-kiss|blackout/.test(h))).toEqual([]);
+});
+
+// her own product descriptions from the old store, word for word, paragraphs kept
+test('every product shows its description', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/shop/boudoir-portraits');
+  await expect(page.getByText('I’m body neutral, anti-racist, sex-positive, and queer.', { exact: false })).toBeVisible();
+  for (const html of builtFiles.filter((f) => /^shop\/.+\.html$/.test(f))) {
+    expect(readFileSync(join(dist, html), 'utf8'), html).not.toContain('description needed');
+  }
+});

@@ -9,9 +9,8 @@ She can type most of these into the editor herself (TinaCMS, `npm run cms` in `p
 | What | Where it goes | Until then |
 |---|---|---|
 | A Stripe Payment Link for each "buy now" product (5) | Shop → each product → "Stripe Payment Link"; issue #1 | the buttons go nowhere; the `fixme` test in `tests/decisions.spec.mjs` turns on when they're in |
-| Descriptions for 6 products | Shop → each product → description | the page shows "description needed" |
 | Her PO box | Settings → "PO box" | postcards shows "PO BOX [needed]" |
-| The text of her poems (dirty kiss, blackout poems) and a line about each piece | needs a text field per picture in `tina/schema.ts` (not built) | poems are pictures only: screen readers, Google and AI answers can't read them |
+| Check the poem transcriptions (My work → dirty kiss / blackout poems → "Words in the pictures"); one word in "a spell for building your power" is `[illegible]` | the CMS | the guess stays marked |
 | The digital garden: keep or fold into about | `docs/inventory.md` | `/diggarden` gets the 404's closest-page guess |
 
 ## 2. Domain and hosting (Cloudflare)

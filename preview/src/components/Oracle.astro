@@ -1,11 +1,14 @@
 ---
 // The oracle draw: a deck of her cards (the oyster on the back) on the red table. Tap it and a card slides
-// out and turns over to one of her collages, whole, with a line from her syllabus (src/scripts/scrapbook.js,
-// [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
-// Joe: "yes, build the oracle and ship it" (2026-12-10); random draws until Pearl pairs quotes with collages.
+// out and turns over to a random piece of her art, whole, with a random line from her syllabus
+// (src/scripts/scrapbook.js, [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
+// Joe: "Can we have like a random quote with a random work of her art? ... as many drawings as we can get"
+// (2026-12-10): every piece in every series but the poems, which are words already.
 import Photo from './Photo.astro';
 import { series, oracle } from '../data/site';
-const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) => src.endsWith('.jpg'));
+const art = series
+  .filter((s) => s.group !== 'poetry')
+  .flatMap((s) => s.images.map((src, i) => ({ src, href: `/work/${s.slug}`, alt: `${s.title}, ${i + 1} of ${s.images.length}` })));
 ---
 <section class="oracle" data-oracle aria-label="oracle draw">
   <div class="table">
@@ -16,8 +19,8 @@ const collages = series.find((s) => s.slug === 'collages')!.images.filter((src) 
     <div class="spot" aria-live="polite"></div>
   </div>
   <button class="again unseen" type="button">shuffle and draw again</button>
-  <template data-collages>
-    {collages.map((src, i) => <a href="/work/collages"><Photo src={src} alt={`collages, ${i + 1} of ${collages.length}`} sizes="300px" eager /></a>)}
+  <template data-art>
+    {art.map(({ src, href, alt }) => <a href={href}><Photo src={src} alt={alt} sizes="300px" eager /></a>)}
   </template>
   <template data-quotes>
     {oracle.quotes.map(([quote, author, book]) => (

@@ -137,13 +137,14 @@ Focus everywhere unless noted: `outline: 3px solid var(--ink); outline-offset: 3
 | Notebook mini picture (`SeriesNotes.astro`) | Tilted ±5deg | Straightens, scale 1.05, comes to front | Not styled | Out of tab order | n/a |
 | Notebook blob (`.mini .deco`) | Turned `--r` | Turns 40deg more, scale 1.15 | Not styled | n/a | n/a |
 | Series tile (`pages/work/[slug].astro`) | Square white tile, whole piece, `object-fit: contain` | Picture scale 1.03 | Not styled | Global | n/a |
+| Poem words (`details.words`, under a series tile) | "read it as text" summary, underlined, 44px min; her words in `pre-line` below when open | Not styled | Opens and closes | Ink outline, 2px offset | n/a |
 | Index card (`.card`) | White, -1deg, pinned | n/a | n/a | n/a | n/a |
 | Order sheet (`.board`, `.sheet`) | Clipboard photo clip over a tan board, white sheet | n/a | n/a | n/a | n/a |
 | Photo needed (`.missing`) | 4:5 white box, 2px dashed ink | n/a | n/a | n/a | n/a |
 | Margin piece (`.scatter .deco`) | Behind the pages, `cursor: pointer` | Scale 1.05, the desk's lifted shadow | Click: peels up and sticks back down at a new angle | Not focusable (`aria-hidden` layer) | n/a |
 | Stuck jewel (`.stuck-layer img`) | 80px, turned up to ±20deg, behind the pages; kept per page in `localStorage` | Not styled | Click: peels it off | Not focusable (`aria-hidden` layer) | n/a |
 
-**Distinctive pieces:** the desk (`Desk.astro`), the turning notebook (`FlipBook.astro`, `book.css`), the open page (`OpenPage.astro`, one line on full-bleed paper), the blackout poem (`BlackoutPoem.astro`), the contents page (`Contents.astro`), the art/wish postcard (`WishCard.astro`), the postcard how-to (`PostcardExample.astro`), the detail viewer (`<dialog class="viewer">`, `pages/work/[slug].astro`), the sticker sheet (`StickerSheet.astro`), the colophon footer (`Layout.astro`). The 404 heading is a `page-title on-red`, white stamp on the red.
+**Distinctive pieces:** the desk (`Desk.astro`), the turning notebook (`FlipBook.astro`, `book.css`), the open page (`OpenPage.astro`, one line on full-bleed paper), the blackout poem (`BlackoutPoem.astro`), the contents page (`Contents.astro`), the oracle draw (`Oracle.astro`: a random line from her syllabus with a random piece from any series but the poems), the art/wish postcard (`WishCard.astro`), the postcard how-to (`PostcardExample.astro`), the detail viewer (`<dialog class="viewer">`, `pages/work/[slug].astro`), the sticker sheet (`StickerSheet.astro`), the colophon footer (`Layout.astro`). The 404 heading is a `page-title on-red`, white stamp on the red.
 
 ## Motion
 

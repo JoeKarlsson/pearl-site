@@ -290,8 +290,8 @@ for (const path of sitemap) {
   });
 }
 
-// "yes, build the oracle and ship it": a card turns over to one of her collages, whole, and a line from her syllabus
-test('the oracle draw turns a card over to a collage and a quote, and draws again', async ({ page }) => {
+// "yes, build the oracle and ship it": a card turns over to a piece of her art, whole, and a line from her syllabus
+test('the oracle draw turns a card over to a piece of her art and a quote, and draws again', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   const oracle = page.locator('[data-oracle]');
   await oracle.locator('.deck').click();

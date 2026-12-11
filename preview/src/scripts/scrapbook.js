@@ -676,23 +676,23 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
 }
 })();
 
-// [data-oracle]: tap the deck and a card slides out and turns over to one of her collages and a line from her
-// syllabus, at random (never the same collage or line twice running). Faces come from the section's templates.
+// [data-oracle]: tap the deck and a card slides out and turns over to a piece of her art and a line from her
+// syllabus, each at random (never the same piece or line twice running). Faces come from the section's templates.
 const oracleBox = document.querySelector('[data-oracle]');
 if (oracleBox) {
   const deck = oracleBox.querySelector('.deck');
   const spot = oracleBox.querySelector('.spot');
   const again = oracleBox.querySelector('.again');
-  const collages = [...oracleBox.querySelector('[data-collages]').content.children];
+  const art = [...oracleBox.querySelector('[data-art]').content.children];
   const quotes = [...oracleBox.querySelector('[data-quotes]').content.children];
   const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
   const onTwos = (frames) => frames.map((f) => ({ ...f, easing: 'steps(1, end)' }));
-  let lastCollage = -1, lastQuote = -1, busy = false;
+  let lastArt = -1, lastQuote = -1, busy = false;
   const pick = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
   const draw = async () => {
     if (busy) return;
     busy = true;
-    lastCollage = pick(collages.length, lastCollage);
+    lastArt = pick(art.length, lastArt);
     lastQuote = pick(quotes.length, lastQuote);
     const card = document.createElement('div');
     card.className = 'drawn';
@@ -701,7 +701,7 @@ if (oracleBox) {
     const face = document.createElement('figure');
     face.className = 'oface';
     face.style.visibility = 'hidden'; // takes its full height now, so turning it over moves nothing below
-    face.append(collages[lastCollage].cloneNode(true), quotes[lastQuote].cloneNode(true));
+    face.append(art[lastArt].cloneNode(true), quotes[lastQuote].cloneNode(true));
     card.append(back, face);
     spot.replaceChildren(card);
     await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
