@@ -18,8 +18,9 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
-    // iPhone Safari's engine: layout and scripts that only break in WebKit
-    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    // iPhone Safari's engine: a smoke run of every page (loads, no errors, fits, axe) plus the touch features,
+    // since a full second phone run doubles CI's time
+    { name: 'iphone', use: { ...devices['iPhone 15'] }, grep: /loads clean|sticker sheet|typewriter/ },
     // Safari on a Mac: the motion runs on computers, and WebKit lays out a page its own way
     { name: 'desktop-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }, testMatch: 'motion.spec.mjs' },
   ],

@@ -14,7 +14,9 @@ const htmlFiles = (dir) => readdirSync(dir).filter((f) => !notDeployed.includes(
 const pathOf = (file) => file.slice(dist.length - 1).replace(/(index)?\.html$/, '') || '/';
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 // text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
-const cutText = (page) => page.evaluate(() => {
+// (a title being stamped in starts a little big and turned, so it waits for running animations to land first)
+const cutText = (page) => page.evaluate(async () => {
+  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
   const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
   const cut = [];
   for (let n; (n = walker.nextNode());) {
