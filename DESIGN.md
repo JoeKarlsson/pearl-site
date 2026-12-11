@@ -220,4 +220,3 @@ Patterns the code avoids on purpose: box shadows and gradient fills (the one gra
 - **`--pearl`** is defined in `base.css` but unused.
 - **CMS theme settings** (background color, heading font choice, `docs/stack.md`) don't exist yet; today every value is hard-coded in the CSS.
 - **Spacing** has no scale; values are per component, listed under Layout.
-- **Stale comment:** `pages/index.astro` mentions "a few pieces hanging off the pinned notebook's corners" with no CSS under it.
