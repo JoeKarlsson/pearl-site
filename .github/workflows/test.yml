@@ -17,11 +17,19 @@ jobs:
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # the tests split across two machines; each builds the site, and shard 1's build is the one that deploys
+    # the tests split across three machines by browser, in groups that take about as long (WebKit runs slowest);
+    # each builds the site, and the desktop group's build is the one that deploys
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        group: [desktop, phones, desktop-safari]
+        include:
+          - group: desktop
+            projects: --project desktop
+          - group: phones
+            projects: --project phone --project iphone
+          - group: desktop-safari
+            projects: --project desktop-safari
     # the same browsers and fonts the visual baselines were drawn in (npm run test:visual:update)
     container:
       image: mcr.microsoft.com/playwright@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 # v1.65.2-noble
@@ -39,7 +47,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       # Tina Cloud reads the schema from tina-lock.json, which only `npm run cms` rewrites; a schema change
       # committed without it makes the hosted editor's build fail. Either build below rewrites the lock from
       # tina/schema.ts, so the diff after it catches one committed out of step.
@@ -63,8 +71,8 @@ jobs:
         run: npm run admin -- --skip-cloud-checks --skip-search-index --noTelemetry
       - name: tina-lock.json matches tina/schema.ts
         run: diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
-      - run: npm test -- --shard ${{ matrix.shard }}/2
-      - if: github.event_name == 'push' && matrix.shard == 1
+      - run: npm test -- ${{ matrix.projects }}
+      - if: github.event_name == 'push' && matrix.group == 'desktop'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -74,7 +82,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-results-${{ matrix.shard }}
+          name: test-results-${{ matrix.group }}
           path: preview/test-results
           retention-days: 7
 
@@ -101,7 +109,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      - run: npm ci
+      # wrangler is the one dependency a deploy needs (the build is done), so it skips the editor's and tests' packages
+      - run: npm ci --omit=dev --no-audit --no-fund
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
