@@ -2,11 +2,12 @@
 // A collage piece (a sticker in public/kit or a cutout in public/kit/ref) at the size it's shown: its 240 and
 // 480 px WebP copies from scripts/photo-variants.mjs, with Pearl's original as the full-size choice.
 // sizes="auto" lets the browser pick from the piece's laid-out width, which only works on lazy images;
-// `fallback` is the width for browsers without it. A missing copy fails the build.
+// `fallback` is the width for browsers without it, and for an eager piece on the first screen. A missing copy
+// fails the build.
 import { existsSync } from 'node:fs';
 import { sizeOf } from '../data/imageSize';
-interface Props { src: string; fallback?: string; [attr: string]: unknown }
-const { src, fallback = '240px', ...attrs } = Astro.props;
+interface Props { src: string; fallback?: string; loading?: 'lazy' | 'eager'; [attr: string]: unknown }
+const { src, fallback = '240px', loading = 'lazy', ...attrs } = Astro.props;
 const { width, height } = await sizeOf(src);
 const name = src.replace(/^\/kit\//, '').replace(/\.\w+$/, '');
 const copies = [240, 480].filter((w) => w < width).map((w) => [w, `/kit/w/${name}-${w}.webp`] as const);
@@ -15,4 +16,4 @@ for (const [, file] of copies) {
 }
 const srcset = [...copies.map(([w, file]) => `${file} ${w}w`), `${src} ${width}w`].join(', ');
 ---
-<img src={src} srcset={srcset} sizes={`auto, ${fallback}`} width={width} height={height} alt="" loading="lazy" {...attrs} />
+<img src={src} srcset={srcset} sizes={`auto, ${fallback}`} width={width} height={height} alt="" loading={loading} {...attrs} />

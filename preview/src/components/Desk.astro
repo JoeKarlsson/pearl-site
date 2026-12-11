@@ -42,7 +42,7 @@ const typewriter = await sizeOf('/kit/ref/typewriter.webp');
   {pieces.map((p, i) => (
     <a class:list={['obj', { print: 'print' in p, end: p.x + p.w > 90 }]} href={p.href} style={`--x:${p.x}%;--y:${p.y}%;--w:${width(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg`}>
       {'tool' in p
-        ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" />
+        ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" loading="eager" />
         : <span class="photo"><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={`/kit/${p.print}.jpg`} sizes="(max-width: 760px) 40vw, 10vw" /></span>}
       <span class="slip">{p.label}</span>
     </a>
