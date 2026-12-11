@@ -4,15 +4,15 @@
 // The margin collage (Scatter, in the layout) is the page's one collage; it steps aside while
 // the notebook is pinned, and the notebook's own jewels (FlipBook) pin with it instead.
 import Layout from '../components/Layout.astro';
+import HomeAboutBody from '../components/bodies/HomeAboutBody.astro';
+import Island from '../components/Island.astro';
 import PersonLd from '../components/PersonLd.astro';
-import Cut from '../components/Cut.astro';
 import Desk from '../components/Desk.astro';
 import FlipBook from '../components/FlipBook.astro';
 import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
 import Oracle from '../components/Oracle.astro';
-import StickerSheet from '../components/StickerSheet.astro';
 import { site, about } from '../data/site';
 ---
 <Layout title={site.name} collageRows={50}>
@@ -21,13 +21,7 @@ import { site, about } from '../data/site';
 
   <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
     <div class="home-about">
-      <h2>about</h2>
-      <Cut src={site.selfPortrait} shape="blob-35" alt="Pearl on a stool, photographing herself in a mirror, black and white" class="self" sizes="(max-width: 760px) 60vw, 25vw" />
-      <p class="hi">{about.hello} {about.intro}</p>
-      <p>{about.soldAt}</p>
-      <a class="more" href="/about">more about me</a>
-      <p class="hint" aria-hidden="true">scroll to turn the pages</p>
-      <StickerSheet />
+      <Island name="home"><HomeAboutBody about={about} site={site} /></Island>
     </div>
   </FlipBook>
 

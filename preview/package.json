@@ -8,15 +8,17 @@
     "preview": "astro preview",
     "deploy": "npm test && wrangler deploy",
     "test": "npm run build && playwright test",
-    "cms": "tinacms dev -c \"ASTRO_DEV_BACKGROUND=0 astro dev\"",
+    "cms": "tinacms dev -c \"TINA_EDIT=1 ASTRO_DEV_BACKGROUND=0 astro dev\"",
     "test:visual:update": "docker run --rm -v \"$PWD/..\":/repo -v /repo/preview/node_modules -w /repo/preview -e CI= mcr.microsoft.com/playwright:v1.65.2-noble bash -c \"npm ci --no-audit --no-fund && npm run build && npx playwright test tests/visual.spec.mjs --project desktop --project phone --update-snapshots\""
   },
   "dependencies": {
     "astro": "^7.5.0"
   },
   "devDependencies": {
+    "@astrojs/node": "^11.2.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
+    "@tinacms/astro": "^0.8.0",
     "@tinacms/cli": "^4.0.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

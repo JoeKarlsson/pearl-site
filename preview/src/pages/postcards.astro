@@ -1,50 +1,9 @@
 ---
 import Layout from '../components/Layout.astro';
-import Sticker from '../components/Sticker.astro';
-import StickerField from '../components/StickerField.astro';
-import PostcardExample from '../components/PostcardExample.astro';
+import PostcardsBody from '../components/bodies/PostcardsBody.astro';
+import Island from '../components/Island.astro';
 import { site, postcards } from '../data/site';
 ---
 <Layout title="postcards" current="postcards" description={`${postcards.label}: ${postcards.prompt}`}>
-  <section class="spread post">
-    <div class="page">
-      <Sticker name="starGold" x="calc(100% - 80px)" y="-40px" size="96px" rotate={-14} />
-      <h1 class="page-title">postcard project</h1>
-      {postcards.intro.map((p) => <p>{p}</p>)}
-    </div>
-    <div class="page graph">
-      <p class="cap">{postcards.label}</p>
-      <p class="prompt">{postcards.prompt}</p>
-      <div class="env">
-        <img class="envelope" src="/kit/envelope.webp" width="1000" height="663" alt="" aria-hidden="true" fetchpriority="high" />
-        <Sticker name="starConfetti" x="55%" y="2%" size="48%" />
-      </div>
-    </div>
-  </section>
-
-  <StickerField height="160px" items={[
-    { name: 'pearl', x: '6%', y: '40px', size: '80px' },
-    { name: 'tape', x: '22%', y: '60px', size: '180px', rotate: -10 },
-    { name: 'starChrome', x: '48%', y: '10px', size: '120px', rotate: 10 },
-    { name: 'starPink', x: '68%', y: '30px', size: '96px', rotate: -6 },
-    { name: 'pearl', x: '78%', y: '70px', size: '50px' },
-  ]} />
-
-  <section class="spread post">
-    <div class="page">
-      <h2>step one / the front</h2>
-      {postcards.front.map((p) => <p>{p}</p>)}
-      <PostcardExample side="front" />
-      <p>Here is a template for postcards if you need it: <a href={postcards.template} target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">{postcards.template.replace('https://', '')}</a></p>
-      <p>Some ideas I have: {postcards.ideas}</p>
-    </div>
-    <div class="page">
-      <Sticker name="pushpin" x="calc(100% - 70px)" y="-20px" size="56px" rotate={10} />
-      <h2>step two / the back</h2>
-      {postcards.back.map((p) => <p>{p}</p>)}
-      <p class="hi">{site.name}<br />{site.poBox || 'PO BOX [needed]'}</p>
-      <PostcardExample side="back" />
-      <p>{postcards.credit}</p>
-    </div>
-  </section>
+  <Island name="postcards"><PostcardsBody postcards={postcards} site={site} /></Island>
 </Layout>

@@ -1,0 +1,28 @@
+---
+import Sticker from '../Sticker.astro';
+import StickerField from '../StickerField.astro';
+import { field } from '../../lib/tina';
+import type { bibliography as bibliographyData } from '../../data/site';
+interface Props { bibliography: typeof bibliographyData }
+const { bibliography } = Astro.props;
+const half = Math.ceil(bibliography.books.length / 2);
+---
+<h1 class="page-title on-red">bibliography</h1>
+<section class="spread biblio">
+  <div class="page graph">
+    <Sticker name="oyster" x="calc(100% - 110px)" y="-50px" size="120px" rotate={-8} />
+    <h2 data-tina-field={field(bibliography, 'title')}>{bibliography.title}</h2>
+    <ol>{bibliography.books.slice(0, half).map((book: { title: string; author: string; link?: string }) => <li data-tina-field={field(book)}>{book.link ? <a href={book.link} target="_blank" rel="noopener noreferrer"><i>{book.title}</i></a> : <i>{book.title}</i>} by {book.author}</li>)}</ol>
+  </div>
+  <div class="page graph">
+    <Sticker name="starGold" x="calc(100% - 90px)" y="-30px" size="90px" rotate={18} />
+    <ol start={half + 1}>{bibliography.books.slice(half).map((book: { title: string; author: string; link?: string }) => <li data-tina-field={field(book)}>{book.link ? <a href={book.link} target="_blank" rel="noopener noreferrer"><i>{book.title}</i></a> : <i>{book.title}</i>} by {book.author}</li>)}</ol>
+  </div>
+</section>
+<StickerField height="170px" items={[
+  { name: 'starConfetti', x: '2%', y: '0px', size: '170px' },
+  { name: 'pearl', x: '30%', y: '50px', size: '90px' },
+  { name: 'starSilver', x: '50%', y: '20px', size: '110px', rotate: -12 },
+  { name: 'pearl', x: '72%', y: '80px', size: '54px' },
+  { name: 'starChrome', x: '67%', y: '10px', size: '100px', rotate: 10 },
+]} />

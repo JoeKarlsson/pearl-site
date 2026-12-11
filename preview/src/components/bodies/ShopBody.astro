@@ -1,0 +1,59 @@
+---
+import Cutout from '../Cutout.astro';
+import Sticker from '../Sticker.astro';
+import StickerField from '../StickerField.astro';
+import Photo from '../Photo.astro';
+import { field } from '../../lib/tina';
+import type { Product } from '../../data/site';
+interface Props { products: Product[] }
+const { products } = Astro.props;
+const things = products.filter((p) => p.action === 'buy');
+const shoots = products.filter((p) => p.action === 'book');
+const tilts = [-2, 1.5, -1, 2.5, -1.5, 1];
+const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
+---
+<section class="board">
+  <div class="clip" aria-hidden="true"></div>
+  <div class="sheet">
+    <Sticker name="starGold" x="calc(100% - 70px)" y="-44px" size="100px" rotate={12} />
+    <Sticker name="pearl" x="-30px" y="120px" size="64px" />
+    <h1 class="page-title">order sheet</h1>
+    <h2 class="group first">zines, downloads and commissions</h2>
+    <div class="goods">
+      {things.map((p, i) => (
+        <div class="good" data-tina-field={field(p)} style={`--tilt:${tilts[i % tilts.length]}deg`}>
+          <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
+            <div class="taped">
+              <Cutout class={i % 2 ? 'tape r' : 'tape'} src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
+              {p.image ? <Photo class={`work ${isPaper(p) ? 'whole' : ''}`} src={p.image} sizes="(max-width: 760px) 90vw, 30vw" priority={i === 0} eager={i < 3} /> : <div class="missing">photo needed</div>}
+            </div>
+          </a>
+          <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
+          <a class="buy" href={`/shop/${p.slug}`}>buy now</a>
+        </div>
+      ))}
+    </div>
+    <h2 class="group" id="shoots">book a shoot</h2>
+    <div class="goods">
+      {shoots.map((p, i) => (
+        <div class="good" data-tina-field={field(p)} style={`--tilt:${tilts[(i + 2) % tilts.length]}deg`}>
+          <a class="img-link" href={`/shop/${p.slug}`} tabindex="-1" aria-hidden="true">
+            <div class="taped">
+              <img class={i % 2 ? 'tape' : 'tape r'} src="/kit/tape-gingham.webp" alt="" aria-hidden="true" />
+              {p.image ? <Photo class="work" src={p.image} sizes="(max-width: 760px) 90vw, 30vw" /> : <div class="missing">photo needed</div>}
+            </div>
+          </a>
+          <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
+          <a href="/contact">Book a shoot</a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<StickerField height="170px" items={[
+  { name: 'envelope', x: '4%', y: '20px', size: '190px', rotate: -8 },
+  { name: 'starConfetti', x: '30%', y: '0px', size: '160px', rotate: 6 },
+  { name: 'pearl', x: '52%', y: '60px', size: '80px' },
+  { name: 'starChrome', x: '64%', y: '20px', size: '110px', rotate: -12 },
+  { name: 'pearl', x: '78%', y: '30px', size: '56px' },
+]} />

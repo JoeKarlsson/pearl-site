@@ -28,10 +28,12 @@ The accounts start as Joe's and move to Pearl's later; nothing tied to an accoun
 
 ### What Pearl controls
 
-Now: every word, link, price, photo and list on the site (site details and menu, about, contact, postcards, bibliography, each series and its pictures, each product and its Stripe link), and the order of the menu, series, products and books.
+Now: every word, link, price, photo and list on the site (site details and menu, about, contact, postcards, bibliography, each series and its pictures, each product and its Stripe link), and the order of the menu, series, products and books. In the editor she clicks text or a photo on the page to jump to its field, and the page changes as she types.
+
+How: each page's editable part is a body component (`src/components/bodies/`) inside `<Island>`. The built site renders it from the JSON; in the editor, `/tina-island/[name]` (`src/lib/islands.ts`) re-renders it from Tina's copy of the data, which carries the field paths. That route needs a server, so `npm run cms` turns on the Node adapter (`TINA_EDIT=1` in `astro.config.mjs`) and the published build stays all static pages, with no Tina script (the site's CSP forbids inline scripts).
 
 Planned, per the editing model in `DECISIONS.md`:
-- **Live preview** while she types: Tina's Astro islands need one request-time route (`/tina-island/[name]`), which runs as a small Worker beside the static pages.
+- **The hosted editor's live preview**: once Tina Cloud is connected, the island route has to run somewhere she can reach, such as a small Worker beside the static pages; the body components read image sizes from disk, which a Worker can't.
 - **Blocks** she can add and reorder on a page (hero, poem, photo series, collage spread, product, quote, text, full-bleed image), and a few **theme settings** (background color from pairs that pass contrast, heading font, which stickers decorate pages).
 
 What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`).

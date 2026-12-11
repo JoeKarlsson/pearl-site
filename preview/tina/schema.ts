@@ -6,7 +6,8 @@ const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   ({ type: 'string', name, label, ...extra }) as TinaField;
 const paragraph = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   text(name, label, { ui: { component: 'textarea' }, ...extra });
-const paragraphs = (name: string, label: string) => paragraph(name, label, { list: true });
+// a list of strings gets one box per item; Tina's textarea widget would show the whole list joined by commas
+const paragraphs = (name: string, label: string) => text(name, label, { list: true });
 
 // One file, opened from the sidebar; she can't delete it or make a second one.
 const page = (name: string, label: string, path: string, file: string, url: string, fields: TinaField[]): Collection => ({

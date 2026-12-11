@@ -1,0 +1,48 @@
+---
+import Sticker from '../Sticker.astro';
+import StickerField from '../StickerField.astro';
+import Photo from '../Photo.astro';
+import Deco from '../Deco.astro';
+import StickerSheet from '../StickerSheet.astro';
+import { field } from '../../lib/tina';
+import type { about as aboutData, site as siteData } from '../../data/site';
+interface Props { about: typeof aboutData; site: typeof siteData }
+const { about, site } = Astro.props;
+---
+<section class="spread about">
+  <div class="page graph sheet-room">
+    <Sticker name="starGold" x="calc(100% - 100px)" y="-36px" size="104px" rotate={10} />
+    <h1 class="page-title">about</h1>
+    <p class="hi"><span data-tina-field={field(about, 'hello')}>{about.hello}</span> <span data-tina-field={field(about, 'intro')}>{about.intro}</span></p>
+    <p data-tina-field={field(about, 'story')}>{about.story}</p>
+    <StickerSheet />
+  </div>
+  <div class="page bleed" data-tina-field={field(site, 'portrait')}><Photo src={site.portrait} alt="Pearl in a white eyelet dress, holding a red apple" sizes="(max-width: 760px) 90vw, 45vw" priority /></div>
+</section>
+
+<StickerField height="180px" items={[
+  { name: 'pearl', x: '8%', y: '40px', size: '96px' },
+  { name: 'starChrome', x: '26%', y: '20px', size: '120px', rotate: -10 },
+  { name: 'tapeVertical', x: '48%', y: '0px', size: '60px', rotate: 30 },
+  { name: 'starConfetti', x: '50%', y: '10px', size: '160px' },
+  { name: 'pearl', x: '78%', y: '70px', size: '60px' },
+]} />
+
+<section class="spread about">
+  <div class="page">
+    <Deco name="blob-22" x="4%" y="calc(100% - 150px)" w="120px" r={-12} settle={false} drift={0.04} z={0} />
+    <Deco name="pearl-blob" x="80%" y="24px" w="54px" settle={false} z={0} />
+    <div class="taped">
+      <img class="tape" src="/kit/tape-gingham.webp" alt="" aria-hidden="true" />
+      <Photo class="work" src="/kit/sketchbook-red-figure.jpg" sizes="(max-width: 760px) 90vw, 45vw" alt="A sketchbook page: a painted figure in a red hat on a red ground" />
+    </div>
+  </div>
+  <div class="page">
+    <Sticker name="oyster" x="calc(100% - 120px)" y="-50px" size="130px" rotate={8} />
+    <h2>i believe</h2>
+    {about.beliefs.map((b, i) => <p data-tina-field={field(about, 'beliefs', i)}>{b}</p>)}
+    <p data-tina-field={field(about, 'now')}>{about.now}</p>
+    <p data-tina-field={field(about, 'themes')}>{about.themes}</p>
+    <p data-tina-field={field(about, 'soldAt')}>{about.soldAt}</p>
+  </div>
+</section>

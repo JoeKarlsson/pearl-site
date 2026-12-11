@@ -1,28 +1,9 @@
 ---
 import Layout from '../components/Layout.astro';
-import Sticker from '../components/Sticker.astro';
-import StickerField from '../components/StickerField.astro';
+import BibliographyBody from '../components/bodies/BibliographyBody.astro';
+import Island from '../components/Island.astro';
 import { bibliography } from '../data/site';
-const half = Math.ceil(bibliography.books.length / 2);
 ---
 <Layout title="bibliography" current="bibliography" description={`${bibliography.title}: ${bibliography.books.length} books Pearl Monroe reads and recommends.`}>
-  <h1 class="page-title on-red">bibliography</h1>
-  <section class="spread biblio">
-    <div class="page graph">
-      <Sticker name="oyster" x="calc(100% - 110px)" y="-50px" size="120px" rotate={-8} />
-      <h2>{bibliography.title}</h2>
-      <ol>{bibliography.books.slice(0, half).map(({ title, author, link }: { title: string; author: string; link?: string }) => <li>{link ? <a href={link} target="_blank" rel="noopener noreferrer"><i>{title}</i></a> : <i>{title}</i>} by {author}</li>)}</ol>
-    </div>
-    <div class="page graph">
-      <Sticker name="starGold" x="calc(100% - 90px)" y="-30px" size="90px" rotate={18} />
-      <ol start={half + 1}>{bibliography.books.slice(half).map(({ title, author, link }: { title: string; author: string; link?: string }) => <li>{link ? <a href={link} target="_blank" rel="noopener noreferrer"><i>{title}</i></a> : <i>{title}</i>} by {author}</li>)}</ol>
-    </div>
-  </section>
-  <StickerField height="170px" items={[
-    { name: 'starConfetti', x: '2%', y: '0px', size: '170px' },
-    { name: 'pearl', x: '30%', y: '50px', size: '90px' },
-    { name: 'starSilver', x: '50%', y: '20px', size: '110px', rotate: -12 },
-    { name: 'pearl', x: '72%', y: '80px', size: '54px' },
-    { name: 'starChrome', x: '67%', y: '10px', size: '100px', rotate: 10 },
-  ]} />
+  <Island name="bibliography"><BibliographyBody bibliography={bibliography} /></Island>
 </Layout>
