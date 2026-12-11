@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // CI never draws a missing baseline: one that isn't committed would pass every run
+  updateSnapshots: process.env.CI ? 'none' : 'missing',
+  snapshotPathTemplate: '{testDir}/__screenshots__/{arg}-{projectName}{ext}',
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   // a failure leaves a trace (DOM, network, screenshots) in test-results/; CI uploads it
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
@@ -15,5 +18,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // iPhone Safari's engine: layout and scripts that only break in WebKit
+    { name: 'iphone', use: { ...devices['iPhone 15'] } },
   ],
 });
