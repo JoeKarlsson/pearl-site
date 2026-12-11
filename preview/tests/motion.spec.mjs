@@ -36,11 +36,12 @@ const desktopOnly = () => test.skip(!test.info().project.name.startsWith('deskto
 const watchMoves = (page, ms) => page.evaluate((ms) => new Promise((done) => {
   let most = 0;
   const moved = new Set();
+  const end = performance.now() + ms; // a deadline, not a tick count: a busy engine runs timers late
   const t = setInterval(() => {
     const now = [...document.querySelectorAll('[data-moving]')];
     most = Math.max(most, now.length);
     now.forEach((el) => moved.add(el.getAttribute('src') || el.className));
-    if ((ms -= 100) <= 0) { clearInterval(t); done({ most, moved: [...moved] }); }
+    if (performance.now() >= end) { clearInterval(t); done({ most, moved: [...moved] }); }
   }, 100);
 }), ms);
 
@@ -197,7 +198,9 @@ const phoneHidesSheet = async (page) => {
 // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
 test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto each spread, and covers none of her words or pictures', async ({ page }) => {
   desktopOnly();
-  for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700]]) {
+  // Chromium covers the screen sizes; the Safari project is there for the engine, so one size will do
+  const sizes = test.info().project.name === 'desktop-safari' ? [[1440, 900]] : [[1440, 900], [1280, 720], [1024, 700]];
+  for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
     await scriptReady(page);
