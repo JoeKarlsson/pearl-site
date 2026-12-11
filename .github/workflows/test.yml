@@ -38,6 +38,9 @@ jobs:
       # Tina Cloud reads the schema from tina-lock.json, which only `npm run cms` rewrites; a schema change
       # committed without it makes the hosted editor's build fail
       - name: tina-lock.json matches tina/schema.ts
+        # Tina's datalayer listens on "localhost" but dials 127.0.0.1; in this container localhost is ::1 first
+        env:
+          NODE_OPTIONS: --dns-result-order=ipv4first
         run: |
           cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
           npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
