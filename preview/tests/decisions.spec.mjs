@@ -226,3 +226,33 @@ test('the digital garden is the last spread on /about', async ({ page, request }
   const r = await request.get('/diggarden', { maxRedirects: 0 });
   expect(r.headers().location).toMatch(/\/about#garden$/);
 });
+
+// "1a, 2d": more of her pictures as small frames under a product's photo that swap into it, and the row below
+// shows the product's own shelf, photos whole ("Show the photos whole, yes")
+test('a product page shows its other pictures and its own shelf', async ({ page }) => {
+  await page.goto('/shop/dreamy-headshots');
+  const frames = page.locator('[data-strip] a');
+  const count = await frames.count();
+  expect(count).toBeGreaterThan(1);
+  await expect(page.locator('[data-strip-count]')).toHaveText(`1 of ${count}`);
+  const main = page.locator('[data-strip-main] img.work');
+  const before = await main.evaluate((img) => img.currentSrc);
+  await frames.nth(2).click();
+  await expect(page).toHaveURL(/\/shop\/dreamy-headshots$/);
+  await expect(main).not.toHaveJSProperty('currentSrc', before);
+  await expect(frames.nth(2)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-strip-count]')).toHaveText(`3 of ${count}`);
+  // a phone doesn't scroll sideways because of the strip
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await expect(page.getByRole('heading', { name: 'more shoots' })).toBeAttached();
+  const related = await page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  expect(related.sort()).toEqual(['/shop/artist-at-work-portraits', '/shop/boudoir-portraits']);
+  for (const img of await page.locator('.covers img.work').all()) await expect(img).toHaveCSS('object-fit', 'contain');
+
+  await page.goto('/shop/and-still-we-bloom-zine');
+  await expect(page.getByRole('heading', { name: 'more zines, downloads and commissions' })).toBeAttached();
+  for (const path of await page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname)))
+    expect(['/shop/artist-at-work-portraits', '/shop/boudoir-portraits', '/shop/dreamy-headshots']).not.toContain(path);
+  await expect(page.locator('[data-strip]'), 'no examples, no strip').toHaveCount(0);
+});

@@ -96,6 +96,12 @@ h1.on-red { color: #fff; }
 .product .price { font-size: clamp(2rem, 4vw, 3rem); }
 .product .act { font-size: 1.375rem; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
 .product .act:hover { background: var(--red-ink); color: #fff; }
+/* the strip: her other pictures of a product as small frames under its photo, like a contact sheet */
+.strip { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding: 4px 3px 8px; }
+.strip a { flex: 0 0 auto; display: block; width: 64px; height: 80px; padding: 3px; background: #fff; outline: 1px solid var(--edge); }
+.strip img { width: 100%; height: 100%; object-fit: contain; }
+.strip a[aria-current] { outline: 2px solid var(--ink); }
+.strip-count { margin: 4px 0 0; font-size: .875rem; }
 .needed { color: #6b6862; }
 
 .about p, .post p { margin: 0 0 1em; max-width: 46ch; }
@@ -139,7 +145,7 @@ h1.on-red { color: #fff; }
   /* reserve a 4:5 box until the photo loads, then take its own shape */
   .page.bleed > img { min-height: 0; height: auto; aspect-ratio: auto 4 / 5; }
   .duo { gap: 12px; }
-  .product { grid-template-columns: 1fr; }
+  .product { grid-template-columns: minmax(0, 1fr); } /* minmax: a long strip of frames scrolls instead of widening the page */
   .foot-cols { grid-template-columns: 1fr; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

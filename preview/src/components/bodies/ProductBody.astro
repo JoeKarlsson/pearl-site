@@ -11,7 +11,13 @@ const { products, slug } = Astro.props;
 const p = products.find((x) => x.slug === slug)!;
 // her description keeps the paragraphs she typed (a blank line between them)
 const paragraphs = p?.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
-const others = products.filter((x) => x.slug !== slug && x.image).slice(0, 3);
+// the strip: the product photo first, then her other examples
+const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
+// the row below: the product's own shelf, as the shop sorts them (buy things, shoots); the other shelf if it's alone there
+const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
+const sameShelf = products.filter((x) => x.slug !== slug && x.image && x.action === p?.action);
+const shelf = sameShelf.length ? p.action : p?.action === 'buy' ? 'book' : 'buy';
+const others = (sameShelf.length ? sameShelf : products.filter((x) => x.action === shelf && x.image)).slice(0, 3);
 ---
 {p ? (<>
 <section class="board">
@@ -20,9 +26,21 @@ const others = products.filter((x) => x.slug !== slug && x.image).slice(0, 3);
     <Sticker name="starPink" x="calc(100% - 60px)" y="-46px" size="96px" rotate={-10} />
     <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / {p.kind}</p>
     <div class="product">
-      <div class="taped" data-tina-field={field(p, 'image')}>
-        <Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
-        {p.image ? <Photo class="work" src={p.image} alt={p.title} sizes="(max-width: 760px) 90vw, 50vw" priority /> : <div class="missing">photo needed</div>}
+      <div>
+        <div class="taped" data-tina-field={field(p, 'image')} data-strip-main>
+          <Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
+          {p.image ? <Photo class="work" src={p.image} alt={p.title} sizes="(max-width: 760px) 90vw, 50vw" priority /> : <div class="missing">photo needed</div>}
+        </div>
+        {frames.length > 0 && (<>
+          <div class="strip" role="group" aria-label={`more pictures of ${p.title}`} data-strip data-tina-field={field(p, 'examples')}>
+            {frames.map((src, i) => (
+              <a href={src} aria-current={i === 0 ? 'true' : undefined} aria-label={`picture ${i + 1} of ${frames.length}`} data-alt={`${p.title}, picture ${i + 1}`}>
+                <Photo src={src} sizes="64px" />
+              </a>
+            ))}
+          </div>
+          <p class="strip-count" aria-live="polite" data-strip-count>1 of {frames.length}</p>
+        </>)}
       </div>
       <div>
         <h1 data-tina-field={field(p, 'title')}>{p.title}</h1>
@@ -47,15 +65,16 @@ const others = products.filter((x) => x.slug !== slug && x.image).slice(0, 3);
 ]} />
 <section class="spread single">
   <div class="page graph">
-    <h2>also on the sheet</h2>
+    <h2>{shelfTitle[shelf]}</h2>
     <div class="covers">
       {others.map((o, i) => (
         <a href={`/shop/${o.slug}`} style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
-          <div class="taped"><Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" /><Photo class={`work ${o.kind === 'shoot' ? '' : 'whole'}`} src={o.image} sizes="(max-width: 760px) 80vw, 230px" /></div>
+          <div class="taped"><Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" /><Photo class="work whole" src={o.image} sizes="(max-width: 760px) 80vw, 230px" /></div>
           <h3>{o.title}</h3>
         </a>
       ))}
     </div>
+    <p><a class="more" href="/shop">everything in the shop</a></p>
   </div>
 </section>
 </>) : <p class="cap" data-renamed>This page’s web address changed. Save, then open the page again from the menu.</p>}

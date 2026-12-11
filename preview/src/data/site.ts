@@ -49,6 +49,8 @@ export type Product = {
   price: string;
   kind: 'zine' | 'download' | 'commission' | 'shoot' | 'gift card';
   image?: string; // missing = photo needed
+  // more of her pictures for this product, shown as small frames under the photo that swap into it
+  examples?: string[];
   description?: string; // her own words; missing = description needed
   action: 'buy' | 'book';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere

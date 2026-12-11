@@ -150,6 +150,28 @@ if (gallery && viewer) {
   viewer.addEventListener('close', () => links[at].focus());
 }
 
+// [data-strip]: a product's pictures as small frames under its photo; clicking one shows it in the big frame.
+// Each frame links to its picture, so without JS (or in a new tab) it still opens.
+const strip = document.querySelector('[data-strip]');
+const stripMain = document.querySelector('[data-strip-main] img.work');
+if (strip && stripMain) {
+  const frames = [...strip.querySelectorAll('a')];
+  const count = document.querySelector('[data-strip-count]');
+  frames.forEach((a, i) => a.addEventListener('click', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
+    ev.preventDefault();
+    const thumb = a.querySelector('img');
+    // the frame's own size first, so the big frame takes the new picture's shape before it loads
+    stripMain.setAttribute('width', thumb.getAttribute('width'));
+    stripMain.setAttribute('height', thumb.getAttribute('height'));
+    stripMain.srcset = thumb.srcset;
+    stripMain.src = a.href;
+    stripMain.alt = a.dataset.alt;
+    frames.forEach((f) => (f === a ? f.setAttribute('aria-current', 'true') : f.removeAttribute('aria-current')));
+    count.textContent = `${i + 1} of ${frames.length}`;
+  }));
+}
+
 // [data-closest] on the 404: offer the public page whose path is nearest the one asked for (edit
 // distance over the sitemap). Shown only when a page is close enough to be a likely typo or old link.
 const closest = document.querySelector('[data-closest]');

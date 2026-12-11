@@ -33,6 +33,18 @@
       "price": "$20",
       "kind": "commission",
       "image": "/kit/product-pet-portrait.jpg",
+      "examples": [
+        "/kit/digital-illustrations-1.jpg",
+        "/kit/digital-illustrations-2.jpg",
+        "/kit/digital-illustrations-3.jpg",
+        "/kit/digital-illustrations-4.jpg",
+        "/kit/digital-illustrations-5.jpg",
+        "/kit/digital-illustrations-6.jpg",
+        "/kit/digital-illustrations-7.jpg",
+        "/kit/digital-illustrations-8.jpg",
+        "/kit/digital-illustrations-9.jpg",
+        "/kit/digital-illustrations-10.jpg"
+      ],
       "action": "buy",
       "description": "I love drawing people’s pets for them! My style is gestural and black and white.\n\nUpon purchase, you can email me a photo to work from.\n\nYou’ll receive your illustration as a high quality digital file through email that you can use however you would like."
     },
@@ -42,6 +54,15 @@
       "price": "$100",
       "kind": "shoot",
       "image": "/kit/product-headshots.jpg",
+      "examples": [
+        "/kit/portraits-2.jpg",
+        "/kit/portraits-3.jpg",
+        "/kit/portraits-4.jpg",
+        "/kit/portraits-5.jpg",
+        "/kit/portraits-6.jpg",
+        "/kit/portraits-7.jpg",
+        "/kit/portraits-10.jpg"
+      ],
       "action": "book",
       "description": "We’ll shoot for 30 minutes and get you a set of ten edited headshots for your own use. We can span the dreamy- professional spectrum and get multiple shots for your multiple selves."
     },
