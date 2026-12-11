@@ -42,6 +42,11 @@ jobs:
   site:
     needs: lane
     if: needs.lane.outputs.lane != 'docs'
+    # a newer content push to main stops the older one's tests: its build has the older save in it and deploys it.
+    # Every other run is its own group. The matrix is in the name so a run's own machines don't cancel each other.
+    concurrency:
+      group: site-${{ github.event_name == 'push' && needs.lane.outputs.lane == 'content' && 'content' || github.run_id }}-${{ matrix.project }}-${{ matrix.shard }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # the tests split across machines, one per browser and two for desktop, the biggest; each builds the site, and
