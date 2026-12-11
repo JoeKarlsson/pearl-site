@@ -69,3 +69,4 @@
 - 2026-12-10: No sticker sheet on the home desk ("Can remove the sticker from the hero part at the top"); this replaces the corner sheet above. The camera ("photography") opens her film photos; mock up a tablet desk with four pieces on each side of the typewriter. Joe.
 - 2026-12-10: The tablet desk (four links each side of the typewriter, 900-1180px) ships to Pearl's preview ("y"). Joe.
 - 2026-12-10: The repo goes public on GitHub (replaces "Repo is private" above), so CI's minutes are free and its tests split across two machines: "You can make this repo public and split it up". Joe.
+- 2026-12-11: Add to the site's tests: a weekly check of links to other sites, a reader's text spacing, keyboard focus, Windows' high contrast mode, and type, dead-code, secrets and dependency checks in CI ("Yeah, you can add all those"). Joe.

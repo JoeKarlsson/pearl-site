@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { coveredText, coveredWork } from './covered-text.mjs';
+import { coveredText, coveredWork, cutText } from './covered-text.mjs';
 
 const dist = new URL('../dist/client/', import.meta.url).pathname;
 // dist/admin is Tina's editor, not one of Pearl's pages
@@ -13,20 +13,6 @@ const htmlFiles = (dir) => readdirSync(dir).filter((f) => !(dir === dist && f ==
 });
 const pathOf = (file) => file.slice(dist.length - 1).replace(/(index)?\.html$/, '') || '/';
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-// text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
-// (a title being stamped in starts a little big and turned, so it waits for running animations to land first)
-const cutText = (page) => page.evaluate(async () => {
-  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
-  const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
-  const cut = [];
-  for (let n; (n = walker.nextNode());) {
-    if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog')) continue;
-    const range = document.createRange();
-    range.selectNodeContents(n);
-    for (const r of range.getClientRects()) if (r.width && (r.right > innerWidth + 1 || r.left < -1)) cut.push(n.textContent.trim().slice(0, 40));
-  }
-  return [...new Set(cut)];
-});
 const meta = (html, attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
 
 test.describe('every built page', () => {

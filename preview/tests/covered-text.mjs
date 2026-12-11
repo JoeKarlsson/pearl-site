@@ -3,9 +3,24 @@
 // under them. Per screen, one pass keeps the points where the target itself is the top thing (text
 // on a notebook page that hasn't turned yet is under another page, not covered by a decoration); a
 // second pass, with hit-testing turned on for decorations only, reports the ones a decoration sits on.
-export const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
+const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
 // Her pieces: series tiles and product photos. Tape may hold an edge, so only the inner 60% counts.
-export const WORK = '.tiles img, img.work';
+const WORK = '.tiles img, img.work';
+
+// text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
+// (a title being stamped in starts a little big and turned, so it waits for running animations to land first)
+export const cutText = (page) => page.evaluate(async () => {
+  await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+  const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
+  const cut = [];
+  for (let n; (n = walker.nextNode());) {
+    if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) if (r.width && (r.right > innerWidth + 1 || r.left < -1)) cut.push(n.textContent.trim().slice(0, 40));
+  }
+  return [...new Set(cut)];
+});
 
 export const coveredText = (page) => covered(page, 'text');
 export const coveredWork = (page) => covered(page, 'work');

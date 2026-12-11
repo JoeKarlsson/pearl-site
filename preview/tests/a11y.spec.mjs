@@ -1,0 +1,96 @@
+// What axe can't see: her pages read with a low-vision reader's spacing, by keyboard, and in Windows' high
+// contrast mode. Hand-placed collage and fixed-size paper shapes are what these break.
+import { test, expect } from './fixtures.mjs';
+import { readFileSync } from 'node:fs';
+import { coveredText, cutText } from './covered-text.mjs';
+
+const dist = new URL('../dist/client/', import.meta.url).pathname;
+const sitemap = [...readFileSync(`${dist}sitemap.xml`, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+
+// WCAG 2.2 SC 1.4.12: nothing is lost with this spacing set by the reader
+const READER_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+  p { margin-bottom: 2em !important; }`;
+
+// words a box with overflow hidden or clip cuts off (a collage picture poking past a notebook page is meant to)
+const clippedText = (page) => page.evaluate(() => {
+  const clipped = new Set();
+  const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (!n.data.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog, .skip')) continue;
+    let box = n.parentElement;
+    while (box && !/hidden|clip/.test(getComputedStyle(box).overflow)) box = box.parentElement;
+    if (!box) continue;
+    const b = box.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      if (r.width && (r.bottom > b.bottom + 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.left < b.left - 1)) clipped.add(n.data.trim().slice(0, 40));
+    }
+  }
+  return [...clipped];
+});
+
+for (const path of sitemap) {
+  test(`${path}: reads whole with a reader's own text spacing`, async ({ page }, info) => {
+    test.skip(!['desktop', 'phone'].includes(info.project.name), 'layout, desktop and phone');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: READER_SPACING });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll').toBe(0);
+    expect(await cutText(page), 'text past the screen edge').toEqual([]);
+    expect(await clippedText(page), 'text cut off by its box').toEqual([]);
+    expect(await coveredText(page), 'text under a decoration').toEqual([]);
+  });
+
+  test(`${path}: every Tab stop shows its focus ring on screen, and Tab gets out the other end`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a keyboard');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const stops = await page.evaluate(() => document.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])').length);
+    const seen = [];
+    for (let i = 0; i <= stops; i++) {
+      await page.keyboard.press('Tab');
+      const stop = await page.evaluate(async () => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return null;
+        // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest
+        const frame = () => new Promise(requestAnimationFrame);
+        for (let still = 0, y = scrollY; still < 3; await frame()) still = scrollY === y ? still + 1 : ((y = scrollY), 0);
+        await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+        el.dataset.stop ??= String(document.querySelectorAll('[data-stop]').length);
+        const style = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return {
+          id: el.dataset.stop,
+          name: `${el.tagName.toLowerCase()} "${(el.innerText || el.getAttribute('aria-label') || el.getAttribute('href') || '').trim().slice(0, 30)}"`,
+          ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+          onScreen: r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth,
+        };
+      });
+      // focus left the page past the last stop
+      if (!stop) break;
+      if (seen.includes(stop.id)) throw new Error(`${path}: Tab came back round to ${stop.name} without leaving the page`);
+      seen.push(stop.id);
+      expect.soft(stop.ring, `${stop.name}: focus ring`).toBe(true);
+      expect.soft(stop.onScreen, `${stop.name}: scrolled into view`).toBe(true);
+    }
+  });
+
+  // Windows' high contrast mode drops background colours and box shadows, so a control drawn by its fill alone
+  // turns into loose text; a border set under @media (forced-colors: active) shows there and nowhere else
+  test(`${path}: in high contrast mode every filled button keeps its edge`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'styles, once is enough');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    // drawn as a button: words on a fill with room round them (a picture link keeps its picture there)
+    const filled = await page.evaluate(() => [...document.querySelectorAll('button, a')].filter((el) => {
+      const s = getComputedStyle(el);
+      return s.backgroundColor !== 'rgba(0, 0, 0, 0)' && el.innerText.trim() && !el.querySelector('img, svg')
+        && parseFloat(s.paddingLeft) >= 6 && parseFloat(s.paddingRight) >= 6;
+    }).map((el) => { el.dataset.filled = ''; return el.innerText.trim().slice(0, 30); }));
+    test.skip(filled.length === 0, 'no filled controls');
+    await page.emulateMedia({ forcedColors: 'active' });
+    const edgeless = await page.evaluate(() => [...document.querySelectorAll('[data-filled]')].filter((el) => {
+      const s = getComputedStyle(el);
+      return ['Top', 'Right', 'Bottom', 'Left'].every((side) => s[`border${side}Style`] === 'none' || parseFloat(s[`border${side}Width`]) === 0);
+    }).map((el) => el.innerText.trim().slice(0, 30) || el.getAttribute('aria-label')));
+    expect(edgeless).toEqual([]);
+  });
+}
