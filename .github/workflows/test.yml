@@ -35,6 +35,13 @@ jobs:
           cache: npm
           cache-dependency-path: preview/package-lock.json
       - run: npm ci
+      # Tina Cloud reads the schema from tina-lock.json, which only `npm run cms` rewrites; a schema change
+      # committed without it makes the hosted editor's build fail
+      - name: tina-lock.json matches tina/schema.ts
+        run: |
+          cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
+          npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
+          diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
       - run: npm test
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
