@@ -19,6 +19,16 @@ a { color: inherit; text-underline-offset: 4px; }
 /* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
 main, .colophon { position: relative; z-index: 1; }
 
+/* every loose piece of collage can be poked (scrapbook.js), the margin's and the pages' alike (Joe, 2026-12-11:
+   "all the Tchotchkis to be clickable ... like the ones on the margins"); one inside a link leaves the click to it */
+.deco, .sticker { pointer-events: auto; cursor: pointer; }
+a .deco, a .sticker { pointer-events: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .deco, .sticker { transition: scale var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
+  /* design-ok: the desk's one light (Desk.astro); a lifted piece casts a longer, softer shadow */
+  .deco:hover, .sticker:hover { scale: 1.05; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
+}
+
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }
 

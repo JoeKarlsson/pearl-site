@@ -1,8 +1,8 @@
 // Finds text, and pieces of Pearl's work, that a decoration (sticker, cutout, tape, scatter piece,
-// typewriter) sits on top of. Decorations ignore the pointer, so hit-testing at a point finds what's
-// under them. Per screen, one pass keeps the points where the target itself is the top thing (text
-// on a notebook page that hasn't turned yet is under another page, not covered by a decoration); a
-// second pass, with hit-testing turned on for decorations only, reports the ones a decoration sits on.
+// typewriter) sits on top of. Per screen, one pass, with hit-testing turned off for decorations, keeps the
+// points where the target itself is the top thing (text on a notebook page that hasn't turned yet is under
+// another page, not covered by a decoration); a second pass, with hit-testing turned on for decorations only,
+// reports the ones a decoration sits on.
 const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
 // Her pieces: series tiles and product photos. Tape may hold an edge, so only the inner 60% counts.
 const WORK = '.tiles img, img.work';
@@ -26,7 +26,8 @@ export const coveredText = (page) => covered(page, 'text');
 export const coveredWork = (page) => covered(page, 'work');
 
 async function covered(page, mode) {
-  await page.addStyleTag({ content: `html.probe-decorations :is(${DECORATION}), html.probe-decorations :is(${DECORATION}) * { pointer-events: auto !important; }` });
+  await page.addStyleTag({ content: `html.probe-under :is(${DECORATION}), html.probe-under :is(${DECORATION}) * { pointer-events: none !important; }
+    html.probe-decorations :is(${DECORATION}), html.probe-decorations :is(${DECORATION}) * { pointer-events: auto !important; }` });
   return page.evaluate(async ({ DECORATION, WORK, mode }) => {
     const found = new Map();
     const height = document.documentElement.scrollHeight;
@@ -59,10 +60,12 @@ async function covered(page, mode) {
     for (let y = 0; y < height; y += innerHeight * 0.8) {
       scrollTo(0, y);
       await new Promise(requestAnimationFrame);
+      document.documentElement.classList.add('probe-under');
       const visible = (mode === 'text' ? textPoints() : workPoints()).filter(({ owner, x, y }) => {
         const hit = document.elementFromPoint(x, y);
         return hit && owner.contains(hit);
       });
+      document.documentElement.classList.remove('probe-under');
       document.documentElement.classList.add('probe-decorations');
       for (const { label, x, y } of visible) {
         const deco = document.elementFromPoint(x, y)?.closest(DECORATION);

@@ -61,7 +61,6 @@ const flip = i % 2 === 1;
   .mini.flip .mini-cut { left: auto; right: 0; rotate: 6deg; }
   .mini.flip .mini-print { right: auto; left: 2%; rotate: -4deg; }
   /* pointing at a picture lifts it off the page and straightens it; a blob turns over */
-  .mini .deco { pointer-events: auto; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .mini-cut, .mini-print, .mini .deco { transition: rotate var(--dur-hover) var(--ease-paper), scale var(--dur-hover) var(--ease-paper), z-index 0s var(--dur-hover); }
     .mini-cut:hover, .mini-print:hover { rotate: 0deg; scale: 1.05; z-index: 4; transition-delay: 0s; }

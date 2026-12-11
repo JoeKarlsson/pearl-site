@@ -162,11 +162,11 @@ Tokens in `base.css`: `--ease-paper: cubic-bezier(.22, 1, .36, 1)` (a quick ease
 
 | What | How | Source |
 |---|---|---|
-| Hover lifts and straightens | `rotate`, `translate`, `scale`, `filter` over .22s, `--ease-paper` | `scrapbook.css`, `book.css`, `Desk.astro`, `ShopShelf.astro`, `SeriesNotes.astro`, `Scatter.astro` |
+| Hover lifts and straightens | `rotate`, `translate`, `scale`, `filter` over .22s, `--ease-paper` | `scrapbook.css`, `book.css`, `Desk.astro`, `ShopShelf.astro`, `SeriesNotes.astro` |
 | Settle | A sticker scrolling in starts 1.12x and 9deg off, presses down over .42s (`--ease-paper`). Pieces already on screen at load start settled | `Deco.astro`, `scrapbook.js` |
 | Paste-up | Margin pieces wait hidden (`.piece.wait`), then each slides in 120-180px from its own screen edge, turned 10-20deg, and snaps down. They come top to bottom, one at a time, 90-310ms apart, starting 250ms after load and then as you scroll to them | `scrapbook.js`, `Scatter.astro` |
-| Life at the edges | Every 1.2-3.2s, one piece on screen (a decoration or a desk tool) makes its own small move: bows sway, tape lifts, gems and stars turn 20-45deg and keep the turn, blobs and postcards press, scissors snip, anything else hops. Starts 2.5s after load; pauses in a hidden tab and skips hovered pieces | `scrapbook.js` `gestures` |
-| Poke | Click a margin piece: it lifts 18px, scales 1.08, then sticks back down 12-32deg turned (.7s) | `scrapbook.js` |
+| Life at the edges | Every 1.2-3.2s, one piece on screen (a decoration, a sticker or a desk tool) makes its own small move: bows sway, tape lifts, gems and stars turn 20-45deg and keep the turn, blobs and postcards press, scissors snip, anything else hops. Starts 2.5s after load; pauses in a hidden tab and skips hovered pieces | `scrapbook.js` `gestures` |
+| Poke | Click any loose piece of collage (a margin piece, a page's cutout or sticker, a sticker band); one inside a link leaves the click to the link. It lifts 18px, scales 1.08, then sticks back down 12-32deg turned (.7s). Hovered, it lifts 1.05x with a softer shadow | `scrapbook.js`, `scrapbook.css` |
 | Drift | About a third of margin pieces move against the scroll at ±.06 of their distance from mid-screen; only pieces near the screen update | `Scatter.astro`, `scrapbook.js` |
 | Notebook turn | Scroll-linked `rotateY` from 0 to -180deg, each turn using the middle 60% of its stretch of scroll, ease-in-out, so the spread lies still between turns. Tabbing into a page scrolls to where it lies open | `scrapbook.js`, `book.css` |
 | The notebook's jewels | The margin pieces beside the pinned notebook are hidden (`clearBesideBooks`). The notebook's own jewels pin with it and hold still; when a page turns, one or two of them make their gesture | `scrapbook.js`, `FlipBook.astro` |

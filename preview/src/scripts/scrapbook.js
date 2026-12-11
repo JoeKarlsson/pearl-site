@@ -452,7 +452,7 @@ if (sheets.length) {
   }
 
   const wide = matchMedia('(min-width: 761px)');
-  // Is any of her words or pictures under the sheet? Sampled across it, looking past the sheet itself, so a
+  // Is any of her words or pictures under the sheet? Sampled across it, looking past the sheet and the collage, so a
   // page lying under another one doesn't count.
   const WORDS = 'h1, h2, h3, p, li, blockquote, figure, picture, img, .taped, a';
   // A point off the screen has nothing under it for elementsFromPoint, so there it asks which of the page's
@@ -466,7 +466,7 @@ if (sheets.length) {
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
       const x = r.left + r.width * (i + .5) / 5, y = r.top + r.height * (j + .5) / 3;
       const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
-      const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el)) : boxesUnder(sheet, x, y).at(-1);
+      const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el) && !el.closest('.deco, .sticker')) : boxesUnder(sheet, x, y).at(-1);
       if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
       // a photo cut into a blob is masked, so only the oval inside its box is picture
       const cut = under.closest('.cut');
@@ -643,7 +643,7 @@ if (!still && 'IntersectionObserver' in window) {
 
   // ---- Life at the edges: every 1.2-3.2 s one piece on screen makes its move, never more than 3 at once.
   // Not the notebook's pieces (that screen holds still while it's pinned) and never tape on her work.
-  const actors = [...document.querySelectorAll('.deco, .desk .obj:not(.print) > img')]
+  const actors = [...document.querySelectorAll('.deco, .sticker, .desk .obj:not(.print) > img')]
     .filter((el) => !el.closest('[data-book], .taped, .tiles'));
   const onScreen = new Set();
   const watch = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))));
@@ -675,10 +675,11 @@ if (!still && 'IntersectionObserver' in window) {
   }
 }
 
-// ---- Poke a margin piece and it peels up and sticks back down at a new angle (with reduced motion, it just turns).
+// ---- Poke a piece of collage, in the margin or on a page, and it peels up and sticks back down at a new angle
+// (with reduced motion, it just turns).
 document.addEventListener('click', (ev) => {
-  const el = ev.target.closest?.('.scatter .deco');
-  if (!el) return;
+  const el = ev.target.closest?.('.deco, .sticker');
+  if (!el || el.closest('a')) return;
   // a poke wins over an edge gesture already playing, so a click never does nothing
   el.getAnimations().forEach((anim) => anim.cancel());
   const d = (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 20);

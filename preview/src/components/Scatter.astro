@@ -67,11 +67,4 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
   }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }
-  /* margin pieces can be poked; they sit behind the pages, so they never take a click meant for the page */
-  .scatter .deco { pointer-events: auto; cursor: pointer; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .scatter .deco { transition: scale var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
-    /* design-ok: the desk's one light (Desk.astro); a lifted piece casts a longer, softer shadow */
-    .scatter .deco:hover { scale: 1.05; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); }
-  }
 </style>

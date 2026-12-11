@@ -18,7 +18,7 @@ const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, spin, z
   style={`left:${x};top:${y};width:${w};--r:${r}deg;z-index:${z}`}
 />
 <style is:global>
-  .deco { position: absolute; height: auto; max-width: none; pointer-events: none; rotate: var(--r); }
+  .deco { position: absolute; height: auto; max-width: none; rotate: var(--r); }
   /* b.css stretches every img in a photo page to fill it; a sticker keeps its own shape */
   .page.bleed > img.deco { height: auto; min-height: 0; aspect-ratio: auto; object-fit: fill; }
   @media (max-width: 600px) { .deco { scale: .7; } }

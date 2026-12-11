@@ -95,6 +95,20 @@ test('poking a margin piece sticks it back down at a new angle', async ({ page }
   await expect.poll(angle).not.toBe(before);
 });
 
+// "I want all the Tchotchkis to be clickable so that they kind of rotate and move like the ones on the margins do"
+test('poking a sticker on the page turns it, like a margin piece', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/shop', { waitUntil: 'networkidle' });
+  await scriptReady(page);
+  const sticker = page.locator('.field .sticker').first();
+  await sticker.scrollIntoViewIfNeeded();
+  const angle = () => sticker.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
+  const before = await angle();
+  const r = await sticker.boundingBox();
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  await expect.poll(angle).not.toBe(before);
+});
+
 test('a poke lands even while the piece is in the middle of a move', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });

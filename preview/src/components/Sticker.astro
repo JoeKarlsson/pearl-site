@@ -18,9 +18,9 @@ const { name, x = '0', y = '0', size = '80px', rotate = 0, behind = false } = As
   src={stickers[name]}
   fallback={/^\d+px$/.test(size) ? size : '480px'}
   aria-hidden="true"
-  style={`left:${x};top:${y};width:${size};rotate:${rotate}deg;z-index:${behind ? 0 : 2}`}
+  style={`left:${x};top:${y};width:${size};--r:${rotate}deg;z-index:${behind ? 0 : 2}`}
 />
 <style is:global>
-  .sticker { position: absolute; height: auto; pointer-events: none; max-width: none; }
+  .sticker { position: absolute; height: auto; max-width: none; rotate: var(--r); }
   @media (max-width: 600px) { .sticker { scale: 0.7; } }
 </style>
