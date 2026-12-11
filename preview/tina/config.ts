@@ -10,7 +10,8 @@ export default defineConfig({
   clientId: process.env.TINA_CLIENT_ID || null,
   token: process.env.TINA_TOKEN || null,
   build: { outputFolder: 'admin', publicFolder: 'public' },
-  // Her photos live in public/kit; scripts/photo-variants.mjs makes the sized copies at build time.
-  media: { tina: { mediaRoot: 'kit', publicFolder: 'public' } },
+  // Her photos live in public/kit; scripts/photo-variants.mjs makes the sized copies at build time, and only
+  // from these formats: any other upload would stop the build.
+  media: { tina: { mediaRoot: 'kit', publicFolder: 'public' }, accept: ['image/jpeg', 'image/png', 'image/webp'] },
   schema: { collections },
 });

@@ -11,7 +11,7 @@ const kit = new URL('../preview/public/kit/', import.meta.url).pathname;
 const out = `${kit}w/`;
 mkdirSync(out, { recursive: true });
 let made = 0;
-for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|webp)$/i.test(f))) {
+for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   const name = file.replace(/\.\w+$/, '');
   const { width } = await sharp(kit + file).metadata();
   // 480 and 960 for phones and columns, and one at full size so no screen falls back to the original

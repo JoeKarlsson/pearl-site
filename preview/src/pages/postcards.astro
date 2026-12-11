@@ -42,7 +42,7 @@ import { site, postcards } from '../data/site';
       <Sticker name="pushpin" x="calc(100% - 70px)" y="-20px" size="56px" rotate={10} />
       <h2>step two / the back</h2>
       {postcards.back.map((p) => <p>{p}</p>)}
-      <p class="hi">{site.name}<br />{site.poBox ?? 'PO BOX [needed]'}</p>
+      <p class="hi">{site.name}<br />{site.poBox || 'PO BOX [needed]'}</p>
       <PostcardExample side="back" />
       <p>{postcards.credit}</p>
     </div>
