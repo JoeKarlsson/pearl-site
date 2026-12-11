@@ -391,11 +391,18 @@ if (sheets.length) {
   };
   const placeInMargin = (name) => {
     const page = document.querySelector('main').getBoundingClientRect();
-    const left = Math.random() < .5;
-    const room = left ? page.left : innerWidth - page.right;
-    const across = Math.max(10, room - SIZE - 10) * Math.random();
-    const x = left ? Math.max(SIZE / 2, page.left - across - SIZE / 2) : Math.min(innerWidth - SIZE / 2, page.right + across + SIZE / 2);
-    place(name, x, innerHeight * (.15 + Math.random() * .7));
+    // a spot no decoration lies over (the notebook's pinned collage sits above this layer), so the jewel is
+    // seen landing and a click can peel it off; after 12 covered tries, the last one. Sampled across the
+    // jewel, since one isn't square and its middle isn't the spot it's placed at.
+    const clear = (x, y) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => !document.elementFromPoint(x + i * SIZE / 3, y + j * SIZE / 3)?.closest('.deco')));
+    for (let tries = 12; ; tries--) {
+      const left = Math.random() < .5;
+      const room = left ? page.left : innerWidth - page.right;
+      const across = Math.max(10, room - SIZE - 10) * Math.random();
+      const x = left ? Math.max(SIZE / 2, page.left - across - SIZE / 2) : Math.min(innerWidth - SIZE / 2, page.right + across + SIZE / 2);
+      const y = innerHeight * (.15 + Math.random() * .7);
+      if (tries === 1 || clear(x, y)) return place(name, x, y);
+    }
   };
   saved.forEach((s) => stick(s, false));
 

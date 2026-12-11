@@ -327,6 +327,25 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   await expect(stuck).toHaveCount(1);
 });
 
+// a jewel the sheet puts in the margin is one you can see and click again, not one under a decoration
+test('a jewel clicked off the sheet never lands under a decoration', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await scriptReady(page);
+  if (await phoneHidesSheet(page)) return;
+  await page.locator('[data-book] [data-stickers]').scrollIntoViewIfNeeded();
+  // enough spots that, landing anywhere, a few would fall under the notebook's pinned collage
+  const covered = await page.evaluate(() => {
+    const button = document.querySelector('[data-book] [data-stickers] button');
+    for (let i = 0; i < 120; i++) button.click();
+    return [...document.querySelectorAll('.stuck-layer img')].filter((img) => {
+      const r = img.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.deco');
+    }).length;
+  });
+  expect(covered, 'jewels under a decoration').toBe(0);
+});
+
 // Joe: "I want you to be able to put it on a page, and then I want it to animate as that page like opens and closes"
 test('a jewel dropped on a notebook page sticks on that page and turns with it', async ({ page }) => {
   desktopOnly();

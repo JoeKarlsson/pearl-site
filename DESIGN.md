@@ -127,7 +127,7 @@ In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so e
 | Viewer button (`.viewer button`) | Paper, ink, 10px radius, 44px min | Not styled | Not styled | 3px white outline, 2px offset | n/a |
 | Viewer shop link | Paper, ink | White, red-ink text | Not styled | Global | n/a |
 | Blackout control (`.bo-bar button`) | Lora 700 italic, underlined, 44px min | Red ink | Not styled | Ink outline, 2px offset | n/a |
-| Sticker-sheet jewel (`.sticker-sheet button`) | Her jewel cutout in a 3-column grid, `cursor: grab`, 44px min | Not styled | Drag it off and drop it, or click it: it sticks in the margin | 2px red-ink outline, 1px offset | n/a |
+| Sticker-sheet jewel (`.sticker-sheet button`) | Her jewel cutout in a 3-column grid, `cursor: grab`, 44px min | Not styled | Drag it off and drop it, or click it: it sticks in the margin, on a spot no decoration covers | 2px red-ink outline, 1px offset | n/a |
 | Blackout word (pressed state is `aria-pressed`) | Plain word, 2px transparent border | Not styled | Kept: red-ink blob circle | Ink outline, 2px offset | After "black out the rest": unkept words become ink bars, out of the tab order |
 
 **Pictures and cards**
