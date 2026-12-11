@@ -232,6 +232,18 @@ test('visits are counted under the site\'s own host, and the 404 reports itself'
   expect(await page.evaluate(() => window.plausible.q?.map((a) => a[0]))).toEqual(['404']);
 });
 
+test('robots.txt keeps AI training crawlers out and lets search crawlers in', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads a file, once is enough');
+  // RFC 9309: a crawler obeys only the group naming it, else the * group
+  const groups = readFileSync(join(dist, 'robots.txt'), 'utf8').split(/\n\s*\n/).map((block) => ({
+    agents: [...block.matchAll(/^User-agent: (.+)$/gim)].map((m) => m[1].trim().toLowerCase()),
+    blocked: /^Disallow: \/\s*$/im.test(block),
+  }));
+  const blocked = (bot) => (groups.find((g) => g.agents.includes(bot.toLowerCase())) ?? groups.find((g) => g.agents.includes('*'))).blocked;
+  for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'meta-externalagent', 'CCBot']) expect(blocked(bot), bot).toBe(true);
+  for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Applebot']) expect(blocked(bot), bot).toBe(false);
+});
+
 test('every page reads with JavaScript off', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'once is enough');
   const context = await browser.newContext({ javaScriptEnabled: false });

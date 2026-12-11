@@ -12,7 +12,6 @@ She can type most of these into the editor herself (TinaCMS, `npm run cms` in `p
 | Descriptions for 6 products | Shop → each product → description | the page shows "description needed" |
 | Her PO box | Settings → "PO box" | postcards shows "PO BOX [needed]" |
 | The text of her poems (dirty kiss, blackout poems) and a line about each piece | needs a text field per picture in `tina/schema.ts` (not built) | poems are pictures only: screen readers, Google and AI answers can't read them |
-| Whether AI training crawlers may read the site | DECISIONS.md, then the zone's AI Crawl Control | all crawlers are allowed |
 | The digital garden: keep or fold into about | `docs/inventory.md` | `/diggarden` gets the 404's closest-page guess |
 
 ## 2. Domain and hosting (Cloudflare)
@@ -22,7 +21,7 @@ Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowle
 1. Register `<domain>` at Cloudflare Registrar, or move its nameservers to Cloudflare. Turn on DNSSEC.
 2. Serve the Worker on it: in `preview/wrangler.jsonc` add `"routes": [{ "pattern": "<domain>", "custom_domain": true }]`, plus a Redirect Rule `www.<domain>` → `https://<domain>` (301, path kept).
 3. SSL/TLS: minimum TLS 1.2, Always Use HTTPS on, HSTS 12 months with No-Sniff.
-4. Security → Bots: Bot Fight Mode off; AI Crawl Control set to what Pearl chose (Cloudflare blocks training crawlers on new zones by default); Cloudflare's managed robots.txt off, so the site's own robots.txt is served.
+4. Security → Bots: Bot Fight Mode off; AI Crawl Control keeps blocking AI training crawlers (Cloudflare's default on new zones) and allows search crawlers, matching robots.txt (DECISIONS.md 2026-12-10); Cloudflare's managed robots.txt off, so the site's own robots.txt is served.
 5. Email: Email Routing catch-all to hellopearlmonroe@gmail.com, SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`, DMARC `v=DMARC1; p=reject; adkim=s; aspf=s` (she sends from Gmail, not from the domain).
 6. ontheshelfstudio.com: move it to Cloudflare (`docs/domain-and-hosting.md`), then a Redirect Rule, all requests, 301, Dynamic `concat("https://<domain>", http.request.uri.path)`. `preview/public/_redirects` already sends every old Squarespace URL to its new page.
 
