@@ -13,6 +13,7 @@ export type RichNode = {
   bold?: boolean;
   italic?: boolean;
   message?: string;
+  value?: string;
 };
 export type RichContent = string | { type: string; children: RichNode[] };
 
@@ -20,13 +21,17 @@ export const toTree = async (content: RichContent): Promise<RichNode[]> => {
   if (typeof content !== 'string') return content.children;
   // loaded only here: in the editor's Cloudflare route the content already arrives as a tree
   const { parseMDX } = await import('@tinacms/mdx');
-  return (parseMDX(content, pageField as never, (url) => url) as { children: RichNode[] }).children;
+  // MDX reads { as the start of code, and Tina saves a { she types as it is, so "hello {" can't be read back;
+  // escaped, it's just a brace (her embeds use quotes, never braces)
+  const escaped = content.replace(/(?<!\\)[{}]/g, '\\$&');
+  return (parseMDX(escaped, pageField as never, (url) => url) as { children: RichNode[] }).children;
 };
 
-// A link she types goes to a web address, an email or a page on this site; anything else (a `javascript:` URL,
-// a bare `instagram.com/...`) stops the build instead of going live as a broken or unsafe link.
+// A link she types goes to a web address, an email or a page on this site. A bare `instagram.com/...` gets its
+// https:// as a browser would; anything else (a `javascript:` URL) stops the build instead of going live.
 export const safeHref = (url = '') => {
   if (/^(https?:\/\/|mailto:|#)/.test(url) || /^\/(?!\/)/.test(url)) return url;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(url)) return `https://${url}`;
   throw new Error(`A link in the editor's text goes to "${url}": start it with https://, mailto: or / for a page on this site`);
 };
 
@@ -35,6 +40,6 @@ const textOf = (node: RichNode): string => node.text ?? (node.children ?? []).ma
 // The page's first paragraph as plain text, for its description in search results and link previews.
 export const firstParagraph = async (content: RichContent) => {
   const paragraph = (await toTree(content)).find((n) => n.type === 'p');
-  if (!paragraph) throw new Error('This page has no paragraph to describe it in search results');
-  return textOf(paragraph);
+  // none (a page that's only a list): the layout describes it with her tagline
+  return paragraph && textOf(paragraph);
 };

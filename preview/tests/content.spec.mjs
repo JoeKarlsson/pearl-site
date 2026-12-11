@@ -118,4 +118,8 @@ test('every page box parses, and its links and postcard pieces are ones the site
   expect(() => safeHref('javascript:alert(1)')).toThrow();
   expect(() => safeHref('//evil.example')).toThrow();
   expect(safeHref('/shop')).toBe('/shop');
+  expect(safeHref('instagram.com/x')).toBe('https://instagram.com/x');
+  // as Tina saves "hello {yes} <3 {": the < escaped, the braces not, which MDX alone can't read
+  expect((await toTree('hello {yes} \\<3 {\n')).map((n) => n.type)).toEqual(['p']);
+  expect((await toTree('<postcard show="front" />\n'))[0].props).toEqual({ show: 'front' });
 });

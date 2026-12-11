@@ -1,7 +1,8 @@
 ---
 // One notebook page Pearl writes in a single box (a `richPage` in tina/schema.ts): headings, paragraphs, lists,
 // quotes, links, bold and italic, plus the postcard pictures and address she can place among her words.
-// The editor offers nothing else (no raw HTML, images or tables), so any other node is a bug and stops the build.
+// Typing `---` or three backticks makes a divider or a code block even though the toolbar has neither, so those
+// show plainly; anything else (raw HTML, images, tables) the editor can't make, and it stops the build.
 import PostcardExample from './PostcardExample.astro';
 import { field } from '../lib/tina';
 import { safeHref, toTree, type RichNode, type RichContent } from '../lib/richText';
@@ -10,8 +11,7 @@ interface Props { content?: RichContent; nodes?: RichNode[]; site?: typeof siteD
 const { content, site } = Astro.props;
 const nodes = Astro.props.nodes ?? (content === undefined ? [] : await toTree(content));
 const outside = (url: string) => (/^https?:/.test(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
-const headings = new Set(['h2', 'h3', 'h4', 'h5', 'h6']);
-const blocks: Record<string, string> = { p: 'p', ul: 'ul', ol: 'ol', li: 'li', blockquote: 'blockquote' };
+const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote']);
 ---
 {nodes.map((node) => {
   if (node.type === 'text') {
@@ -21,8 +21,10 @@ const blocks: Record<string, string> = { p: 'p', ul: 'ul', ol: 'ol', li: 'li', b
   if (node.type === 'lic') return <Astro.self nodes={node.children} site={site} />;
   if (node.type === 'break') return <br />;
   if (node.type === 'a') { const href = safeHref(node.url); return <a href={href} {...outside(href)}><Astro.self nodes={node.children} site={site} /></a>; }
-  if (headings.has(node.type) || blocks[node.type]) {
-    const Tag = (blocks[node.type] ?? node.type) as 'p';
+  if (node.type === 'hr') return <hr />;
+  if (node.type === 'code_block') return <pre>{node.value}</pre>;
+  if (tags.has(node.type)) {
+    const Tag = node.type as 'p';
     return <Tag><Astro.self nodes={node.children} site={site} /></Tag>;
   }
   const show = node.type === 'mdxJsxFlowElement' && node.name === 'postcard' ? node.props?.show : undefined;
