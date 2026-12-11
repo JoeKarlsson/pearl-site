@@ -3,8 +3,8 @@
 // points og:image at the file named after the page's path (see ogName in components/Layout.astro).
 // Run after adding a page, or to redraw every card: node scripts/og-cards.mjs. The build runs it with --missing,
 // which draws only the cards not there yet, so a series or product Pearl adds in the editor gets its card.
-import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { site, series, products, bibliography } from '../preview/src/data/site.ts';
@@ -54,6 +54,8 @@ const cardFile = (name) => new URL(`${name}.jpg`, out).pathname;
 const todo = process.argv.includes('--missing') ? cards.filter(([name]) => !existsSync(cardFile(name))) : cards;
 if (!todo.length) process.exit(0);
 
+// from preview's packages, as the build installs only those (CI has no root node_modules)
+const { chromium } = createRequire(new URL('../preview/package.json', import.meta.url))('@playwright/test');
 // each card is a local file whose <base> is public/, so fonts and pictures load straight from disk
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
