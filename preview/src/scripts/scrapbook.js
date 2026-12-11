@@ -699,9 +699,13 @@ if (typer && !still) {
   setTimeout(key, 500);
 }
 
-// ---- Titles are rubber-stamped onto the page as they come into view: a little big and turned, then
-// pressed down. Titles on screen at load are stamped right after it.
-const titles = [...document.querySelectorAll('main h1, main h2')].filter((el) => !el.closest('[data-typewriter]'));
+// ---- Titles are rubber-stamped onto the page as they scroll into view: a little big and turned, then
+// pressed down. Titles already on screen at load stay put, so the page's first paint is its finished paint.
+const titles = [...document.querySelectorAll('main h1, main h2')].filter((el) => {
+  if (el.closest('[data-typewriter]')) return false;
+  const r = el.getBoundingClientRect();
+  return r.top >= innerHeight || r.bottom <= 0;
+});
 if (!still && 'IntersectionObserver' in window && titles.length) {
   titles.forEach((el) => el.classList.add('unstamped'));
   const stamp = new IntersectionObserver((entries) => entries.forEach((e) => {

@@ -143,8 +143,12 @@ test('the typewriter types her hello on every visit, and screen readers get it w
   await expect.poll(() => h1.locator('.untyped').textContent(), 'types again').not.toBe('');
 });
 
-test('titles are stamped in as they come into view', async ({ page }) => {
+test('titles are stamped in as they scroll into view, and one on screen at load is already there', async ({ page }) => {
   desktopOnly();
+  await page.goto('/contact');
+  await scriptReady(page);
+  // stamping a title the reader is already looking at would hold back the page's first finished paint
+  await expect(page.locator('main h1')).not.toHaveClass(/stamped/);
   await page.goto('/about');
   const h2 = page.locator('main h2').last();
   await expect(h2).toHaveClass(/unstamped/);
