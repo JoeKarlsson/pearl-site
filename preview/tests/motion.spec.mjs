@@ -102,25 +102,48 @@ test('titles are stamped in as they come into view', async ({ page }) => {
   await expect(h2).toBeVisible();
 });
 
-test('the sticker sheet: a jewel sticks on the table behind the pages, stays, and peels off', async ({ page }) => {
-  await page.goto('/contact', { waitUntil: 'networkidle' });
+test('the sticker sheet: on the notebook\'s about page; a jewel sticks behind the pages, stays, and peels off', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  // Joe: on the corner of the about page of the notebook, not at the bottom of the page
+  const sheet = page.locator('.home-about [data-stickers]');
+  await expect(sheet).toHaveCount(1);
+  await expect(page.locator('[data-stickers]')).toHaveCount(1);
+  await sheet.scrollIntoViewIfNeeded();
+  // it covers none of the about page's words
+  const overlaps = await sheet.evaluate((el) => {
+    const s = el.getBoundingClientRect();
+    return [...el.closest('.home-about').querySelectorAll('h2, p:not(.hint), a')].filter((t) => !el.contains(t)).map((t) => t.getBoundingClientRect())
+      .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
+  });
+  expect(overlaps, 'about text under the sheet').toBe(0);
   const stuck = page.locator('.stuck-layer img');
   // a click (or Enter, or a screen reader) puts it in the margin of what's on screen
-  await page.locator('[data-stickers] button').first().click();
+  await sheet.locator('button').first().click();
   await expect(stuck).toHaveCount(1);
   // dragged: it lands where it's dropped
-  const from = await page.locator('[data-stickers] button').nth(2).boundingBox();
+  const from = await sheet.locator('button').nth(2).boundingBox();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(60, 200, { steps: 6 });
+  await page.mouse.move(40, 300, { steps: 6 });
   await page.mouse.up();
   await expect(stuck).toHaveCount(2);
   const dropped = await stuck.nth(1).boundingBox();
-  expect(Math.abs(dropped.x + dropped.width / 2 - 60), 'lands where dropped').toBeLessThan(8);
+  expect(Math.abs(dropped.x + dropped.width / 2 - 40), 'lands where dropped').toBeLessThan(8);
   // behind the pages, like the margin collage
-  expect(await page.locator('.stuck-layer').evaluate((el) => getComputedStyle(el).zIndex)).toBe('0');
+  expect(await stuck.first().evaluate((el) => getComputedStyle(el.parentElement).zIndex)).toBe('0');
+  if (test.info().project.name === 'desktop') {
+    // beside the pinned notebook it pins with it: the screen holds still while you scroll
+    const pinned = page.locator('.stage > .stuck-layer img');
+    await expect(pinned).toHaveCount(2);
+    const at = () => pinned.first().evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    await expect.poll(() => pinned.first().evaluate((el) => el.getAnimations().length), 'pressed down').toBe(0);
+    const before = await at();
+    await page.mouse.wheel(0, 120);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    expect(await at(), 'holds still with the notebook').toBe(before);
+  }
   await page.reload({ waitUntil: 'networkidle' });
-  await expect(stuck, 'kept on this page').toHaveCount(2);
+  await expect(stuck, 'kept').toHaveCount(2);
   // on a phone it may be tucked mostly behind the page (it was put somewhere random in a narrow margin)
   await stuck.first().dispatchEvent('click');
   await expect(stuck).toHaveCount(1);

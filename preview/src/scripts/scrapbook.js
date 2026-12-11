@@ -263,11 +263,26 @@ if (probably) {
 }
 
 // [data-stickers]: a sheet of her jewels. Drag one off, or click it, and it sticks on the table behind the
-// pages (.stuck-layer); the collage is kept for that page in this browser. Click a stuck jewel to peel it off.
+// pages (.stuck-layer); the collage is kept in this browser. Click a stuck jewel to peel it off.
 const sheet = document.querySelector('[data-stickers]');
 if (sheet) {
-  const layer = document.querySelector('.stuck-layer');
-  const key = `stickers:${location.pathname.replace(/\.html$/, '')}`;
+  const makeLayer = (parent) => {
+    const el = document.createElement('div');
+    el.className = 'stuck-layer';
+    el.setAttribute('aria-hidden', 'true');
+    parent.prepend(el);
+    return el;
+  };
+  const pageLayer = makeLayer(document.querySelector('.wrap'));
+  // jewels stuck beside the pinned notebook pin with it, so that screen holds still while you scroll
+  const stage = document.querySelector('[data-book] .stage');
+  const pinLayer = stage && makeLayer(stage);
+  const layerAt = (y) => {
+    if (!pinLayer || getComputedStyle(pinLayer).display === 'none') return pageLayer;
+    const r = stage.getBoundingClientRect();
+    return y >= r.top && y <= r.bottom ? pinLayer : pageLayer;
+  };
+  const key = 'stickers';
   const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
   const saved = read();
   // with storage blocked (some private modes) the collage still works, it just isn't kept
@@ -285,7 +300,8 @@ if (sheet) {
     img.alt = '';
     img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
     img.addEventListener('click', () => { img.remove(); saved.splice(saved.indexOf(s), 1); save(); });
-    layer.append(img);
+    // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
+    (s.pin && pinLayer && getComputedStyle(pinLayer).display !== 'none' ? pinLayer : pageLayer).append(img);
     // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
     if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
       const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
@@ -293,8 +309,9 @@ if (sheet) {
     }), { duration: 500, composite: 'add' });
   };
   const place = (name, clientX, clientY) => {
+    const layer = layerAt(clientY);
     const box = layer.getBoundingClientRect();
-    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20) };
+    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
     stick(s, true);
     saved.push(s);
     save();
