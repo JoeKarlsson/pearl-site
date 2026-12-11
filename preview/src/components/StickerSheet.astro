@@ -1,0 +1,40 @@
+---
+// A sheet of her jewels: drag one off (or click it) and it sticks on the red table behind the pages, so it
+// never covers the page. The site keeps your collage on that page, in this browser; click a stuck jewel to
+// peel it off again (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
+import Cutout from './Cutout.astro';
+const jewels = [
+  ['bow-velvet-red', 'red velvet bow'], ['pearl-heart', 'pearl heart'], ['gem-ruby', 'ruby'],
+  ['flower-crystal', 'crystal flower'], ['star-pearl', 'pearl star'], ['gem-pink-oval', 'pink gem'],
+  ['bow-velvet-wine', 'wine velvet bow'], ['heart-gem-yellow', 'yellow heart gem'], ['sequin', 'sequin'],
+];
+---
+<div class="stuck-layer" aria-hidden="true"></div>
+<aside class="sticker-sheet" aria-label="sticker sheet" data-stickers>
+  <p>peel one off</p>
+  <div>
+    {jewels.map(([name, label]) => (
+      <button type="button" data-name={name} aria-label={`stick a ${label} on the page`}>
+        <Cutout src={`/kit/ref/${name}.webp`} fallback="40px" draggable="false" />
+      </button>
+    ))}
+  </div>
+</aside>
+
+
+<style is:global>
+  /* behind the pages, over the red table, the page's full height */
+  .stuck-layer { position: absolute; inset: 0 calc(50% - 50vw); z-index: 0; pointer-events: none; overflow: clip; }
+  .stuck-layer img { position: absolute; width: 80px; height: auto; pointer-events: auto; cursor: pointer; }
+  .sticker-sheet { position: relative; z-index: 1; width: 220px; margin: 32px auto; background: var(--paper); padding: 10px 12px 12px; rotate: 1.5deg; }
+  .sticker-sheet p { margin: 0 0 6px; font-family: var(--type); font-size: .875rem; }
+  .sticker-sheet div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .sticker-sheet button { padding: 4px; border: 0; background: none; cursor: grab; touch-action: none; min-height: 44px; }
+  .sticker-sheet button:focus-visible { outline: 2px solid var(--red-ink); outline-offset: 1px; }
+  .sticker-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+  .sticker-ghost { position: fixed; left: 0; top: 0; width: 80px; height: auto; z-index: 50; pointer-events: none; }
+  /* where the margin has room for it, the sheet waits at the screen's lower right */
+  @media (min-width: 1540px) {
+    .sticker-sheet { position: fixed; right: 12px; bottom: 16px; z-index: 7; width: 132px; margin: 0; rotate: 2deg; }
+  }
+</style>

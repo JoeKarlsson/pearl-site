@@ -16,10 +16,24 @@ const shown = Astro.props.slugs.map((s) => series.find((x) => x.slug === s)!);
 const leaves = [null, ...shown];
 const shapes = ['blob-28', 'blob-07', 'blob-35', 'blob-25', 'blob-06', 'blob-16'];
 const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
+// the notebook's own margin jewels: pinned with it, so that screen holds still while you scroll; they move
+// only when a page turns (scrapbook.js). Joe: margins moving "while the rest of the page doesn't move ... looks weird".
+// side, slot, edge, top %, name, width, turn
+const pinned = [
+  ['l', 'out', 60, 16, 'bow-velvet-red', 130, -12], ['l', 'in', 14, 46, 'pearl-heart', 58, 8], ['l', 'out', 52, 78, 'gem-pink-oval', 56, -20],
+  ['r', 'in', 10, 22, 'flower-crystal', 76, 14], ['r', 'out', 58, 52, 'bow-velvet-wine', 120, 16], ['r', 'in', 20, 84, 'star-pearl', 60, -6],
+] as const;
 const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
 ---
 <section class="book" data-book style={`--turns:${shown.length}`}>
   <div class="stage">
+    <div class="scatter pinned" aria-hidden="true">
+      {pinned.map(([side, slot, edge, top, name, w, r]) => (
+        <div class:list={['piece', side, slot]} style={`top:${top}%;--edge:${edge};width:${w}px`}>
+          <Deco name={name} w="100%" r={r} settle={false} z={0} />
+        </div>
+      ))}
+    </div>
     <div class="nb">
       <div class="half left"><slot /></div>
       <div class="half right">

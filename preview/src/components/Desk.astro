@@ -20,7 +20,7 @@ const prints = [
 ---
 <section class="desk" aria-label="my desk">
   <div class="machine">
-    <div class="sheet-in">
+    <div class="sheet-in" data-typewriter>
       <h1>{about.hello}</h1>
       <p>{site.tagline}</p>
     </div>
@@ -51,6 +51,8 @@ const prints = [
   .machine { grid-area: 1 / 1; justify-self: center; align-self: start; width: 38%; margin-top: .6cqi; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
   .sheet-in { position: relative; width: 74%; min-height: 31cqi; background: #fff; padding: 2.2cqi 2.2cqi 12cqi; z-index: 1; }
   .sheet-in h1 { font-family: var(--stamp); font-weight: 400; font-size: max(1.75rem, 3.6cqi); line-height: 1; margin: 0 0 1.2cqi; }
+  /* the part of her hello not typed yet (scrapbook.js) holds its place, unseen */
+  .sheet-in .untyped { color: transparent; }
   .sheet-in p { font-size: max(0.9375rem, 1.5cqi); line-height: 1.5; margin: 0; }
   .typewriter { position: relative; width: 100%; margin-top: -11cqi; z-index: 2; pointer-events: none; }
   .obj { position: absolute; left: var(--x); top: var(--y); width: var(--w); z-index: 3; text-decoration: none; display: block; }

@@ -2,6 +2,7 @@
 import '../styles/base.css';
 import '../styles/scrapbook.css';
 import Scatter from './Scatter.astro';
+import StickerSheet from './StickerSheet.astro';
 // a hashed /_astro/ URL, so the render-blocking script is cached for good and never revalidated
 import scrapbookUrl from '../scripts/scrapbook.js?url';
 import { existsSync } from 'node:fs';
@@ -78,6 +79,7 @@ const fullTitle = title === site.name ? site.name : `${title}, ${site.name}`;
     <main>
       <slot />
     </main>
+    <StickerSheet />
     <footer class="colophon">
       <p class="name">{site.name}</p>
       <div class="foot-cols">

@@ -72,8 +72,8 @@ if (!still && (drifters.length || books.length)) {
   addEventListener('resize', ask);
   if (books.length) {
     root.setAttribute('data-book-live', '');
-    // the margin collage steps aside beside the pinned notebook, so that screen holds still
-    const pieces = [...document.querySelectorAll('.scatter .piece')];
+    // the margin collage steps aside beside the pinned notebook, so that screen holds still (it has its own, pinned with it)
+    const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')];
     const clearBesideBooks = () => {
       const bands = books.map((b) => { const r = b.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
       const tops = pieces.map((el) => { const r = el.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
@@ -261,3 +261,281 @@ if (probably) {
   const lines = JSON.parse(probably.dataset.probably);
   probably.textContent = lines[Math.floor(Math.random() * lines.length)];
 }
+
+// [data-stickers]: a sheet of her jewels. Drag one off, or click it, and it sticks on the table behind the
+// pages (.stuck-layer); the collage is kept for that page in this browser. Click a stuck jewel to peel it off.
+const sheet = document.querySelector('[data-stickers]');
+if (sheet) {
+  const layer = document.querySelector('.stuck-layer');
+    const key = `stickers:${location.pathname.replace(/\.html$/, '')}`;
+  const read = () => { try { return JSON.parse(localStorage.getItem(key) ?? '[]'); } catch { return []; } };
+  const saved = read();
+  const save = () => localStorage.setItem(key, JSON.stringify(saved));
+  const SIZE = 80;
+
+  // x from the page's centre line, so a jewel stays put as the window changes width; y from the layer's top
+  const stick = (s, land) => {
+    const img = document.createElement('img');
+    // the sheet's own copies, at a sticker's size
+    const from = sheet.querySelector(`[data-name="${s.name}"] img`);
+    img.srcset = from.getAttribute('srcset');
+    img.sizes = `${SIZE}px`;
+    img.src = from.getAttribute('src');
+    img.alt = '';
+    img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
+    img.addEventListener('click', () => { img.remove(); saved.splice(saved.indexOf(s), 1); save(); });
+    layer.append(img);
+    // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
+    if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
+      const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
+      return { transform: `scale(${(1.25 - .25 * e).toFixed(3)}) rotate(${(-6 * (1 - e)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+    }), { duration: 500, composite: 'add' });
+  };
+  const place = (name, clientX, clientY) => {
+    const box = layer.getBoundingClientRect();
+    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20) };
+    saved.push(s);
+    save();
+    stick(s, true);
+  };
+  const placeInMargin = (name) => {
+    const page = document.querySelector('main').getBoundingClientRect();
+    const left = Math.random() < .5;
+    const room = left ? page.left : innerWidth - page.right;
+    const across = Math.max(10, room - SIZE - 10) * Math.random();
+    const x = left ? Math.max(SIZE / 2, page.left - across - SIZE / 2) : Math.min(innerWidth - SIZE / 2, page.right + across + SIZE / 2);
+    place(name, x, innerHeight * (.15 + Math.random() * .7));
+  };
+  saved.forEach((s) => stick(s, false));
+
+  let dragged = false;
+  sheet.addEventListener('pointerdown', (ev) => {
+    const button = ev.target.closest('button[data-name]');
+    if (!button || ev.button) return;
+    const name = button.dataset.name;
+    dragged = false;
+    const from = [ev.clientX, ev.clientY];
+    let ghost = null;
+    const move = (e) => {
+      if (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6) return;
+      if (!ghost) {
+        dragged = true;
+        ghost = button.querySelector('img').cloneNode();
+        ghost.className = 'sticker-ghost';
+        document.body.append(ghost);
+      }
+      ghost.style.translate = `${e.clientX - SIZE / 2}px ${e.clientY - SIZE / 2}px`;
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', (e) => {
+      removeEventListener('pointermove', move);
+      if (!ghost) return;
+      ghost.remove();
+      if (!sheet.contains(document.elementFromPoint(e.clientX, e.clientY))) place(name, e.clientX, e.clientY);
+    }, { once: true });
+  });
+  // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
+  sheet.addEventListener('click', (ev) => {
+    const button = ev.target.closest('button[data-name]');
+    if (button && !dragged) placeInMargin(button.dataset.name);
+    dragged = false;
+  });
+}
+
+// The collage moving (in its own scope): with reduced motion or no JS every piece sits still where it lands.
+// Joe's picks (DECISIONS.md, 2026-12-10): margin pieces paste in as the page loads and as you scroll,
+// then keep moving at the edges; the notebook's own jewels pin with it and move only when a page turns;
+// her typewriter types her hello; titles are rubber-stamped in.
+// Rules (web-motion.md, paper kit; the pasteup collage rules): on twos (12 poses a second), a little
+// jitter on the in-between poses only, an easeOutBack snap of about 8%, one piece at a time at uneven
+// gaps, never more than 3 moving at once. Her work and her words never move.
+(() => {
+const FPS = 12;
+const jitter = (amount) => (Math.random() * 2 - 1) * amount;
+const back = (t, c = 1.45) => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+const out = (t) => 1 - (1 - t) ** 3;
+const lerp = (a, b, t) => a + (b - a) * t;
+const MAX_MOVING = 3;
+const movingCount = () => document.querySelectorAll('[data-moving]').length;
+
+// Plays stepped poses from pose(t) -> { x, y, r, sx, sy }, added on top of the piece's own place and turn.
+function play(el, seconds, pose, onEnd) {
+  const n = Math.max(2, Math.round(seconds * FPS));
+  const frames = Array.from({ length: n + 1 }, (_, i) => {
+    const p = { x: 0, y: 0, r: 0, sx: 1, sy: 1, ...pose(i / n) };
+    const j = i > 0 && i < n;
+    return {
+      transform: `translate(${(p.x + (j ? jitter(1.5) : 0)).toFixed(1)}px, ${(p.y + (j ? jitter(1.5) : 0)).toFixed(1)}px) rotate(${(p.r + (j ? jitter(0.4) : 0)).toFixed(2)}deg) scale(${p.sx.toFixed(3)}, ${p.sy.toFixed(3)})`,
+      easing: 'steps(1, end)',
+    };
+  });
+  el.dataset.moving = '';
+  const anim = el.animate(frames, { duration: seconds * 1000, composite: 'add' });
+  const done = () => delete el.dataset.moving;
+  anim.finished.then(() => { done(); onEnd?.(); }, done);
+  return anim;
+}
+
+// A turned piece stays turned: the turn folds into its resting angle when the move ends.
+const commitTurn = (el, degrees) => {
+  const now = parseFloat(getComputedStyle(el).getPropertyValue('--r')) || 0;
+  el.style.setProperty('--r', `${now + degrees}deg`);
+};
+
+// Each kind of piece has its own small move.
+const kindOf = (el) => {
+  const file = (el.getAttribute('src') || '').split('/').pop();
+  if (/^bow/.test(file)) return 'sway';
+  if (/^tape/.test(file)) return 'lift';
+  if (/^(star|stars|sequin|gem|flower|heart-gem)/.test(file)) return 'turn';
+  if (/^(blob|postcard|notepad|notebook)/.test(file)) return 'press';
+  if (/^scissors/.test(file)) return 'snip';
+  return 'hop';
+};
+const gestures = {
+  sway: (el) => play(el, 1.1, (t) => ({ r: 8 * Math.sin(t * Math.PI * 3) * (1 - t) })),
+  lift: (el) => play(el, 1, (t) => { const u = t < .45 ? out(t / .45) : 1 - back((t - .45) / .55); return { y: -5 * u, r: -5 * u, sx: 1 + .03 * u, sy: 1 + .03 * u }; }),
+  turn: (el) => {
+    const d = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 25);
+    return play(el, .6, (t) => ({ r: d * back(t) }), () => commitTurn(el, d));
+  },
+  press: (el) => play(el, .9, (t) => { const u = t < .4 ? out(t / .4) : 1 - back((t - .4) / .6); return { y: -6 * u, r: -2 * u, sx: 1 + .05 * u, sy: 1 + .05 * u }; }),
+  snip: (el) => play(el, .7, (t) => ({ r: [0, -7, 4, -7, 4, 0][Math.min(5, Math.floor(t * 6))] })),
+  // a hop, then a squash that keeps its volume
+  hop: (el) => play(el, .75, (t) => {
+    if (t < .55) return { y: -14 * Math.sin((t / .55) * Math.PI) };
+    const u = Math.sin(((t - .55) / .45) * Math.PI);
+    return { sx: 1 + .07 * u, sy: 1 - .1 * u };
+  }),
+};
+const gesture = (el) => gestures[kindOf(el)](el);
+
+if (!still && 'IntersectionObserver' in window) {
+  // ---- Paste-up: each margin piece waits off its mark, then slides in from its screen edge and snaps
+  // down, top to bottom, one at a time at uneven gaps. The ones on screen at load come in right after it.
+  // Pieces scrapbook.js stepped aside (beside the pinned notebook) stay out.
+  const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')].filter((el) => el.style.visibility !== 'hidden');
+  const queue = [];
+  let flying = 0;
+  const pump = () => {
+    if (!queue.length || flying >= MAX_MOVING) return;
+    const el = queue.shift();
+    flying++;
+    el.classList.remove('wait');
+    const fromLeft = el.classList.contains('l');
+    const dist = 120 + Math.random() * 60;
+    const turn = (fromLeft ? -1 : 1) * (10 + Math.random() * 10);
+    play(el, .42 + dist / 1200, (t) => {
+      const e = back(t);
+      return { x: (fromLeft ? -dist : dist) * (1 - e), y: 18 * (1 - out(t)), r: turn * (1 - e) };
+    }, () => { flying--; pump(); });
+    // a lead and the ones after it, never an even stagger
+    setTimeout(pump, 90 + Math.random() * 220);
+  };
+  pieces.forEach((el) => el.classList.add('wait'));
+  const arrive = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      .forEach((e) => { arrive.unobserve(e.target); queue.push(e.target); });
+    pump();
+  }, { rootMargin: '0px 0px -6% 0px' });
+  // a beat after load, so the page is there first and the pieces arrive onto it
+  setTimeout(() => pieces.forEach((el) => arrive.observe(el)), 250);
+
+  // ---- Life at the edges: every 1.2-3.2 s one piece on screen makes its move, never more than 3 at once.
+  // Not the notebook's pieces (that screen holds still while it's pinned) and never tape on her work.
+  const actors = [...document.querySelectorAll('.deco, .desk .obj:not(.print) > img')]
+    .filter((el) => !el.closest('[data-book], .taped, .tiles'));
+  const onScreen = new Set();
+  const watch = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target))));
+  actors.forEach((el) => watch.observe(el));
+  const tick = () => {
+    setTimeout(tick, 1200 + Math.random() * 2000);
+    if (document.hidden || movingCount() >= MAX_MOVING) return;
+    const pool = [...onScreen].filter((el) => !('moving' in el.dataset) && !el.closest('.piece.wait') && !el.matches(':hover') && el.checkVisibility({ visibilityProperty: true }));
+    if (pool.length) gesture(pool[Math.floor(Math.random() * pool.length)]);
+  };
+  setTimeout(tick, 2500);
+
+  // ---- The notebook's own jewels: pinned with it, they move only when a page turns (scrapbook.js hides a
+  // turned page's front), one or two of them, on the frame it lands.
+  const pinned = document.querySelector('.scatter.pinned');
+  const book = pinned?.closest('[data-book]');
+  if (book) {
+    const fronts = [...book.querySelectorAll('.leaf .front')];
+    const jewels = [...pinned.querySelectorAll('.deco')];
+    let turned = 0;
+    addEventListener('scroll', () => requestAnimationFrame(() => {
+      const now = fronts.filter((f) => f.style.visibility === 'hidden').length;
+      if (now === turned) return;
+      turned = now;
+      jewels.filter((el) => !('moving' in el.dataset)).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5))
+        .forEach((el, i) => setTimeout(() => gesture(el), i * (120 + Math.random() * 160)));
+    }), { passive: true });
+  }
+}
+
+// ---- Poke a margin piece and it peels up and sticks back down at a new angle (with reduced motion, it just turns).
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest?.('.scatter .deco');
+  if (!el || 'moving' in el.dataset) return;
+  const d = (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 20);
+  if (still) return commitTurn(el, d);
+  play(el, .7, (t) => {
+    if (t < .4) { const u = out(t / .4); return { y: -18 * u, r: d * .5 * u, sx: 1 + .08 * u, sy: 1 + .08 * u }; }
+    const e = back((t - .4) / .6);
+    return { y: -18 * (1 - e), r: lerp(d * .5, d, e), sx: lerp(1.08, 1, e), sy: lerp(1.08, 1, e) };
+  }, () => commitTurn(el, d));
+});
+
+// ---- [data-typewriter]: her typewriter types her hello, key by key, once a visit, and the machine jolts on
+// each key. The untyped rest holds its place, unseen, so nothing reflows, and the line is always all there for screen readers.
+const typer = document.querySelector('[data-typewriter]');
+if (typer && !still && !sessionStorage.getItem('typed')) {
+  sessionStorage.setItem('typed', '1');
+  const machine = typer.parentElement.querySelector('.typewriter');
+  const lines = [...typer.querySelectorAll('h1, p')].map((el) => {
+    const text = el.textContent;
+    const done = document.createElement('span');
+    const rest = document.createElement('span');
+    rest.className = 'untyped';
+    rest.textContent = text;
+    el.replaceChildren(done, rest);
+    return { text, done, rest };
+  });
+  const total = lines.reduce((n, l) => n + l.text.length, 0);
+  // the whole hello types in about 2.5 s, however long Pearl makes it
+  const keyGap = Math.min(70, 2200 / total);
+  let line = 0, at = 0;
+  const key = () => {
+    const l = lines[line];
+    at++;
+    l.done.textContent = l.text.slice(0, at);
+    l.rest.textContent = l.text.slice(at);
+    const ch = l.text[at - 1];
+    if (ch.trim() && machine) machine.animate([{ transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 70, composite: 'add' });
+    if (at < l.text.length) return setTimeout(key, /[.,!?]/.test(ch) ? keyGap * 4 : keyGap * (.6 + Math.random() * .8));
+    line++; at = 0;
+    if (line < lines.length) setTimeout(key, 200);
+  };
+  setTimeout(key, 500);
+}
+
+// ---- Titles are rubber-stamped onto the page as they come into view: a little big and turned, then
+// pressed down. Titles on screen at load are stamped right after it.
+const titles = [...document.querySelectorAll('main h1, main h2')].filter((el) => !el.closest('[data-typewriter]'));
+if (!still && 'IntersectionObserver' in window && titles.length) {
+  titles.forEach((el) => el.classList.add('unstamped'));
+  const stamp = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    stamp.unobserve(e.target);
+    setTimeout(() => {
+      e.target.classList.replace('unstamped', 'stamped');
+      e.target.animate(Array.from({ length: 7 }, (_, i) => {
+        const p = back(i / 6);
+        return { transform: `scale(${(1.18 - .18 * p).toFixed(3)}) rotate(${(-6 * (1 - p)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+      }), { duration: 500, composite: 'add' });
+    }, 120);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  setTimeout(() => titles.forEach((el) => stamp.observe(el)), 200);
+}
+})();

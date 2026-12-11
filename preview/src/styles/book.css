@@ -32,6 +32,8 @@ a.taped { display: block; }
 .taped > img:not(.t) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .taped .t { position: absolute; left: 50%; top: 0; width: 44%; translate: -50% -50%; rotate: -5deg; z-index: 2; }
 
+.scatter.pinned { display: none; }
+
 /* stacked: the notebook shows only its first page, top-bound like the spreads below it; the series follow as spreads */
 .nb { grid-template-columns: 1fr; margin: 30px 0 40px; }
 .half.right { display: none; }
@@ -46,6 +48,9 @@ a.taped { display: block; }
   [data-book-live] .nb::after { top: 0; bottom: 0; left: 50%; width: 80px; height: auto; translate: -50% 0; background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; }
   [data-book-live] .half.left { border-radius: 14px 3px 3px 14px; }
   [data-book-live] .stage { position: sticky; top: 0; height: 100vh; }
+  /* the notebook's own jewels show only while it's pinned, under it */
+  [data-book-live] .scatter.pinned { display: block; }
+  [data-book-live] .nb { z-index: 1; }
   [data-book-live] .hint { display: block; }
   /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
   [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }
