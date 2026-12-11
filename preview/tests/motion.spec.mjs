@@ -206,6 +206,12 @@ test('the notebook\'s sticker sheet stays over the pages as they turn, hops onto
       expect(await coveredUnderSheet(sheet), `${width}x${height} spread ${k}: under the sheet`).toEqual([]);
     }
   }
+  // Joe: "If you're on a page that isn't the first page and you click on the sticker, it just flips back to the first one"
+  await toSpread(page, 3);
+  await page.locator('.nb > [data-stickers] button').first().click();
+  // a scroll back would land on the next frames
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
+  expect(await page.locator('[data-book]').getAttribute('data-spread'), 'stays on the spread you were reading').toBe('3');
   // it hops as a page lands
   await toSpread(page, 1);
   await expect.poll(() => page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length)).toBe(0);

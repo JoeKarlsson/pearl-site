@@ -96,6 +96,8 @@ if (!still && (drifters.length || books.length)) {
   for (const book of books) book.addEventListener('focusin', (ev) => {
     if (!matchMedia('(min-width: 761px)').matches) return;
     const leaf = ev.target.closest('.leaf');
+    // only a page's own links and buttons: the sticker sheet lies over the pages, on none of them
+    if (!leaf && !ev.target.closest('.half.left')) return;
     const leaves = [...book.querySelectorAll('.leaf')];
     // the left page (no leaf) only shows before the first turn, so go back to the start. A leaf's
     // back lies open after its turn and its front before it; aim at the still spread in between turns.
