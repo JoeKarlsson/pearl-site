@@ -41,3 +41,4 @@
 - 2026-12-10: Oracle draw angle: "2", real quotes from her syllabus, word for word from the public-domain books (Emerson, Whitman, Chopin, Woolf); newer books only with lines Pearl picks. Joe.
 - 2026-12-10: "yes, build the oracle and ship it": the oracle draw goes on the home page under the notebook, with the 13 checked quotes, drawn at random until Pearl pairs them with collages and writes its line. Joe.
 - 2026-12-10: The typewriter types her hello every time the home page loads, not once a visit ("weren't we going to type out the typewriter? ... I thought I told you to do that so it would like animate up and type that out"). Joe.
+- 2026-12-10: The CMS is TinaCMS (replacing the Storyblok pick in docs/stack.md). Its backend costs nothing, never runs on Joe's server, and Pearl controls it ("It's her site, and I want to make sure that she can, like, she has control over it"). Joe.
