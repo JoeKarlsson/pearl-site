@@ -4,6 +4,7 @@
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
+import StickerSheet from './StickerSheet.astro';
 import { site, about } from '../data/site';
 import { sizeOf } from '../data/imageSize';
 const tools = [
@@ -43,6 +44,7 @@ const prints = [
   <Deco name="stars-pearl-pair" x="26%" y="40%" w="6%" r={10} settle={false} />
   <Deco name="gem-pink-oval" x="88%" y="44%" w="4%" r={-18} settle={false} />
   <Deco name="sequin" x="60%" y="86%" w="4%" settle={false} />
+  <StickerSheet corner />
 </section>
 <style is:global>
   .desk { position: relative; display: grid; aspect-ratio: 16 / 10; margin: 10px 0 clamp(50px, 8vw, 100px); container-type: inline-size; }

@@ -156,7 +156,6 @@ test('the sticker sheet: on the notebook\'s about page; a jewel sticks behind th
   // Joe: on the corner of the about page of the notebook, not at the bottom of the page
   const sheet = page.locator('.home-about [data-stickers]');
   await expect(sheet).toHaveCount(1);
-  await expect(page.locator('[data-stickers]')).toHaveCount(1);
   await sheet.scrollIntoViewIfNeeded();
   // it covers none of the about page's words
   const overlaps = await sheet.evaluate((el) => {
@@ -252,5 +251,28 @@ test('the about page has the sticker sheet on its first page, covering no text',
   });
   expect(overlaps, 'text under the sheet').toBe(0);
   await sheet.locator('button').first().click();
+  await expect(page.locator('.stuck-layer img')).toHaveCount(1);
+});
+
+// "put one in the lower right-hand corner on the homepage ... above the fold but out of the way and in the corner"
+test('the home page has a small sticker sheet in the lower right corner of the first screen, clear of the desk', async ({ page }) => {
+  desktopOnly();
+  for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const sheet = page.locator('.desk .sticker-sheet.corner');
+    const box = await sheet.boundingBox();
+    expect(box, `shows at ${size.width}px`).not.toBeNull();
+    expect(box.y + box.height, `above the fold at ${size.width}px`).toBeLessThanOrEqual(size.height);
+    expect(box.x + box.width, `on screen at ${size.width}px`).toBeLessThanOrEqual(size.width);
+    expect(box.x + box.width / 2, `in the right-hand corner at ${size.width}px`).toBeGreaterThan(size.width * 0.75);
+    const onDesk = await sheet.evaluate((el) => {
+      const s = el.getBoundingClientRect();
+      return [...document.querySelectorAll('.desk .obj, .desk .machine')].map((o) => o.getBoundingClientRect())
+        .filter((r) => r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top).length;
+    });
+    expect(onDesk, `desk things under it at ${size.width}px`).toBe(0);
+  }
+  await page.locator('.desk .sticker-sheet.corner button').first().click();
   await expect(page.locator('.stuck-layer img')).toHaveCount(1);
 });

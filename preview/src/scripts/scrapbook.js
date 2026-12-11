@@ -265,8 +265,8 @@ if (probably) {
 
 // [data-stickers]: a sheet of her jewels. Drag one off, or click it, and it sticks on the table behind the
 // pages (.stuck-layer); the collage is kept in this browser. Click a stuck jewel to peel it off.
-const sheet = document.querySelector('[data-stickers]');
-if (sheet) {
+const sheets = [...document.querySelectorAll('[data-stickers]')];
+if (sheets.length) {
   const makeLayer = (parent) => {
     const el = document.createElement('div');
     el.className = 'stuck-layer';
@@ -294,7 +294,7 @@ if (sheet) {
   const stick = (s, land) => {
     const img = document.createElement('img');
     // the sheet's own copies, at a sticker's size
-    const from = sheet.querySelector(`[data-name="${s.name}"] img`);
+    const from = sheets[0].querySelector(`[data-name="${s.name}"] img`);
     img.srcset = from.getAttribute('srcset');
     img.sizes = `${SIZE}px`;
     img.src = from.getAttribute('src');
@@ -328,37 +328,39 @@ if (sheet) {
   saved.forEach((s) => stick(s, false));
 
   let dragged = false;
-  sheet.addEventListener('pointerdown', (ev) => {
-    const button = ev.target.closest('button[data-name]');
-    if (!button || ev.button) return;
-    const name = button.dataset.name;
-    dragged = false;
-    const from = [ev.clientX, ev.clientY];
-    let ghost = null;
-    const move = (e) => {
-      if (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6) return;
-      if (!ghost) {
-        dragged = true;
-        ghost = button.querySelector('img').cloneNode();
-        ghost.className = 'sticker-ghost';
-        document.body.append(ghost);
-      }
-      ghost.style.translate = `${e.clientX - SIZE / 2}px ${e.clientY - SIZE / 2}px`;
-    };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', (e) => {
-      removeEventListener('pointermove', move);
-      if (!ghost) return;
-      ghost.remove();
-      if (!sheet.contains(document.elementFromPoint(e.clientX, e.clientY))) place(name, e.clientX, e.clientY);
-    }, { once: true });
-  });
-  // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
-  sheet.addEventListener('click', (ev) => {
-    const button = ev.target.closest('button[data-name]');
-    if (button && !dragged) placeInMargin(button.dataset.name);
-    dragged = false;
-  });
+  for (const sheet of sheets) {
+    sheet.addEventListener('pointerdown', (ev) => {
+      const button = ev.target.closest('button[data-name]');
+      if (!button || ev.button) return;
+      const name = button.dataset.name;
+      dragged = false;
+      const from = [ev.clientX, ev.clientY];
+      let ghost = null;
+      const move = (e) => {
+        if (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6) return;
+        if (!ghost) {
+          dragged = true;
+          ghost = button.querySelector('img').cloneNode();
+          ghost.className = 'sticker-ghost';
+          document.body.append(ghost);
+        }
+        ghost.style.translate = `${e.clientX - SIZE / 2}px ${e.clientY - SIZE / 2}px`;
+      };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', (e) => {
+        removeEventListener('pointermove', move);
+        if (!ghost) return;
+        ghost.remove();
+        if (!sheet.contains(document.elementFromPoint(e.clientX, e.clientY))) place(name, e.clientX, e.clientY);
+      }, { once: true });
+    });
+    // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
+    sheet.addEventListener('click', (ev) => {
+      const button = ev.target.closest('button[data-name]');
+      if (button && !dragged) placeInMargin(button.dataset.name);
+      dragged = false;
+    });
+  }
 }
 
 // The collage moving (in its own scope): with reduced motion or no JS every piece sits still where it lands.

@@ -5,13 +5,16 @@
 // with it. The site keeps your collage in this browser; click a stuck jewel to peel it off again
 // (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
 import Cutout from './Cutout.astro';
+// corner: the small one in the home page's lower right corner, above the fold
+interface Props { corner?: boolean }
+const { corner = false } = Astro.props;
 const jewels = [
   ['bow-velvet-red', 'red velvet bow'], ['pearl-heart', 'pearl heart'], ['gem-ruby', 'ruby'],
   ['flower-crystal', 'crystal flower'], ['star-pearl', 'pearl star'], ['gem-pink-oval', 'pink gem'],
   ['bow-velvet-wine', 'wine velvet bow'], ['heart-gem-yellow', 'yellow heart gem'], ['sequin', 'sequin'],
 ];
 ---
-<aside class="sticker-sheet" aria-label="sticker sheet" data-stickers>
+<aside class:list={['sticker-sheet', { corner }]} aria-label="sticker sheet" data-stickers>
   <p>peel one off</p>
   <div>
     {jewels.map(([name, label]) => (
@@ -49,5 +52,14 @@ const jewels = [
     .spread.about .page > .sticker-sheet div { grid-template-columns: repeat(5, 1fr); }
     .spread.about .page > .sticker-sheet button { min-height: 36px; }
     .spread.about .page:has(> .sticker-sheet) { padding-bottom: 110px; }
+  }
+  /* the home page's corner one: small, in the lower right of the first screen, right of the desk, only where
+     the screen is wide enough to leave it room ("out of the way ... and still letting other things speak") */
+  .sticker-sheet.corner { display: none; }
+  @media (min-width: 1200px) {
+    .sticker-sheet.corner { display: block; position: absolute; z-index: 3; margin: 0; width: 104px; padding: 6px 7px 7px; rotate: 4deg;
+      right: calc((100% - 100vw) / 2 + 8px); top: min(calc(100svh - 400px), calc(100% - 170px)); }
+    .sticker-sheet.corner p { font-size: .75rem; }
+    .sticker-sheet.corner button { min-height: 30px; padding: 2px; }
   }
 </style>
