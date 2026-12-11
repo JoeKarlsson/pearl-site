@@ -15,7 +15,7 @@ const jewels = [
   ['bow-velvet-wine', 'wine velvet bow'], ['heart-gem-yellow', 'yellow heart gem'], ['sequin', 'sequin'],
 ];
 ---
-<aside class:list={['sticker-sheet', { corner }]} aria-label="sticker sheet" data-stickers>
+<aside class:list={['sticker-sheet', { corner }]} aria-label={corner ? 'sticker sheet on the desk' : 'sticker sheet'} data-stickers>
   <p>peel one off</p>
   <div>
     {jewels.map(([name, label]) => (
