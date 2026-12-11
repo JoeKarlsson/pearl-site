@@ -277,3 +277,15 @@ test('the first Tab offers to skip the header, and it lands on the page', async 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main$/);
 });
+
+test('the home page holds still while it loads', async ({ page }, info) => {
+  test.skip(info.project.name === 'iphone', 'layout-shift entries are Chromium only');
+  await page.goto('/', { waitUntil: 'networkidle' });
+  // the buffered entries arrive in the observer's first callback; a page with no shifts never calls it
+  const cls = await page.evaluate(() => new Promise((done) => {
+    let sum = 0;
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) sum += e.value; })).observe({ type: 'layout-shift', buffered: true });
+    setTimeout(() => done(sum), 500);
+  }));
+  expect(cls).toBeLessThan(0.05);
+});

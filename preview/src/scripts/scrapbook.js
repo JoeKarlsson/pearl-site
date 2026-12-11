@@ -15,11 +15,9 @@ if (still || !('IntersectionObserver' in window)) {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   });
-  settlers.forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
-    else io.observe(el);
-  });
+  // every rect read before any class is written, so the loop lays the page out once, not once per sticker
+  const inView = settlers.map((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+  settlers.forEach((el, i) => (inView[i] ? el.classList.add('in') : io.observe(el)));
   root.setAttribute('data-scrap-armed', '');
   root.getBoundingClientRect();
   requestAnimationFrame(() => root.setAttribute('data-scrap-ready', ''));

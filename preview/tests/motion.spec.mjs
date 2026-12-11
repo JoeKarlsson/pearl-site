@@ -38,6 +38,8 @@ test('margin pieces paste in after load, then keep moving at the edges, 3 at mos
 test('poking a margin piece sticks it back down at a new angle', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });
+  // scrapbook.js sets up on the first frame, which a loaded machine can hold past networkidle
+  await page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
   const piece = page.locator('.scatter:not(.pinned) .piece:not(.wait) .deco').first();
   await expect(piece).toBeVisible();
   const angle = () => piece.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
@@ -49,6 +51,8 @@ test('poking a margin piece sticks it back down at a new angle', async ({ page }
 test('a poke lands even while the piece is in the middle of a move', async ({ page }) => {
   desktopOnly();
   await page.goto('/about', { waitUntil: 'networkidle' });
+  // scrapbook.js sets up on the first frame, which a loaded machine can hold past networkidle
+  await page.locator('html[data-scrap-ready]').waitFor({ state: 'attached' });
   const piece = page.locator('.scatter:not(.pinned) .piece:not(.wait) .deco').first();
   await expect(piece).toBeVisible();
   const angle = () => piece.evaluate((el) => getComputedStyle(el).getPropertyValue('--r'));
