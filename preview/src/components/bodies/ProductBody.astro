@@ -7,11 +7,13 @@ import { field } from '../../lib/tina';
 import type { Product } from '../../data/site';
 interface Props { products: Product[]; slug: string }
 const { products, slug } = Astro.props;
+// in the editor, a slug she has just edited matches nothing until she saves
 const p = products.find((x) => x.slug === slug)!;
 // her description keeps the paragraphs she typed (a blank line between them)
 const paragraphs = p?.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
-const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
+const others = products.filter((x) => x.slug !== slug && x.image).slice(0, 3);
 ---
+{p ? (<>
 <section class="board">
   <div class="clip" aria-hidden="true"></div>
   <div class="sheet">
@@ -56,3 +58,4 @@ const others = products.filter((x) => x.slug !== p.slug && x.image).slice(0, 3);
     </div>
   </div>
 </section>
+</>) : <p class="cap" data-renamed>This page’s web address changed. Save, then open the page again from the menu.</p>}

@@ -10,8 +10,10 @@ const s = series[at];
 const prev = series[(at - 1 + series.length) % series.length];
 const next = series[(at + 1) % series.length];
 const wordsOf = new Map((s?.words ?? []).map((w) => [w.image, w.text]));
-const group = groups.find((g) => g.id === s.group)!;
+// in the editor, a slug she has just edited matches nothing until she saves
+const group = s && groups.find((g) => g.id === s.group)!;
 ---
+{s ? (<>
 <p class="cap" style="margin:0 0 6px"><a href="/work">my work</a> / {group.title}</p>
 <h1 class="page-title on-red" data-tina-field={field(s, 'title')}>{s.title}</h1>
 {s.note && <p class="lede" style="margin:-6px 0 28px" data-tina-field={field(s, 'note')}>{s.note}</p>}
@@ -43,7 +45,7 @@ const group = groups.find((g) => g.id === s.group)!;
   <a href={`/work/${prev.slug}`}>previous: {prev.title}</a>
   <a href={`/work/${next.slug}`}>next: {next.title}</a>
 </nav>
-
+</>) : <p class="cap" data-renamed>This page’s web address changed. Save, then open the page again from the menu.</p>}
 <style>
   .tiles { list-style: none; margin: 0 0 40px; padding: clamp(14px, 2vw, 28px); background: var(--paper); border-radius: 4px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }

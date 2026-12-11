@@ -1,7 +1,7 @@
 // Pearl's content files against the editor's schema (tina/schema.ts). Tina saves only the fields its schema
 // names, so a key in a file that the schema lacks would be deleted the first time she clicks Save.
 import { test, expect } from '@playwright/test';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections } from '../tina/schema.ts';
 
 const keysMissingFromSchema = (value, fields, at) => {
@@ -71,11 +71,20 @@ test('the editor never drops a field: an unknown key is reported', () => {
 test('every picture in kit has size copies made from its current file', async () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const { createHash } = await import('node:crypto');
-  const { readdirSync } = await import('node:fs');
   const kit = new URL('../public/kit/', import.meta.url).pathname;
   const sources = JSON.parse(readFileSync(`${kit}w/sources.json`, 'utf8'));
   const files = [...readdirSync(kit), ...readdirSync(`${kit}ref`).map((f) => `ref/${f}`)].filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
   for (const file of files) {
     expect(sources[file], `${file}: run node scripts/photo-variants.mjs`).toBe(createHash('sha256').update(readFileSync(kit + file)).digest('hex'));
   }
+});
+
+// A page whose <Island name> has no entry in src/lib/islands.ts opens the editor with an empty sidebar.
+test('every click-to-edit region a page uses is one the editor can render', () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files once');
+  const registered = [...readFileSync('src/lib/islands.ts', 'utf8').matchAll(/^ {2}(\w+): island\(/gm)].map((m) => m[1]);
+  const pages = readdirSync('src/pages', { recursive: true }).filter((f) => f.endsWith('.astro'));
+  const used = pages.flatMap((f) => [...readFileSync(`src/pages/${f}`, 'utf8').matchAll(/<Island name="(\w+)"/g)].map((m) => `${f}: ${m[1]}`));
+  expect(used.length).toBeGreaterThan(0);
+  expect(used.filter((u) => !registered.includes(u.split(': ')[1]))).toEqual([]);
 });
