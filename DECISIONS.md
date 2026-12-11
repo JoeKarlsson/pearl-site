@@ -48,3 +48,4 @@
 - 2026-12-10: "I don't see it on the About page": the sticker sheet is also on the corner of the first page of /about, not only on the home notebook's about page. Each page keeps its own stuck jewels. Joe.
 - 2026-12-10: The site must work on computers with the system in dark mode and in light mode ("I want it to work on dark mode and light mode on computers"); it does by looking the same in both (light locked, checked in Chromium, Safari's engine, Firefox and forced dark). Joe.
 - 2026-12-10: A second sticker sheet on the home page, in the lower right-hand corner above the fold: "out of the way and in the corner, and still letting other things like speak". Joe.
+- 2026-12-10: Round 2 of the full-width top (desk plus her work, links marked three ways): die-cut stickers (B) for the clickable pieces ("I do like the die-cut stickers, though. Those look great"). Keep the layout as is, "no more visual clutter", but "spread out over the whole width". Joe.
