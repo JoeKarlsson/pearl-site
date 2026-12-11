@@ -9,10 +9,6 @@ exclude = [
   "^https://postalmuseum\\.si\\.edu/",
   # answers 429 to GitHub's runners on the first request; the profile loads fine from a home connection (checked 2026-12-11)
   "^https://www\\.instagram\\.com/",
+  # puts automated requests behind a bot check, so GitHub's runner times out on every /works page; they load fine in a browser (Joe, 2026-12-11)
+  "^https://openlibrary\\.org/",
 ]
-
-# Open Library answers slowly when hit in parallel: at max_concurrency 8 its /works pages timed out from
-# GitHub's runner (16 of them on 2026-12-11), while each loads fine on its own.
-[hosts."openlibrary.org"]
-concurrency = 1
-request_interval = "1s"
