@@ -26,7 +26,7 @@ const pieces: Piece[] = [
   { print: 'portraits-5', tape: 'tape-pink', label: 'portraits', href: '/work/portraits', x: 85, y: 52, w: 12, r: -5, tc: 5, tr: 2 },
 ];
 // a few jewels on the desk, never on a print; mostly gems, not bows ("We're also very bow heavy. I want more gems",
-// Joe, 2026-12-11). The ones near the left and right edges are in reach of the visiting hand (scrapbook.js).
+// Joe, 2026-12-11).
 const jewels = [
   { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 37, y: 45, w: 2.6, r: 0 },
   { name: 'gem-pink-oval', x: 60.5, y: 21, w: 2.4, r: -18 }, { name: 'star-gold-big', x: 11, y: 91, w: 3.4, r: 18 },
@@ -71,8 +71,6 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
      a little bit", Joe). Prints come after the tools, so they lie on them; every label sits on top of everything, never hidden */
   .obj { position: absolute; left: var(--x); top: max(calc(var(--y) * var(--k, 1) + var(--dy, 0px)), 220px); width: var(--w); text-decoration: none; display: block; }
   .obj .slip { position: relative; z-index: 5; }
-  /* her prints lie over the visiting hand (scrapbook.js, z-index 1); her props and loose jewels lie under it */
-  .obj.print { z-index: 2; }
   /* the header's words are a fixed width and the pieces sit at percentages: nothing starts above 220px,
      clear of the nav on a short window, and on narrower windows every piece moves down, the lowest ones barely */
   @container (max-width: 1379px) { .obj, .desk > .deco { --k: .88; --dy: 96px; } }

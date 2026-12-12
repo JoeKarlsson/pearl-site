@@ -54,8 +54,8 @@ for (const path of sitemap) {
         // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest
         const frame = () => new Promise(requestAnimationFrame);
         for (let still = 0, y = scrollY; still < 3; await frame()) still = scrollY === y ? still + 1 : ((y = scrollY), 0);
-        // the collage's own moves (the margin, the desk's jewels, the visiting hand) never carry a link, and keep coming
-        const carriesLinks = (a) => !a.effect?.target?.closest?.('.scatter, .deco, .hand');
+        // the collage's own moves (the margin, the desk's jewels) never carry a link, and keep coming
+        const carriesLinks = (a) => !a.effect?.target?.closest?.('.scatter, .deco');
         await Promise.all(document.getAnimations().filter(carriesLinks).map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
         el.dataset.stop ??= String(document.querySelectorAll('[data-stop]').length);
         const style = getComputedStyle(el);

@@ -67,55 +67,6 @@ test('margin pieces paste in after load, then keep moving at the edges, 3 at mos
   expect(moved.length, 'pieces that moved').toBeGreaterThanOrEqual(3);
 });
 
-// how many of these pieces her hand has carried somewhere new: 60px or more, not set back down where they were
-const movedFar = (page, selector) => page.locator(selector).evaluateAll((els) => els.filter((el) => {
-  const [x = 0, y = 0] = (el.style.transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)/) || []).slice(1).map(Number);
-  return Math.hypot(x, y) >= 60;
-}).length);
-
-// "I like a visiting hand", "Let's try like 10 seconds", only "from the sides of the page", "facing the same way"
-// "I want that to show up sooner": the first visit is 2-3.5 s after her frames load, so 7 s is plenty
-test('a hand visits soon after load from a screen edge, mirrored on the right, and moves a margin piece', async ({ page }) => {
-  desktopOnly();
-  test.setTimeout(40_000);
-  // every 50 ms while she's on screen: whether her frame runs past her own side of the window (so the cut at her
-  // wrist never shows), whether she's upside down, and whether she's above the pages
-  await page.addInitScript(() => {
-    window.handSamples = [];
-    setInterval(() => {
-      const hand = [...document.querySelectorAll('.hand')].find((h) => h.style.visibility === 'visible');
-      if (!hand) return;
-      const img = hand.querySelector('img').getBoundingClientRect();
-      if (img.right < 0 || img.left > innerWidth) return;
-      const m = new DOMMatrix(getComputedStyle(hand).transform);
-      const side = m.a > 0 ? 'left' : 'right';
-      window.handSamples.push({ side, pastEdge: side === 'left' ? img.left < 0 : img.right > innerWidth, upright: m.d > 0, inView: Math.min(img.right, innerWidth) - Math.max(img.left, 0) });
-    }, 50);
-  });
-  await page.goto('/about');
-  await scriptReady(page);
-  await expect.poll(() => movedFar(page, '.scatter .piece'), { timeout: 7_000, intervals: [250] }).toBeGreaterThan(0);
-  const samples = await page.evaluate(() => window.handSamples);
-  expect(samples.length, 'moments she was on screen').toBeGreaterThan(10);
-  // "You see like a fingertip, it looks like a mistake": at some point her whole hand is in view, not just fingers
-  expect(Math.max(...samples.map((s) => s.inView)), 'most of her frame in the window, px').toBeGreaterThan(120);
-  expect(samples.filter((s) => !s.pastEdge), 'moments the cut edge of her frame was inside the window').toEqual([]);
-  expect(samples.filter((s) => !s.upright), 'moments she was upside down').toEqual([]);
-  // she lives in the margin layer, which sits behind the pages
-  expect(await page.locator('.scatter .hand').evaluate((el) => el.closest('.scatter') !== null)).toBe(true);
-});
-
-// "I want it on the homepage header option too": on the desk she moves one of its loose gems, under its links and prints
-test('on the home desk, a hand moves one of its loose jewels, under her prints and the link labels', async ({ page }) => {
-  desktopOnly();
-  await page.goto('/');
-  await scriptReady(page);
-  await expect.poll(() => movedFar(page, '.desk > .deco'), { timeout: 7_000, intervals: [250] }).toBeGreaterThan(0);
-  const z = await page.evaluate(() => ({ hand: +getComputedStyle(document.querySelector('.desk > .hand')).zIndex, print: +getComputedStyle(document.querySelector('.desk .obj.print')).zIndex, label: +getComputedStyle(document.querySelector('.desk .slip')).zIndex }));
-  expect(z.hand, 'the hand passes under her prints').toBeLessThan(z.print);
-  expect(z.hand, 'the hand passes under the link labels').toBeLessThan(z.label);
-});
-
 // A slow machine's paste-in still runs when the edges' first move starts: the 3 counts both
 test('the paste-in counts moves already under way toward the 3 at once, and finishes once they end', async ({ page }) => {
   desktopOnly();

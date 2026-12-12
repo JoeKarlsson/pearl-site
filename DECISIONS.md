@@ -98,3 +98,4 @@
 - 2026-12-11: The visiting hand must read as a hand, never a fingertip at the edge ("it looks like a mistake"), must move different pieces around rather than "readjusting the same one", and must show up on every page, "in the corners as I move around pages". Joe.
 - 2026-12-11: The visiting hand comes in from the sides as well as the corners ("I also kind of want it on the sides"), and partway down the pages too, not only at the top. Joe.
 - 2026-12-11: Ship the visiting hand to Pearl's preview without another local look: "just run the tests, commit push, and deploy". Joe.
+- 2026-12-11: Pearl vetoed the visiting hands; they come off the site ("I just got vetoed by Pearl. We're gonna pull the hands"). The gem-heavy margins, the desk's new jewels and margin pieces kept on screen stay. Joe.

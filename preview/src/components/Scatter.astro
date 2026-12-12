@@ -9,7 +9,7 @@
 import Deco from './Deco.astro';
 interface Props { rows?: number }
 const { rows = 40 } = Astro.props;
-const ROW = 195; // px between pieces, alternating sides; the layer clips at the page's end. A quarter closer than at first, so her hand has a few to choose from on a laptop screen ("a couple more gems", Joe, 2026-12-11)
+const ROW = 195; // px between pieces, alternating sides; the layer clips at the page's end. A quarter closer than at first ("a couple more gems", Joe, 2026-12-11)
 
 const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
 const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow', 'flower-crystal', 'flower-crystal-pink', 'sequin', 'star-gold-big', 'star-chrome-small'];
@@ -54,8 +54,7 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
   /* spans the whole screen width behind .wrap and clips at the page's end; each side is the margin
      (.wrap is at most 1240px), never narrower than 170px, so on smaller screens pieces peek out from under the pages.
      A piece out toward the screen edge stays wholly on screen: where the margin is under 170px (a 1512px laptop) the
-     outer half of the pieces fell off it, leaving her hand two or three to move ("it's just kind of shuffling the
-     same jewel over and over", Joe, 2026-12-11) */
+     outer half of the pieces fell off it, leaving two or three on a laptop screen (Joe, 2026-12-11) */
   .scatter { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: 0; pointer-events: none; overflow: clip; }
   .scatter .piece { position: absolute; aspect-ratio: 1; translate: 0 -50%; }
   .scatter .piece.l { right: calc(50% + 620px + min(max(170px, 50% - 620px) * var(--edge) / 100, 50% - 620px - var(--w) - 8px)); }
