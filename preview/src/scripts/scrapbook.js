@@ -745,12 +745,13 @@ if (!still && 'IntersectionObserver' in window) {
     // show as a few fingertips ("I can barely see it", Joe, 2026-12-11)
     const inTheWayOnDesk = () => [...document.querySelectorAll('.desk .obj.print, .desk .slip')].map((el) => el.getBoundingClientRect());
 
-    // Her arm comes in on a slant from the nearer top or bottom corner, TILT off straight across, so more of her shows
-    // in a narrow margin ("I want to see it in the corners", Joe). All that shows of her is her arm from her fingers
-    // to the screen edge, so she is sized to where she works, her fingers about 85% of her arm's length in, never
-    // under half size: in a narrow margin a smaller whole hand, not fingertips ("it looks like a mistake", Joe). She
-    // works at least MIN_IN from the edge, and her wrist's cut stays off screen.
-    const TILT = 30, ACROSS = Math.cos(TILT * Math.PI / 180), DOWN = Math.sin(TILT * Math.PI / 180), MIN_IN = 70;
+    // Her arm comes in straight from the side or on a slant from the nearer top or bottom corner, TILT off straight
+    // across ("I want to see it in the corners", "I also kind of want it on the sides", Joe). All that shows of her is
+    // her arm from her fingers to the screen edge, so she is sized to where she works, her fingers about 85% of her
+    // arm's length in, never under half size: in a narrow margin a smaller whole hand, not fingertips ("it looks like
+    // a mistake", Joe). She works at least MIN_IN from the edge, and her wrist's cut stays off screen however she
+    // comes in (ACROSS is the slant's, the shortest way across).
+    const TILT = 30, ACROSS = Math.cos(TILT * Math.PI / 180), MIN_IN = 70;
     const fromEdge = (x) => Math.min(x, innerWidth - x);
     const sizeFor = (x) => Math.min(1, Math.max(.5, fromEdge(x) / (.85 * ACROSS * HAND.reach)));
     const inReach = (x, k) => fromEdge(x) >= MIN_IN && fromEdge(x) <= ACROSS * k * HAND.reach - 10;
@@ -763,16 +764,16 @@ if (!still && 'IntersectionObserver' in window) {
     // ("I can barely see it", Joe); on the desk, for where the piece lies
     const sizeForPiece = (el) => sizeFor(el.closest('.desk') ? centreOf(el).x : Math.max(fromEdge(centreOf(el).x), gutter() * .9));
     // her arm from p out to the screen edge, as boxes a hand's width across, clear of everything in the way
-    const armClear = (p, up, k, inTheWay) => {
-      const sx = p.x < innerWidth / 2 ? -1 : 1, sy = up ? -1 : 1, len = fromEdge(p.x) / ACROSS, w = 45 * k;
+    const armClear = (p, tilt, k, inTheWay) => {
+      const a = tilt * Math.PI / 180, sx = p.x < innerWidth / 2 ? -1 : 1, len = fromEdge(p.x) / Math.cos(a), w = 45 * k;
       return Array.from({ length: Math.ceil(len / w) + 1 }, (_, i) => Math.min(i * w, len)).every((t) => {
-        const x = p.x + sx * t * ACROSS, y = p.y + sy * t * DOWN;
+        const x = p.x + sx * t * Math.cos(a), y = p.y - t * Math.sin(a);
         return inTheWay.every((r) => !overlaps({ left: x - w, right: x + w, top: y - w, bottom: y + w }, r));
       });
     };
     // somewhere new 90-200px off in any direction, in her reach, clear of the other pieces and of anything that would
     // hide it or that it mustn't land on (a desk jewel stays on the desk; the margin runs the page's whole length)
-    const freeSpotFor = (el, k, up, deskWay) => {
+    const freeSpotFor = (el, k, tilt, deskWay) => {
       const layer = el.parentElement, onDesk = layer.matches('.desk');
       const box = el.getBoundingClientRect(), c = centreOf(el);
       const others = looseIn(layer).filter((p) => p !== el && p.checkVisibility({ visibilityProperty: true })).map(centreOf);
@@ -785,7 +786,7 @@ if (!still && 'IntersectionObserver' in window) {
         const ring = { left: p.x - box.width / 2 - 16, right: p.x + box.width / 2 + 16, top: p.y - box.height / 2 - 16, bottom: p.y + box.height / 2 + 16 };
         return inReach(p.x, k) && (p.x < innerWidth / 2) === (c.x < innerWidth / 2) && p.y > 80 && p.y < innerHeight - 80
           && others.every((o) => Math.hypot(o.x - p.x, o.y - p.y) > 100) && covers.every((r) => !overlaps(ring, r))
-          && ring.left > bounds.left && ring.right < bounds.right && ring.top > bounds.top && ring.bottom < bounds.bottom && (onDesk ? armClear(p, up, k, deskWay) : ring.right < g || ring.left > innerWidth - g);
+          && ring.left > bounds.left && ring.right < bounds.right && ring.top > bounds.top && ring.bottom < bounds.bottom && (onDesk ? armClear(p, tilt, k, deskWay) : ring.right < g || ring.left > innerWidth - g);
       });
     };
     let lastMoved = null; // she moves something different each time ("it keeps readjusting the same one", Joe)
@@ -798,14 +799,16 @@ if (!still && 'IntersectionObserver' in window) {
         if (el === lastMoved || el.matches('.wait') || !el.checkVisibility({ visibilityProperty: true }) || el.getAnimations().length || el.matches('[data-moving]') || el.querySelector('[data-moving]')) return false;
         // one by the very edge too, as she'll carry it in to where all her hand shows; pieces further in come first
         const c = centreOf(el), k = sizeForPiece(el);
-        return fromEdge(c.x) >= 25 && fromEdge(c.x) <= ACROSS * k * HAND.reach - 10 && c.y > 30 && c.y < innerHeight - 30 && (!el.closest('.desk') || armClear(c, c.y < innerHeight / 2, k, deskWay));
+        return fromEdge(c.x) >= 25 && fromEdge(c.x) <= ACROSS * k * HAND.reach - 10 && c.y > 30 && c.y < innerHeight - 30;
       }).map((el) => ({ el, rank: (fromEdge(centreOf(el).x) >= MIN_IN ? 0 : 1) + Math.random() })).sort((a, b) => a.rank - b.rank).map((o) => o.el);
-      let el, spot, k, up;
+      // half the time straight in from the side, else on a slant from the nearer corner (+ up, - down)
+      let el, spot, k, tilt;
       for (el of choices) {
         const c = centreOf(el);
         k = sizeForPiece(el);
-        up = c.y < innerHeight / 2;
-        if ((spot = freeSpotFor(el, k, up, deskWay))) break;
+        tilt = Math.random() < .5 ? 0 : c.y < innerHeight / 2 ? TILT : -TILT;
+        if (el.closest('.desk') && !armClear(c, tilt, k, deskWay)) continue;
+        if ((spot = freeSpotFor(el, k, tilt, deskWay))) break;
       }
       if (!spot) return false;
       lastMoved = el;
@@ -814,7 +817,7 @@ if (!still && 'IntersectionObserver' in window) {
       const c = centreOf(el), m = c.x < innerWidth / 2 ? 1 : -1;
       const origin = layer.getBoundingClientRect();
       // 45deg points her arm straight at the edge; more turns it up toward the top corner, less down toward the bottom
-      const grab = { x: c.x - origin.left, y: c.y - origin.top, r: 45 + (up ? TILT : -TILT) + jitter(5), m, k };
+      const grab = { x: c.x - origin.left, y: c.y - origin.top, r: 45 + tilt + jitter(5), m, k };
       const set = { x: spot.x - origin.left, y: spot.y - origin.top, r: grab.r + jitter(3), m, k };
       flag.dataset.moving = 'hand';
       try {
