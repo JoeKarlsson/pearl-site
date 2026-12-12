@@ -789,7 +789,10 @@ if (!still && 'IntersectionObserver' in window) {
           && ring.left > bounds.left && ring.right < bounds.right && ring.top > bounds.top && ring.bottom < bounds.bottom && (onDesk ? armClear(p, tilt, k, deskWay) : ring.right < g || ring.left > innerWidth - g);
       });
     };
-    let lastMoved = null; // she moves something different each time ("it keeps readjusting the same one", Joe)
+    // she moves something different each time, the piece she moved longest ago (or never) first ("it keeps
+    // readjusting the same one", "shuffling the same jewel over and over", Joe)
+    const movedAt = new WeakMap();
+    let lastMoved = null;
 
     const visit = async () => {
       if (!wide.matches) return false;
@@ -800,7 +803,7 @@ if (!still && 'IntersectionObserver' in window) {
         // one by the very edge too, as she'll carry it in to where all her hand shows; pieces further in come first
         const c = centreOf(el), k = sizeForPiece(el);
         return fromEdge(c.x) >= 25 && fromEdge(c.x) <= ACROSS * k * HAND.reach - 10 && c.y > 30 && c.y < innerHeight - 30;
-      }).map((el) => ({ el, rank: (fromEdge(centreOf(el).x) >= MIN_IN ? 0 : 1) + Math.random() })).sort((a, b) => a.rank - b.rank).map((o) => o.el);
+      }).map((el) => ({ el, rank: (movedAt.get(el) ?? 0) + (fromEdge(centreOf(el).x) >= MIN_IN ? 0 : 500) + Math.random() })).sort((a, b) => a.rank - b.rank).map((o) => o.el);
       // half the time straight in from the side, else on a slant from the nearer corner (+ up, - down)
       let el, spot, k, tilt;
       for (el of choices) {
@@ -812,6 +815,7 @@ if (!still && 'IntersectionObserver' in window) {
       }
       if (!spot) return false;
       lastMoved = el;
+      movedAt.set(el, performance.now());
       const layer = el.parentElement, h = handIn(layer);
       const flag = el.querySelector('.deco') ?? el; // what the edge gestures check before moving a piece
       const c = centreOf(el), m = c.x < innerWidth / 2 ? 1 : -1;

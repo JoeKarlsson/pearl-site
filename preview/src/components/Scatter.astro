@@ -8,8 +8,8 @@
 // src/scripts/scrapbook.js pastes them in and keeps them moving at the edges; a click re-sticks one.
 import Deco from './Deco.astro';
 interface Props { rows?: number }
-const { rows = 30 } = Astro.props;
-const ROW = 260; // px between pieces on a side; the layer clips at the page's end
+const { rows = 40 } = Astro.props;
+const ROW = 195; // px between pieces, alternating sides; the layer clips at the page's end. A quarter closer than at first, so her hand has a few to choose from on a laptop screen ("a couple more gems", Joe, 2026-12-11)
 
 const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
 const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow', 'flower-crystal', 'flower-crystal-pink', 'sequin', 'star-gold-big', 'star-chrome-small'];
@@ -44,7 +44,7 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
 ---
 <div class="scatter" aria-hidden="true">
   {shown.map((p) => (
-    <div class:list={['piece', p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};width:${p.w}px`}>
+    <div class:list={['piece', p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};--w:${p.w}px;width:${p.w}px`}>
       <Deco name={p.name} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />
     </div>
   ))}
@@ -52,11 +52,14 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
 
 <style is:global>
   /* spans the whole screen width behind .wrap and clips at the page's end; each side is the margin
-     (.wrap is at most 1240px), never narrower than 170px, so on smaller screens pieces peek out from under the pages */
+     (.wrap is at most 1240px), never narrower than 170px, so on smaller screens pieces peek out from under the pages.
+     A piece out toward the screen edge stays wholly on screen: where the margin is under 170px (a 1512px laptop) the
+     outer half of the pieces fell off it, leaving her hand two or three to move ("it's just kind of shuffling the
+     same jewel over and over", Joe, 2026-12-11) */
   .scatter { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: 0; pointer-events: none; overflow: clip; }
   .scatter .piece { position: absolute; aspect-ratio: 1; translate: 0 -50%; }
-  .scatter .piece.l { right: calc(50% + 620px + max(170px, 50% - 620px) * var(--edge) / 100); }
-  .scatter .piece.r { left: calc(50% + 620px + max(170px, 50% - 620px) * var(--edge) / 100); }
+  .scatter .piece.l { right: calc(50% + 620px + min(max(170px, 50% - 620px) * var(--edge) / 100, 50% - 620px - var(--w) - 8px)); }
+  .scatter .piece.r { left: calc(50% + 620px + min(max(170px, 50% - 620px) * var(--edge) / 100, 50% - 620px - var(--w) - 8px)); }
   @media (max-width: 1240px) {
     /* the page fills the screen: pieces sit just inside the screen edge, behind the pages, peeking out between them */
     .scatter .piece.l { right: auto; left: calc(min(var(--edge), 26) * 1.5px - 30px); }
