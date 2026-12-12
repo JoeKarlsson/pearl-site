@@ -168,8 +168,11 @@ test('the 404 offers the closest page for a typo, and nothing for nonsense', asy
   await expect(page.locator('[data-closest]')).toBeHidden();
 });
 
+// the product page with the most pictures
+const heaviestProduct = content('shop/shop').products.toSorted((a, b) => (b.examples?.length ?? 0) - (a.examples?.length ?? 0))[0];
+
 test.describe('speed', () => {
-  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/dreamy-headshots', '/contact', '/postcards']) {
+  for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', `/shop/${heaviestProduct.slug}`, '/contact', '/postcards']) {
     test(`${path}: the largest picture isn't lazy, and images stay under 1.5 MB`, async ({ page }) => {
       let imageBytes = 0;
       const unread = [];

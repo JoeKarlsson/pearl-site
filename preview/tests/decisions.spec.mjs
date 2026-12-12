@@ -36,8 +36,10 @@ test('the shop: buy things check out through Stripe, shoots are booked through c
     const href = await buy.getAttribute('href');
     if (href) expect(href, path).toMatch(/^https:\/\/buy\.stripe\.com\//);
   }
-  await page.goto('/shop/dreamy-headshots');
-  await expect(page.getByRole('link', { name: 'Book a shoot' })).toHaveAttribute('href', '/contact');
+  for (const { slug } of content('shop/shop').products.filter((p) => p.action === 'book')) {
+    await page.goto(`/shop/${slug}`);
+    await expect(page.getByRole('link', { name: 'Book a shoot' }), slug).toHaveAttribute('href', '/contact');
+  }
 });
 
 test('every buy button goes to its own Stripe Payment Link', async ({ page }) => {
@@ -290,7 +292,12 @@ const shelfOf = (slug) => {
 // "1a, 2d": more of her pictures as small frames under a product's photo that swap into it, and the row below
 // shows the product's own shelf, photos whole ("Show the photos whole, yes")
 test('a product page shows its other pictures and its own shelf', async ({ page }) => {
-  await page.goto('/shop/dreamy-headshots');
+  const products = content('shop/shop').products;
+  // the strip is the product photo plus its examples; stepping to the third frame takes two examples
+  const strip = products.find((p) => p.image && p.examples?.length >= 2);
+  const plain = products.find((p) => !p.examples?.length);
+  test.skip(!strip || !plain, 'her shop needs a product with 2+ extra photos and one with none');
+  await page.goto(`/shop/${strip.slug}`);
   const frames = page.locator('[data-strip] a');
   const count = await frames.count();
   expect(count).toBeGreaterThan(1);
@@ -298,7 +305,7 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
   const main = page.locator('[data-strip-main] img.work');
   const before = await main.evaluate((img) => img.currentSrc);
   await frames.nth(2).click();
-  await expect(page).toHaveURL(/\/shop\/dreamy-headshots$/);
+  await expect(page).toHaveURL(new RegExp(`/shop/${strip.slug}$`));
   await expect(main).not.toHaveJSProperty('currentSrc', before);
   await expect(frames.nth(2)).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('[data-strip-count]')).toHaveText(`3 of ${count}`);
@@ -306,15 +313,15 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   const related = () => page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-  const shoots = shelfOf('dreamy-headshots');
-  await expect(page.getByRole('heading', { name: shoots.title })).toBeAttached();
-  expect(await related()).toEqual(shoots.links);
+  const stripShelf = shelfOf(strip.slug);
+  await expect(page.getByRole('heading', { name: stripShelf.title })).toBeAttached();
+  expect(await related()).toEqual(stripShelf.links);
   for (const img of await page.locator('.covers img.work').all()) await expect(img).toHaveCSS('object-fit', 'contain');
 
-  await page.goto('/shop/and-still-we-bloom-zine');
-  const zines = shelfOf('and-still-we-bloom-zine');
-  await expect(page.getByRole('heading', { name: zines.title })).toBeAttached();
-  expect(await related()).toEqual(zines.links);
+  await page.goto(`/shop/${plain.slug}`);
+  const plainShelf = shelfOf(plain.slug);
+  await expect(page.getByRole('heading', { name: plainShelf.title })).toBeAttached();
+  expect(await related()).toEqual(plainShelf.links);
   await expect(page.locator('[data-strip]'), 'no examples, no strip').toHaveCount(0);
 });
 
