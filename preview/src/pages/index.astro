@@ -35,7 +35,7 @@ import { site, seo } from '../data/site';
   /* clear red between the desk and the notebook, at every size: pulled up into the desk, the notebook ran over the
      desk's lowest labels ("can you add more of a seperation here?", Joe, 2026-12-12). `.desk ~` outranks book.css's
      margin whatever order the styles load in */
-  :root { --desk-gap: clamp(32px, min(5vw, 6svh), 80px); }
+  :root { --desk-gap: clamp(32px, min(5vw, 5svh), 80px); }
   .desk ~ .book { margin-top: var(--desk-gap); }
   .home-about h2 { margin-bottom: 10px; }
   .home-about .self { width: min(220px, 55%); aspect-ratio: 4 / 5; float: right; margin: -8px 0 8px 14px; rotate: 4deg; }

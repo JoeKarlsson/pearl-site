@@ -35,11 +35,12 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 <style is:global>
   /* wall to wall: out of the page's column to both edges of the window, and up under the header, so
      the header sits on the desk. Plain red, which also hides the margin collage behind it */
-  /* the desk gives up the gap below it (index.astro), and on a short window the typewriter shrinks, so the notebook still peeks up above the fold */
-  .desk { --head: 212px; position: relative; width: 100vw; margin: calc(-1 * var(--head)) calc(50% - 50vw) 0; padding-top: var(--head); min-height: max(calc(100svh - 200px - var(--desk-gap, 0px)), min(680px, calc(100svh - 120px - var(--desk-gap, 0px)))); background: var(--red); container-type: inline-size; }
+  /* the desk gives up the gap below it (index.astro), the paper sits 14px under the 182px header, and on a short window the typewriter
+     shrinks, so the notebook still peeks up above the fold (her hello's wrapping sets the paper's height, about 470px, on a short window) */
+  .desk { --head: 212px; position: relative; width: 100vw; margin: calc(-1 * var(--head)) calc(50% - 50vw) 0; padding-top: calc(var(--head) - 16px); min-height: max(calc(100svh - 200px - var(--desk-gap, 0px)), min(680px, calc(100svh - 120px - var(--desk-gap, 0px)))); background: var(--red); container-type: inline-size; }
   /* the paper and the typewriter sit in the flow, so longer words push the typewriter down instead
      of typing behind the roller; sized by the machine's own width */
-  .machine { position: relative; z-index: 2; width: clamp(240px, min(23cqi, 36svh, (100svh - 330px) * .6), 500px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; container-type: inline-size; }
+  .machine { position: relative; z-index: 2; width: clamp(240px, min(23cqi, 36svh, (100svh - 350px) * .6), 500px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; container-type: inline-size; }
   .sheet-in { position: relative; width: 74%; min-height: 80cqi; background: #fff; padding: 6cqi 6cqi 31cqi; z-index: 1; }
   .sheet-in h1 { font-family: var(--stamp); font-weight: 400; font-size: 9.5cqi; line-height: 1; margin: 0 0 3cqi; }
   /* the part of her hello not typed yet (scrapbook.js) holds its place, unseen */
