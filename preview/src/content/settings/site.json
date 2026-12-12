@@ -25,6 +25,46 @@
     "cooking a soup",
     "painting"
   ],
+  "desk": {
+    "scissors": {
+      "label": "collage",
+      "href": "/work/collages"
+    },
+    "postcard": {
+      "label": "the postcard project",
+      "href": "/postcards"
+    },
+    "camera": {
+      "label": "photography",
+      "href": "/work/film-photos"
+    },
+    "photoTopLeft": {
+      "label": "blackout poems",
+      "href": "/work/blackout-poems",
+      "picture": "/kit/blackout-poems-1.jpg"
+    },
+    "photoTopRight": {
+      "label": "sketchbook",
+      "href": "/work/sketchbook",
+      "picture": "/kit/sketchbook-red-figure.jpg"
+    },
+    "photoFarLeft": {
+      "label": "upcycled",
+      "href": "/work/upcycled",
+      "picture": "/kit/upcycled-bow-jacket.jpg"
+    },
+    "photoBottomRight": {
+      "label": "about me",
+      "href": "/about",
+      "picture": "/kit/pearl-portrait-apple.jpg"
+    },
+    "photoFarRight": {
+      "label": "portraits",
+      "href": "/work/portraits",
+      "picture": "/kit/portraits-5.jpg"
+    }
+  },
+  "fontCredit": "set in Pearl's typewriter, a custom font made from scratch, and Lora.",
   "portrait": "/kit/pearl-portrait-apple.jpg",
   "selfPortrait": "/kit/pearl-selfportrait-camera.jpg",
   "nav": [

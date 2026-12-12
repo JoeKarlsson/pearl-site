@@ -251,6 +251,19 @@ const pages: Collection = {
   ],
 };
 
+// One piece on the home desk (Desk.astro): where it lies and what it is stay in the design; she sets what it says,
+// where it goes and, for a photo, the picture
+const deskPiece = (name: string, label: string, photo = false): TinaField => ({
+  type: 'object',
+  name,
+  label,
+  fields: [
+    text('label', 'Shown as', { required: true, description: 'The typed label under it.' }),
+    link('href', 'Goes to', { sitePath: true }, { required: true, description: 'e.g. /work/collages, /about or /shop' }),
+    ...(photo ? [{ type: 'image', name: 'picture', label: 'Picture', required: true } as TinaField] : []),
+  ],
+});
+
 const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   text('name', 'Name', { required: true }),
   paragraph('tagline', 'Tagline'),
@@ -268,6 +281,23 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
     list: true,
     description: 'The footer finishes "Pearl is probably" with one of these, a different one on each visit.',
   }),
+  {
+    type: 'object',
+    name: 'desk',
+    label: 'Home desk',
+    description: 'The pieces round the typewriter at the top of the home page, each a link.',
+    fields: [
+      deskPiece('scissors', 'Scissors, top left'),
+      deskPiece('postcard', 'Postcard, top right'),
+      deskPiece('camera', 'Camera, bottom left'),
+      deskPiece('photoTopLeft', 'Photo, top left', true),
+      deskPiece('photoTopRight', 'Photo, top right', true),
+      deskPiece('photoFarLeft', 'Photo, far left', true),
+      deskPiece('photoBottomRight', 'Photo, bottom right', true),
+      deskPiece('photoFarRight', 'Photo, far right', true),
+    ],
+  },
+  text('fontCredit', 'Font credit', { description: 'In the footer, under where you are.' }),
   { type: 'image', name: 'portrait', label: 'Portrait' },
   { type: 'image', name: 'selfPortrait', label: 'Self-portrait' },
   {

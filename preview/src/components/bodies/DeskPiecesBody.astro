@@ -1,0 +1,38 @@
+---
+// The links on the home desk (Desk.astro): where each lies and what it is (a tool, or a taped photo) is the design;
+// what it says, where it goes and each photo come from Site details, so Pearl edits them ("can you make it so pearl
+// can edit these?", Joe, 2026-12-12).
+// x, y: % of the desk, which runs from the top of the page under the header; w: % of the window's
+// width (deskWidth). Order is the phone order, two by two; tc, tr: the piece's column and row on a tablet, two by
+// two each side of the typewriter.
+import Photo from '../Photo.astro';
+import Cutout from '../Cutout.astro';
+import { field } from '../../lib/tina';
+import { deskWidth } from '../../data/desk';
+import type { site as siteData } from '../../data/site';
+interface Props { site: typeof siteData }
+const { site } = Astro.props;
+type Slot = keyof typeof site.desk;
+type Place = { slot: Slot; x: number; y: number; w: number; r: number; tc: number; tr: number } & ({ tool: string } | { tape: string });
+const places: Place[] = [
+  { slot: 'scissors', tool: 'scissors', x: 0, y: 17, w: 24, r: -14, tc: 1, tr: 1 },
+  { slot: 'postcard', tool: 'postcard-back-1', x: 75, y: 13, w: 24, r: 5, tc: 5, tr: 1 },
+  { slot: 'camera', tool: 'camera-super8', x: 16, y: 60, w: 22, r: 8, tc: 2, tr: 2 },
+  { slot: 'photoBottomRight', tape: 'tape-glitter-gold', x: 71, y: 60, w: 12, r: -5, tc: 4, tr: 2 },
+  { slot: 'photoTopLeft', tape: 'tape-grid', x: 23, y: 25, w: 12, r: -6, tc: 2, tr: 1 },
+  { slot: 'photoTopRight', tape: 'tape-polka-black', x: 62, y: 26, w: 12, r: 6, tc: 4, tr: 1 },
+  { slot: 'photoFarLeft', tape: 'tape-cream', x: 2, y: 50, w: 12, r: 4, tc: 1, tr: 2 },
+  { slot: 'photoFarRight', tape: 'tape-pink', x: 85, y: 52, w: 12, r: -5, tc: 5, tr: 2 },
+];
+---
+{places.map((p, i) => {
+  const piece = site.desk[p.slot] as { label: string; href: string; picture?: string };
+  return (
+    <a class:list={['obj', { print: 'tape' in p, end: p.x + p.w > 90 }]} href={piece.href} data-tina-field={field(piece, 'href')} style={`--x:${p.x}%;--y:${p.y}%;--w:${deskWidth(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr}`}>
+      {'tool' in p
+        ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" loading="eager" />
+        : <span class="photo" data-tina-field={field(piece, 'picture')}><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={piece.picture!} sizes="(max-width: 760px) 40vw, 10vw" /></span>}
+      <span class="slip" data-tina-field={field(piece, 'label')}>{piece.label}</span>
+    </a>
+  );
+})}

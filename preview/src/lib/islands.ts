@@ -7,6 +7,7 @@ import BeliefBody from '../components/bodies/BeliefBody.astro';
 import BibliographyBody from '../components/bodies/BibliographyBody.astro';
 import ColophonBody from '../components/bodies/ColophonBody.astro';
 import DeskNoteBody from '../components/bodies/DeskNoteBody.astro';
+import DeskPiecesBody from '../components/bodies/DeskPiecesBody.astro';
 import HomeAboutBody from '../components/bodies/HomeAboutBody.astro';
 import PageBody from '../components/bodies/PageBody.astro';
 import NotFoundBody from '../components/bodies/NotFoundBody.astro';
@@ -59,6 +60,7 @@ export const islands: IslandRegistry = {
   colophon: island(() => loadBeside(site()), ColophonBody, ([s]) => ({ site: s.data.site, nav: s.data.site.nav })),
   // the home page's pieces outside its notebook page
   desk: island(() => loadBeside(site()), DeskNoteBody, ([s]) => ({ site: s.data.site })),
+  deskPieces: island(() => loadBeside(site()), DeskPiecesBody, ([s]) => ({ site: s.data.site })),
   belief: island(() => loadBeside(site()), BeliefBody, ([s]) => ({ site: s.data.site })),
   shelf: island(() => loadBeside(shop()), ShelfBody, ([s]) => ({ products: s.data.shop.products })),
   wish: island(() => loadBeside(site()), WishNoteBody, ([s]) => ({ site: s.data.site })),
