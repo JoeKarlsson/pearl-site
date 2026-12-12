@@ -3,7 +3,7 @@
   "lost": "i looked all over for {address} and it isn't here.",
   "guess": "did you mean {page}?",
   "note": "i'm probably {probably} right now. pick a sticker and i'll take you somewhere real, or go back to {front page}.",
-  "frontPage": "the front page",
+  "frontPage": "the home page",
   "stickers": {
     "work": "my work",
     "shop": "the shop",
