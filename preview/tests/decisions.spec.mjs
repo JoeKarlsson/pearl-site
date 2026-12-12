@@ -276,6 +276,16 @@ test('the digital garden is the last spread on /about', async ({ page, request }
   expect(r.headers().location).toMatch(/\/about#garden$/);
 });
 
+// a product's shelf: up to 3 other products with a photo and the same action (buy or book), in her order,
+// or the other action's if it has none
+const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
+const shelfOf = (slug) => {
+  const all = content('shop/shop').products;
+  const { action } = all.find((x) => x.slug === slug);
+  const others = all.filter((x) => x.image && x.slug !== slug);
+  const shelf = others.some((x) => x.action === action) ? action : action === 'buy' ? 'book' : 'buy';
+  return { title: shelfTitle[shelf], links: others.filter((x) => x.action === shelf).slice(0, 3).map((x) => `/shop/${x.slug}`) };
+};
 // "1a, 2d": more of her pictures as small frames under a product's photo that swap into it, and the row below
 // shows the product's own shelf, photos whole ("Show the photos whole, yes")
 test('a product page shows its other pictures and its own shelf', async ({ page }) => {
@@ -294,15 +304,16 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
   // a phone doesn't scroll sideways because of the strip
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-  await expect(page.getByRole('heading', { name: 'more shoots' })).toBeAttached();
-  const related = await page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-  expect(related.sort()).toEqual(['/shop/artist-at-work-portraits', '/shop/boudoir-portraits']);
+  const related = () => page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  const shoots = shelfOf('dreamy-headshots');
+  await expect(page.getByRole('heading', { name: shoots.title })).toBeAttached();
+  expect(await related()).toEqual(shoots.links);
   for (const img of await page.locator('.covers img.work').all()) await expect(img).toHaveCSS('object-fit', 'contain');
 
   await page.goto('/shop/and-still-we-bloom-zine');
-  await expect(page.getByRole('heading', { name: 'more zines, downloads and commissions' })).toBeAttached();
-  for (const path of await page.locator('.covers a').evaluateAll((as) => as.map((a) => new URL(a.href).pathname)))
-    expect(['/shop/artist-at-work-portraits', '/shop/boudoir-portraits', '/shop/dreamy-headshots']).not.toContain(path);
+  const zines = shelfOf('and-still-we-bloom-zine');
+  await expect(page.getByRole('heading', { name: zines.title })).toBeAttached();
+  expect(await related()).toEqual(zines.links);
   await expect(page.locator('[data-strip]'), 'no examples, no strip').toHaveCount(0);
 });
 
