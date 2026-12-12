@@ -7,14 +7,14 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 
 // A margin piece the collage layer would clip at the page's end stays out: whole or not at all ("some elements are still
-// being cut off", Joe, 2026-12-12). A piece is a square centred on its top, turned up to 30deg: its corner reaches .7 of its width below,
+// being cut off", Joe, 2026-12-12). A piece is a square centred on its top, turned up to 30deg: its corner reaches .7 of its width below (its own inline width: a hidden one measures 0),
 // and a drifting one (below) slides down by up to its rate times half the screen while it's on screen.
 const field = document.querySelector('.scatter:not(.pinned)');
 const dropClippedPieces = () => {
   const end = field.clientHeight;
   for (const el of field.querySelectorAll('.piece')) {
     const drift = Math.max(0, Number(el.querySelector('[data-drift]')?.dataset.drift ?? 0)) * innerHeight / 2;
-    el.classList.toggle('past-end', parseFloat(el.style.top) + el.offsetWidth * .7 + drift > end);
+    el.classList.toggle('past-end', parseFloat(el.style.top) + parseFloat(el.style.width) * .7 + drift > end);
   }
 };
 if (field) { dropClippedPieces(); addEventListener('resize', dropClippedPieces); }
