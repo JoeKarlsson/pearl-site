@@ -1,5 +1,5 @@
 // Each test pins a verdict from DECISIONS.md, quoted where it helps. When a verdict changes, change its test.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, content } from './fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -67,8 +67,9 @@ test('the bibliography links every book', async ({ page }) => {
 test('contact ends on the back of a postcard that holds all her words, with her name, town and email on its lines', async ({ page }) => {
   await page.goto('/contact');
   const card = page.locator('.postcard');
-  await expect(card.locator('.pb-msg')).toContainText('an artist working in Saint Paul');
-  await expect(card.locator('.pb-to')).toContainText('Saint Paul, Minnesota');
+  await expect(card.locator('.pb-msg .writing')).not.toBeEmpty();
+  const site = content('settings/site');
+  for (const line of [site.name, site.place, site.email]) await expect(card.locator('.pb-to')).toContainText(line);
   await expect(card.locator('.pb-to a[href^="mailto:"]')).toHaveCount(1);
   // a longer message makes the card taller instead of running off it
   const spills = await card.evaluate((el) => {
@@ -202,7 +203,10 @@ test('the oracle draws from 25+ quotes and only her rectangular collages', async
 test('every product shows its description', async ({ page }) => {
   desktopOnly();
   await page.goto('/shop/boudoir-portraits');
-  await expect(page.getByText('I’m body neutral, anti-racist, sex-positive, and queer.', { exact: false })).toBeVisible();
+  const { description } = content('shop/shop').products.find((p) => p.slug === 'boudoir-portraits');
+  for (const paragraph of description.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)) {
+    await expect(page.getByText(paragraph, { exact: true })).toBeVisible();
+  }
   for (const html of builtFiles.filter((f) => /^shop\/.+\.html$/.test(f))) {
     expect(readFileSync(join(dist, html), 'utf8'), html).not.toContain('description needed');
   }
@@ -263,9 +267,10 @@ test('the digital garden is the last spread on /about', async ({ page, request }
   desktopOnly();
   await page.goto('/about#garden');
   const garden = page.locator('#garden');
-  await expect(garden.getByRole('heading', { name: 'my digital garden' })).toBeAttached();
-  await expect(garden.locator('.cards li')).toHaveCount(9);
-  await expect(garden.locator('.writing li a')).toHaveCount(4);
+  const spread = content('pages/about').sections.find((s) => s.anchor === 'garden');
+  await expect(garden.getByRole('heading', { name: spread.left.match(/^#+ (.+)$/m)[1] })).toBeAttached();
+  await expect(garden.locator('.cards li')).toHaveCount(spread.leftCards.length + spread.rightCards.length);
+  await expect(garden.locator('.writing li a')).toHaveCount((spread.right.match(/^[*-] /gm) ?? []).length);
   for (const a of await garden.locator('a').all()) await expect(a).toHaveAttribute('target', '_blank');
   const r = await request.get('/diggarden', { maxRedirects: 0 });
   expect(r.headers().location).toMatch(/\/about#garden$/);

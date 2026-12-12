@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.mjs';
+import { test, expect, content } from './fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -104,14 +104,16 @@ test('the header sits in the same place on every page', async ({ page }) => {
 
 test('a series opens a piece in the detail view and steps through', async ({ page }) => {
   await page.goto('/work/portraits');
+  const pieces = await page.locator('.tiles a').count();
   await page.locator('.tiles a').nth(2).click();
   const viewer = page.locator('dialog.viewer');
   await expect(viewer).toBeVisible();
-  await expect(viewer.locator('.count')).toHaveText('3 of 10');
+  await expect(viewer.locator('.count')).toHaveText(`3 of ${pieces}`);
   await page.keyboard.press('ArrowRight');
-  await expect(viewer.locator('.count')).toHaveText('4 of 10');
+  await expect(viewer.locator('.count')).toHaveText(`4 of ${pieces}`);
   await expect(viewer.locator('img')).toHaveJSProperty('complete', true);
-  expect(await viewer.locator('img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(/portraits-4-\d+\.webp$/);
+  const fourth = content('work/work').series.find((s) => s.slug === 'portraits').images[3].replace(/^.*\/|\.\w+$/g, '');
+  expect(await viewer.locator('img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(new RegExp(`/${fourth}-\\d+\\.webp$`));
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(page.locator('.tiles a').nth(3)).toBeFocused();
@@ -120,10 +122,14 @@ test('a series opens a piece in the detail view and steps through', async ({ pag
 test('a visitor makes a blackout poem from the words they keep', async ({ page }) => {
   await page.goto('/work/blackout-poems');
   const poem = page.locator('[data-blackout]');
-  await poem.getByRole('button', { name: 'shy', exact: true }).click();
-  await poem.getByRole('button', { name: 'creatrix-', exact: true }).click();
+  const kept = [poem.locator('.bo-text button').nth(0), poem.locator('.bo-text button').nth(2)];
+  const keptWords = [];
+  for (const word of kept) {
+    keptWords.push(await word.textContent());
+    await word.click();
+  }
   await poem.getByRole('button', { name: 'black out the rest' }).click();
-  await expect(poem.locator('.hint')).toHaveText('your poem: shy creatrix-');
+  await expect(poem.locator('.hint')).toHaveText(`your poem: ${keptWords.join(' ')}`);
   await expect(poem.locator('.bo-text button:not([aria-hidden])')).toHaveCount(2);
   await poem.getByRole('button', { name: 'start over' }).click();
   await expect(poem.locator('.bo-text button[aria-hidden]')).toHaveCount(0);
@@ -153,7 +159,7 @@ test('the 404 offers the closest page for a typo, and nothing for nonsense', asy
   await expect(page.locator('[data-asked]')).toHaveText('/abuot');
   // the typewriter types the note round its links, so they're still links when it's done
   await expect.poll(async () => (await page.locator('[data-typewriter] .untyped').allTextContents()).join(''), { timeout: 6000 }).toBe('');
-  await expect(page.locator('[data-typewriter] a[href="/"]')).toHaveText('the front page');
+  await expect(page.locator('[data-typewriter] a[href="/"]')).toHaveText(content('pages/not-found').frontPage);
   // one "probably" line for the whole page: the note and the footer agree
   const probably = await page.locator('[data-probably]').allTextContents();
   expect(new Set(probably).size, probably.join(' / ')).toBe(1);
