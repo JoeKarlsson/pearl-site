@@ -3,7 +3,7 @@
 // points where the target itself is the top thing (text on a notebook page that hasn't turned yet is under
 // another page, not covered by a decoration); a second pass, with hit-testing turned on for decorations only,
 // reports the ones a decoration sits on.
-const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
+export const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .typewriter';
 // Her pieces: series tiles and product photos. Tape may hold an edge, so only the inner 60% counts.
 const WORK = '.tiles img, img.work';
 

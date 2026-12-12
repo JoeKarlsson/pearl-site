@@ -49,7 +49,8 @@ const group = s && groups.find((g) => g.id === s.group)!;
 <style>
   .tiles { list-style: none; margin: 0 0 40px; padding: clamp(14px, 2vw, 28px); background: var(--paper); border-radius: 4px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }
-  .tiles a { display: block; aspect-ratio: 1; background: #fff; }
+  /* each piece whole on the page's paper, no white box round it ("remove boarders", Joe, 2026-12-12) */
+  .tiles a { display: block; aspect-ratio: 1; }
   .tiles :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
   .tiles a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tiles a :global(img) { transition: scale var(--dur-hover) var(--ease-paper); } .tiles a:hover :global(img) { scale: 1.03; } }

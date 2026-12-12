@@ -3,6 +3,7 @@
 import { test, expect } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { coveredText, cutText } from './covered-text.mjs';
+import { sectionsRunTogether } from './sections.mjs';
 
 const dist = new URL('../dist/client/', import.meta.url).pathname;
 const sitemap = [...readFileSync(`${dist}sitemap.xml`, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
@@ -39,6 +40,21 @@ for (const path of sitemap) {
     expect(await cutText(page), 'text past the screen edge').toEqual([]);
     expect(await clippedText(page), 'text cut off by its box').toEqual([]);
     expect(await coveredText(page), 'text under a decoration').toEqual([]);
+  });
+
+  test(`${path}: no section runs into the next, and no margin piece is cut off at the page's end`, async ({ page }, info) => {
+    test.skip(!['desktop', 'phone'].includes(info.project.name), 'layout, desktop and phone');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    expect(await sectionsRunTogether(page), 'sections overlapping').toEqual([]);
+    // looked at where a reader sees it, at the page's end: a drifting piece's place depends on the scroll
+    const cutPieces = await page.evaluate(async () => {
+      scrollTo(0, document.documentElement.scrollHeight);
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      const field = document.querySelector('.scatter:not(.pinned)');
+      const end = field.getBoundingClientRect().bottom;
+      return [...field.querySelectorAll('.piece')].filter((el) => el.checkVisibility() && el.querySelector('img').getBoundingClientRect().bottom > end + 1).length;
+    });
+    expect(cutPieces, 'margin pieces cut off at the page end').toBe(0);
   });
 
   test(`${path}: every Tab stop shows its focus ring on screen, and Tab gets out the other end`, async ({ page }, info) => {

@@ -13,7 +13,7 @@ import { site } from '../data/site';
     <a class="more" href="/postcards">how to send yours</a>
   </div>
   <Deco name="bow-orange" x="72%" y="10%" w="20%" r={-10} />
-  <Deco name="star-gold-big" x="86%" y="58%" w="9%" r={14} />
+  <Deco name="star-gold-big" class="star" x="86%" y="58%" w="9%" r={14} />
 </section>
 <style is:global>
   .card-big { position: relative; margin: 10px auto clamp(50px, 8vw, 100px); max-width: 1100px; container-type: inline-size; rotate: -1deg; }
@@ -27,9 +27,14 @@ import { site } from '../data/site';
   .card-big.project { rotate: 1deg; }
   .card-big.project .msg { top: 25%; width: 46%; }
   .card-big.project .msg h2 { font-size: 7cqi; }
-  /* below 900px postcard writing drops under 15px, so the message is written on a card under it */
+  /* below 900px postcard writing drops under 15px, so the message is written on a note stuck onto the postcard's
+     lower half, the two still one piece ("I want them still combined", Joe, 2026-12-12) */
   @media (max-width: 900px) {
-    .card-big .msg, .card-big.project .msg { position: static; width: auto; background: var(--paper); padding: 22px; margin-top: 14px; }
+    .card-big .msg, .card-big.project .msg { position: relative; z-index: 3; width: auto; background: var(--paper); padding: 22px; margin: -26cqi 5% 0; rotate: -2deg; }
+    /* design-ok: the postcard's own light; the note lies on the postcard */
+    .card-big .msg { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
+    /* the star stays on the postcard, above the note */
+    .card-big .star { top: 30% !important; }
     .msg h1, .msg h2, .card-big.project .msg h2 { font-size: 2.5rem; margin-bottom: 14px; }
     .msg p, .msg .more { font-size: 1.0625rem; }
   }

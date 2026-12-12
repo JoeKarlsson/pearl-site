@@ -213,10 +213,11 @@ test('every product shows its description', async ({ page }) => {
 });
 
 // Joe: "I need to have like something peeking up so it's clear that you scroll down and you see more on
-// the site". The notebook shows above the fold on short, tall and huge screens alike
+// the site". The notebook shows above the fold on short, tall and huge screens alike. Not on a window under 768px tall:
+// there the header and typewriter fill it, and the gap below the desk ("on all size it overlaps", Joe, 2026-12-12) wins
 test('the home notebook peeks up above the fold', async ({ page }) => {
   desktopOnly();
-  for (const size of [{ width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
+  for (const size of [{ width: 1366, height: 768 }, { width: 1512, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
     const peek = await page.evaluate(() => innerHeight - document.querySelector('[data-book] .nb').getBoundingClientRect().top);

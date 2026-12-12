@@ -15,7 +15,7 @@ const half = Math.ceil(bibliography.books.length / 2);
     <ol>{bibliography.books.slice(0, half).map((book: { title: string; author: string; link?: string }) => <li data-tina-field={field(book)}>{book.link ? <a href={book.link} target="_blank" rel="noopener noreferrer"><i>{book.title}</i></a> : <i>{book.title}</i>} by {book.author}</li>)}</ol>
   </div>
   <div class="page graph">
-    <Sticker name="starGold" x="calc(100% - 90px)" y="-30px" size="90px" rotate={18} />
+    <Sticker name="starGold" x="calc(100% - 90px)" y="-58px" size="90px" rotate={18} />
     <ol start={half + 1}>{bibliography.books.slice(half).map((book: { title: string; author: string; link?: string }) => <li data-tina-field={field(book)}>{book.link ? <a href={book.link} target="_blank" rel="noopener noreferrer"><i>{book.title}</i></a> : <i>{book.title}</i>} by {book.author}</li>)}</ol>
   </div>
 </section>

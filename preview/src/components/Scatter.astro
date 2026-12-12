@@ -69,4 +69,6 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
   }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }
+  /* would be cut off at the page's end (scrapbook.js) */
+  .scatter .piece.past-end { display: none; }
 </style>

@@ -29,7 +29,7 @@ const card = hasCard ? ogName : 'home';
 // astro.config.mjs sets site
 const siteUrl = Astro.site!;
 // her own search title stands as it is, the whole title in the tab
-const fullTitle = seo?.title || (title === site.name ? site.name : `${title}, ${site.name}`);
+const fullTitle = seo?.title || (title === site.name ? site.name : `${title} / ${site.name}`);
 const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
 ---
 <!doctype html>
