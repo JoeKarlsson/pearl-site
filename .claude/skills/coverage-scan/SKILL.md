@@ -11,7 +11,7 @@ Adapted from joekarlsson.com's coverage-scan. Pearl is an artist, not a develope
 
 ## Who to search for
 
-- Names: Pearl Monroe (now), Pearl Overson, Kirsten Overson (earlier).
+- Names: Pearl Monroe (now), Pearl Overson, Pearl Ouverson (NEMAA's spelling, 2024), Kirsten Overson (earlier). The 2024 NEMAA directory (Art-A-Whirl, Casket Arts) is the one outside listing found so far.
 - Brand: On the Shelf / On the Shelf Studio, ontheshelfstudio.com (dropped 2026-12; old links still count).
 - Handles: pinterest.com/languageofpearls; her Instagram, if Joe gives it.
 - Places her work sold: Weisman Art Museum, Franconia Sculpture Garden, Rochester Art Center, local boutiques.
