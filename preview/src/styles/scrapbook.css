@@ -174,12 +174,12 @@ h1.on-red { color: #fff; }
 
 /* "copy" beside her email (CopyEmail.astro): copied, it's stamped over with a round postmark that stays, the
    day and her town in it (Joe's pick, DECISIONS.md 2026-12-13); the mark sits on the button, never on her words */
-.copy-mail { position: relative; display: inline-grid; margin-left: 6px; vertical-align: middle; }
-.copy-mail > :is(.copy, .postmark) { grid-area: 1 / 1; place-self: center; }
+.copy-mail { position: relative; display: inline-block; margin-left: 6px; }
 .copy { padding: 2px 9px; min-height: 32px; border: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; font-family: var(--type); font-size: .875rem; cursor: pointer; }
 .copy.stamped { color: transparent; border-color: transparent; }
 .copy:not(.stamped) + .postmark { display: none; }
-.postmark { width: 58px; max-width: none; height: 58px; rotate: -12deg; color: var(--ink); pointer-events: none; }
+.postmark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 58px; max-width: none; height: 58px; rotate: -12deg; color: var(--ink); pointer-events: none; }
+.postmark text { font-family: var(--stamp); }
 @media (prefers-reduced-motion: no-preference) { .postmark { animation: thunk .33s steps(1, end); } }
 @keyframes thunk { 0% { scale: 1.35; rotate: -4deg; } 33% { scale: .94; rotate: -14deg; } 66% { scale: 1.02; rotate: -11deg; } 100% { scale: 1; rotate: -12deg; } }
 

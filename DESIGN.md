@@ -31,7 +31,7 @@ The red is the ground, not an accent. The accent on paper is red ink, rationed t
 
 ## Typography
 
-Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type` (Pearl Typewriter, Courier Prime, a matched Courier New, monospace), `--stamp` (Pearl Stamp, a matched Arial, then `--type`), `--serif` (Lora, a matched Georgia Bold Italic, Georgia, serif), `--mono` (Courier Prime, Courier New, monospace).
+Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type` (Pearl Typewriter, Courier Prime, a matched Courier New, monospace), `--stamp` (Pearl Stamp, a matched Arial, then `--type`), `--serif` (Lora, a matched Georgia: Bold Italic for the 700 italic, regular for the 400, then Georgia, serif), `--mono` (Courier Prime, Courier New, monospace).
 
 | Role | Font | Size | Weight | Line height | Where |
 |---|---|---|---|---|---|

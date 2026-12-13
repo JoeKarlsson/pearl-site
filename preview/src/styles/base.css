@@ -17,6 +17,8 @@
   unicode-range: U+20-21, U+23, U+2E, U+40-5A, U+61-7A, U+A0; }
 @font-face { font-family: "Lora fallback"; src: local("Georgia Bold Italic"), local("Georgia-BoldItalic"); font-weight: 700; font-style: italic;
   size-adjust: 77.3%; ascent-override: 119.3%; descent-override: 31.65%; line-gap-override: 0%; }
+@font-face { font-family: "Lora fallback"; src: local("Georgia"); font-weight: 400; font-style: normal;
+  size-adjust: 90.95%; ascent-override: 101.4%; descent-override: 26.9%; line-gap-override: 0%; }
 
 :root {
   color-scheme: only light;
@@ -50,8 +52,9 @@ img { max-width: 100%; height: auto; display: block; }
 /* first stop for a keyboard, past the header's seven links; out of sight until it has focus */
 .skip { position: absolute; left: 12px; top: -100px; z-index: 100; padding: 10px 16px; background: var(--paper); color: var(--ink); font-size: 1.125rem; }
 .skip:focus-visible { top: 12px; outline: 3px solid var(--ink); outline-offset: 2px; }
-/* Windows' high contrast mode drops fills, so a button drawn by its fill alone would read as loose words (the viewer's buttons set their own) */
+/* text only a screen reader hears */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Windows' high contrast mode drops fills, so a button drawn by its fill alone would read as loose words (the viewer's buttons set their own) */
 @media (forced-colors: active) {
   :is(.skip, .buy, .act, .shop-link a, a.shop-link, .gallery-nav a, .hold, .copy) { border: 1px solid ButtonText; }
   /* "hold still" shows it's pressed by its ink fill, which this mode drops */

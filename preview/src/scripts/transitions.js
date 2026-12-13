@@ -7,6 +7,11 @@
   let held = false;
   try { held = localStorage.getItem('pearl-still') === '1'; } catch (err) { console.warn('hold still not read:', err); }
   if (held) document.documentElement.dataset.still = '';
+  // a page put back from the back-forward cache was set up before "hold still" changed elsewhere
+  addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) return;
+    try { if ((localStorage.getItem('pearl-still') === '1') !== held) location.reload(); } catch (err) { console.warn('hold still not read:', err); }
+  });
 
   const PHOTO = 'work-photo';
   const KEY = 'pearl-page-from';

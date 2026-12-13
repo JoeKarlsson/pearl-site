@@ -921,6 +921,7 @@ for (const btn of document.querySelectorAll('[data-copy]')) {
       await navigator.clipboard.writeText(btn.dataset.copy);
     } catch (err) {
       console.warn('email not copied:', err);
+      btn.classList.remove('stamped');
       said.textContent = 'not copied: select the address to copy it';
       return;
     }
@@ -928,6 +929,7 @@ for (const btn of document.querySelectorAll('[data-copy]')) {
     btn.classList.remove('stamped');
     btn.getBoundingClientRect(); // a second copy stamps again
     btn.classList.add('stamped');
-    said.textContent = 'copied';
+    said.textContent = '';
+    requestAnimationFrame(() => { said.textContent = 'copied'; }); // a second copy is announced again
   });
 }
