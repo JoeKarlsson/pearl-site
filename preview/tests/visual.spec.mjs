@@ -41,7 +41,11 @@ for (const [name, path, selector, follow] of [
           link.setAttribute('href', `/${href}`);
           link.textContent = label;
           link.removeAttribute('aria-current');
-          if (current === `/${href}`) link.setAttribute('aria-current', 'page');
+          // the open page's underline is its own bar (SiteNavBody), which textContent just removed
+          if (current === `/${href}`) {
+            link.setAttribute('aria-current', 'page');
+            if (list.matches('.topnav')) link.append(Object.assign(document.createElement('span'), { className: 'mark', ariaHidden: 'true' }));
+          }
           return item;
         }));
       }

@@ -1,0 +1,53 @@
+// Page changes (transitions.css, scripts/transitions.js), pinned by DECISIONS.md 2026-12-13, option A.
+import { test, expect } from '@playwright/test';
+
+// Chromium skips page transitions ("ViewTransition opt-in disabled") under Playwright's request interception and its
+// trace recording, so this file takes neither: Plausible is kept off Joe's server by pointing its host nowhere, in
+// place of fixtures.mjs's page.route
+test.use({ trace: 'off', launchOptions: { args: ['--host-resolver-rules=MAP plausible.joekarlsson.io 0.0.0.0'] } });
+test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Chromium on the desktop, once'));
+
+// "more animations and cool things kind of happening on the site to make it feel different without being too
+// distracting" (Joe, 2026-12-13; option A): pages land like a sheet from the way you're going, the underline slides to
+// the new link, and a shop photo grows into its product page and back
+test('page changes land the way you go, and the shop photo grows into its page', async ({ page }) => {
+  // each page change reports what animates once it has landed (a click while a page lands goes nowhere)
+  const reports = [];
+  page.on('console', (m) => { if (m.text().startsWith('vt ')) reports.push(JSON.parse(m.text().slice(3))); });
+  await page.addInitScript(() => addEventListener('pagereveal', (e) => {
+    if (!e.viewTransition) return;
+    e.viewTransition.ready.then(() => {
+      const groups = document.getAnimations().map((a) => a.effect?.pseudoElement).filter((p) => p?.includes('group'));
+      const types = [...e.viewTransition.types];
+      e.viewTransition.finished.then(() => console.log(`vt ${JSON.stringify({ types, groups })}`));
+    });
+  }));
+  let read = 0;
+  const seen = async () => {
+    await expect.poll(() => reports.length).toBeGreaterThan(read);
+    return reports[read++];
+  };
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.click('.topnav a[href="/shop"]');
+  let s = await seen();
+  expect(s.types).toEqual(['forward']);
+  expect(s.groups).toEqual(expect.arrayContaining(['::view-transition-group(site-head)', '::view-transition-group(nav-mark)']));
+  await page.locator('a.img-link[data-morph]').first().click();
+  s = await seen();
+  expect(s.groups).toContain('::view-transition-group(work-photo)');
+  await page.goBack();
+  s = await seen();
+  expect(s.types).toEqual(['back']);
+  expect(s.groups).toContain('::view-transition-group(work-photo)');
+  await page.click('.topnav a[href="/about"]');
+  expect((await seen()).types).toEqual(['back']);
+});
+
+test('with reduced motion, pages change without a transition', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => addEventListener('pagereveal', (e) => { sessionStorage.setItem('vt', String(!!e.viewTransition)); }));
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.click('.topnav a[href="/shop"]');
+  await page.waitForURL('**/shop');
+  expect(await page.evaluate(() => sessionStorage.getItem('vt'))).toBe('false');
+});

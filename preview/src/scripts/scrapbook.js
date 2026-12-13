@@ -145,12 +145,53 @@ if (gallery && viewer) {
       next.srcset = links[(n + links.length) % links.length].querySelector('img').srcset;
     }
   };
+  // the tile grows into the viewer and shrinks back into the tile last shown (transitions.css), when it's on screen.
+  // It opens on the copy the tile already loaded, so it never waits on a download, then takes the full picture.
+  let running = null;
+  const morph = (to, change) => {
+    const tile = links[at].querySelector('img');
+    const r = tile.getBoundingClientRect();
+    if (still || !document.startViewTransition || r.bottom < 0 || r.top > innerHeight) { change(); return; }
+    (to === 'viewer' ? tile : img).style.viewTransitionName = 'work-photo';
+    const t = document.startViewTransition({
+      types: to === 'viewer' ? [] : ['shrink'],
+      update: async () => {
+        tile.style.viewTransitionName = '';
+        img.style.viewTransitionName = '';
+        change();
+        if (to === 'viewer') {
+          img.removeAttribute('srcset');
+          img.src = tile.currentSrc;
+          img.style.viewTransitionName = 'work-photo';
+          await img.decode();
+        } else {
+          links[at].querySelector('img').style.viewTransitionName = 'work-photo';
+        }
+      },
+    });
+    running = t;
+    // Esc mid-open skips the opening transition: a skip, not a fault, so it stays out of the error reports
+    t.ready.catch((err) => { if (err.name !== 'AbortError') throw err; });
+    t.finished.finally(() => {
+      if (running !== t) return; // a close that started mid-open owns the names now
+      tile.style.viewTransitionName = '';
+      img.style.viewTransitionName = '';
+      if (to === 'viewer' && viewer.open) {
+        show(at);
+        // clicks during the transition land on the page root and can leave focus on <body>
+        if (document.activeElement === document.body) viewer.querySelector('.close').focus();
+      }
+    });
+  };
+  const close = () => morph('tile', () => viewer.close());
   links.forEach((a, i) => a.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
     ev.preventDefault();
-    show(i);
-    viewer.showModal();
+    at = i;
+    morph('viewer', () => { show(i); viewer.showModal(); });
   }));
+  viewer.querySelector('.close').addEventListener('click', (ev) => { ev.preventDefault(); close(); });
+  viewer.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
   viewer.querySelector('.prev').addEventListener('click', () => show(at - 1));
   viewer.querySelector('.next').addEventListener('click', () => show(at + 1));
   viewer.addEventListener('keydown', (ev) => {
@@ -158,7 +199,7 @@ if (gallery && viewer) {
     if (ev.key === 'ArrowRight') show(at + 1);
   });
   // a click on the dark backdrop (the dialog itself, not its picture or buttons) closes it
-  viewer.addEventListener('click', (ev) => { if (ev.target === viewer) viewer.close(); });
+  viewer.addEventListener('click', (ev) => { if (ev.target === viewer) close(); });
   // back on the page, focus returns to the tile last shown
   viewer.addEventListener('close', () => links[at].focus());
 }

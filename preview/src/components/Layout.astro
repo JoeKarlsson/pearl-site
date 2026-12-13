@@ -1,9 +1,12 @@
 ---
 import '../styles/base.css';
 import '../styles/scrapbook.css';
+import '../styles/transitions.css';
 import Scatter from './Scatter.astro';
 // a hashed /_astro/ URL, so the render-blocking script is cached for good and never revalidated
 import scrapbookUrl from '../scripts/scrapbook.js?url';
+// no-inline: small enough that Vite would inline it as a data: URL, which the CSP blocks
+import transitionsUrl from '../scripts/transitions.js?url&no-inline';
 import { existsSync } from 'node:fs';
 import Island from './Island.astro';
 import SiteNavBody from './bodies/SiteNavBody.astro';
@@ -30,6 +33,8 @@ const card = hasCard ? ogName : 'home';
 const siteUrl = Astro.site!;
 // her own search title stands as it is, the whole title in the tab
 const fullTitle = seo?.title || (title === site.name ? site.name : `${title} / ${site.name}`);
+// prefetch only, not prerender: a prerendered page would run Plausible and count a visit nobody made
+const speculationRules = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/admin/*', '/tina-island/*', '/*.xml', '/*.txt'] } }] }, eagerness: 'moderate' }] });
 const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
 ---
 <!doctype html>
@@ -45,6 +50,10 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
   <script is:inline src={scrapbookUrl} defer {...{ blocking: 'render' }}></script>
+  <!-- not deferred: its pagereveal listener must be in place before the page's first paint (transitions.js) -->
+  <script is:inline src={transitionsUrl}></script>
+  <!-- fetch a page while the pointer rests on its link, so it opens at once -->
+  <script is:inline type="speculationrules" set:html={speculationRules}></script>
   <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->
   <script is:inline src="/analytics.js" defer></script>
   <!-- before Tina's island bootstrap (a module script, so it runs after deferred scripts in order) -->

@@ -7,6 +7,6 @@ const { nav, current } = Astro.props;
 ---
 <ul class="topnav">
   {nav.map((item) => (
-    <li><a href={`/${item.href}`} aria-current={current === item.href ? 'page' : undefined} data-tina-field={field(item, 'label')}>{item.label}</a></li>
+    <li><a href={`/${item.href}`} aria-current={current === item.href ? 'page' : undefined} data-tina-field={field(item, 'label')}>{item.label}{current === item.href && <span class="mark" aria-hidden="true" />}</a></li>
   ))}
 </ul>

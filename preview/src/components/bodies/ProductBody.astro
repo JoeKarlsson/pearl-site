@@ -28,7 +28,7 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
     <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / {p.kind}</p>
     <div class="product">
       <div>
-        <div class="taped" data-tina-field={field(p, 'image')} data-strip-main>
+        <div class="taped" data-tina-field={field(p, 'image')} data-strip-main data-morph-target>
           <Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
           {p.image ? <Photo class="work" src={p.image} alt={p.title} sizes="(max-width: 760px) 90vw, 50vw" priority /> : <div class="missing">photo needed</div>}
         </div>
@@ -69,7 +69,7 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
     <h2>{shelfTitle[shelf]}</h2>
     <div class="covers">
       {others.map((o, i) => (
-        <a href={`/shop/${o.slug}`} style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
+        <a href={`/shop/${o.slug}`} data-morph style={`--tilt:${[-2, 1.5, -1][i]}deg`}>
           <div class="taped"><Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" /><Photo class="work whole" src={o.image} sizes="(max-width: 760px) 80vw, 230px" /></div>
           <h3>{o.title}</h3>
         </a>

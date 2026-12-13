@@ -13,8 +13,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .bar .mark { display: block; width: 88px; rotate: 3deg; }
 .topnav { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; margin: 14px 0 0; padding: 0; }
 .topnav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.5rem; color: #fff; text-decoration: none; }
-.topnav a:hover, .topnav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.topnav a[aria-current="page"] { color: var(--ink); }
+.topnav a:hover:not([aria-current]) { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+/* the open page's underline is its own bar, so it can slide to the next page's link on a page change (transitions.css) */
+.topnav a[aria-current="page"] { position: relative; color: var(--ink); }
+.topnav .mark { position: absolute; inset: auto 0 6px; height: 2px; background: currentColor; }
 
 /* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
 main, .colophon { position: relative; z-index: 1; }
