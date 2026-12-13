@@ -219,11 +219,17 @@ test('every product shows its description', async ({ page }) => {
 // there the header and typewriter fill it, and the gap below the desk ("on all size it overlaps", Joe, 2026-12-12) wins
 test('the home notebook peeks up above the fold', async ({ page }) => {
   desktopOnly();
-  for (const size of [{ width: 1366, height: 768 }, { width: 1512, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
+  for (const size of [{ width: 1250, height: 765 }, { width: 1366, height: 768 }, { width: 1512, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
-    const peek = await page.evaluate(() => innerHeight - document.querySelector('[data-book] .nb').getBoundingClientRect().top);
+    const { peek, clear } = await page.evaluate(() => {
+      const top = document.querySelector('[data-book] .nb').getBoundingClientRect().top;
+      const lowest = Math.max(...[...document.querySelectorAll('.desk .obj, .desk .machine')].map((el) => el.getBoundingClientRect().bottom));
+      return { peek: innerHeight - top, clear: document.querySelector('.book').getBoundingClientRect().top - lowest };
+    });
     expect(peek, `${size.width}x${size.height}`).toBeGreaterThanOrEqual(40);
+    // and clear red between the desk's lowest piece and the notebook ("can you add more of a seperation here?", Joe, 2026-12-12)
+    expect(clear, `${size.width}x${size.height}: red between the desk and the notebook`).toBeGreaterThanOrEqual(24);
   }
 });
 

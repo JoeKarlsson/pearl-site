@@ -52,8 +52,9 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
   .obj { position: absolute; left: var(--x); top: max(calc(var(--y) * var(--k, 1) + var(--dy, 0px)), 220px); width: var(--w); text-decoration: none; display: block; }
   .obj .slip { position: relative; z-index: 5; }
   /* the header's words are a fixed width and the pieces sit at percentages: nothing starts above 220px,
-     clear of the nav on a short window, and on narrower windows every piece moves down, the lowest ones barely */
-  @container (max-width: 1379px) { .obj, .desk > .deco { --k: .88; --dy: 96px; } }
+     clear of the nav on a short window, and on narrower windows every piece moves down, the lowest ones barely, so they stay
+     clear of the notebook under the desk */
+  @container (max-width: 1379px) { .obj, .desk > .deco { --k: .8; --dy: 96px; } }
   .obj > img, .obj .photo { display: block; rotate: var(--r); }
   .obj .photo { position: relative; background: #fff; padding: 22% 6% 6%; outline: 3px solid #fff; }
   .obj .photo > img:not(.t) { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
