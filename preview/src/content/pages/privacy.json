@@ -2,7 +2,7 @@
   "title": "privacy",
   "sections": [
     {
-      "text": "## visits\n\nVisits are counted with Plausible: no cookies, nothing that follows you from site to site. It counts which pages are read and where visitors came from, never who you are.\n\n## stickers\n\nStickers you stick on a page stay in your own browser, so they're there when you come back. They never leave your computer.\n\n## buying something\n\nThe buy now buttons open Stripe's checkout. Stripe takes your payment and shipping details; this site never sees your card.\n\n## writing to me\n\nIf you email me, I keep your message to write back. I don't share it or add you to a mailing list.\n",
+      "text": "## visits\n\nVisits are counted with Plausible: no cookies, nothing that follows you from site to site. It counts which pages are read and where visitors came from, never who you are.\n\n## stickers\n\nStickers you stick on a page stay in your own browser, so they're there when you come back. They never leave your computer.\n\n## hold still\n\nIf you press \"hold still\" at the bottom of a page, your browser remembers it, so the site stays still on every page until you press it again. That never leaves your computer either.\n\n## buying something\n\nThe buy now buttons open Stripe's checkout. Stripe takes your payment and shipping details; this site never sees your card.\n\n## writing to me\n\nIf you email me, I keep your message to write back. I don't share it or add you to a mailing list.\n",
       "stamp": "/kit/collages-4.jpg",
       "_template": "postcard"
     }

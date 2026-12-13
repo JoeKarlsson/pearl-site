@@ -7,12 +7,26 @@
 @font-face { font-family: "Lora"; src: url(/fonts/Lora-700-italic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "Lora"; src: url(/fonts/Lora-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Courier Prime"; src: url(/fonts/CourierPrime-400.woff2) format("woff2"); font-display: swap; }
+/* Fallbacks sized to match her fonts (capsize's formulas on each file's own metrics; Lora's from measured line widths, since
+   Georgia Bold Italic runs far wider than its average glyph says), so text doesn't jump when a font
+   arrives after first paint. Each covers only the characters its font has (fontace's unicode-range): her stamp has no
+   digits, and those keep falling through to the typewriter. */
+@font-face { font-family: "Pearl Typewriter fallback"; src: local("Courier New"); size-adjust: 94.82%; ascent-override: 100.19%; descent-override: 36.91%; line-gap-override: 0%;
+  unicode-range: U+20-3B, U+3D, U+3F-5A, U+5F, U+61-7A, U+A0, U+A2, U+2013-2014, U+2018-2019, U+201C-201D, U+2212; }
+@font-face { font-family: "Pearl Stamp fallback"; src: local("Arial"); size-adjust: 111.46%; ascent-override: 85.23%; descent-override: 31.40%; line-gap-override: 0%;
+  unicode-range: U+20-21, U+23, U+2E, U+40-5A, U+61-7A, U+A0; }
+@font-face { font-family: "Lora fallback"; src: local("Georgia Bold Italic"), local("Georgia-BoldItalic"); font-weight: 700; font-style: italic;
+  size-adjust: 77.3%; ascent-override: 119.3%; descent-override: 31.65%; line-gap-override: 0%; }
 
 :root {
   color-scheme: only light;
   --red: #ff0b0b;        /* sampled from her Canva site */
   --red-ink: #c8070a;    /* red text on paper: 5.7:1, passes AA */
   --paper: #fbf8f2;
+  /* her paper's faint fibre grain (Joe's pick, DECISIONS.md 2026-12-13): writing surfaces only, never over her work */
+  /* design-ok: paper fibre texture, not a translucent UI colour */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .3 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --highlight: #ffc6c6; /* highlighter pink, only behind a pointed-at link in her writing (DECISIONS.md 2026-12-13) */
   --ink: #141210;
   --pearl: #eef0f3;
   --edge: #e6e1d6;      /* the thin outline round a white-bordered picture */
@@ -20,12 +34,12 @@
   /* every paper lift and settle: a quick ease-out, no bounce */
   --ease-paper: cubic-bezier(.22, 1, .36, 1);
   --dur-hover: .22s;
-  --serif: "Lora", Georgia, serif;
+  --serif: "Lora", "Lora fallback", Georgia, serif;
   /* design-ok: typewriter type is Pearl's own font and her Canva site's look, not a code font */
-  --type: "Pearl Typewriter", "Courier Prime", monospace;
+  --type: "Pearl Typewriter", "Courier Prime", "Pearl Typewriter fallback", monospace;
   /* design-ok: Courier Prime is the body face of her Canva site */
   --mono: "Courier Prime", "Courier New", monospace;
-  --stamp: "Pearl Stamp", var(--type);
+  --stamp: "Pearl Stamp", "Pearl Stamp fallback", var(--type);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -37,8 +51,11 @@ img { max-width: 100%; height: auto; display: block; }
 .skip { position: absolute; left: 12px; top: -100px; z-index: 100; padding: 10px 16px; background: var(--paper); color: var(--ink); font-size: 1.125rem; }
 .skip:focus-visible { top: 12px; outline: 3px solid var(--ink); outline-offset: 2px; }
 /* Windows' high contrast mode drops fills, so a button drawn by its fill alone would read as loose words (the viewer's buttons set their own) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) {
-  :is(.skip, .buy, .act, .shop-link a, a.shop-link, .gallery-nav a) { border: 1px solid ButtonText; }
+  :is(.skip, .buy, .act, .shop-link a, a.shop-link, .gallery-nav a, .hold, .copy) { border: 1px solid ButtonText; }
+  /* "hold still" shows it's pressed by its ink fill, which this mode drops */
+  .hold[aria-pressed="true"] { border-width: 3px; }
 }
 /* the editor's click-to-edit regions (lib/tina.ts) wrap a page's sections without changing its layout */
 .island { display: contents; }

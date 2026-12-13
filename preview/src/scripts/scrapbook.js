@@ -3,7 +3,8 @@
 // Everything below measures the page, so it waits for the first frame: by then the stylesheets apply in every
 // engine (WebKit runs this deferred script before them, and measured an unstyled page), and it's still before first paint.
 requestAnimationFrame(() => {
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the operating system's reduced motion, or the footer's "hold still" (set by transitions.js before first paint)
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches || 'still' in document.documentElement.dataset;
 const root = document.documentElement;
 
 // A margin piece the collage layer would clip at the page's end stays out: whole or not at all ("some elements are still
@@ -892,3 +893,41 @@ if (oracleBox) {
   again.addEventListener('click', draw);
 }
 });
+
+// "Hold still" in the footer: kept in this browser, and the page reloads where it is so everything set up to move
+// (the collage, the stamped titles, the page changes) starts again settled. Hidden where the operating system already
+// asks for reduced motion, and without storage, since it couldn't be kept.
+const hold = document.querySelector('[data-hold]');
+if (hold && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  try {
+    localStorage.getItem('pearl-still');
+    hold.setAttribute('aria-pressed', String('still' in document.documentElement.dataset));
+    hold.hidden = false;
+    hold.addEventListener('click', () => {
+      if (hold.getAttribute('aria-pressed') === 'true') localStorage.removeItem('pearl-still');
+      else localStorage.setItem('pearl-still', '1');
+      location.reload();
+    });
+  } catch (err) { console.warn('hold still not kept:', err); }
+}
+
+// "copy" beside her email: copies it and stamps a postmark on the button, the day and her town in it
+for (const btn of document.querySelectorAll('[data-copy]')) {
+  if (!navigator.clipboard) continue;
+  const said = btn.parentElement.querySelector('.sr-only');
+  btn.hidden = false;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+    } catch (err) {
+      console.warn('email not copied:', err);
+      said.textContent = 'not copied: select the address to copy it';
+      return;
+    }
+    btn.parentElement.querySelector('.pm-day').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }).toLowerCase();
+    btn.classList.remove('stamped');
+    btn.getBoundingClientRect(); // a second copy stamps again
+    btn.classList.add('stamped');
+    said.textContent = 'copied';
+  });
+}

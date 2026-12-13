@@ -22,6 +22,8 @@ Colors brand.md doesn't list:
 | White | `#fff` | Photo mats (`.taped`), index cards, the order sheet, label slips, nav and footer links on red, big headings on red | `scrapbook.css`, components |
 | Clipboard | `#b39b7b` | The shop's clipboard board | `scrapbook.css` `.board` |
 | Muted ink | `#6b6862` | "description needed" text (`.needed`) | `scrapbook.css` |
+| Highlight (`--highlight`) | `#ffc6c6` | Highlighter band behind a pointed-at link in her writing (`.hl`); Joe's pick, DECISIONS.md 2026-12-13 | `base.css`, `scrapbook.css` |
+| Paper grain (`--grain`) | fractal noise at 14% brown, 160px tile | A faint fibre texture on her writing surfaces (`.page` but not `.graph`, the notebook's `.half.left` and `.face`, `.blackout`, `.open-page`), set with the paper colour in each one's `background`; never over her work. Joe's pick, DECISIONS.md 2026-12-13 | `base.css` |
 | Viewer backdrop | `#1c0606` | Behind a piece opened in the detail viewer | `pages/work/[slug].astro` |
 | Theme color | `#ff0b0b` | Browser chrome | `Layout.astro` |
 
@@ -29,7 +31,7 @@ The red is the ground, not an accent. The accent on paper is red ink, rationed t
 
 ## Typography
 
-Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type` (Pearl Typewriter, Courier Prime, monospace), `--stamp` (Pearl Stamp, then `--type`), `--serif` (Lora, Georgia, serif), `--mono` (Courier Prime, Courier New, monospace).
+Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type` (Pearl Typewriter, Courier Prime, a matched Courier New, monospace), `--stamp` (Pearl Stamp, a matched Arial, then `--type`), `--serif` (Lora, a matched Georgia Bold Italic, Georgia, serif), `--mono` (Courier Prime, Courier New, monospace).
 
 | Role | Font | Size | Weight | Line height | Where |
 |---|---|---|---|---|---|
@@ -54,7 +56,7 @@ Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type
 | Blackout poem controls | Lora italic, underlined | 1.125rem | 700 | inherited | `.bo-bar button`, `BlackoutPoem.astro` |
 | Caption, kicker, small print | Pearl Typewriter | .9375rem (`.cap`, `.kicker`); .875rem (`.hint`, `.by`) | 400 | inherited | `scrapbook.css`, `book.css` |
 
-Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` with `font-display: swap`. Pearl Typewriter is preloaded in `Layout.astro`. Lora 700 italic, Lora 400 and Courier Prime are subset to Latin and Latin Extended-A from the full files in `preview/fonts-src/` (the command is in the `base.css` comment). Body text uses `text-wrap: pretty` and `h1, h2` use `text-wrap: balance` (`scrapbook.css`). Lowercase is the voice: nav labels, headings and buttons are written lowercase in `src/data/site.ts` and the pages, not transformed by CSS.
+Fonts are self-hosted WOFF2 in `preview/public/fonts/`, declared in `base.css` with `font-display: swap`. Each has a matched fallback face (`Pearl Typewriter fallback`, `Pearl Stamp fallback`, `Lora fallback`): a local system font with `size-adjust` and ascent/descent overrides measured against the real font, so text doesn't shift when the real font arrives; the typewriter and stamp fallbacks cover only the characters their fonts have (`unicode-range`). Re-measure them if a font file changes. Pearl Typewriter is preloaded in `Layout.astro`. Lora 700 italic, Lora 400 and Courier Prime are subset to Latin and Latin Extended-A from the full files in `preview/fonts-src/` (the command is in the `base.css` comment). Body text uses `text-wrap: pretty` and `h1, h2` use `text-wrap: balance` (`scrapbook.css`). Lowercase is the voice: nav labels, headings and buttons are written lowercase in `src/data/site.ts` and the pages, not transformed by CSS.
 
 ## Layout
 
@@ -179,9 +181,13 @@ Tokens in `base.css`: `--ease-paper: cubic-bezier(.22, 1, .36, 1)` (a quick ease
 | Blackout | Unkept words fade to ink bars, background .35s, color .2s | `BlackoutPoem.astro` |
 | Page change | Chromium and Safari 18.2+ (cross-document view transitions). The header holds still and the new page lands on top of the old like a sheet, in three poses on twos (.25s, `steps(1, end)`), 22px and .9deg off to a 3px overshoot to rest, from the right going forward and the left going back (an earlier history entry, up a level, or leftward along the nav). The open page's underline is its own bar (`.topnav .mark`) and slides to the new link (.25s ease-in-out). A header scrolled even partly away isn't paired; it's simply there. Option A, "a" (2026-12-13) | `transitions.css`, `scripts/transitions.js` |
 | Picture grows into its page | A shop photo grows into its product page and back (`data-morph` on the list's links, `data-morph-target` on the product photo), whole (`object-fit: contain`) both ends, .34s `--ease-paper`; only from a picture on screen | `transitions.css`, `scripts/transitions.js` |
+| Highlighter | A link in her writing (`.hl`, every link `RichText.astro` draws) has a red-ink underline; pointed at, a `--highlight` band 55% of the line high sweeps under it in three frames (.25s, `steps(3, end)`), each line of a wrapped link its own stroke. Pointer devices only | `scrapbook.css` |
+| Postmark | "copy" beside her email (`CopyEmail.astro`, in the footer, the contact page's email and the postcard address) copies it; a round ink postmark with "copied", the day and her town (the first part of Site details' place) stamps over the button in three poses on twos (.33s) and stays. A screen reader hears "copied"; a refused copy says so and stamps nothing. Shown only where the browser can copy; the email link beside it still opens a mail app | `scrapbook.js`, `scrapbook.css` |
 | Viewer | A series tile grows into the viewer (.34s) and shrinks back into the tile last shown (.27s, with the backdrop), when the tile is on screen; it opens on the copy the tile already loaded, then takes the full picture | `scrapbook.js`, `transitions.css` |
 
 **Load.** `scrapbook.js` loads with `blocking="render"` (`Layout.astro`) and does its measuring on the first animation frame, so the collage and notebook are placed before first paint in every engine. What moves after that is deliberate: the margin paste-up (250ms in; "Fine, keep it", DECISIONS.md 2026-12-10), the typewriter (500ms in) and the stamped titles already on screen (200ms in). A page reached by a link fetches while the pointer rests on it (speculation rules, prefetch only so Plausible counts no visit nobody made, `Layout.astro`), and `transitions.js` is a blocking script in `<head>` so it can set up the page change before first paint.
+
+**Hold still.** A button at the foot of every page (`ColophonBody.astro`, the slip of paper below "privacy") turns the site to its reduced-motion state in this browser: it keeps `pearl-still` in local storage and reloads where it is; `transitions.js` sets `html[data-still]` before first paint, which stops every CSS transition and animation and skips page changes, and `scrapbook.js` starts settled. Pressed, it's inked in (`aria-pressed`). Hidden where the operating system already asks for reduced motion, and where storage is blocked. The privacy page says it's kept.
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): everything is settled and in place. Nothing pastes in, drifts or gestures, the notebook shows as stacked spreads, the hello and the open-page line are simply there, titles aren't hidden, hover transitions are off, a poke just turns a piece and a stuck jewel just appears, and pages and the viewer change without a transition. Without JS the page is the same page standing still, and the sticker sheet's buttons do nothing.
 

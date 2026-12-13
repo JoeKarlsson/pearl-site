@@ -2,6 +2,12 @@
 // that grows into its page (a shop photo into its product page, and back). A plain blocking script in <head>, since
 // `pagereveal` fires at the new page's first paint, before deferred scripts run.
 (() => {
+  // "hold still" (the footer button, scrapbook.js) is kept in this browser and set here, before the first paint,
+  // so a held page never starts to move; it also skips the page changes below
+  let held = false;
+  try { held = localStorage.getItem('pearl-still') === '1'; } catch (err) { console.warn('hold still not read:', err); }
+  if (held) document.documentElement.dataset.still = '';
+
   const PHOTO = 'work-photo';
   const KEY = 'pearl-page-from';
   const clean = (p) => p.replace(/(index)?(\.html)?$/, '').replace(/\/$/, '') || '/';
@@ -54,6 +60,7 @@
     sessionStorage.removeItem(KEY);
     if (!ev.viewTransition) return;
     skipQuietly(ev.viewTransition);
+    if (held) return ev.viewTransition.skipTransition();
     const url = ev.activation?.entry.url ?? clicked;
     clicked = null;
     if (!url) return;
@@ -74,6 +81,7 @@
     unname();
     if (!ev.viewTransition) return;
     skipQuietly(ev.viewTransition);
+    if (held) return ev.viewTransition.skipTransition();
     const to = clean(location.pathname);
     const old = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     sessionStorage.removeItem(KEY);

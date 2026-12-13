@@ -1,0 +1,29 @@
+// "copy" beside her email (CopyEmail.astro, scrapbook.js), pinned by DECISIONS.md 2026-12-13, round three.
+import { readFileSync } from 'node:fs';
+import { test, expect } from './fixtures.mjs';
+
+const { email } = JSON.parse(readFileSync(new URL('../src/content/settings/site.json', import.meta.url)));
+
+test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Chromium on the desktop, once'));
+
+// "I like the postmark when you copy your email" (Joe, 2026-12-13)
+test('copy puts her email on the clipboard, says so, and stamps the postmark', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/contact', { waitUntil: 'networkidle' });
+  const wrap = page.locator('main .copy-mail').first();
+  const postmark = wrap.locator('.postmark');
+  await expect(postmark).toBeHidden();
+  await wrap.getByRole('button', { name: 'copy' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(email);
+  await expect(wrap.locator('[aria-live]')).toHaveText('copied');
+  await expect(postmark).toBeVisible();
+});
+
+test('when the browser refuses to copy, it says so and stamps nothing', async ({ page }) => {
+  await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError')); });
+  await page.goto('/contact', { waitUntil: 'networkidle' });
+  const wrap = page.locator('main .copy-mail').first();
+  await wrap.getByRole('button', { name: 'copy' }).click();
+  await expect(wrap.locator('[aria-live]')).toHaveText('not copied: select the address to copy it');
+  await expect(wrap.locator('.postmark')).toBeHidden();
+});

@@ -51,3 +51,27 @@ test('with reduced motion, pages change without a transition', async ({ page }) 
   await page.waitForURL('**/shop');
   expect(await page.evaluate(() => sessionStorage.getItem('vt'))).toBe('false');
 });
+
+// "I also like D and F" (Joe, 2026-12-13): "hold still" in the footer keeps the site still on every page, page changes
+// included, until it's pressed again
+test('hold still keeps the next page from moving, until it is pressed again', async ({ page }) => {
+  // the old page skips its side, so the new one gets no transition at all (or one already skipped)
+  await page.addInitScript(() => addEventListener('pagereveal', (e) => {
+    sessionStorage.setItem('vt', e.viewTransition ? 'pending' : 'none');
+    e.viewTransition?.ready.then(() => sessionStorage.setItem('vt', 'ran'), () => sessionStorage.setItem('vt', 'none'));
+  }));
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const hold = page.getByRole('button', { name: 'hold still' });
+  await expect(hold).toHaveAttribute('aria-pressed', 'false');
+  await hold.click();
+  await expect(hold).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => 'still' in document.documentElement.dataset)).toBe(true);
+  await page.click('.topnav a[href="/shop"]');
+  await page.waitForURL('**/shop');
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('vt'))).toBe('none');
+  await hold.click();
+  await expect(hold).toHaveAttribute('aria-pressed', 'false');
+  await page.click('.topnav a[href="/about"]');
+  await page.waitForURL('**/about');
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('vt'))).toBe('ran');
+});

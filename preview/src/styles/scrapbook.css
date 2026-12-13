@@ -52,7 +52,7 @@ h1.on-red { color: #fff; }
 .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 clamp(40px, 6vw, 80px); }
 /* design-ok: the one shadow on the page; the binder lifts off the table */
 .spread { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
-.page { background: var(--paper); padding: clamp(22px, 3.4vw, 48px); position: relative; min-width: 0; }
+.page { background: var(--paper) var(--grain); padding: clamp(22px, 3.4vw, 48px); position: relative; min-width: 0; }
 .page:first-child { border-radius: 14px 3px 3px 14px; padding-right: clamp(34px, 4vw, 60px); }
 .page:nth-child(2) { border-radius: 3px 14px 14px 3px; padding-left: clamp(34px, 4vw, 60px); }
 .page.bleed { padding: 0; overflow: hidden; }
@@ -161,6 +161,30 @@ h1.on-red { color: #fff; }
 .foot-cols a { display: inline-block; padding: 10px 0; min-width: 44px; overflow-wrap: anywhere; }
 .foot-nav a { padding: 4px 0; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 1.5rem; color: #fff; }
 .foot-cols p { margin: 10px 0 12px; }
+/* "hold still" (scrapbook.js): a typed label on a slip of paper, inked in while held */
+.hold { padding: 10px 14px; min-height: 44px; border: 0; background: var(--paper); color: var(--ink); font: inherit; font-family: var(--type); rotate: -2deg; cursor: pointer; }
+.hold[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* a link in her writing: her red ink underneath, and a highlighter stroke when pointed at, laid down in three
+   frames like the collage (Joe's pick, DECISIONS.md 2026-12-13); each line of a wrapped link gets its own stroke */
+/* design-ok: one solid colour as a band that can grow; background-color can't */
+.hl { text-decoration-color: var(--red-ink); background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 85% / 0% 55%; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (hover: hover) { .hl:hover { background-size: 100% 55%; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hl { transition: background-size .25s steps(3, end); } }
+
+/* "copy" beside her email (CopyEmail.astro): copied, it's stamped over with a round postmark that stays, the
+   day and her town in it (Joe's pick, DECISIONS.md 2026-12-13); the mark sits on the button, never on her words */
+.copy-mail { position: relative; display: inline-grid; margin-left: 6px; vertical-align: middle; }
+.copy-mail > :is(.copy, .postmark) { grid-area: 1 / 1; place-self: center; }
+.copy { padding: 2px 9px; min-height: 32px; border: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; font-family: var(--type); font-size: .875rem; cursor: pointer; }
+.copy.stamped { color: transparent; border-color: transparent; }
+.copy:not(.stamped) + .postmark { display: none; }
+.postmark { width: 58px; max-width: none; height: 58px; rotate: -12deg; color: var(--ink); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .postmark { animation: thunk .33s steps(1, end); } }
+@keyframes thunk { 0% { scale: 1.35; rotate: -4deg; } 33% { scale: .94; rotate: -14deg; } 66% { scale: 1.02; rotate: -11deg; } 100% { scale: 1; rotate: -12deg; } }
+
+/* "hold still": nothing eases or plays; the scripts start settled too (transitions.js, scrapbook.js) */
+html[data-still] *, html[data-still] ::before, html[data-still] ::after { transition: none !important; animation: none !important; }
 
 @media (max-width: 760px) {
   /* on a phone each spread is a top-bound notepad: the same spiral, across the top */

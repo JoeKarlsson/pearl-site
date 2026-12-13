@@ -5,6 +5,7 @@
 // Typing `---` or three backticks makes a divider or a code block even though the toolbar has neither, so those
 // show plainly; anything else (raw HTML, images, tables) the editor can't make, and it stops the build.
 import PostcardExample from './PostcardExample.astro';
+import CopyEmail from './CopyEmail.astro';
 import { field } from '../lib/tina';
 import { safeHref, toTree, type RichNode, type RichContent } from '../lib/richText';
 import { socials, type site as siteData } from '../data/site';
@@ -22,7 +23,7 @@ const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'bloc
   }
   if (node.type === 'lic') return <Astro.self nodes={node.children} site={site} />;
   if (node.type === 'break') return <br />;
-  if (node.type === 'a') { const href = safeHref(node.url); return <a href={href} {...outside(href)}><Astro.self nodes={node.children} site={site} /></a>; }
+  if (node.type === 'a') { const href = safeHref(node.url); return <a class="hl" href={href} {...outside(href)}><Astro.self nodes={node.children} site={site} /></a>; }
   if (node.type === 'hr') return <hr />;
   if (node.type === 'code_block') return <pre>{node.value}</pre>;
   if (tags.has(node.type)) {
@@ -39,7 +40,7 @@ const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'bloc
     if (!site) throw new Error('The email and links need the site details passed to RichText');
     return (
       <ul class="reach">
-        <li><a href={`mailto:${site.email}`}>email</a> <span data-tina-field={field(site, 'email')}>{site.email}</span></li>
+        <li><a href={`mailto:${site.email}`}>email</a> <span class="addr" data-tina-field={field(site, 'email')}>{site.email}</span> <CopyEmail site={site} /></li>
         {socials(site).map(({ key, href }) => <li><a href={href} target="_blank" rel="noopener noreferrer">{key}</a></li>)}
       </ul>
     );

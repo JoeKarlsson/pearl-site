@@ -4,6 +4,7 @@
 // stamp, whole. Drawn in CSS rather than over the scanned card, so it grows with whatever she writes and the
 // address text always sits on its lines.
 import RichText from '../RichText.astro';
+import CopyEmail from '../CopyEmail.astro';
 import Photo from '../Photo.astro';
 import Deco from '../Deco.astro';
 import { field } from '../../lib/tina';
@@ -30,7 +31,7 @@ const { content, field: textField, stamp, stampField, title, titleField, id, sit
     <ul class="pb-to" aria-label="where to find Pearl">
       <li data-tina-field={field(site, 'name')}>{site.name}</li>
       <li data-tina-field={field(site, 'place')}>{site.place}</li>
-      <li data-tina-field={field(site, 'email')}><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li data-tina-field={field(site, 'email')}><a href={`mailto:${site.email}`}>{site.email}</a> <CopyEmail site={site} /></li>
       <li aria-hidden="true"></li>
     </ul>
   </div>
