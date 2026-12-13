@@ -13,7 +13,7 @@ Adapted from joekarlsson.com's coverage-scan. Pearl is an artist, not a develope
 
 - Names: Pearl Monroe (now), Pearl Ouverson, Kirstyn Ouverson (earlier; "Ouverson", not "Overson"). The 2024 NEMAA directory (Art-A-Whirl, Casket Arts) is the one outside listing found so far.
 - Brand: On the Shelf / On the Shelf Studio, ontheshelfstudio.com (dropped 2026-12; old links still count).
-- Handles: pinterest.com/languageofpearls; her Instagram, if Joe gives it.
+- Handles: languageofpearls (Instagram, Pinterest), bodyofpearls (Threads, "photographer and artist"; Joe gave it 2026-12-13), pearlmonroe (Linktree, about.me, Bluesky). Search each in quotes.
 - Places her work sold: Weisman Art Museum, Franconia Sculpture Garden, Rochester Art Center, local boutiques.
 
 Other people share every one of these names. A hit counts only when the page matches her: Twin Cities or Minnesota plus art, photography, poetry, zines or teaching English, or the brand, or a handle.

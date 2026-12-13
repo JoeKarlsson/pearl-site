@@ -33,7 +33,7 @@ Both NEMAA pages also show her old street address and phone number; leave those 
 ## Turned down
 
 - fineartamerica.com/profiles/pearl-monroe: a painter in Missoula, Montana.
-- about.me/pearlmonroe, linktr.ee/pearlmonroe, linktr.ee/ontheshelfstudio, instagram.com/languageofpearls: her own profiles, not coverage.
+- about.me/pearlmonroe, linktr.ee/pearlmonroe, linktr.ee/ontheshelfstudio, instagram.com/languageofpearls, threads.com/@bodyofpearls: her own profiles, not coverage.
 - Earl "The Pearl" Monroe, genealogy records and other Kirstens and Oversens: other people.
 
 ## Searched, nothing found
