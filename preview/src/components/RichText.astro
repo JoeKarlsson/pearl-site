@@ -7,7 +7,7 @@
 import PostcardExample from './PostcardExample.astro';
 import { field } from '../lib/tina';
 import { safeHref, toTree, type RichNode, type RichContent } from '../lib/richText';
-import type { site as siteData } from '../data/site';
+import { socials, type site as siteData } from '../data/site';
 interface Props { content?: RichContent | null; nodes?: RichNode[]; site?: typeof siteData }
 const { content, site } = Astro.props;
 // an empty box comes from the editor as null
@@ -40,8 +40,7 @@ const tags = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'bloc
     return (
       <ul class="reach">
         <li><a href={`mailto:${site.email}`}>email</a> <span data-tina-field={field(site, 'email')}>{site.email}</span></li>
-        <li><a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram</a></li>
-        <li><a href={site.pinterest} target="_blank" rel="noopener noreferrer">pinterest</a></li>
+        {socials(site).map(({ key, href }) => <li><a href={href} target="_blank" rel="noopener noreferrer">{key}</a></li>)}
       </ul>
     );
   }

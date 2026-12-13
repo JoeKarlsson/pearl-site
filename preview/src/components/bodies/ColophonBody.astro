@@ -1,7 +1,7 @@
 ---
 // The footer on every page: her name, the menu again, where to find her, and what she's probably doing (site details).
 import { field } from '../../lib/tina';
-import type { nav as navData, site as siteData } from '../../data/site';
+import { socials, type nav as navData, type site as siteData } from '../../data/site';
 interface Props { site: typeof siteData; nav: typeof navData }
 const { site, nav } = Astro.props;
 ---
@@ -12,8 +12,7 @@ const { site, nav } = Astro.props;
   </ul>
   <ul>
     <li><a href={`mailto:${site.email}`} data-tina-field={field(site, 'email')}>{site.email.split('@')[0]}@<wbr />{site.email.split('@').slice(1).join('@')}</a></li>
-    <li><a href={site.instagram} target="_blank" rel="noopener noreferrer" data-tina-field={field(site, 'instagram')}>instagram</a></li>
-    <li><a href={site.pinterest} target="_blank" rel="noopener noreferrer" data-tina-field={field(site, 'pinterest')}>pinterest</a></li>
+    {socials(site).map(({ key, href }) => <li><a href={href} target="_blank" rel="noopener noreferrer" data-tina-field={field(site, key)}>{key}</a></li>)}
   </ul>
   <div>
     <p data-tina-field={field(site, 'place')}>{site.place}</p>

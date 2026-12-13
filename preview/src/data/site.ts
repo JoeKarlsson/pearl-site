@@ -12,6 +12,10 @@ import shopFile from '../content/shop/shop.json' with { type: 'json' };
 const { nav: navItems, ...siteFields } = siteFile;
 
 export const site: typeof siteFields & { poBox?: string } = siteFields;
+// her social links in the order they show; one she leaves blank in Site details is left out
+const socialFields = ['instagram', 'pinterest', 'threads', 'bluesky'] as const;
+export const socials = (s: Partial<Record<(typeof socialFields)[number], string>>) =>
+  socialFields.filter((key) => s[key]).map((key) => ({ key, href: s[key]! }));
 export const nav = navItems;
 export const bibliography = bibliographyFile;
 export const notFound = notFoundFile;

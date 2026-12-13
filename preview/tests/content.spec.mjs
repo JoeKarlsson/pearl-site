@@ -4,6 +4,7 @@ import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections, pageSlug } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
+import { socials } from '../src/data/site.ts';
 
 // A collection is one file, or (Pages) every file in its folder but the ones it leaves to other collections.
 const filesOf = (c) =>
@@ -146,4 +147,12 @@ test('every menu item goes to a page that exists', async () => {
   const pages = filesOf(collections.find((c) => c.name === 'pages')).map((f) => f.replace(/^.*\/|\.json$/g, ''));
   expect(nav.map((n) => n.href).filter((href) => !['work', 'shop', 'bibliography', ...pages].includes(href))).toEqual([]);
   expect(pages, 'the footer links the privacy page').toContain('privacy');
+});
+
+// A social link she clears in Site details drops out of the footer, the contact links and the Person data.
+test('a blank social link is left out', () => {
+  expect(socials({ instagram: 'https://i.example/', pinterest: '', bluesky: 'https://b.example/' })).toEqual([
+    { key: 'instagram', href: 'https://i.example/' },
+    { key: 'bluesky', href: 'https://b.example/' },
+  ]);
 });
