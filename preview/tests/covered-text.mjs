@@ -14,7 +14,8 @@ export const cutText = (page) => page.evaluate(async () => {
   const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
   const cut = [];
   for (let n; (n = walker.nextNode());) {
-    if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog')) continue;
+    // .sr-only text is for screen readers, clipped to nothing on screen, though its range still measures full width
+    if (!n.textContent.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog, .sr-only')) continue;
     const range = document.createRange();
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) if (r.width && (r.right > innerWidth + 1 || r.left < -1)) cut.push(n.textContent.trim().slice(0, 40));

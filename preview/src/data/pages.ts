@@ -45,6 +45,7 @@ export const pages: Page[] = Object.entries(files)
 export const publicPaths = [
   '/',
   '/work',
+  '/work/everything',
   '/shop',
   '/bibliography',
   ...pages.map((p) => `/${p.slug}`),

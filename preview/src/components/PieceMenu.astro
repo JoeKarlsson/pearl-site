@@ -1,0 +1,27 @@
+---
+// Her own menu for one piece (Joe's pick, DECISIONS.md 2026-12-13, T): right-click a piece, or press "more" in the
+// viewer. scrapbook.js fills in the piece and places it; shift + right-click keeps the browser's own menu.
+interface Props { email: string }
+const { email } = Astro.props;
+---
+<div class="piece-menu" popover data-piece-menu data-email={email}>
+  <button type="button" data-act="send">send it as a postcard</button>
+  <a data-act="series" href="/work">see the whole series</a>
+  <a data-act="buy" href={`mailto:${email}`}>ask about buying it</a>
+  <button type="button" data-act="copy">copy a link to it</button>
+  <p class="hint">your browser's own menu: shift + right-click</p>
+</div>
+
+<style>
+  .piece-menu { position: fixed; inset: auto; margin: 0; min-width: 230px; padding: 6px 0; border: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--type); rotate: -1.5deg; }
+  .piece-menu :is(button, a) { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; border: 0; background: none;
+    color: inherit; font: inherit; font-size: 1rem; text-align: left; text-decoration: none; cursor: pointer; }
+  .piece-menu :is(button, a):hover, .piece-menu :is(button, a):focus-visible { background: var(--highlight); outline: 0; }
+  .piece-menu [hidden] { display: none; }
+  .hint { margin: 4px 16px 6px; font-size: .8125rem; color: #5a5650; }
+  @media (forced-colors: active) {
+    .piece-menu { border: 1px solid CanvasText; }
+    .piece-menu :is(button, a):focus-visible { outline: 2px solid Highlight; }
+  }
+</style>

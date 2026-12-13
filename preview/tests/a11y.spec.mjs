@@ -17,7 +17,8 @@ const clippedText = (page) => page.evaluate(() => {
   const clipped = new Set();
   const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
   for (let n; (n = walker.nextNode());) {
-    if (!n.data.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog, .skip')) continue;
+    // .sr-only text is clipped on purpose: it's for screen readers, not the screen
+    if (!n.data.trim() || n.parentElement.closest('[aria-hidden="true"], [hidden], dialog, .skip, .sr-only')) continue;
     let box = n.parentElement;
     while (box && !/hidden|clip/.test(getComputedStyle(box).overflow)) box = box.parentElement;
     if (!box) continue;

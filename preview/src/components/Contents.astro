@@ -1,13 +1,13 @@
 ---
 // My work's contents page: each series a line with dotted leaders to its count, like a zine's contents
 // (Joe's pick, DECISIONS.md 2026-12-10). Hovering or focusing a line pins its cover beside the list,
-// whole (scrapbook.js, [data-contents]); on a phone each line carries its own small cover instead.
+// whole (scrapbook.js, [data-peek]); on a phone each line carries its own small cover instead.
 import Photo from './Photo.astro';
 import Cutout from './Cutout.astro';
 import { series, groups } from '../data/site';
 const first = series.find((s) => s.group === groups[0].id)!;
 ---
-<section class="spread single contents" data-contents aria-labelledby="contents-h">
+<section class="spread single contents" data-peek aria-labelledby="contents-h">
   <div class="page">
     <div class="list">
       <h2 id="contents-h">contents</h2>
@@ -17,7 +17,7 @@ const first = series.find((s) => s.group === groups[0].id)!;
           <ul>
             {series.filter((s) => s.group === g.id).map((s) => (
               <li>
-                <a href={`/work/${s.slug}`}>
+                <a href={`/work/${s.slug}`} data-caption={s.title}>
                   <Photo class="thumb" src={s.cover} sizes="64px" />
                   <span class="t">{s.title}</span>
                   <span class="n">{s.images.length} pieces{s.note ? `, ${s.note}` : ''}</span>
@@ -27,6 +27,16 @@ const first = series.find((s) => s.group === groups[0].id)!;
           </ul>
         </>
       ))}
+      <h3>all at once</h3>
+      <ul>
+        <li>
+          <a href="/work/everything" data-caption="everything">
+            <Photo class="thumb" src={first.cover} sizes="64px" />
+            <span class="t">everything</span>
+            <span class="n">{series.reduce((n, s) => n + s.images.length, 0)} pieces on one page</span>
+          </a>
+        </li>
+      </ul>
     </div>
     <figure class="peek" aria-hidden="true">
       <Cutout class="tape" src="/kit/ref/tape-pink.webp" fallback="120px" />

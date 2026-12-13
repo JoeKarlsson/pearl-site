@@ -204,6 +204,83 @@ if (gallery && viewer) {
   viewer.addEventListener('click', (ev) => { if (ev.target === viewer) close(); });
   // back on the page, focus returns to the tile last shown
   viewer.addEventListener('close', () => links[at].focus());
+
+  // Her piece menu (PieceMenu.astro): right-click a piece, on the page or in the viewer, or press "more" in the
+  // viewer, for phones and keyboards. Shift + right-click keeps the browser's own menu.
+  const menu = document.querySelector('[data-piece-menu]');
+  const more = viewer.querySelector('.more');
+  const item = (act) => menu.querySelector(`[data-act="${act}"]`);
+  let menuFor = null;
+  let menuFrom = null;
+  const openMenu = (a, x, y, from) => {
+    menuFor = a;
+    menuFrom = from;
+    item('series').hidden = !a.dataset.series;
+    if (a.dataset.series) item('series').href = a.dataset.series;
+    const piece = new URL(a.dataset.piece, location.href).href;
+    item('buy').href = `mailto:${menu.dataset.email}?subject=${encodeURIComponent(`about ${a.querySelector('img').alt}`)}&body=${encodeURIComponent(piece)}`;
+    item('copy').textContent = 'copy a link to it';
+    menu.querySelector('.hint').hidden = from === more;
+    // inside the open viewer, since a modal dialog leaves everything outside it inert
+    const host = viewer.open ? viewer : document.body;
+    if (menu.parentElement !== host) host.append(menu);
+    menu.showPopover();
+    menu.style.left = `${Math.max(8, Math.min(x, innerWidth - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(y, innerHeight - menu.offsetHeight - 8))}px`;
+    menu.querySelector('[data-act]:not([hidden])').focus();
+  };
+  menu.addEventListener('toggle', (ev) => {
+    if (ev.newState === 'closed' && (menu.contains(document.activeElement) || document.activeElement === document.body)) menuFrom?.focus();
+  });
+  const rightClick = (ev, a, from) => {
+    if (ev.shiftKey) return;
+    ev.preventDefault();
+    openMenu(a, ev.clientX, ev.clientY, from);
+  };
+  gallery.addEventListener('contextmenu', (ev) => {
+    const a = ev.target.closest('a[data-piece]');
+    if (a) rightClick(ev, a, a);
+  });
+  img.addEventListener('contextmenu', (ev) => rightClick(ev, links[at], viewer.querySelector('.close')));
+  more.hidden = false;
+  more.addEventListener('click', () => {
+    const r = more.getBoundingClientRect();
+    openMenu(links[at], r.left, r.bottom + 6, more);
+  });
+  menu.addEventListener('click', async (ev) => {
+    const act = ev.target.closest('[data-act]')?.dataset.act;
+    const piece = new URL(menuFor.dataset.piece, location.href).href;
+    if (act === 'send') {
+      menu.hidePopover();
+      const card = `mailto:?subject=${encodeURIComponent("a postcard from Pearl Monroe's site")}&body=${encodeURIComponent(piece)}`;
+      if (!navigator.share) { location.href = card; return; }
+      try {
+        await navigator.share({ title: 'a piece by Pearl Monroe', url: piece });
+      } catch (err) {
+        if (err.name === 'AbortError') return; // they closed the share sheet
+        console.warn('share failed, sending it by email:', err);
+        location.href = card;
+      }
+    }
+    if (act === 'copy') {
+      try {
+        await navigator.clipboard.writeText(piece);
+        item('copy').textContent = 'link copied';
+      } catch (err) {
+        console.warn('link not copied:', err);
+        item('copy').textContent = `not copied: ${piece}`;
+      }
+    }
+    if (act === 'series' || act === 'buy') menu.hidePopover();
+  });
+
+  // a link to one piece (/work/collages#3, from "copy a link to it") opens it
+  const linked = /^#(\d+)$/.exec(location.hash);
+  if (linked && links[linked[1] - 1]) {
+    at = linked[1] - 1;
+    show(at);
+    viewer.showModal();
+  }
 }
 
 // [data-strip]: a product's pictures as small frames under its photo; clicking one shows it in the big frame.
@@ -316,21 +393,21 @@ if (blackout) {
   blackout.querySelector('.bo-bar').hidden = false;
 }
 
-// [data-contents]: hovering or focusing a series line pins its cover (the line's own phone thumbnail,
-// at a bigger size) in the figure beside the list.
-const contents = document.querySelector('[data-contents]');
-if (contents) {
-  const peek = contents.querySelector('.peek');
+// [data-peek]: hovering or focusing a link pins its picture, bigger, in the figure beside it, captioned with its
+// data-caption: my work's contents (a series line's own phone thumbnail) and everything (a piece).
+const peekBox = document.querySelector('[data-peek]');
+if (peekBox) {
+  const peek = peekBox.querySelector('.peek');
   const img = peek.querySelector('img:not(.tape)');
   const show = (e) => {
-    const a = e.target.closest('a');
-    const thumb = a?.querySelector('.thumb');
+    const a = e.target.closest('a[data-caption]');
+    const thumb = a?.querySelector('img');
     if (!thumb || img.getAttribute('src') === thumb.getAttribute('src')) return;
     for (const attr of ['src', 'srcset', 'width', 'height']) img.setAttribute(attr, thumb.getAttribute(attr));
-    peek.querySelector('figcaption').textContent = a.querySelector('.t').textContent;
+    peek.querySelector('figcaption').textContent = a.dataset.caption;
   };
-  contents.addEventListener('mouseover', show);
-  contents.addEventListener('focusin', show);
+  peekBox.addEventListener('mouseover', show);
+  peekBox.addEventListener('focusin', show);
 }
 
 // [data-clock]: the footer's time in Saint Paul, where she works.
@@ -891,6 +968,25 @@ if (oracleBox) {
   };
   deck.addEventListener('click', draw);
   again.addEventListener('click', draw);
+}
+
+// The o's in her name in the footer (Joe's pick, DECISIONS.md 2026-12-13, O): pieces from her kit, a different pair
+// each visit, flipping through the kit while pointed at
+const oPieces = [...document.querySelectorAll('.o-piece img')];
+if (oPieces.length) {
+  const kit = [...document.querySelector('[data-o-kit]').content.querySelectorAll('img')];
+  let turn = Math.floor(Math.random() * kit.length);
+  const dress = () => oPieces.forEach((o, i) => {
+    const piece = kit[(turn + i * 3) % kit.length];
+    for (const attr of ['srcset', 'sizes', 'width', 'height', 'src']) o.setAttribute(attr, piece.getAttribute(attr));
+  });
+  dress();
+  if (!still && matchMedia('(hover: hover)').matches) {
+    const name = oPieces[0].closest('.name');
+    let flip;
+    name.addEventListener('pointerenter', () => { flip = setInterval(() => { turn++; dress(); }, 1000 / 6); });
+    name.addEventListener('pointerleave', () => clearInterval(flip));
+  }
 }
 });
 

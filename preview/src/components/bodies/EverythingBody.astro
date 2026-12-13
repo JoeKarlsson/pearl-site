@@ -1,0 +1,52 @@
+---
+// Everything she's made on one sheet (Joe's pick, DECISIONS.md 2026-12-13, P): every piece from every series, small
+// and whole, in series order. Pointing at one shows it bigger beside the wall with its series ([data-peek],
+// scrapbook.js); a click opens it in the viewer, with previous and next through all of them.
+import Photo from '../Photo.astro';
+import Viewer from '../Viewer.astro';
+import type { Series } from '../../data/site';
+interface Props { series: Series[] }
+const { series } = Astro.props;
+const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i })));
+---
+<p class="cap" style="margin:0 0 6px"><a href="/work">my work</a> / everything</p>
+<h1 class="page-title on-red">everything</h1>
+<p class="lede" style="margin:-6px 0 28px">{pieces.length} pieces, every series on one page</p>
+
+<section class="spread single everything" data-peek aria-label="every piece">
+  <div class="page">
+    <ul class="wall" data-gallery>
+      {pieces.map(({ s, src, i }, n) => (
+        <li>
+          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} data-series={`/work/${s.slug}`} data-caption={s.title}
+            aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
+            <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="72px" eager={n < 24} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <figure class="peek" aria-hidden="true">
+      <Photo src={pieces[0].src} sizes="360px" />
+      <figcaption>{pieces[0].s.title}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<Viewer label="everything" />
+
+<style>
+  .everything > .page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: clamp(24px, 4vw, 48px); padding: clamp(20px, 3vw, 40px); }
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; align-content: start; }
+  .wall a { display: block; aspect-ratio: 1; }
+  .wall :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .wall a:hover :global(img) { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wall a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .peek { position: sticky; top: 40px; align-self: start; margin: 0; background: #fff; padding: 12px 12px 40px; rotate: 2deg; }
+  .peek :global(img) { width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+  .peek figcaption { position: absolute; left: 12px; bottom: 10px; font-size: 0.9375rem; }
+  @media (max-width: 760px) {
+    .everything > .page { grid-template-columns: minmax(0, 1fr); }
+    .wall { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+    .peek { display: none; }
+  }
+</style>
