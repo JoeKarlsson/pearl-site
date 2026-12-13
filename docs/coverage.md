@@ -8,7 +8,7 @@ Last scan: 2026-12-13.
 
 ### Teaching years (as Kirstyn Ouverson)
 
-Her old name: whether any of this is shown anywhere is Pearl's call.
+Joe confirmed 2026-12-13 these are her ("she used to teach gymnastics"). Her old name: whether any of this is shown anywhere is Pearl's call.
 
 - **2014-12-15, Park Bugle.** "Como gymnasts vault into winter season". https://www.parkbugle.org/como-gymnasts-vault-into-winter-season/ . "Como gymnastics coach Kirstyn Ouverson is in her third year of teaching English at Como. ... A 2008 Como graduate, Ouverson studied English and education at Bethel University." Quotes her on the team.
 - **2016-04-26, Park Bugle.** "News from Como Park Senior High School". https://www.parkbugle.org/news-from-como-park-senior-high-school-2/ . "Como's Dare 2 Be Real group of 40 students, guided by Como educators Dylan Hackbarth, Kirstyn Ouverson and John Robinson, hit the road for a service-learning trip during spring break in April."
