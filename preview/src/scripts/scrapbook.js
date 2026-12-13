@@ -151,7 +151,8 @@ if (gallery && viewer) {
   const morph = (to, change) => {
     const tile = links[at].querySelector('img');
     const r = tile.getBoundingClientRect();
-    if (still || !document.startViewTransition || r.bottom < 0 || r.top > innerHeight) { change(); return; }
+    // a tile still loading has no copy to grow from, so the viewer just opens
+    if (still || !document.startViewTransition || r.bottom < 0 || r.top > innerHeight || !tile.complete || !tile.naturalWidth) { change(); return; }
     (to === 'viewer' ? tile : img).style.viewTransitionName = 'work-photo';
     const t = document.startViewTransition({
       types: to === 'viewer' ? [] : ['shrink'],

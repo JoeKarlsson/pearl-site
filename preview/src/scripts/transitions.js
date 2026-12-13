@@ -27,8 +27,7 @@
   const unname = () => document.querySelectorAll('[style*="view-transition-name"]').forEach((el) => { el.style.viewTransitionName = ''; });
 
   // Each history entry gets a number once, so going back can be told from going forward where the Navigation API
-  // is missing (Safari before 26)
-  // (an entry that already has its number was reached through history)
+  // is missing (Safari before 26); an entry that already has its number was reached through history
   const traversed = history.state?.idx !== undefined;
   if (!traversed) history.replaceState({ ...history.state, idx: Date.now() }, '');
 
@@ -44,9 +43,10 @@
     return at(to) >= 0 && at(from) >= 0 && at(to) < at(from);
   };
 
-  // Safari's pageswap carries no destination, so remember the link that was followed
+  // Safari's pageswap carries no destination, so remember the link that was followed (not one the page handled
+  // itself, like a series tile opening the viewer)
   let clicked = null;
-  addEventListener('click', (ev) => { clicked = ev.target.closest?.('a[href]')?.href ?? null; }, true);
+  addEventListener('click', (ev) => { clicked = ev.defaultPrevented ? null : ev.target.closest?.('a[href]')?.href ?? null; });
 
   // the old page, as it hands over: the direction (its own header and underline take part only with it), the
   // picture that will grow, and where it came from for the new page
@@ -55,6 +55,7 @@
     if (!ev.viewTransition) return;
     skipQuietly(ev.viewTransition);
     const url = ev.activation?.entry.url ?? clicked;
+    clicked = null;
     if (!url) return;
     const from = clean(location.pathname);
     const to = clean(new URL(url).pathname);
