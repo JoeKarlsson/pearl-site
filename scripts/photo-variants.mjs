@@ -1,4 +1,4 @@
-// Writes WebP copies of every photo in preview/public/kit (480 and 960 px wide, and full size) to kit/w/,
+// Writes WebP copies of every photo in preview/public/kit (160, 480 and 960 px wide, and full size) to kit/w/,
 // for the srcset that components/Photo.astro builds. Run after adding photos:
 //   node scripts/photo-variants.mjs
 // `npm run build` runs it too, so a photo Pearl uploads in the editor gets its copies when the site builds.
@@ -27,8 +27,9 @@ let made = 0;
 for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   const name = file.replace(/\.\w+$/, '');
   const { width } = await sharp(kit + file).metadata();
-  // 480 and 960 for phones and columns, and one at full size so no screen falls back to the original
-  for (const w of [...[480, 960].filter((x) => x < width), width]) {
+  // 160 for the everything wall's tiles and contents thumbnails, 480 and 960 for phones and columns, and one at
+  // full size so no screen falls back to the original
+  for (const w of [...[160, 480, 960].filter((x) => x < width), width]) {
     const dest = `${out}${name}-${w}.webp`;
     if (fresh(file, dest)) continue;
     await sharp(kit + file).resize({ width: w }).webp({ quality: 78 }).toFile(dest);

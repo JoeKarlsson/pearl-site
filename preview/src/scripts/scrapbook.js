@@ -196,7 +196,9 @@ if (gallery && viewer) {
   viewer.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
   viewer.querySelector('.prev').addEventListener('click', () => show(at - 1));
   viewer.querySelector('.next').addEventListener('click', () => show(at + 1));
+  const menu = document.querySelector('[data-piece-menu]');
   viewer.addEventListener('keydown', (ev) => {
+    if (menu.matches(':popover-open')) return; // the menu acts on the piece it opened for
     if (ev.key === 'ArrowLeft') show(at - 1);
     if (ev.key === 'ArrowRight') show(at + 1);
   });
@@ -207,7 +209,6 @@ if (gallery && viewer) {
 
   // Her piece menu (PieceMenu.astro): right-click a piece, on the page or in the viewer, or press "more" in the
   // viewer, for phones and keyboards. Shift + right-click keeps the browser's own menu.
-  const menu = document.querySelector('[data-piece-menu]');
   const more = viewer.querySelector('.more');
   const item = (act) => menu.querySelector(`[data-act="${act}"]`);
   let menuFor = null;
@@ -220,7 +221,7 @@ if (gallery && viewer) {
     const piece = new URL(a.dataset.piece, location.href).href;
     item('buy').href = `mailto:${menu.dataset.email}?subject=${encodeURIComponent(`about ${a.querySelector('img').alt}`)}&body=${encodeURIComponent(piece)}`;
     item('copy').textContent = 'copy a link to it';
-    menu.querySelector('.hint').hidden = from === more;
+    menu.querySelector('.hint').hidden = from === more || !matchMedia('(hover: hover)').matches;
     // inside the open viewer, since a modal dialog leaves everything outside it inert
     const host = viewer.open ? viewer : document.body;
     if (menu.parentElement !== host) host.append(menu);

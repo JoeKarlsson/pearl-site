@@ -9,7 +9,7 @@ const { site, nav } = Astro.props;
 // the kit pieces her name's o's are drawn from (scrapbook.js picks a pair each visit)
 const oKit = ['oyster-176', 'ref/pearl-heart', 'ref/sequin', 'ref/gem-ruby', 'ref/shell', 'ref/heart-gem-yellow', 'star-gold', 'ref/flower-crystal-pink'].map((k) => `/kit/${k}.webp`);
 ---
-<p class="name" data-tina-field={field(site, 'name')}><span class="sr-only">{site.name}</span><span aria-hidden="true">{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><Cutout src={oKit[(i - 1) * 3]} fallback="120px" /></span>}{part}</>)}</span></>)}</span></p>
+<p class="name" data-tina-field={field(site, 'name')}><span class="sr-only">{site.name}</span><span aria-hidden="true">{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><Cutout src={oKit[((i - 1) * 3) % oKit.length]} fallback="120px" /></span>}{part}</>)}</span></>)}</span></p>
 <template data-o-kit>{oKit.map((src) => <Cutout src={src} fallback="120px" />)}</template>
 <div class="foot-cols">
   <ul class="foot-nav">

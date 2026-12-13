@@ -47,6 +47,14 @@ test('"more" in the viewer opens the same menu inside it, where it can be used',
   await expect(page.locator('[data-piece-menu] [data-act="series"]')).toBeHidden();
 });
 
+test('arrow keys leave the piece alone while its menu is open', async ({ page }) => {
+  await page.goto('/work/collages', { waitUntil: 'networkidle' });
+  await page.locator('[data-gallery] a').first().click();
+  await page.locator('dialog.viewer .more').click();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('dialog.viewer .count')).toHaveText(/^1 of /);
+});
+
 // O: "her name as a toy"
 test('the footer name reads as her name, with its o\'s drawn as kit pieces', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });

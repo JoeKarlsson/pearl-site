@@ -32,9 +32,10 @@ mkdirSync(out, { recursive: true });
 const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
 const cards = [
   ['home', site.greeting, site.portrait, 'blob-35'],
-  ['work', 'my work', series.find((s) => s.slug === 'collages').cover, 'blob-28'],
+  // the first series, not one by name: she can delete any of them in the editor
+  ['work', 'my work', series[0].cover, 'blob-28'],
   ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
-  ['work-everything', 'everything', series.find((s) => s.slug === 'digital-illustrations').cover, 'blob-16'],
+  ['work-everything', 'everything', series.at(-1).cover, 'blob-16'],
   ['shop', 'shop', products[0].image, 'blob-25'],
   ...products.map((p, i) => [`shop-${p.slug}`, p.title, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
   ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
