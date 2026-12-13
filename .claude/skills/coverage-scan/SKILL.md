@@ -11,7 +11,7 @@ Adapted from joekarlsson.com's coverage-scan. Pearl is an artist, not a develope
 
 ## Who to search for
 
-- Names: Pearl Monroe (now), Pearl Overson, Pearl Ouverson (NEMAA's spelling, 2024), Kirsten Overson (earlier). The 2024 NEMAA directory (Art-A-Whirl, Casket Arts) is the one outside listing found so far.
+- Names: Pearl Monroe (now), Pearl Ouverson, Kirstyn Ouverson (earlier; "Ouverson", not "Overson"). The 2024 NEMAA directory (Art-A-Whirl, Casket Arts) is the one outside listing found so far.
 - Brand: On the Shelf / On the Shelf Studio, ontheshelfstudio.com (dropped 2026-12; old links still count).
 - Handles: pinterest.com/languageofpearls; her Instagram, if Joe gives it.
 - Places her work sold: Weisman Art Museum, Franconia Sculpture Garden, Rochester Art Center, local boutiques.
@@ -27,7 +27,7 @@ Spawn four `general-purpose` agents in one message, one per lane. Give each the 
 1. **Press and institutions.** Twin Cities and Minnesota press, Mn Artists, MPR, TPT, college papers; the institutions above; Minnesota State Arts Board, Metro Regional Arts Council and Springboard grant lists.
 2. **Events and stockists.** Makers markets, art crawls, Art-A-Whirl, zine fests (Twin Cities Zine Fest, MCBA), group shows, galleries, boutiques and bookstores listing her, and the Wayback Machine's copies of ontheshelfstudio.com for the press, events and stockists it listed.
 3. **Credits and collaborations.** Photo credits on musicians', performers' and businesses' pages, Bandcamp credits, literary journals and zines that printed her poems or collage, interviews, Reddit (r/TwinCities, r/saintpaul, r/zines, r/analog) and Bluesky.
-4. **Teaching era, writing and links.** Professional mentions as Kirsten Overson the English teacher (awards, grants, school news), anything quoting her writing or reading list, and links to ontheshelfstudio.com (`python3 ~/.claude/skills/research-sources/scripts/reach.py mentions ontheshelfstudio.com --days 3650`).
+4. **Teaching era, writing and links.** Professional mentions as Kirstyn Ouverson, English teacher and gymnastics coach at Como Park Senior High, 2012 on (awards, grants, school news, Park Bugle), anything quoting her writing or reading list, and links to ontheshelfstudio.com (`python3 ~/.claude/skills/research-sources/scripts/reach.py mentions ontheshelfstudio.com --days 3650`).
 
 Done when all four lanes have reported, each with its list of empty searches and blocked sites.
 
