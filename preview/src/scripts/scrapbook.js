@@ -594,13 +594,24 @@ if (sheets.length) {
   const placeInMargin = (name) => {
     const page = document.querySelector('main').getBoundingClientRect();
     // a spot no decoration lies over (the notebook's pinned collage sits above this layer), so the jewel is
-    // seen landing and a click can peel it off; after 12 covered tries, the last one. Sampled across the
-    // jewel, since one isn't square and its middle isn't the spot it's placed at.
-    const clear = (x, y) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => !document.elementFromPoint(x + i * SIZE / 3, y + j * SIZE / 3)?.closest('.deco')));
-    for (let tries = 12; ; tries--) {
-      const { x, y } = placement.marginSpot(page, { width: innerWidth, height: innerHeight }, SIZE);
-      if (tries === 1 || clear(x, y)) return place(name, x, y);
+    // seen landing and a click can peel it off. Sampled across the jewel, since one isn't square and its middle
+    // isn't the spot it's placed at.
+    const clear = ({ x, y }) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => !document.elementFromPoint(x + i * SIZE / 3, y + j * SIZE / 3)?.closest('.deco')));
+    const screen = { width: innerWidth, height: innerHeight };
+    for (let tries = 0; tries < 12; tries++) {
+      const spot = placement.marginSpot(page, screen, SIZE);
+      if (clear(spot)) return place(name, spot.x, spot.y);
     }
+    // 12 random spots all covered (about one click in 30,000 on CI's screen): every spot on a grid of the margin
+    // before landing under a decoration, which happens only when no part of the margin is clear
+    const steps = Array.from({ length: 11 }, (_, k) => k / 10.5);
+    for (const side of [0.25, 0.75]) for (const across of steps) for (const down of steps) {
+      const rolls = [side, across, down];
+      const spot = placement.marginSpot(page, screen, SIZE, () => rolls.shift());
+      if (clear(spot)) return place(name, spot.x, spot.y);
+    }
+    const spot = placement.marginSpot(page, screen, SIZE);
+    return place(name, spot.x, spot.y);
   };
   // a table jewel kept from before, lying along the notebook's turning, moves onto its pinned layer, where it'd land now
   if (pinning()) {

@@ -415,6 +415,26 @@ test('a jewel clicked off the sheet never lands under a decoration', async ({ pa
   expect(covered, 'jewels under a decoration').toBe(0);
 });
 
+// CI's 120 clicks found one under a decoration in 265 runs: 12 random spots can all be covered while some of the
+// margin is clear. Here the left margin is covered and every roll picks it, so only the search finds the right.
+test('a jewel clicked off the sheet finds the clear margin when every random spot is covered', async ({ page }) => {
+  desktopOnly();
+  await open(page, '/');
+  if (await phoneHidesSheet(page)) return;
+  await page.locator('[data-book] [data-stickers]').scrollIntoViewIfNeeded();
+  const under = await page.evaluate(() => {
+    const cover = Object.assign(document.createElement('div'), { className: 'deco' });
+    cover.style.cssText = `position:fixed;left:0;top:0;bottom:0;width:${document.querySelector('main').getBoundingClientRect().left}px;z-index:2147483647`;
+    document.body.append(cover);
+    const random = Math.random;
+    Math.random = () => 0.1;
+    try { document.querySelector('[data-book] [data-stickers] button').click(); } finally { Math.random = random; }
+    const r = [...document.querySelectorAll('.stuck-layer img')].at(-1).getBoundingClientRect();
+    return !!document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.deco');
+  });
+  expect(under, 'under a decoration').toBe(false);
+});
+
 // Joe: "I want you to be able to put it on a page, and then I want it to animate as that page like opens and closes"
 test('a jewel dropped on a notebook page sticks on that page and turns with it', async ({ page }) => {
   desktopOnly();
