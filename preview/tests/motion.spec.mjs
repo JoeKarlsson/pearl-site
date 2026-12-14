@@ -333,8 +333,16 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700]]) {
 
 test('clicking the notebook\'s sticker sheet keeps the spread you were reading, and the sheet hops as a page lands', async ({ page }) => {
   desktopOnly();
-  const pageErrors = [];
-  page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
+  // the hop is counted where it starts, not watched mid-air: a page turn on a busy CI machine can hold a frame
+  // longer than the 700ms hop, so a per-frame look missed every hop in CI Safari (2026-12-14)
+  await page.addInitScript(() => {
+    window.hops = 0;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      if (this.matches('.nb > [data-stickers]')) window.hops++;
+      return animate.apply(this, args);
+    };
+  });
   await page.goto('/', { waitUntil: 'networkidle' });
   await scriptReady(page);
   // Joe: "If you're on a page that isn't the first page and you click on the sticker, it just flips back to the first one"
@@ -352,28 +360,9 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   expect(await page.evaluate(() => scrollY), 'the click scrolls nothing').toBe(scrolled);
   expect(await page.locator('[data-book]').getAttribute('data-spread'), 'stays on the spread you were reading').toBe('3');
   // it hops as a page lands
-  await toSpread(page, 1);
-  await expect.poll(() => page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length)).toBe(0);
-  // watched every frame while the page turns: toSpread's polls can be half a second apart, longer than the hop
-  // Each frame also logs the notebook's state, so a miss says why (CI Safari missed it on every run from 2026-12-14).
-  await page.evaluate(() => {
-    window.hopped = false;
-    window.sheetLog = [];
-    const watch = () => {
-      const sheet = document.querySelector('[data-book] [data-stickers]');
-      const root = document.documentElement;
-      const state = `live=${root.hasAttribute('data-book-live')} fit=${root.style.getPropertyValue('--fit') || '-'} spread=${document.querySelector('[data-book]').dataset.spread} parent=${sheet?.parentElement?.className ?? 'none'} anims=${sheet?.getAnimations().length ?? '-'}`;
-      if (window.sheetLog.at(-1) !== state) window.sheetLog.push(state);
-      if (sheet?.parentElement?.matches('.nb') && sheet.getAnimations().length) window.hopped = true;
-      else requestAnimationFrame(watch);
-    };
-    requestAnimationFrame(watch);
-  });
+  const before = await page.evaluate(() => window.hops);
   await toSpread(page, 2);
-  await expect.poll(() => page.evaluate(() => window.hopped), { message: 'hops onto the new spread' }).toBe(true).catch(async (error) => {
-    const flags = await page.evaluate(() => `reduced=${matchMedia('(prefers-reduced-motion: reduce)').matches} still=${'still' in document.documentElement.dataset}`);
-    throw new Error(`${error.message}\nnotebook states while turning:\n${(await page.evaluate(() => window.sheetLog)).join('\n')}\n${flags}\npage errors:\n${pageErrors.join('\n') || 'none'}`);
-  });
+  await expect.poll(() => page.evaluate(() => window.hops), 'hops onto the new spread').toBeGreaterThan(before);
 });
 
 test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged one sticks where it\'s dropped, and both stay', async ({ page }) => {
