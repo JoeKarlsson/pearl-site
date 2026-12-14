@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs
+      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs scripts/pull-retry.test.mjs
       - id: pick
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
