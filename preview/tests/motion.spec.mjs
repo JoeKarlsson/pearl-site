@@ -440,6 +440,11 @@ test('the oracle draw turns a card over to a piece of her art and a quote, and d
   // nothing below moves on the first draw or any after it
   const belowTop = () => page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
   const below = await belowTop();
+  // one already lies face up, unmoving, before any draw (Joe, 2026-12-14)
+  await oracle.scrollIntoViewIfNeeded();
+  await expect(oracle.locator('.oface')).toBeVisible();
+  await expect.poll(() => oracle.locator('.oface img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await oracle.locator('.drawn').evaluate((el) => el.getAnimations().length)).toBe(0);
   await oracle.locator('.deck').click();
   // WebKit lays out in 1/64 px steps and can re-round a line by a few of them: under half a pixel is no shift
   const face = oracle.locator('.oface');

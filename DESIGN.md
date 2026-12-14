@@ -210,6 +210,7 @@ From `DECISIONS.md`:
 - Bows' loops are cut clean, no white paper inside (2026-12-10).
 - Every photo of hers is a rectangle, never masked into a blob: the blob spots are a print with a 5% white paper border (`Snapshot.astro`), the rest taped. Blobs stay as fabric collage pieces only (2026-12-11).
 - The red and wine velvet bows carry the desk stickers' die-cut white edge wherever they sit (`scrapbook.css`), placed stickers included, so they show against the red table; option A of the bows mockup (2026-12-11).
+- The oracle has a card dealt face up from the start, unmoving; tapping the deck draws a new one (2026-12-14).
 - Every oracle card is the same size (500px tall, 300px wide): the picture fits whole (`object-fit: contain`) in what the quote leaves, so a new draw moves nothing on the page (2026-12-11).
 - The open page's paper band is only as tall as its line plus clamp(56px, 10vh, 140px) above and below, not most of a screen (2026-12-11).
 - One collage system on the home page, the margin collage; no pinned clusters mixed with scrolling pieces (2026-12-10).

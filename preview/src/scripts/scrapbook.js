@@ -921,6 +921,7 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
 
 // [data-oracle]: tap the deck and a card slides out and turns over to a piece of her art and a line from her
 // syllabus, each at random (never the same piece or line twice running). Faces come from the section's templates.
+// One already lies face up when the page loads, unmoving ("when you scroll down, there's already a card showing", Joe, 2026-12-14).
 const oracleBox = document.querySelector('[data-oracle]');
 if (oracleBox) {
   const deck = oracleBox.querySelector('.deck');
@@ -932,7 +933,7 @@ if (oracleBox) {
   const onTwos = (frames) => frames.map((f) => ({ ...f, easing: 'steps(1, end)' }));
   let lastArt = -1, lastQuote = -1, busy = false;
   const pick = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
-  const draw = async () => {
+  const draw = async ({ dealt = false } = {}) => {
     if (busy) return;
     busy = true;
     lastArt = pick(art.length, lastArt);
@@ -946,10 +947,12 @@ if (oracleBox) {
     face.style.visibility = 'hidden'; // takes its full height now, so turning it over moves nothing below
     face.append(art[lastArt].cloneNode(true), quotes[lastQuote].cloneNode(true));
     card.append(back, face);
+    // the one dealt at load waits to load its picture until it's near the screen
+    if (dealt) face.querySelector('img').loading = 'lazy';
     spot.replaceChildren(card);
-    await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
     const reveal = () => { back.hidden = true; face.style.visibility = ''; };
-    if (still) reveal();
+    if (!dealt) await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
+    if (still || dealt) reveal();
     else {
       // slides off the deck to its place at 12 poses a second, settling with a small overshoot
       const from = deck.getBoundingClientRect(), to = spot.getBoundingClientRect();
@@ -969,8 +972,9 @@ if (oracleBox) {
     again.classList.remove('unseen');
     busy = false;
   };
-  deck.addEventListener('click', draw);
-  again.addEventListener('click', draw);
+  draw({ dealt: true });
+  deck.addEventListener('click', () => draw());
+  again.addEventListener('click', () => draw());
 }
 
 });

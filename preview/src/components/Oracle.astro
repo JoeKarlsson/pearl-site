@@ -1,6 +1,6 @@
 ---
-// The oracle draw: a deck of her cards (the oyster on the back) on the red table. Tap it and a card slides
-// out and turns over to a random piece of her art, whole, with a random line from her syllabus
+// The oracle draw: a deck of her cards (the oyster on the back) on the red table, one card already dealt face up
+// beside it (Joe, 2026-12-14). Tap the deck and a new card slides out and turns over to a random piece of her art, whole, with a random line from her syllabus
 // (src/scripts/scrapbook.js, [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
 // Joe: "Can we have like a random quote with a random work of her art? ... as many drawings as we can get"
 // (2026-12-10). Since 2026-12-11 only her collages, and only the rectangular ones (Joe: "only shows the collage
@@ -64,6 +64,7 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
   .oracle .oface .src { display: block; margin-top: 10px; text-align: right; font-size: .875rem; }
   .oracle .oface .src a { color: var(--red-ink); }
   .oracle .again { margin-top: 28px; font-family: var(--type); font-size: 1rem; color: var(--ink); background: var(--paper); border: 0; border-radius: 6px; padding: 12px 18px; min-height: 44px; cursor: pointer; }
+  @media (forced-colors: active) { .oracle .again { border: 1px solid ButtonText; } }
   .oracle [hidden] { display: none; }
   /* holds its place until the first draw, so it appearing moves nothing below */
   .oracle .again.unseen { visibility: hidden; }
