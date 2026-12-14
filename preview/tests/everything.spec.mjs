@@ -59,7 +59,7 @@ test('arrow keys leave the piece alone while its menu is open', async ({ page })
 test('the footer name reads as her name, with its o\'s drawn as pearls', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });
   const name = page.locator('.colophon .name');
-  await expect(name.locator('.sr-only')).toHaveText(herName);
+  await expect(name).toHaveText(herName, { useInnerText: false });
   await expect(name.locator('.o-piece img')).toHaveCount(2);
   for (const img of await name.locator('.o-piece img').all()) {
     await expect(img).toHaveAttribute('src', /\/kit\/pearl\.webp$/);
