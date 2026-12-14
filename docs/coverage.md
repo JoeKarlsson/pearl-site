@@ -13,6 +13,10 @@ Joe confirmed 2026-12-13 these are her ("she used to teach gymnastics"). Her old
 - **2014-12-15, Park Bugle.** "Como gymnasts vault into winter season". https://www.parkbugle.org/como-gymnasts-vault-into-winter-season/ . "Como gymnastics coach Kirstyn Ouverson is in her third year of teaching English at Como. ... A 2008 Como graduate, Ouverson studied English and education at Bethel University." Quotes her on the team.
 - **2016-04-26, Park Bugle.** "News from Como Park Senior High School". https://www.parkbugle.org/news-from-como-park-senior-high-school-2/ . "Como's Dare 2 Be Real group of 40 students, guided by Como educators Dylan Hackbarth, Kirstyn Ouverson and John Robinson, hit the road for a service-learning trip during spring break in April."
 
+### Press
+
+- **Star Tribune, "6 ways to make your own art at this year's Art-A-Whirl"** (title from the address). https://www.startribune.com/6-ways-to-make-your-own-art-at-this-years-art-a-whirl/600365756 . Features Pearl at Art-A-Whirl (Joe, 2026-12-14). Date, byline and the words about her: missing; the site refuses scripts (429), so not read yet.
+
 ### Shows and markets
 
 - **2024-05, Art-A-Whirl.** Open studio at the Casket Arts Building (Joe confirmed 2026-12-13). The NEMAA listings below are its public record.
