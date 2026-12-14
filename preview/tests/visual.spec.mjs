@@ -3,7 +3,7 @@
 // systems skip these: fonts render differently on a Mac.
 import { test, expect } from './fixtures.mjs';
 
-const hide = '.scatter, [data-probably], [data-clock], .deco, .o-piece img { visibility: hidden !important; }';
+const hide = '.scatter, [data-probably], [data-clock], .deco { visibility: hidden !important; }';
 
 test.beforeEach(({}, info) => {
   test.skip(process.platform !== 'linux', 'baselines are Linux Chromium');

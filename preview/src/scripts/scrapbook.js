@@ -971,24 +971,6 @@ if (oracleBox) {
   again.addEventListener('click', draw);
 }
 
-// The o's in her name in the footer (Joe's pick, DECISIONS.md 2026-12-13, O): pieces from her kit, a different pair
-// each visit, flipping through the kit while pointed at
-const oPieces = [...document.querySelectorAll('.o-piece img')];
-if (oPieces.length) {
-  const kit = [...document.querySelector('[data-o-kit]').content.querySelectorAll('img')];
-  let turn = Math.floor(Math.random() * kit.length);
-  const dress = () => oPieces.forEach((o, i) => {
-    const piece = kit[(turn + i * 3) % kit.length];
-    for (const attr of ['srcset', 'sizes', 'width', 'height', 'src']) o.setAttribute(attr, piece.getAttribute(attr));
-  });
-  dress();
-  if (!still && matchMedia('(hover: hover)').matches) {
-    const name = oPieces[0].closest('.name');
-    let flip;
-    name.addEventListener('pointerenter', () => { flip = setInterval(() => { turn++; dress(); }, 1000 / 6); });
-    name.addEventListener('pointerleave', () => clearInterval(flip));
-  }
-}
 });
 
 // "Hold still" in the footer: kept in this browser, and the page reloads where it is so everything set up to move

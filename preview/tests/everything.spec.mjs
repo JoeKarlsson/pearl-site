@@ -1,5 +1,5 @@
 // Round four (DECISIONS.md 2026-12-13, "o, p, t"): everything on one page (P), her piece menu (T), and her name's
-// o's as kit pieces (O).
+// o's as pearls (O).
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.mjs';
 
@@ -55,11 +55,14 @@ test('arrow keys leave the piece alone while its menu is open', async ({ page })
   await expect(page.locator('dialog.viewer .count')).toHaveText(/^1 of /);
 });
 
-// O: "her name as a toy"
-test('the footer name reads as her name, with its o\'s drawn as kit pieces', async ({ page }) => {
+// O: the o's in her name are pearls
+test('the footer name reads as her name, with its o\'s drawn as pearls', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });
   const name = page.locator('.colophon .name');
   await expect(name.locator('.sr-only')).toHaveText(herName);
   await expect(name.locator('.o-piece img')).toHaveCount(2);
-  for (const img of await name.locator('.o-piece img').all()) await expect.poll(() => img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  for (const img of await name.locator('.o-piece img').all()) {
+    await expect(img).toHaveAttribute('src', /\/kit\/pearl\.webp$/);
+    await expect.poll(() => img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  }
 });
