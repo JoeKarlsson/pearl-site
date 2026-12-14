@@ -78,6 +78,13 @@ for (const [name, path, selector, follow] of [
       }
       await Promise.all(photos.map((img) => img.decode()));
     });
+    // started on a whole screen pixel (a phone has 2.625 to a CSS pixel): a screenshot rounds the box's edges
+    // outward, so the fraction left by whatever is above it (her /about writing, which she edits) would make the
+    // same footer 1px taller or shorter
+    await page.locator(selector).first().evaluate((el) => {
+      const top = (el.getBoundingClientRect().top + scrollY) * devicePixelRatio;
+      el.style.translate = `0 ${(Math.ceil(top) - top) / devicePixelRatio}px`;
+    });
     await expect(page.locator(selector).first()).toHaveScreenshot(`${name}.png`, { animations: 'disabled', style: hide, maxDiffPixelRatio: 0.01 });
   });
 }
