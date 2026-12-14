@@ -352,8 +352,14 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   // it hops as a page lands
   await toSpread(page, 1);
   await expect.poll(() => page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length)).toBe(0);
+  // watched every frame while the page turns: toSpread's polls can be half a second apart, longer than the hop
+  await page.evaluate(() => {
+    window.hopped = false;
+    const watch = () => { if (document.querySelector('.nb > [data-stickers]')?.getAnimations().length) window.hopped = true; else requestAnimationFrame(watch); };
+    requestAnimationFrame(watch);
+  });
   await toSpread(page, 2);
-  expect(await page.locator('.nb > [data-stickers]').evaluate((el) => el.getAnimations().length), 'hops onto the new spread').toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.hopped), 'hops onto the new spread').toBe(true);
 });
 
 test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged one sticks where it\'s dropped, both stay, and peel off', async ({ page }) => {
