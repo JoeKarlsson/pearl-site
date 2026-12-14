@@ -12,3 +12,70 @@ export { expect };
 
 // Pearl edits these files in Tina, so a test that checks her words reads them here rather than copying them.
 export const content = (name) => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8'));
+
+// Virtual time: the page's timers, frames, clock and animations all run on one fake clock that only the test
+// moves, so a test sees the same page however fast the machine is. Playwright's clock fakes the timers, frames
+// and Date; animations follow the document's own timeline in real time, so each one is held as it starts and
+// stepped by the fake clock on every fake frame, then finished when its time is up (which settles `finished`).
+// Call before page.goto.
+export const useVirtualTime = async (page) => {
+  // A page's scripts may wait for its first frame because by then its styles apply (WebKit runs deferred scripts
+  // before them), so each page load gets a real rendering step before its fake frames begin. The clock fakes the
+  // frame timer itself; an IntersectionObserver's first callback comes from the browser's own rendering step,
+  // after style and layout, which a page still loading its stylesheets doesn't reach.
+  let loaded = true;
+  page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) loaded = false; });
+  const firstFrames = async () => {
+    if (loaded) return;
+    await page.evaluate(() => new Promise((done) => {
+      const seen = new IntersectionObserver(() => { seen.disconnect(); done(); });
+      seen.observe(document.documentElement);
+    }));
+    loaded = true;
+  };
+  // installed clocks keep running at the machine's pace until paused, which is the race this is here to end
+  await page.clock.install({ time: new Date('2026-12-14T12:00:00-06:00') });
+  await page.clock.pauseAt(new Date('2026-12-14T12:00:01-06:00'));
+  await page.addInitScript(() => {
+    const held = new Map(); // animation -> the fake time it started
+    const hold = (a) => {
+      if (held.has(a) || a.playState === 'finished' || a.playState === 'idle') return;
+      held.set(a, performance.now() - (a.currentTime ?? 0));
+      a.pause();
+    };
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args);
+      hold(a);
+      return a;
+    };
+    const step = () => {
+      document.getAnimations().forEach(hold); // CSS transitions and animations start on their own
+      const now = performance.now();
+      for (const [a, start] of held) {
+        if (a.playState === 'idle') { held.delete(a); continue; }
+        const end = a.effect?.getComputedTiming().endTime ?? 0;
+        const t = (now - start) * (a.playbackRate || 1);
+        if (Number.isFinite(end) && t >= end) { held.delete(a); a.finish(); } else a.currentTime = t;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  // moves the fake clock `ms`, a frame at a time, handing the browser back between frames so it can lay out,
+  // paint and tell its observers what scrolled into view
+  page.advance = async (ms) => {
+    await firstFrames();
+    for (let left = ms; left > 0; left -= 16) await page.clock.runFor(Math.min(16, left));
+  };
+  // moves the fake clock until `check` (run here, in the test) is true, failing once `within` ms of the page's
+  // time have passed: a slow machine takes longer to get there, but the page it sees is the same
+  page.until = async (check, message, within = 10_000) => {
+    await firstFrames();
+    for (let waited = 0; ; waited += 16) {
+      if (await check()) return;
+      if (waited >= within) throw new Error(`${message}: not within ${within} ms of the page's time`);
+      await page.clock.runFor(16);
+    }
+  };
+};

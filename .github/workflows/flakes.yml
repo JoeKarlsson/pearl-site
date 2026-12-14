@@ -1,8 +1,9 @@
 name: flakes
 
 # A test that passes most runs and fails some holds back the deploy of whatever push it fails on, often one of
-# Pearl's saves (the typewriter test did twice on 2026-12-11). This runs the motion tests, the ones that race the
-# clock, five times over in every browser each week, so a flaky one fails here first and emails Joe.
+# Pearl's saves (the typewriter test did twice on 2026-12-11). The motion tests run on virtual time
+# (tests/fixtures.mjs), so they shouldn't depend on a machine's speed; this runs them five times over in every
+# browser each week to prove it, so one that still does fails here first and emails Joe.
 on:
   schedule:
     - cron: "29 6 * * 1"

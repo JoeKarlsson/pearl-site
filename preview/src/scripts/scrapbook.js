@@ -116,9 +116,9 @@ if (!still && (drifters.length || books.length)) {
       root.style.removeProperty('--fit');
       seatSheets();
       if (!spread.matches) return;
-      const fit = room() / tallest();
-      if (fit < .85) { root.removeAttribute('data-book-live'); seatSheets(); return; }
-      if (fit < 1) root.style.setProperty('--fit', fit.toFixed(3));
+      const fit = placement.notebookFit(room(), tallest());
+      if (fit === null) { root.removeAttribute('data-book-live'); seatSheets(); return; }
+      if (fit) root.style.setProperty('--fit', fit);
       centreStages();
     };
     // pinned for now, and measured once the rest of this script has run, so the sheet's seat is listening
@@ -348,31 +348,21 @@ if (strip && stripMain) {
   }));
 }
 
-// [data-closest] on the 404: offer the public page whose path is nearest the one asked for (edit
-// distance over the sitemap). Shown only when a page is close enough to be a likely typo or old link.
+// [data-closest] on the 404: offer the public page whose path is nearest the one asked for (placement.closestPath,
+// over the sitemap). Shown only when a page is close enough to be a likely typo or old link.
 const closest = document.querySelector('[data-closest]');
 if (closest) {
-  const distance = (a, b) => {
-    let row = Array.from({ length: b.length + 1 }, (_, j) => j);
-    for (let i = 1; i <= a.length; i++) {
-      const next = [i];
-      for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      row = next;
-    }
-    return row[b.length];
-  };
   const asked = location.pathname.replace(/\.html$|\/$/g, '').toLowerCase();
   for (const el of document.querySelectorAll('[data-asked]')) el.textContent = location.pathname;
   fetch('/sitemap.xml')
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`sitemap ${r.status}`))))
     .then((xml) => {
       const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname).filter((p) => p !== '/');
-      const best = paths.map((p) => [distance(asked, p), p]).sort((x, y) => x[0] - y[0])[0];
-      // close enough to be a typo (/abuot -> /about): within a third of the path's length, at least 2 edits
-      if (!best || best[0] > Math.max(2, best[1].length / 3)) return;
+      const best = placement.closestPath(asked, paths);
+      if (!best) return;
       const a = closest.querySelector('a');
-      a.href = best[1];
-      a.textContent = best[1].split('/').pop().replaceAll('-', ' ');
+      a.href = best;
+      a.textContent = best.split('/').pop().replaceAll('-', ' ');
       closest.hidden = false;
     })
     .catch((err) => console.error('closest page:', err));
@@ -608,11 +598,7 @@ if (sheets.length) {
     // jewel, since one isn't square and its middle isn't the spot it's placed at.
     const clear = (x, y) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => !document.elementFromPoint(x + i * SIZE / 3, y + j * SIZE / 3)?.closest('.deco')));
     for (let tries = 12; ; tries--) {
-      const left = Math.random() < .5;
-      const room = left ? page.left : innerWidth - page.right;
-      const across = Math.max(10, room - SIZE - 10) * Math.random();
-      const x = left ? Math.max(SIZE / 2, page.left - across - SIZE / 2) : Math.min(innerWidth - SIZE / 2, page.right + across + SIZE / 2);
-      const y = innerHeight * (.15 + Math.random() * .7);
+      const { x, y } = placement.marginSpot(page, { width: innerWidth, height: innerHeight }, SIZE);
       if (tries === 1 || clear(x, y)) return place(name, x, y);
     }
   };
@@ -678,9 +664,7 @@ if (sheets.length) {
     .filter((el) => !sheet.contains(el) && !el.closest('.deco, .stuck-on, .sticker-sheet'))
     .filter((el) => { const b = el.getBoundingClientRect(); return b.width && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; });
   const covers = (sheet) => {
-    const r = sheet.getBoundingClientRect();
-    for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) {
-      const x = r.left + r.width * (i + .5) / 7, y = r.top + r.height * (j + .5) / 4;
+    for (const [x, y] of placement.samplePoints(sheet.getBoundingClientRect())) {
       const onScreen = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
       const under = onScreen ? document.elementsFromPoint(x, y).find((el) => !sheet.contains(el) && !el.closest('.deco, .sticker')) : boxesUnder(sheet, x, y).at(-1);
       if (!under?.closest(WORDS) || under.closest('.deco, .stuck-on, .sticker-sheet')) continue;
@@ -971,7 +955,8 @@ if (typer && !still) {
       jolt ||= Boolean(l.text[at - 1].trim());
     }
     if (jolt && machine) machine.animate([{ transform: 'translateY(2px)' }, { transform: 'none' }], { duration: 70, composite: 'add' });
-    if (next < keys.length) setTimeout(type, keys[next].time - now);
+    // rounded up to a whole millisecond: a fraction of one can run at once without the clock moving, and loop
+    if (next < keys.length) setTimeout(type, Math.max(1, Math.ceil(keys[next].time - now)));
   };
   setTimeout(type, 500);
 }

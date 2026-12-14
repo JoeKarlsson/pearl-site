@@ -4,6 +4,7 @@ import '../styles/scrapbook.css';
 import '../styles/transitions.css';
 import Scatter from './Scatter.astro';
 // a hashed /_astro/ URL, so the render-blocking script is cached for good and never revalidated
+import placementUrl from '../scripts/placement.js?url';
 import scrapbookUrl from '../scripts/scrapbook.js?url';
 // no-inline: small enough that Vite would inline it as a data: URL, which the CSP blocks
 import transitionsUrl from '../scripts/transitions.js?url&no-inline';
@@ -49,6 +50,7 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <meta name="description" content={description} />
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
+  <script is:inline src={placementUrl} defer {...{ blocking: 'render' }}></script>
   <script is:inline src={scrapbookUrl} defer {...{ blocking: 'render' }}></script>
   <!-- not deferred: its pagereveal listener must be in place before the page's first paint (transitions.js) -->
   <script is:inline src={transitionsUrl}></script>
