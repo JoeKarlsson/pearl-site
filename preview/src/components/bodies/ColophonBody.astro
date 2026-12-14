@@ -10,6 +10,7 @@ const { site, nav } = Astro.props;
 <p class="name" data-tina-field={field(site, 'name')}>{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><span class="o-letter">o</span><Cutout src={stickers.pearl} fallback="120px" /></span>}{part}</>)}</span></>)}</p>
 <div class="foot-cols">
   <ul class="foot-nav">
+    <li><a href="/">home</a></li>
     {nav.map((item) => <li><a href={`/${item.href}`} data-tina-field={field(item, 'label')}>{item.label}</a></li>)}
   </ul>
   <ul>

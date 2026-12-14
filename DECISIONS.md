@@ -113,3 +113,7 @@
 - 2026-12-14: On the contact page the copy button sits to the right of her email address: "move the copy button the right of the email". Joe.
 - 2026-12-14: Every link looks like a link: "can you do a pass to make sure everythging looks like a link?" Text links are underlined or drawn as buttons; the header nav keeps its look. Joe.
 - 2026-12-14: The oracle has a card already showing when you scroll to it: "when you scroll down, there's already a card showing". Dealt face up at load, no animation; tapping the deck draws a new one. Joe.
+- 2026-12-14: The home notebook is centred on the screen while it's pinned: "On desktop, I want this part of the homepage to be centered on the page". It still peeks above the fold before it pins (2026-12-11). Joe.
+- 2026-12-14: The notebook's jewels sit on both sides of it: "a massive imbalance of items ... a bunch ... on the left and none on the right". Joe.
+- 2026-12-14: Stickers stuck on the table along the home notebook stay put while its pages turn: "I'd rather just have those be persistent while you're like doing the scroll jacking". Joe.
+- 2026-12-14: The footer links to the home page: "I want a link to the home page on the footer". Joe.
