@@ -72,9 +72,15 @@ export type Product = {
   action: 'buy' | 'book';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere
   checkout?: string;
+  // off the shop and the home page; the page stays, saying sold out instead of the buy button
+  soldOut?: boolean;
+  // off the shop and the home page; the page stays as it is
+  hidden?: boolean;
 };
 
 export const products = shopFile.products as Product[];
+// what the shop, the home page's shelf and a product page's "more" row show
+export const listed = (p: Product) => !p.soldOut && !p.hidden;
 // what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it
 export const shows = (src: string): string | undefined => series.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
 

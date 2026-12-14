@@ -260,3 +260,7 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
 /* no one-word last lines in body text; headings break evenly */
 body { text-wrap: pretty; }
 h1, h2 { text-wrap: balance; }
+
+/* a sold-out product (soldOut in the shop): her stamp in red where the buy button was, and a way back to the shop */
+.sold-stamp { display: inline-block; margin: 18px 0 0; padding: 6px 18px 2px; border: 3px solid var(--red-ink); border-radius: 4px; color: var(--red-ink); font-family: var(--stamp); font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1; rotate: -6deg; }
+.checkout.sold .by { margin-top: 16px; }

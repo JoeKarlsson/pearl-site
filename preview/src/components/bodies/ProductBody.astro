@@ -4,7 +4,7 @@ import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { shows, type Product } from '../../data/site';
+import { listed, shows, type Product } from '../../data/site';
 interface Props { products: Product[]; slug: string }
 const { products, slug } = Astro.props;
 // in the editor, a slug she has just edited matches nothing until she saves
@@ -18,7 +18,7 @@ const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
 const altOf = (src: string, i: number) => (i === 0 ? p.imageAlt : shows(src)) ?? `${p.title}, picture ${i + 1}`;
 // the row below: the product's own shelf, as the shop sorts them (buy things, shoots); the other shelf if it's alone there
 const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
-const withPhoto = (x: Product): x is Product & { image: string } => !!x.image;
+const withPhoto = (x: Product): x is Product & { image: string } => !!x.image && listed(x);
 const sameShelf = products.filter(withPhoto).filter((x) => x.slug !== slug && x.action === p?.action);
 const shelf = sameShelf.length ? p.action : p?.action === 'buy' ? 'book' : 'buy';
 const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter((x) => x.action === shelf)).slice(0, 3);
@@ -50,7 +50,9 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
         <h1 data-tina-field={field(p, 'title')}>{p.title}</h1>
         <p class="price" data-tina-field={field(p, 'price')}>{p.price}</p>
         {paragraphs.length ? paragraphs.map((t) => <p data-tina-field={field(p, 'description')}>{t}</p>) : <p class="needed" data-tina-field={field(p, 'description')}>description needed</p>}
-        {p.action === 'buy'
+        {p.soldOut
+          ? <div class="checkout sold"><p class="sold-stamp" data-tina-field={field(p, 'soldOut')}>sold out</p><p class="by"><a href="/shop">see what’s in the shop</a></p></div>
+          : p.action === 'buy'
           ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
           : <a class="act" href="/contact">Book a shoot</a>}
         <div class="doodles" aria-hidden="true">

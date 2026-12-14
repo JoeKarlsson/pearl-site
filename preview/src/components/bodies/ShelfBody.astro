@@ -3,10 +3,11 @@
 import Cutout from '../Cutout.astro';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import type { products as productsData } from '../../data/site';
+import { listed, type products as productsData } from '../../data/site';
 interface Props { products: typeof productsData }
 const { products } = Astro.props;
-const goods = [...products.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...products.filter((p) => p.action === 'book').slice(0, 1)];
+const onSale = products.filter(listed);
+const goods = [...onSale.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...onSale.filter((p) => p.action === 'book').slice(0, 1)];
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
 ---
 <ul>

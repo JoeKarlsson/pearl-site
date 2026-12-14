@@ -4,11 +4,11 @@ import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import type { Product } from '../../data/site';
+import { listed, type Product } from '../../data/site';
 interface Props { products: Product[] }
 const { products } = Astro.props;
-const things = products.filter((p) => p.action === 'buy');
-const shoots = products.filter((p) => p.action === 'book');
+const things = products.filter(listed).filter((p) => p.action === 'buy');
+const shoots = products.filter(listed).filter((p) => p.action === 'book');
 const tilts = [-2, 1.5, -1, 2.5, -1.5, 1];
 const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
 ---
