@@ -110,3 +110,4 @@
 - 2026-12-14: The o's in her footer name are pearls: "I want the O to be a pearl". Replaces the random kit pair that flipped on hover. Joe.
 - 2026-12-14: No copy button in the footer: "remove the copy button from the footer". It stays by the contact page's email and the postcard address. Joe.
 - 2026-12-14: On phones the art/wish text is printed on the postcard itself, not on a separate note: "i want the text to be on the post card on mobile, not on a seperate card". The postcard grows taller to hold it. Replaces the 2026-12-12 note-on-the-postcard layout. Joe.
+- 2026-12-14: On the contact page the copy button sits to the right of her email address: "move the copy button the right of the email". Joe.

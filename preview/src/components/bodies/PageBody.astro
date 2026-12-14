@@ -122,7 +122,11 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
   .sec .lead:has(.reach) > p:first-child { font-size: clamp(1.125rem, 1.7vw, 1.375rem); line-height: 1.5; }
   .sec .reach { list-style: none; margin: 22px 0 0; padding: 0; }
   .sec .reach a { display: inline-block; padding-block: 8px; font-family: var(--stamp); font-size: clamp(1.75rem, 3vw, 2.5rem); }
-  .sec .reach .addr { display: block; font-size: 0.9375rem; margin: -4px 0 8px; }
+  /* the stamped "email" on its own line, then the address with its copy button to its right ("move the copy button the right of the email", Joe, 2026-12-14) */
+  .sec .reach li:has(.addr) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+  .sec .reach li:has(.addr) > a { flex-basis: 100%; }
+  .sec .reach .addr { font-size: 0.9375rem; margin: -4px 0 8px; }
+  .sec .reach .copy-mail { margin: -4px 0 8px; }
   .sec .pasted { min-height: 520px; }
   .sec .pasted .me { position: absolute; left: 6%; top: 10%; width: 52%; aspect-ratio: 4 / 5; rotate: -4deg; }
   .sec .pasted .env { position: absolute; right: 4%; top: 38%; width: 42%; rotate: 8deg; z-index: 1; }
