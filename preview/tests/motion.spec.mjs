@@ -362,7 +362,7 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   await expect.poll(() => page.evaluate(() => window.hopped), 'hops onto the new spread').toBe(true);
 });
 
-test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged one sticks where it\'s dropped, both stay, and peel off', async ({ page }) => {
+test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged one sticks where it\'s dropped, and both stay', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await scriptReady(page);
   // Joe: on the corner of the about page of the notebook, not at the bottom of the page
@@ -384,11 +384,23 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   expect(await stuck.first().evaluate((el) => getComputedStyle(el.parentElement).zIndex)).toBe('0');
   await page.reload({ waitUntil: 'networkidle' });
   await expect(stuck, 'kept').toHaveCount(2);
-  // sent to it: the clicked-off one lands at a random spot and can lie over the other one
+});
+
+test('a jewel kept from an earlier visit peels off when clicked', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await scriptReady(page);
+  const sheet = page.locator('[data-book] [data-stickers]');
+  if (await phoneHidesSheet(page)) return;
+  const stuck = page.locator('.stuck-layer img');
+  await sheet.locator('button').first().click();
+  await expect(stuck).toHaveCount(1);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(stuck, 'kept').toHaveCount(1);
+  // sent to it: a clicked-off one lands at a random spot and can lie under another
   await stuck.first().dispatchEvent('click');
   // Joe: "it's supposed to do a little animation, but sometimes they just disappear": it peels off, then goes
   expect(await stuck.first().evaluate((el) => el.getAnimations().length), 'peels before it goes').toBe(1);
-  await expect(stuck).toHaveCount(1);
+  await expect(stuck).toHaveCount(0);
 });
 
 // a jewel the sheet puts in the margin is one you can see and click again, not one under a decoration
