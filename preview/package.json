@@ -42,5 +42,12 @@
     },
     "postcss-selector-parser": "^6.1.6",
     "katex": "^0.18.2"
+  },
+  "allowScripts": {
+    "workerd@1.20261201.1": true,
+    "workerd@1.20261208.1": true,
+    "esbuild@0.28.2": true,
+    "better-sqlite3@12.11.1": true,
+    "fsevents@2.3.3": true
   }
 }
