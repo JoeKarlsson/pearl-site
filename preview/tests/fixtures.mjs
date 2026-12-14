@@ -18,6 +18,7 @@ export const content = (name) => JSON.parse(readFileSync(new URL(`../src/content
 // and Date; animations follow the document's own timeline in real time, so each one is held as it starts and
 // stepped by the fake clock on every fake frame, then finished when its time is up (which settles `finished`).
 // Call before page.goto.
+const SLICE = 100;
 export const useVirtualTime = async (page) => {
   // A page's scripts may wait for its first frame because by then its styles apply (WebKit runs deferred scripts
   // before them), so each page load gets a real rendering step before its fake frames begin. The clock fakes the
@@ -62,20 +63,21 @@ export const useVirtualTime = async (page) => {
     };
     requestAnimationFrame(step);
   });
-  // moves the fake clock `ms`, a frame at a time, handing the browser back between frames so it can lay out,
-  // paint and tell its observers what scrolled into view
+  // moves the fake clock `ms` in slices, handing the browser back between slices so it can lay out, paint and
+  // tell its observers what scrolled into view. Frames still come every 16 ms inside a slice; each slice costs a
+  // round trip that Linux Safari under load makes 50 ms, so slicing per frame ran 3 s of page time in 10 s.
   page.advance = async (ms) => {
     await firstFrames();
-    for (let left = ms; left > 0; left -= 16) await page.clock.runFor(Math.min(16, left));
+    for (let left = ms; left > 0; left -= SLICE) await page.clock.runFor(Math.min(SLICE, left));
   };
   // moves the fake clock until `check` (run here, in the test) is true, failing once `within` ms of the page's
   // time have passed: a slow machine takes longer to get there, but the page it sees is the same
   page.until = async (check, message, within = 10_000) => {
     await firstFrames();
-    for (let waited = 0; ; waited += 16) {
+    for (let waited = 0; ; waited += SLICE) {
       if (await check()) return;
       if (waited >= within) throw new Error(`${message}: not within ${within} ms of the page's time`);
-      await page.clock.runFor(16);
+      await page.clock.runFor(SLICE);
     }
   };
 };
