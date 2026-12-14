@@ -654,6 +654,21 @@
     "height": 843,
     "cutout": true
   },
+  "/kit/ref/postcard-back-2-bottom.webp": {
+    "width": 1231,
+    "height": 111,
+    "cutout": true
+  },
+  "/kit/ref/postcard-back-2-tile.webp": {
+    "width": 1231,
+    "height": 340,
+    "cutout": true
+  },
+  "/kit/ref/postcard-back-2-top.webp": {
+    "width": 1231,
+    "height": 250,
+    "cutout": true
+  },
   "/kit/ref/postcard-back-2.webp": {
     "width": 1231,
     "height": 811,

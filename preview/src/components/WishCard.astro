@@ -27,14 +27,19 @@ import { site } from '../data/site';
   .card-big.project { rotate: 1deg; }
   .card-big.project .msg { top: 25%; width: 46%; }
   .card-big.project .msg h2 { font-size: 7cqi; }
-  /* below 900px postcard writing drops under 15px, so the message is written on a note stuck onto the postcard's
-     lower half, the two still one piece ("I want them still combined", Joe, 2026-12-12) */
+  /* below 900px the printed postcard is too short to hold the message at a readable size, so it grows taller: its
+     top (POST CARD, the stamp box) and bottom edge, with its plain paper repeated between, and the message written
+     on it ("i want the text to be on the post card on mobile, not on a seperate card", Joe, 2026-12-14). The
+     paddings are the top and bottom pieces' heights over the card's width (1231px). */
   @media (max-width: 900px) {
-    .card-big .msg, .card-big.project .msg { position: relative; z-index: 3; width: auto; background: var(--paper); padding: 22px; margin: -26cqi 5% 0; rotate: -2deg; }
-    /* design-ok: the postcard's own light; the note lies on the postcard */
-    .card-big .msg { filter: drop-shadow(0 6px 8px rgb(0 0 0 / .25)); }
-    /* the star stays on the postcard, above the note */
-    .card-big .star { top: 30% !important; }
+    .card-big.project { padding: calc(250 / 1231 * 100%) 0 calc(111 / 1231 * 100%);
+      background: url(/kit/ref/postcard-back-2-top.webp) top / 100% auto no-repeat, url(/kit/ref/postcard-back-2-bottom.webp) bottom / 100% auto no-repeat, url(/kit/ref/postcard-back-2-tile.webp) top / 100% auto repeat-y content-box content-box;
+      /* design-ok: the one shadow; the postcard lies on the table */
+      filter: drop-shadow(0 8px 10px rgb(0 0 0 / .25)); }
+    .card-big.project > .back { display: none; }
+    /* the star goes to the corner, clear of her words */
+    .card-big .star { top: auto !important; bottom: 4%; }
+    .card-big.project .msg { position: relative; z-index: 3; width: auto; top: auto; left: auto; padding: 4% 8% 2%; }
     .msg h1, .msg h2, .card-big.project .msg h2 { font-size: 2.5rem; margin-bottom: 14px; }
     .msg p, .msg .more { font-size: 1.0625rem; }
   }
