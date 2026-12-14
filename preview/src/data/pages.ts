@@ -24,7 +24,7 @@ type Section = Tagged &
   );
 export type Page = { slug: string; title: string; stickerSheet?: Maybe<boolean>; sections?: Maybe<Section[]>; seo?: Seo };
 
-const kinds = ['writingPicture', 'twoPages', 'onePage', 'postcard', 'envelope', 'cards', 'stickers'] as const;
+const kinds = ['writingPicture', 'twoPages', 'onePage', 'postcard', 'envelope', 'cards', 'clippings', 'stickers'] as const;
 export type SectionKind = (typeof kinds)[number];
 export const sectionKind = (section: Tagged): SectionKind => {
   const name = section._template ?? section.__typename?.replace(/^PagesSections/, '').replace(/^./, (c) => c.toLowerCase());

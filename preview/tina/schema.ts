@@ -203,6 +203,30 @@ const sections: TinaField = {
       ],
     },
     {
+      name: 'clippings',
+      label: 'In the papers',
+      ui: row('In the papers', 'text'),
+      fields: [
+        richPage('text', 'Writing', 'Above the clippings, such as a heading.'),
+        {
+          type: 'object',
+          name: 'clippings',
+          label: 'Articles',
+          list: true,
+          description: 'Each one a newspaper clipping taped to the page, saying it features you.',
+          ui: { itemProps: (item: { headline?: string }) => ({ label: item?.headline }) },
+          fields: [
+            text('outlet', 'Paper or site', { required: true }),
+            text('date', 'Date', { description: 'As you want it shown, such as May 14, 2024.' }),
+            text('headline', 'Headline', { required: true }),
+            link('link', 'Link to the article', {}, { required: true }),
+            paragraph('quote', 'Your words from it', { description: 'Quoted exactly, in quotation marks. Shown with your name under it.' }),
+          ],
+        },
+        anchor,
+      ],
+    },
+    {
       name: 'stickers',
       label: 'Row of stickers',
       fields: [

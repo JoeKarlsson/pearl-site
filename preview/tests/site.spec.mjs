@@ -384,3 +384,18 @@ test('every page starts and ends the same distance from the header and footer', 
   }
   expect(off).toEqual([]);
 });
+
+// Joe, 2026-12-14: "it's not super clear that ... pearl's featured in it": each clipping says so, and signs her quote
+test('a press clipping on /about says it features Pearl and credits her quote to her', async ({ page }) => {
+  const about = content('pages/about');
+  const clips = about.sections.filter((s) => s._template === 'clippings').flatMap((s) => s.clippings);
+  expect(clips.length, 'the about page has press').toBeGreaterThan(0);
+  const name = content('settings/site').name;
+  await page.goto('/about');
+  for (const c of clips) {
+    const clip = page.locator('.clip-paper', { has: page.getByRole('link', { name: c.headline }) });
+    await expect(clip.getByRole('link', { name: c.headline })).toHaveAttribute('href', c.link);
+    await expect(clip.locator('.featuring')).toHaveText(`featuring ${name}`);
+    if (c.quote) await expect(clip.locator('blockquote')).toHaveText(`${c.quote}— ${name}`);
+  }
+});

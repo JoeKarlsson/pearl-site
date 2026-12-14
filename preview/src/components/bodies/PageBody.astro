@@ -54,6 +54,23 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
     </ul>
   ) : null;
 
+  if (kind === 'clippings') return (
+    <section class="spread single sec clips-spread" id={id}>
+      <WritingPage content={s.text} field={field(s, 'text')} site={site} {...at(i)}>
+        <ul class="clips">
+          {(s.clippings ?? []).map((c: { outlet: string; date?: string | null; headline: string; link: string; quote?: string | null }, j: number) => (
+            <li class="clip-paper" style={`--tilt:${[-1.5, 1.2, -0.6][j % 3]}deg`}>
+              <img class="tape" src="/kit/tape-strip.webp" alt="" aria-hidden="true" />
+              <p class="outlet">{c.outlet} {c.date && <span class="date">{c.date}</span>}</p>
+              <p class="featuring">featuring <mark>{site.name}</mark></p>
+              <h3 class="headline"><a href={c.link} target="_blank" rel="noopener noreferrer">{c.headline}</a></h3>
+              {c.quote && <blockquote class="quote"><p>{c.quote}</p><footer>— {site.name}</footer></blockquote>}
+            </li>
+          ))}
+        </ul>
+      </WritingPage>
+    </section>
+  );
   if (kind === 'stickers') return (
     <div data-tina-field={field(page, 'sections', i)}><StickerField height={s.strip === 'tape' ? '160px' : '180px'} items={[...strips[s.strip === 'tape' ? 'tape' : 'confetti']]} /></div>
   );
@@ -130,6 +147,19 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
   .sec .pasted { min-height: 520px; }
   .sec .pasted .me { position: absolute; left: 6%; top: 10%; width: 52%; aspect-ratio: 4 / 5; rotate: -4deg; }
   .sec .pasted .env { position: absolute; right: 4%; top: 38%; width: 42%; rotate: 8deg; z-index: 1; }
+  .clips { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px; }
+  /* a column cut from the paper: newsprint, its cut edges a little ragged, taped down at a tilt */
+  .clip-paper { position: relative; background: #ebe6da var(--grain); padding: 22px 22px 18px; rotate: var(--tilt); filter: drop-shadow(0 3px 4px rgb(0 0 0 / .18));
+    clip-path: polygon(0 1%, 8% 0, 17% 1.2%, 29% .2%, 41% 1%, 55% 0, 68% 1.1%, 80% .3%, 92% 1%, 100% 0, 99.4% 22%, 100% 47%, 99.2% 73%, 100% 100%, 88% 99%, 74% 100%, 61% 98.8%, 47% 100%, 33% 99.1%, 19% 100%, 6% 99%, 0 100%, .6% 76%, 0 51%, .8% 26%); }
+  .clip-paper .tape { position: absolute; width: 96px; top: -6px; left: 50%; transform: translateX(-50%) rotate(-4deg); z-index: 1; }
+  .clip-paper .outlet { font-family: var(--mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; border-bottom: 1px solid #1412104d; padding-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; }
+  .clip-paper .headline { font-family: var(--serif); font-weight: 700; font-size: 1.375rem; line-height: 1.2; margin: 0 0 10px; }
+  .clip-paper .headline a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .clip-paper .featuring { font-family: var(--type); font-size: .875rem; margin: 0 0 6px; color: var(--red-ink); }
+  .clip-paper .featuring mark { background: var(--highlight); color: var(--ink); padding: 0 3px; }
+  .clip-paper .quote { font-family: var(--serif); font-size: 1rem; line-height: 1.5; margin: 0; padding-left: 12px; border-left: 3px solid var(--red-ink); }
+  .clip-paper .quote p { margin: 0; font-style: italic; }
+  .clip-paper .quote footer { font-family: var(--type); font-size: .875rem; margin-top: 6px; }
   .cards-spread .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
   .cards-spread .cards li { position: relative; background: #fff; padding: 14px 16px 12px; border: 1px solid var(--edge); rotate: var(--tilt); }
   .cards-spread .cards .tape { position: absolute; width: 90px; top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
