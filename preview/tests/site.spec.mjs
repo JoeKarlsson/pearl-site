@@ -396,6 +396,9 @@ test('a press clipping on /about says it features Pearl and credits her quote to
     const clip = page.locator('.clip-paper', { has: page.getByRole('link', { name: c.headline }) });
     await expect(clip.getByRole('link', { name: c.headline })).toHaveAttribute('href', c.link);
     await expect(clip.locator('.featuring')).toHaveText(`featuring ${name}`);
+    // tape never covers her words (DECISIONS.md 2026-12-10); CI's fonts set the paper's name wider than a Mac's
+    const tape = await clip.locator('.tape').boundingBox(), outlet = await clip.locator('.outlet').boundingBox();
+    expect(tape.y + tape.height, 'the tape sits above the paper\'s name').toBeLessThanOrEqual(outlet.y);
     if (c.quote) await expect(clip.locator('blockquote')).toHaveText(`${c.quote}— ${name}`);
   }
 });
