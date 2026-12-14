@@ -30,7 +30,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
   <div class="stage">
     <div class="scatter pinned" aria-hidden="true">
       {pinned.map(([side, slot, edge, top, name, w, r]) => (
-        <div class:list={['piece', side, slot]} style={`top:${top}%;--edge:${edge};width:${w}px`}>
+        <div class:list={['piece', side, slot]} style={`top:${top}%;--edge:${edge};--w:${w}px;width:${w}px`}>
           <Deco name={name} w="100%" r={r} settle={false} z={0} />
         </div>
       ))}
