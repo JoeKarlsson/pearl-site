@@ -271,7 +271,7 @@ test('titles are stamped in as they scroll into view, and one on screen at load 
   await expect(page.getByRole('heading', { name: await h2.textContent() })).toHaveCount(1);
   await h2.scrollIntoViewIfNeeded();
   await page.until(() => h2.evaluate((el) => /\bstamped\b/.test(el.className)), 'stamped');
-  await expect(h2).toBeVisible();
+  await page.until(() => h2.isVisible(), 'stamped title shows');
 });
 
 // Is any of her words or pictures under the sheet? Sampled across it, looking past it, so a page lying under
@@ -427,17 +427,15 @@ test('a jewel dropped on a notebook page sticks on that page and turns with it',
   await dragTo(page, page.locator('.nb > [data-stickers] button').nth(1), r.x + r.width * .7, r.y + r.height * .2);
   const onPage = leaf.locator('.front .stuck-on');
   await expect(onPage, 'stuck on the page').toHaveCount(1);
-  await expect(onPage).toBeVisible();
+  await page.until(() => onPage.isVisible(), 'shows on the page');
   await landed(page, onPage);
   const spot = await onPage.boundingBox();
   expect(Math.abs(spot.x + spot.width / 2 - (r.x + r.width * .7)), 'lands where dropped').toBeLessThan(8);
   // the page turns over and takes it along
   await toSpread(page, 1);
-  await page.advance(1000);
-  await expect(onPage, 'turned away with its page').toBeHidden();
+  await page.until(() => onPage.isHidden(), 'turned away with its page');
   await toSpread(page, 0);
-  await page.advance(1000);
-  await expect(onPage, 'back with its page').toBeVisible();
+  await page.until(() => onPage.isVisible(), 'back with its page');
   await open(page, '/');
   await expect(leaf.locator('.front .stuck-on'), 'kept on that page').toHaveCount(1);
   await leaf.locator('.front .stuck-on').dispatchEvent('click');
@@ -510,7 +508,7 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   // Joe, on his iPhone: "very messy". A phone has no margin to collage in, so the sheet isn't there
   if (await phoneHidesSheet(page)) return;
   await sheet.scrollIntoViewIfNeeded();
-  await expect(sheet).toBeVisible();
+  await page.until(() => sheet.isVisible(), 'sheet shows');
   expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
   await sheet.locator('button').first().click();
   await expect(page.locator('.stuck-layer img')).toHaveCount(1);
@@ -519,7 +517,7 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   await second.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + el.offsetHeight / 2 - innerHeight / 2));
   await page.until(async () => (await second.locator('[data-stickers]').count()) === 1, 'went along to the next spread');
   await landed(page, sheet);
-  await expect(sheet).toBeInViewport();
+  expect(await sheet.evaluate((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }), 'sheet on screen').toBe(true);
   expect(await coveredUnderSheet(sheet), 'under the sheet on the next spread').toEqual([]);
   // dropped on a page, a jewel sticks on that page
   const target = second.locator('.page').last();
