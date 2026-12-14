@@ -441,6 +441,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       text('price', 'Price', { required: true, description: 'As buyers see it, e.g. $5 or from $25.' }),
       text('kind', 'Kind', { required: true, options: ['zine', 'download', 'commission', 'shoot', 'gift card'] }),
       { type: 'image', name: 'image', label: 'Photo' },
+      text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.' }),
       { type: 'image', name: 'examples', label: 'More pictures', list: true, description: 'Optional: more examples, shown as small frames under the photo. Clicking one shows it big.' },
       paragraph('description', 'Description'),
       text('action', 'Button', {

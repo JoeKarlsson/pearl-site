@@ -154,6 +154,9 @@ h1.on-red { color: #fff; }
 .colophon { padding: clamp(48px, 8vw, 96px) 0 56px; border-image: conic-gradient(var(--red) 0 0) fill 0 / / 0 100vmax; }
 /* the o's in her name are pearls (Joe, DECISIONS.md 2026-12-14) */
 .colophon .name .word { white-space: nowrap; }
+/* screen readers hear her name whole from its hidden copy, since the pearls split the word; a copy-paste takes the
+   pearled word, whose o's stay under the pearls as letters, and skips the hidden one */
+.colophon .name .said { user-select: none; }
 .colophon .o-piece { position: relative; display: inline-block; width: .46em; height: .46em; margin: 0 .04em; vertical-align: -.02em; }
 /* the o itself stays under its pearl, unseen, so the name copies and reads as text ("i want to copy this as plain text", Joe, 2026-12-14) */
 .colophon .o-letter, .colophon .o-letter::selection { position: absolute; inset: 0; color: transparent; line-height: .46em; text-align: center; }

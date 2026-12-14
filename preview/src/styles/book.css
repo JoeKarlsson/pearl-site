@@ -53,7 +53,8 @@ a.taped { display: block; }
   [data-book-live] .stage { position: sticky; top: 16px; }
   /* the notebook's own jewels show only while it's pinned, under it */
   [data-book-live] .scatter.pinned { display: block; }
-  [data-book-live] .nb { z-index: 1; zoom: var(--big, 1); }
+  /* --fit (scrapbook.js) shrinks a notebook a little taller than the screen so all of it shows */
+  [data-book-live] .nb { z-index: 1; zoom: calc(var(--big, 1) * var(--fit, 1)); }
   [data-book-live] .hint { display: block; }
   /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
   [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }
@@ -64,6 +65,6 @@ a.taped { display: block; }
 /* scaled up on big screens (--big, scrapbook.css): its own width, scaled, out past the 1240px column */
 @media (min-width: 1700px) and (min-height: 1050px) {
   /* zoom grows it rightward from where the column lays it out; a margin (scaled by zoom too) takes half the growth back */
-  [data-book-live] .nb { width: 1128px; margin-left: calc(564px * (1 - var(--big)) / var(--big)); }
+  [data-book-live] .nb { --zoom: calc(var(--big) * var(--fit, 1)); width: 1128px; margin-left: calc(564px * (1 - var(--zoom)) / var(--zoom)); }
 }
 

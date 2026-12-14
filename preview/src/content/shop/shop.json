@@ -6,6 +6,7 @@
       "price": "$5",
       "kind": "zine",
       "image": "/kit/product-zine-and-still-we-bloom.jpg",
+      "imageAlt": "The cover of the zine and still, we bloom: its title in black over a small drawn bouquet of grey flowers, on white.",
       "description": "A tiny zine reflecting on the inspiration of flowers in the face of hardship.",
       "action": "buy"
     },
@@ -15,6 +16,7 @@
       "price": "$10",
       "kind": "zine",
       "image": "/kit/product-zine-moon-mixologies.jpg",
+      "imageAlt": "The cover of the zine moon mixologies: two hands clinking glasses of pink drinks with mint and berries, the title in big black letters below.",
       "action": "buy",
       "description": "A zine that matches each full moon to a seasonal cocktail and mocktail. Witchy, delicious, and connected to the changing seasons."
     },
@@ -24,6 +26,7 @@
       "price": "$5",
       "kind": "download",
       "image": "/kit/product-sweater-kit.jpg",
+      "imageAlt": "The words cross stitch sweater kit in big black letters over a chartreuse sweater on a hanger with brat knitted across the front.",
       "action": "buy",
       "description": "Want to make your own cross stitched sweater? I’ve written out the instructions-step by step- and provided my tips that I’ve learned from trial and error.\n\nYou’ll also get access to some of my patterns- including my ‘brat’ pattern- and ample inspiration for your own project."
     },
@@ -33,6 +36,7 @@
       "price": "$20",
       "kind": "commission",
       "image": "/kit/product-pet-portrait.jpg",
+      "imageAlt": "A black-ink drawing of a cat's face, with wild scratchy fur and long whiskers.",
       "examples": [
         "/kit/digital-illustrations-1.jpg",
         "/kit/digital-illustrations-2.jpg",
@@ -54,6 +58,7 @@
       "price": "$100",
       "kind": "shoot",
       "image": "/kit/product-headshots.jpg",
+      "imageAlt": "A soft black-and-white photo of a person with their hair in a bun, bare-shouldered and looking off to the side in misty light.",
       "examples": [
         "/kit/portraits-2.jpg",
         "/kit/portraits-3.jpg",
@@ -72,6 +77,7 @@
       "price": "$200",
       "kind": "shoot",
       "image": "/kit/product-artist-at-work.jpg",
+      "imageAlt": "A tattooed arm reaching across a loom strung with red and pink threads, in a warm red glow.",
       "action": "book",
       "description": "This is a package for artists looking to have a record of their creative processes, spaces, and products.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. Then we’ll spend a couple hours shooting you at work. For these, I prefer to shoot dreamy and colorful portraits in situ.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting."
     },
@@ -81,6 +87,7 @@
       "price": "$200",
       "kind": "shoot",
       "image": "/kit/product-boudoir.jpg",
+      "imageAlt": "A warm, soft-focus photo of a tattooed person kneeling on an orange stool, pulling a black top up over their head.",
       "action": "book",
       "description": "This is a package for individuals or partners looking to capture desire and authenticity.\n\nI’m body neutral, anti-racist, sex-positive, and queer. I’ll work my hardest to make you feel comfortable and respected.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. We’ll discuss how you want to be seen, and go over our expectations for this kind of shoot.\n\nThen we’ll spend a couple hours shooting. For these, I can shoot you at my studio, or come to you and bring all the lighting needed.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting.\n\n*must be 18 or older"
     },
@@ -90,6 +97,7 @@
       "price": "from $25",
       "kind": "gift card",
       "image": "/kit/product-gift-card.jpg",
+      "imageAlt": "A Pearl Monroe gift card on red, with lines for the amount, who it's to and who it's from, and a pearl heart, silver stars and a velvet bow around it.",
       "action": "buy",
       "description": "Gift something fun to someone that you love."
     }

@@ -530,3 +530,23 @@ test('the home desk has no sticker sheet', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.desk .sticker-sheet')).toHaveCount(0);
 });
+
+// the accessibility pass (2026-12-14, WCAG 1.4.10): a pinned notebook taller than the screen hid its lower lines and
+// links below the screen's edge; it pins only where all of it fits, and lies flat to scroll where it can't
+test('the home notebook pins only where the whole of it fits on the screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'screen sizes set here');
+  for (const [width, height, pins] of [[844, 390, false], [1024, 600, false], [1366, 768, true], [1512, 800, true]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-book-live')), `${width}x${height}`).toBe(pins);
+    const more = page.getByRole('link', { name: 'more about me' }).first();
+    await more.focus();
+    await expect(more, `${width}x${height}: "more about me" on screen when tabbed to`).toBeInViewport({ ratio: 1 });
+    if (!pins) continue;
+    await page.evaluate(() => scrollTo(0, document.querySelector('.book').offsetTop + 40));
+    const nb = await page.locator('.nb').boundingBox();
+    expect(nb.y, `${width}x${height}: notebook top`).toBeGreaterThanOrEqual(0);
+    expect(nb.y + nb.height, `${width}x${height}: notebook bottom`).toBeLessThanOrEqual(height);
+  }
+});

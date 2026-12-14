@@ -16,11 +16,13 @@ const jewels = [
   <p>peel one off</p>
   <div>
     {jewels.map(([name, label]) => (
-      <button type="button" data-name={name} aria-label={`stick a ${label} on the page`}>
+      <button type="button" data-name={name} data-label={label} aria-label={`stick a ${label} on the page`}>
         <Cutout src={`/kit/ref/${name}.webp`} fallback="40px" draggable="false" />
       </button>
     ))}
   </div>
+  <button class="peel-all" type="button" data-peel-all hidden>peel them all off</button>
+  <p class="sr-only" role="status" data-said></p>
 </aside>
 
 
@@ -35,6 +37,11 @@ const jewels = [
   .sticker-sheet p { margin: 0 0 4px; font-family: var(--type); font-size: .8125rem; }
   .sticker-sheet div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
   .sticker-sheet button { padding: 3px; border: 0; background: none; cursor: grab; touch-action: none; min-height: 44px; }
+  /* the keyboard's way to take the collage off again (a stuck jewel peels with a click only): out of sight until
+     tabbed to, then hung just under the sheet, so the sheet keeps its size and its seats */
+  .sticker-sheet .peel-all { position: absolute; left: 0; top: 100%; min-height: 44px; padding: 0 10px; background: #fff; font-family: var(--type); font-size: .8125rem; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sticker-sheet .peel-all:not(:focus) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sticker-sheet .peel-all[hidden] { display: none; }
   .sticker-sheet button:focus-visible { outline: 2px solid var(--red-ink); outline-offset: 1px; }
   /* press and hold drags it: no iOS "Save to Photos" menu, no text selection */
   .sticker-sheet, .stuck-layer img, .stuck-on { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

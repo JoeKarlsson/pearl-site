@@ -14,7 +14,7 @@ const { label, shop } = Astro.props;
   {shop?.href && shop?.label && <a class="shop-link" href={shop.href}>{shop.label}</a>}
   <button class="prev" type="button" aria-label="previous piece">previous</button>
   <button class="next" type="button" aria-label="next piece">next</button>
-  <button class="more" type="button" aria-haspopup="true" hidden>more</button>
+  <button class="more" type="button" hidden>more</button>
 </dialog>
 <PieceMenu email={site.email} />
 

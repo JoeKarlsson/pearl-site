@@ -158,10 +158,12 @@ test('a blank social link is left out', () => {
 });
 
 // "make sure all art has image descriptions ... and all the poems are transcribed for screen readers" (Joe, 2026-12-14)
-test('every piece of art has its words or a description, and a screen reader hears it', async ({ page }) => {
+test('every piece of art and product photo has its words or a description, and a screen reader hears it', async ({ page }) => {
   const { series } = JSON.parse(readFileSync('src/content/work/work.json', 'utf8'));
   const told = (s, src) => [...(s.words ?? []), ...(s.descriptions ?? [])].find((d) => d.image === src)?.text?.trim();
   expect(series.flatMap((s) => s.images.filter((src) => !told(s, src)).map((src) => `${s.slug}: ${src}`))).toEqual([]);
+  const { products } = JSON.parse(readFileSync('src/content/shop/shop.json', 'utf8'));
+  expect(products.filter((p) => p.image && !p.imageAlt?.trim()).map((p) => `${p.slug}: what the photo shows`)).toEqual([]);
   const s = series.find((x) => x.words?.length && x.descriptions?.length) ?? series.find((x) => x.words?.length);
   await page.goto(`/work/${s.slug}`);
   const poem = s.words[0];

@@ -38,8 +38,11 @@ const art = series.find((s) => s.slug === 'collages')!.images[2];
   .pc-example .pc-art { position: absolute; inset: 8% 24% 8% 24%; }
   .pc-example .dim { position: absolute; font-size: 0.875rem; }
   .pc-example .dim.w { top: -24px; left: 50%; translate: -50% 0; }
-  .pc-example .dim.h { right: -40px; top: 40%; }
-  @media (max-width: 760px) { .pc-example .dim.h { right: -22px; writing-mode: vertical-rl; } }
+  /* on the card's outer side: in a two-page spread its right side meets the notebook's spiral */
+  .pc-example .dim.h { left: -40px; top: 40%; }
+  @media (max-width: 900px) { .pc-example .dim.h { left: -26px; writing-mode: vertical-rl; } }
+  /* one page wide, no spiral beside it, and no room on the left */
+  @media (max-width: 760px) { .pc-example .dim.h { left: auto; right: -22px; } }
   .pc-example figcaption { margin-top: 12px; font-size: 0.9375rem; }
   .pc-example.back .pc-card { rotate: 1.5deg; }
   .pc-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }

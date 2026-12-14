@@ -47,3 +47,23 @@ test('a table jewel kept along the home notebook pins with it', async ({ page })
   await expect(page.locator('[data-book] .stage > .stuck-layer img')).toHaveCount(1);
   expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stickers:/')))[0].pin).toBe(true);
 });
+
+// the accessibility pass (2026-12-14, WCAG 2.1.1 and 4.1.3): a jewel stuck by keyboard is announced, and the
+// keyboard can take the collage off again, since a stuck jewel peels with a click only
+test('a keyboard sticks a jewel, hears it, and peels them all off', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'a keyboard');
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const sheet = page.locator('[data-stickers]').first();
+  await sheet.locator('button[data-name="gem-ruby"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(sheet.locator('[role=status]')).toHaveText('ruby stuck beside the page');
+  await expect(page.locator('.stuck-layer img')).toHaveCount(1);
+  const peelAll = sheet.getByRole('button', { name: 'peel them all off' });
+  await peelAll.focus();
+  await expect(peelAll).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.stuck-layer img, .stuck-on')).toHaveCount(0);
+  await expect(sheet.locator('[role=status]')).toHaveText('all peeled off');
+  expect(await page.evaluate(() => localStorage.getItem('stickers:/about'))).toBe('[]');
+  await expect(peelAll).toBeHidden();
+});

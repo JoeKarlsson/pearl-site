@@ -94,7 +94,6 @@ if (!still && (drifters.length || books.length)) {
   addEventListener('scroll', ask, { passive: true });
   addEventListener('resize', ask);
   if (books.length) {
-    root.setAttribute('data-book-live', '');
     // pinned centred on the screen ("I want this part of the homepage to be centered on the page", Joe, 2026-12-14),
     // from the notebook's real height, but never so low that the sticker sheet hanging off its lower corner (44px at
     // most, scaled with it) leaves the screen
@@ -103,10 +102,38 @@ if (!still && (drifters.length || books.length)) {
       const hang = 52 * Number(getComputedStyle(root).getPropertyValue('--big') || 1);
       book.querySelector('.stage').style.top = `${Math.max(16, Math.min((innerHeight - h) / 2, innerHeight - h - hang))}px`;
     });
-    centreStages();
-    addEventListener('resize', centreStages);
-    // and again as its pictures and fonts arrive and change its height
-    if ('ResizeObserver' in window) { const sized = new ResizeObserver(centreStages); books.forEach((book) => sized.observe(book.querySelector('.nb'))); }
+    // a notebook taller than the screen can't be read pinned: its lower lines and links stay below the screen's edge
+    // (WCAG 1.4.10). A little too tall (a 1512x800 laptop), it shrinks to fit, to 85% at most; any taller (a phone on
+    // its side, a laptop zoomed in) it lies flat and scrolls like any page
+    const spread = matchMedia('(min-width: 761px)');
+    const room = () => innerHeight - 16 - 52 * Number(getComputedStyle(root).getPropertyValue('--big') || 1);
+    const tallest = () => Math.max(...books.map((book) => book.querySelector('.nb').getBoundingClientRect().height));
+    // the sticker sheet takes its seat (scrapbook's seat, below) to match: on a pinned notebook's corner if one is
+    // free of her words, under the about text if not, which makes the notebook taller; so it sits before the measure
+    const seatSheets = () => books.forEach((book) => book.dispatchEvent(new Event('laid')));
+    const pinOrLay = () => {
+      root.setAttribute('data-book-live', '');
+      root.style.removeProperty('--fit');
+      seatSheets();
+      if (!spread.matches) return;
+      const fit = room() / tallest();
+      if (fit < .85) { root.removeAttribute('data-book-live'); seatSheets(); return; }
+      if (fit < 1) root.style.setProperty('--fit', fit.toFixed(3));
+      centreStages();
+    };
+    // pinned for now, and measured once the rest of this script has run, so the sheet's seat is listening
+    root.setAttribute('data-book-live', '');
+    queueMicrotask(pinOrLay);
+    addEventListener('resize', pinOrLay);
+    // again as her fonts arrive: the fallback font wraps longer, so a measure before them reads too tall (fonts.ready
+    // alone can resolve before they've begun to load)
+    document.fonts.addEventListener('loadingdone', pinOrLay);
+    // and as its pictures arrive and change its height (each measure starts from its natural size, so the shrink
+    // settles at once); a flat notebook waits for a resize, so it can't flip back and forth with its own size
+    if ('ResizeObserver' in window) {
+      const sized = new ResizeObserver(() => { if (root.hasAttribute('data-book-live')) pinOrLay(); });
+      books.forEach((book) => sized.observe(book.querySelector('.nb')));
+    }
     // the margin collage steps aside beside the pinned notebook, so that screen holds still (it has its own, pinned with it)
     const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')];
     const clearBesideBooks = () => {
@@ -398,12 +425,13 @@ if (blackout) {
     const kept = words.filter((b) => b.getAttribute('aria-pressed') === 'true');
     if (!kept.length) { hint.textContent = 'pick a few words first'; return; }
     text.classList.add('out');
-    for (const b of words) if (!kept.includes(b)) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+    // the kept words stay readable in place, but no longer toggle until "start over"
+    for (const b of words) if (kept.includes(b)) b.setAttribute('aria-disabled', 'true'); else { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
     hint.textContent = `your poem: ${kept.map((b) => b.textContent).join(' ')}`;
   });
   blackout.querySelector('[data-reset]').addEventListener('click', () => {
     text.classList.remove('out');
-    for (const b of words) { b.removeAttribute('tabindex'); b.removeAttribute('aria-hidden'); b.setAttribute('aria-pressed', 'false'); }
+    for (const b of words) { b.removeAttribute('tabindex'); b.removeAttribute('aria-hidden'); b.removeAttribute('aria-disabled'); b.setAttribute('aria-pressed', 'false'); }
     hint.textContent = 'tap the words you want to keep';
   });
   blackout.querySelector('.bo-bar').hidden = false;
@@ -487,6 +515,11 @@ if (sheets.length) {
   // with storage blocked (some private modes) the collage still works, it just isn't kept
   const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { console.warn('stickers not kept:', err); } };
   const SIZE = 80;
+  // what a screen reader hears as jewels go on and come off, and the sheet's "peel them all off" (shown while any are on)
+  const stuckNow = new Set();
+  const say = (text) => sheets.forEach((sheet) => { sheet.querySelector('[data-said]').textContent = text; });
+  const showPeelAll = () => sheets.forEach((sheet) => { sheet.querySelector('[data-peel-all]').hidden = !stuckNow.size; });
+  const labelOf = (name) => sheets[0].querySelector(`[data-name="${name}"]`).dataset.label;
 
   // x from the page's centre line, so a jewel stays put as the window changes width; y from the layer's top
   const stick = (s, land) => {
@@ -506,6 +539,9 @@ if (sheets.length) {
       img.dataset.peeling = '';
       saved.splice(saved.indexOf(s), 1);
       save();
+      stuckNow.delete(img);
+      showPeelAll();
+      say(`${labelOf(s.name)} peeled off`);
       if (still) return img.remove();
       const turn = Math.random() < .5 ? -1 : 1;
       img.animate(Array.from({ length: 5 }, (_, i) => {
@@ -525,6 +561,8 @@ if (sheets.length) {
       // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
       (s.pin && pinning() ? pinLayer : pageLayer).append(img);
     }
+    stuckNow.add(img);
+    showPeelAll();
     // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
     if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
       const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
@@ -540,6 +578,7 @@ if (sheets.length) {
       const s = { name, on: papers.indexOf(paper), x: share(clientX - box.left, box.width), y: share(clientY - box.top, box.height), r: Math.round(Math.random() * 40 - 20) };
       stick(s, true);
       saved.push(s);
+      say(`${labelOf(name)} stuck on the page`);
       return save();
     }
     const layer = layerAt(clientY);
@@ -549,8 +588,19 @@ if (sheets.length) {
     const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: layer === pinLayer ? Math.min(Math.max(y, 0), Math.round(box.height) - SIZE) : y, r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
     stick(s, true);
     saved.push(s);
+    say(`${labelOf(name)} stuck beside the page`);
     save();
   };
+  sheets.forEach((sheet) => sheet.querySelector('[data-peel-all]').addEventListener('click', () => {
+    saved.length = 0;
+    save();
+    stuckNow.forEach((img) => img.remove());
+    stuckNow.clear();
+    showPeelAll();
+    say('all peeled off');
+    // the button hides itself, so the focus goes back to the sheet's first jewel
+    sheet.querySelector('button[data-name]').focus();
+  }));
   const placeInMargin = (name) => {
     const page = document.querySelector('main').getBoundingClientRect();
     // a spot no decoration lies over (the notebook's pinned collage sits above this layer), so the jewel is
@@ -673,6 +723,7 @@ if (sheets.length) {
     };
     seat();
     wide.addEventListener('change', seat);
+    book.addEventListener('laid', seat);
     book.addEventListener('spread', () => { if (bookSheet.parentElement === nb) follow(bookSheet, [[nb, false], [nb, true]]); });
   }
 
@@ -1002,7 +1053,8 @@ if (oracleBox) {
     again.classList.remove('unseen');
     busy = false;
   };
-  draw({ dealt: true });
+  // the card dealt at load is part of the page; only the ones drawn after it are announced
+  draw({ dealt: true }).then(() => spot.setAttribute('aria-live', 'polite'));
   deck.addEventListener('click', () => draw());
   again.addEventListener('click', () => draw());
 }

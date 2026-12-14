@@ -59,10 +59,14 @@ test('arrow keys leave the piece alone while its menu is open', async ({ page })
 test('the footer name reads as her name, with its o\'s drawn as pearls', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });
   const name = page.locator('.colophon .name');
-  await expect(name).toHaveText(herName, { useInnerText: false });
+  // what a screen reader says: the whole name, not "M o nr o e" broken up by the pearls
+  await expect(name).toMatchAriaSnapshot(`- paragraph: ${herName}`);
   await expect(name.locator('.o-piece img')).toHaveCount(2);
   for (const img of await name.locator('.o-piece img').all()) {
     await expect(img).toHaveAttribute('src', /\/kit\/pearl\.webp$/);
     await expect.poll(() => img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
   }
+  // and a copy of it pastes as her name ("i want to copy this as plain text", Joe, 2026-12-14)
+  const copied = await name.evaluate((el) => { getSelection().selectAllChildren(el); return getSelection().toString().replace(/\s+/g, ' ').trim(); });
+  expect(copied).toBe(herName);
 });

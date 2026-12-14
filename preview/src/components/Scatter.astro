@@ -41,10 +41,12 @@ const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math
 // collage starts below it, so no piece sits half under the desk's edge
 const home = /^\/(index\.html)?$/.test(Astro.url.pathname);
 const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
+// the header's links end about 182px down (less on a phone); a piece (centred on its y) reaching above 200px sits by them
+const HEAD = 200;
 ---
 <div class="scatter" aria-hidden="true">
   {shown.map((p) => (
-    <div class:list={['piece', p.side, p.slot]} style={`top:${p.y}px;--edge:${p.edge};--w:${p.w}px;width:${p.w}px`}>
+    <div class:list={['piece', p.side, p.slot, { head: p.y - p.w / 2 < HEAD }]} style={`top:${p.y}px;--edge:${p.edge};--w:${p.w}px;width:${p.w}px`}>
       <Deco name={p.name} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />
     </div>
   ))}
@@ -63,6 +65,8 @@ const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
     /* the page fills the screen: pieces sit just inside the screen edge, behind the pages, peeking out between them */
     .scatter .piece.l { right: auto; left: calc(min(var(--edge), 26) * 1.5px - 30px); }
     .scatter .piece.r { left: auto; right: calc(min(var(--edge), 26) * 1.5px - 30px); }
+    /* the header's links then reach the screen edges, and a jewel behind them hid their letters (WCAG 1.4.3) */
+    .scatter .piece.head { display: none; }
   }
   @media (max-width: 760px) {
     .scatter .piece { scale: .6; }

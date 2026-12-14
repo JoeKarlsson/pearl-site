@@ -66,6 +66,7 @@ export type Product = {
   kind: 'zine' | 'download' | 'commission' | 'shoot' | 'gift card';
   image?: string; // missing = photo needed
   // more of her pictures for this product, shown as small frames under the photo that swap into it
+  imageAlt?: string;
   examples?: string[];
   description?: string; // her own words; missing = description needed
   action: 'buy' | 'book';
@@ -74,6 +75,8 @@ export type Product = {
 };
 
 export const products = shopFile.products as Product[];
+// what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it
+export const shows = (src: string): string | undefined => series.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
 
 // The oracle draw on the home page: a card turns over to one of her collages and one of these lines, word for
 // word from the public-domain books on her syllabus (checked against the Project Gutenberg texts, 2026-12-10).
