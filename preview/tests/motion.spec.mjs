@@ -333,6 +333,8 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 700]]) {
 
 test('clicking the notebook\'s sticker sheet keeps the spread you were reading, and the sheet hops as a page lands', async ({ page }) => {
   desktopOnly();
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
   await page.goto('/', { waitUntil: 'networkidle' });
   await scriptReady(page);
   // Joe: "If you're on a page that isn't the first page and you click on the sticker, it just flips back to the first one"
@@ -369,7 +371,8 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   });
   await toSpread(page, 2);
   await expect.poll(() => page.evaluate(() => window.hopped), { message: 'hops onto the new spread' }).toBe(true).catch(async (error) => {
-    throw new Error(`${error.message}\nnotebook states while turning:\n${(await page.evaluate(() => window.sheetLog)).join('\n')}`);
+    const flags = await page.evaluate(() => `reduced=${matchMedia('(prefers-reduced-motion: reduce)').matches} still=${'still' in document.documentElement.dataset}`);
+    throw new Error(`${error.message}\nnotebook states while turning:\n${(await page.evaluate(() => window.sheetLog)).join('\n')}\n${flags}\npage errors:\n${pageErrors.join('\n') || 'none'}`);
   });
 });
 
