@@ -15,7 +15,7 @@ Joe confirmed 2026-12-13 these are her ("she used to teach gymnastics"). Her old
 
 ### Press
 
-- **Star Tribune, "6 ways to make your own art at this year's Art-A-Whirl"** (title from the address). https://www.startribune.com/6-ways-to-make-your-own-art-at-this-years-art-a-whirl/600365756 . Features Pearl at Art-A-Whirl (Joe, 2026-12-14). Date, byline and the words about her: missing; the site refuses scripts (429), so not read yet.
+- **2024-05-14, Star Tribune, "6 ways to make your own art at this year’s Art-A-Whirl"**, by Alicia Eler. https://www.startribune.com/6-ways-to-make-your-own-art-at-this-years-art-a-whirl/600365756 . Features Pearl's DIY charms table at Art-A-Whirl (Casket Arts Building, Studio 115) and quotes her: "I’ve been like a little gremlin, making as many as I can," and "Charms give people the opportunity to express themselves and then to wear it away." Photo credited to Pearl Monroe. Lists her old site, ontheshelfstudio.com. Text from Joe (the site blocks automated reading).
 
 ### Shows and markets
 
