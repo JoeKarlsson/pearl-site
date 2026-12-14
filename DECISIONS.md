@@ -111,3 +111,4 @@
 - 2026-12-14: No copy button in the footer: "remove the copy button from the footer". It stays by the contact page's email and the postcard address. Joe.
 - 2026-12-14: On phones the art/wish text is printed on the postcard itself, not on a separate note: "i want the text to be on the post card on mobile, not on a seperate card". The postcard grows taller to hold it. Replaces the 2026-12-12 note-on-the-postcard layout. Joe.
 - 2026-12-14: On the contact page the copy button sits to the right of her email address: "move the copy button the right of the email". Joe.
+- 2026-12-14: Every link looks like a link: "can you do a pass to make sure everythging looks like a link?" Text links are underlined or drawn as buttons; the header nav keeps its look. Joe.

@@ -24,19 +24,19 @@ import { products } from '../data/site';
     .shelf .name { font-size: 0.9375rem; }
     .shelf > .deco:first-of-type { translate: 0 -40px; }
   }
-  .shelf a { position: relative; display: block; text-decoration: none; }
+  /* the product tiles only: "everything in the shop" below them keeps its underline ("its not clear this is a clickable link", Joe, 2026-12-14) */
+  .shelf li a { position: relative; display: block; text-decoration: none; }
   /* each piece on its own white border; the tape is centred on the border's top edge, never on the art */
   .shelf .mat { position: relative; display: block; background: #fff; rotate: 0deg; padding: 14% 10px 10px; }
   .shelf .mat > img:not(.t) { width: 100%; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
   .shelf .mat .t { position: absolute; left: 50%; top: 0; width: 56%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
   .shelf .name { display: block; margin: 14px 0 2px; font-size: 1.125rem; line-height: 1.35; color: var(--ink); }
   .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 1rem; }
-  .shelf a:hover .verb, .shelf a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
+  .shelf li a:hover .verb, .shelf li a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .shelf li { transition: rotate var(--dur-hover) var(--ease-paper), translate var(--dur-hover) var(--ease-paper); }
     /* the lift raises the link with it; this keeps the pointer on it at the bottom edge */
-    .shelf a { display: block; position: relative; }
-    .shelf a::after { content: ""; position: absolute; inset: 0 0 -8px; }
+    .shelf li a::after { content: ""; position: absolute; inset: 0 0 -8px; }
     .shelf li:has(a:is(:hover, :focus-visible)) { rotate: 0deg; translate: 0 -6px; }
   }
 </style>
