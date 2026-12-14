@@ -130,6 +130,7 @@ In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so e
 |---|---|---|---|---|---|
 | Ink button (`.buy`, `.product .act`, `.shop-link`) | Ink ground, white text, 4px radius, no underline | Red-ink ground | Not styled | Global | Not styled |
 | Shop shelf verb (`.shelf .verb`) | Ink chip, white text | Underline; the card lifts (below) | Not styled | Same as hover | n/a |
+| Sold-out stamp (`.sold-stamp`, a product ticked Sold out) | Not a button: Pearl Stamp in red ink inside a 3px red-ink box, 4px radius, rotated -6deg, where buy now was; "see what's in the shop" link 16px under it. A sold-out or hidden product is left off the shop, the home shelf and other products' "more" row; its page stays (DECISIONS.md 2026-12-14) | n/a | n/a | n/a | n/a |
 | Viewer button (`.viewer button`) | Paper, ink, 10px radius, 44px min | Not styled | Not styled | 3px white outline, 2px offset | n/a |
 | Viewer shop link | Paper, ink | White, red-ink text | Not styled | Global | n/a |
 | Blackout control (`.bo-bar button`) | Lora 700 italic, underlined, 44px min | Red ink | Not styled | Ink outline, 2px offset | n/a |
