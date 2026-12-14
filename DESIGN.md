@@ -148,6 +148,7 @@ In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so e
 | Notebook blob (`.mini .deco`) | Turned `--r` | Turns 40deg more, scale 1.15 | Not styled | n/a | n/a |
 | Series tile (`pages/work/[slug].astro`) | Square cell, whole piece on the page's paper, no white box, `object-fit: contain` | Picture scale 1.03 | Not styled | Global | n/a |
 | Poem words (`details.words`, under a series tile) | "read it as text" summary, underlined, 44px min; her words in `pre-line` below when open | Not styled | Opens and closes | Ink outline, 2px offset | n/a |
+| Picture descriptions (`descriptions` on a series, `altFor` in `site.ts`) | Not seen; a screen reader hears what the piece shows, then the series and its number ("… (sketchbook, 3 of 11)"). A poem's tile says its words follow; the viewer, everything page and oracle read the poem whole | Not styled | Not styled | Not styled | 2026-12-14: every piece has its words or a description, and a test fails on a new picture with neither |
 | Index card (`.card`) | White, -1deg, pinned | n/a | n/a | n/a | n/a |
 | Garden card (`.garden .cards li`, /about) | White, 1px `--edge`, tilted ±1.5deg by `--tilt`, tape on every third; her note, then an underlined link out | Link turns red ink | Not styled | Global | n/a |
 | Order sheet (`.board`, `.sheet`) | Clipboard photo clip over a tan board, white sheet | n/a | n/a | n/a | n/a |

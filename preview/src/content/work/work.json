@@ -139,6 +139,48 @@
         "/kit/portraits-9.jpg",
         "/kit/portraits-10.jpg"
       ],
+      "descriptions": [
+        {
+          "image": "/kit/portraits-1.jpg",
+          "text": "A black-and-white portrait: a person with their hair in a bun looks off to one side, their shoulders fading into soft white haze."
+        },
+        {
+          "image": "/kit/portraits-2.jpg",
+          "text": "A person in a dark blazer looks straight at the camera against a warm orange wall washed with soft red and yellow light."
+        },
+        {
+          "image": "/kit/portraits-3.jpg",
+          "text": "A black-and-white portrait in hard window light: a person in a white shirt with a black ribbon tie, chin lifted, in a dark studio with a loom behind them."
+        },
+        {
+          "image": "/kit/portraits-4.jpg",
+          "text": "The same sitter in colour, holding the ends of a black ribbon tie at the collar of a white shirt, in a dark studio with a loom and paintings behind."
+        },
+        {
+          "image": "/kit/portraits-5.jpg",
+          "text": "A black-and-white portrait: a person in a black lace jacket, hand on hip, looks down at the camera under a slanted wood-panelled ceiling."
+        },
+        {
+          "image": "/kit/portraits-6.jpg",
+          "text": "A black-and-white portrait: a person with shoulder-length hair and a hoop earring turns their head aside, one hand blurred in motion beside them."
+        },
+        {
+          "image": "/kit/portraits-7.jpg",
+          "text": "A black-and-white portrait: the same person looks away, one hand behind their ear, in a black top against a pale wall."
+        },
+        {
+          "image": "/kit/portraits-8.jpg",
+          "text": "Two arms reach across a dark mantel in warm light, one hand resting on a white bowl and the other touching a jar of honey."
+        },
+        {
+          "image": "/kit/portraits-9.jpg",
+          "text": "Two hands straighten a stack of books on a black mantel against a warm cream wall, a thin bracelet on one wrist."
+        },
+        {
+          "image": "/kit/portraits-10.jpg",
+          "text": "A black-and-white photo: a person in a white shirt laughs with their head tipped back, one arm swinging, beside a panelled white wall."
+        }
+      ],
       "shop": {
         "href": "/shop#shoots",
         "label": "book a shoot"
@@ -161,6 +203,48 @@
         "/kit/film-photos-9.jpg",
         "/kit/film-photos-10.jpg"
       ],
+      "descriptions": [
+        {
+          "image": "/kit/film-photos-1.jpg",
+          "text": "A black-and-white film photo of a peony bush: one open bloom and several round buds among dense leaves."
+        },
+        {
+          "image": "/kit/film-photos-2.jpg",
+          "text": "A black-and-white film photo: a pair of scissors and a few cut locks of dark hair on a marble counter beside a sink."
+        },
+        {
+          "image": "/kit/film-photos-3.jpg",
+          "text": "A hazy, double-exposed black-and-white film photo of a cluster of small white wildflowers against blurred trees, flecked with dust."
+        },
+        {
+          "image": "/kit/film-photos-4.jpg",
+          "text": "A black-and-white film photo: a line of bare trees along a still river, reflected in the dark water, with snow on the far bank."
+        },
+        {
+          "image": "/kit/film-photos-5.jpg",
+          "text": "A dark, grainy black-and-white film photo: a blurred hand holds something small up toward the camera."
+        },
+        {
+          "image": "/kit/film-photos-6.jpg",
+          "text": "A black-and-white film photo: tall pines against a streaked sky above a grassy slope, with light leaks across the frame."
+        },
+        {
+          "image": "/kit/film-photos-7.jpg",
+          "text": "A black-and-white film photo taken from floor level: a long shining hallway floor running toward bright doors where a few people stand."
+        },
+        {
+          "image": "/kit/film-photos-8.jpg",
+          "text": "A black-and-white film photo of cherry tomatoes ripening on the vine among leaves, softened by a second exposure."
+        },
+        {
+          "image": "/kit/film-photos-9.jpg",
+          "text": "A black-and-white film photo of an empty classroom: rows of tables and chairs, a bookshelf and window blinds pulled down."
+        },
+        {
+          "image": "/kit/film-photos-10.jpg",
+          "text": "A black-and-white film photo of an empty school stairwell: wide wooden steps, a handrail along the wall and rows of lockers above."
+        }
+      ],
       "shop": {
         "href": "/shop#shoots",
         "label": "book a shoot"
@@ -176,6 +260,24 @@
         "/kit/film-cheese-curds.jpg",
         "/kit/film-crop-art-show.jpg",
         "/kit/film-state-fair.jpg"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/film-ferris-wheel.jpg",
+          "text": "A color film photo washed in pink and red: a Ferris wheel rising over dark trees."
+        },
+        {
+          "image": "/kit/film-cheese-curds.jpg",
+          "text": "A color film photo washed in red: a glowing neon sign reading The Mouth Trap Cheese Curds above a crowded food stand."
+        },
+        {
+          "image": "/kit/film-crop-art-show.jpg",
+          "text": "A color film photo washed in orange: a crowd under a sign reading Crop Art Show, with a University of Minnesota display about oats above it."
+        },
+        {
+          "image": "/kit/film-state-fair.jpg",
+          "text": "A black-and-white film photo: an arm holds up a Minnesota State Fair cup against a concrete wall striped with two white posts."
+        }
       ],
       "shop": {
         "href": "/shop#shoots",
@@ -199,6 +301,52 @@
         "/kit/collages-9.jpg",
         "/kit/collages-10.jpg",
         "/kit/collage-flower-bw.webp"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/collages-1.jpg",
+          "text": "A paper collage on pale pink: a red cut-paper flower with a white center on a thin dark stem, with two dark red petals falling beside it and a small gem below."
+        },
+        {
+          "image": "/kit/collages-2.jpg",
+          "text": "A paper collage on pale pink: about twenty rounded cut-paper shapes in reds, browns, pinks and whites, from textures, skin and a candle flame, with small glitter dots and lips, and three scraps of type reading prepare, plan of action and publish."
+        },
+        {
+          "image": "/kit/collages-3.jpg",
+          "text": "A paper collage on pale pink: a cloud of rounded cut-paper shapes in rust, brown, gold and grey textures around a reaching hand, with a small jeweled flower and glitter dots."
+        },
+        {
+          "image": "/kit/collages-4.jpg",
+          "text": "A paper collage on pale pink: a nude figure lies on their side at the bottom, and a thin dark stem rises from them into a wild burst of black feathers, with a single gem drop beside it."
+        },
+        {
+          "image": "/kit/collages-5.jpg",
+          "text": "A paper collage on pale pink: a pale pink flower with a dark center on a long dark stem, circled by a string of tiny pearls, with a heart of cut skin-toned paper at its foot."
+        },
+        {
+          "image": "/kit/collages-6.jpg",
+          "text": "A paper collage on white: a small grey cut-paper flower on a crossed dark stem among rounded shapes in grey, beige and skin tones, several printed with fingertips."
+        },
+        {
+          "image": "/kit/collages-7.jpg",
+          "text": "A paper collage on pale pink: a deep plum flower with a white center on a long dark stem, two dark petals falling beside it and a tiny gem below."
+        },
+        {
+          "image": "/kit/collages-8.jpg",
+          "text": "A paper collage on pale pink: a cluster of rounded cut-paper shapes in red, plum, black, white and purple textures, with a jeweled flower and rhinestones scattered among them."
+        },
+        {
+          "image": "/kit/collages-9.jpg",
+          "text": "A paper collage on pale pink: rounded cut-paper shapes in black, grey, cream and skin tones, from fabric, shell and building textures, around an arm reaching up from the middle, with a small rhinestone."
+        },
+        {
+          "image": "/kit/collages-10.jpg",
+          "text": "A paper collage on pale pink: rounded cut-paper shapes in maroon, green, pearl, red and a floral print, with a jeweled flower at the center and rhinestones among them."
+        },
+        {
+          "image": "/kit/collage-flower-bw.webp",
+          "text": "A paper collage cut out on white: a grey flower made from photos of crumpled fabric, on a thin stem, with three drop shapes below in leopard print, beaded texture and grey stone."
+        }
       ]
     },
     {
@@ -218,6 +366,52 @@
         "/kit/digital-illustrations-9.jpg",
         "/kit/digital-illustrations-10.jpg",
         "/kit/illustration-pug.jpg"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/digital-illustrations-1.jpg",
+          "text": "A black-ink digital drawing of a dog in profile, with tall pointed ears, a dark patch over one eye and a tag hanging from its collar."
+        },
+        {
+          "image": "/kit/digital-illustrations-2.jpg",
+          "text": "A black-ink digital drawing of a small spotted dog with big pointed ears, looking up at the viewer."
+        },
+        {
+          "image": "/kit/digital-illustrations-3.jpg",
+          "text": "A black-ink digital drawing of a smiling, broad-headed dog in a harness, sitting with its tongue out."
+        },
+        {
+          "image": "/kit/digital-illustrations-4.jpg",
+          "text": "A black-ink digital drawing of a spotted dog lying down with a stuffed toy in its mouth."
+        },
+        {
+          "image": "/kit/digital-illustrations-5.jpg",
+          "text": "A black-ink digital drawing of a shaggy, wiry-haired dog's face, drawn in heavy scribbled strokes."
+        },
+        {
+          "image": "/kit/digital-illustrations-6.jpg",
+          "text": "A black-ink digital drawing of a curly-haired dog's head and chest, with a bone-shaped tag on its collar."
+        },
+        {
+          "image": "/kit/digital-illustrations-7.jpg",
+          "text": "A black-ink digital drawing of a short-haired dog with dark ears, resting its head on its crossed front paws."
+        },
+        {
+          "image": "/kit/digital-illustrations-8.jpg",
+          "text": "A black-ink digital drawing of a happy curly-haired dog with its tongue out and a tag on its collar."
+        },
+        {
+          "image": "/kit/digital-illustrations-9.jpg",
+          "text": "A black-ink digital drawing of a long-haired dog lying down, head turned to the side, front paws stretched out."
+        },
+        {
+          "image": "/kit/digital-illustrations-10.jpg",
+          "text": "A black-ink digital drawing of a wide-eyed cat with long whiskers and a tag on its collar."
+        },
+        {
+          "image": "/kit/illustration-pug.jpg",
+          "text": "A black-ink digital drawing of a pug lying down with its paws in front, looking straight ahead."
+        }
       ],
       "shop": {
         "href": "/shop/custom-pet-portrait",
@@ -241,6 +435,54 @@
         "/kit/sketchbook-8.jpg",
         "/kit/sketchbook-9.jpg",
         "/kit/sketchbook-10.jpg"
+      ],
+      "words": [
+        {
+          "image": "/kit/sketchbook-5.jpg",
+          "text": "inner self\nall my\nlife fits\ntogether\nlayers\ngrowth\n\nnot distinct.\nlayers of\nselves. one\nabove. one\nbelow.\nchanneled.\nsealed."
+        }
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/sketchbook-red-figure.jpg",
+          "text": "An open sketchbook on a rust bedspread: a page painted red, with a cutout photo of a figure in a red sweater and knee socks holding a huge red rose over their face."
+        },
+        {
+          "image": "/kit/sketchbook-1.jpg",
+          "text": "A pink sketchbook cover with a window cut into it showing a collage of a face with lips pressed against a foot with red-painted toenails."
+        },
+        {
+          "image": "/kit/sketchbook-2.jpg",
+          "text": "An open sketchbook: on the left, rounded cut-paper shapes in pink, brown, grey and silver; on the right, a cutout of legs in a red dress and pink heels over a pink woven grid."
+        },
+        {
+          "image": "/kit/sketchbook-3.jpg",
+          "text": "An open sketchbook page covered in red marker cherries and stars, with a grid of red cherries, stars and flowers on the facing page."
+        },
+        {
+          "image": "/kit/sketchbook-4.jpg",
+          "text": "An open sketchbook: a pink brushstroke loop on the left; on the right, a painted collage of two faces side by side, one smeared with white paint and one painted red, cheek resting on a hand."
+        },
+        {
+          "image": "/kit/sketchbook-6.jpg",
+          "text": "An open sketchbook: a collaged photo of a window box with a nude torso behind a pink scalloped valance, dark leaves trailing over it, and an outlined flower on the facing page."
+        },
+        {
+          "image": "/kit/sketchbook-7.jpg",
+          "text": "An open sketchbook: a photo of two bodies in an embrace inside a hand-drawn scalloped black frame hung from a red bow, with red stars and rhinestones on the facing page."
+        },
+        {
+          "image": "/kit/sketchbook-8.jpg",
+          "text": "An open sketchbook drawn in pink and red marker: a long striped bow among smiling flowers, and a pink gingham tic-tac-toe board of X's, O's and flowers tied with bows."
+        },
+        {
+          "image": "/kit/sketchbook-9.jpg",
+          "text": "A sketchbook page: a big red outlined flower whose center is a cutout photo of skin and fishnet."
+        },
+        {
+          "image": "/kit/sketchbook-10.jpg",
+          "text": "A sketchbook page: the outline of a hand with a long ribbon bow tied at the wrist, the word bondage in cut-out letters across the wrist, and handwritten notes around it: splayed, a crossed-out word, fetish, gag, decorative ties, and the/tease: tell me you want me need me. maybe I can give up control."
+        }
       ]
     },
     {
@@ -256,6 +498,36 @@
         "/kit/self-shelf-7.jpg",
         "/kit/self-shelf-9.jpg",
         "/kit/self-shelf-10.jpg"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/self-shelf-1.jpg",
+          "text": "Pieces from the self/shelf exhibit on white: a red shrine box holding small painted portraits with red beads hanging below, a black-and-white checkered frame, a red flower of shiny paper and a red-matted black print."
+        },
+        {
+          "image": "/kit/self-shelf-2.jpg",
+          "text": "A black-ink drawing of a smiling person in a cap and a heavy coat."
+        },
+        {
+          "image": "/kit/self-shelf-3.jpg",
+          "text": "A black-ink drawing of a person with their hair pulled back, wearing a dark dress with a white collar and a ribbon at the throat."
+        },
+        {
+          "image": "/kit/self-shelf-5.jpg",
+          "text": "A black-ink drawing of a person in a shirt with a pocket, smiling slightly with a cigarette raised in one hand."
+        },
+        {
+          "image": "/kit/self-shelf-7.jpg",
+          "text": "Pieces from the self/shelf exhibit on white: a hot pink paper flower, a pink-matted black print, a hot pink shrine box holding a small portrait and dried flowers with pink beads below, and a framed collage of a black vase."
+        },
+        {
+          "image": "/kit/self-shelf-9.jpg",
+          "text": "A black blackout-poem vase holding three drawn flowers: kept words from a printed page show through white circles linked by a looping white line, one ringed by a drawn flower around the word blossom."
+        },
+        {
+          "image": "/kit/self-shelf-10.jpg",
+          "text": "A black-and-white photo of the self/shelf exhibit: a person in glasses and black clothes stands in a gallery in front of framed pieces hung along the wall."
+        }
       ]
     },
     {
@@ -266,6 +538,16 @@
       "images": [
         "/kit/large-works-1.jpg",
         "/kit/large-works-2.jpg"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/large-works-1.jpg",
+          "text": "A large red drawing on rough-edged paper: a feather tickler, a paddle, a ball gag, a fluffy cuff, a tied bow, a long glove and other small tools laid out in rows over dense red scribbled marks."
+        },
+        {
+          "image": "/kit/large-works-2.jpg",
+          "text": "A large black painting of a bouquet in thick white paint: round flowers and leaves rising from a checked vase, with stars and sparkles around them."
+        }
       ]
     },
     {
@@ -285,6 +567,52 @@
         "/kit/upcycled-8.jpg",
         "/kit/upcycled-9.jpg",
         "/kit/upcycled-10.jpg"
+      ],
+      "descriptions": [
+        {
+          "image": "/kit/upcycled-bow-jacket.jpg",
+          "text": "A cropped white denim jacket on a hanger, with red ribbon bows stitched down the front and on one sleeve."
+        },
+        {
+          "image": "/kit/upcycled-1.jpg",
+          "text": "A blue denim jacket on a hanger, bleached all over with big pale flowers and leaves."
+        },
+        {
+          "image": "/kit/upcycled-2.jpg",
+          "text": "A work table from above: a white shirt on a black-and-white checked cloth, a red printing roller on a white board, and pink printed bow and vase shapes on paper."
+        },
+        {
+          "image": "/kit/upcycled-3.jpg",
+          "text": "A person with curly hair and tinted sunglasses in a black jacket painted with white swirls, stars and flowers, over a pale dress, against a pink glow."
+        },
+        {
+          "image": "/kit/upcycled-4.jpg",
+          "text": "A chartreuse sweater on a hanger with the word brat knitted across the front in black."
+        },
+        {
+          "image": "/kit/upcycled-5.jpg",
+          "text": "A green knit tank top on a hanger with two green crocheted flowers on the front."
+        },
+        {
+          "image": "/kit/upcycled-6.jpg",
+          "text": "A blue denim jacket on a hanger covered with small silver heart charms and studs."
+        },
+        {
+          "image": "/kit/upcycled-7.jpg",
+          "text": "A close-up of hot pink fabric scattered with sewn-on beads: pearls, stars, flowers and butterflies in many colors."
+        },
+        {
+          "image": "/kit/upcycled-8.jpg",
+          "text": "A fuzzy white sweater on a hanger with the words tortured poet knitted across the front in black."
+        },
+        {
+          "image": "/kit/upcycled-9.jpg",
+          "text": "A close-up of red linen with two silver horseshoe rings, the kind used in piercings, stitched on as closures."
+        },
+        {
+          "image": "/kit/upcycled-10.jpg",
+          "text": "A smiling person in glasses wearing a white T-shirt and a black vest fastened with safety pins, against a pink glow."
+        }
       ]
     }
   ]

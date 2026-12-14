@@ -6,11 +6,11 @@
 // (2026-12-10). Since 2026-12-11 only her collages, and only the rectangular ones (Joe: "only shows the collage
 // rectangle collage photos ... rectangles and not blobs"): a piece cut out of its paper is left out.
 import Photo from './Photo.astro';
-import { series, oracle } from '../data/site';
+import { series, oracle, altFor } from '../data/site';
 import { kitPath, sizeOf } from '../data/imageSize';
 const collages = series.find((s) => s.slug === 'collages');
 const art = (collages?.images ?? [])
-  .map((src, i) => ({ src, href: `/work/${collages!.slug}`, alt: `${collages!.title}, ${i + 1} of ${collages!.images.length}` }))
+  .map((src) => ({ src, href: `/work/${collages!.slug}`, alt: altFor(collages!, src) }))
   .filter(({ src }) => !sizeOf(kitPath(src), { required: Astro.isPrerendered })?.cutout);
 if (!art.length) throw new Error('The oracle has no rectangular collages to draw: is the series still at /work/collages?');
 ---

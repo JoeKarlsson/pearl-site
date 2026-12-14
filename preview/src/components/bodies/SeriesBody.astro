@@ -3,7 +3,7 @@ import Photo from '../Photo.astro';
 import BlackoutPoem from '../BlackoutPoem.astro';
 import Viewer from '../Viewer.astro';
 import { field } from '../../lib/tina';
-import { groups, type Series } from '../../data/site';
+import { groups, altFor, type Series } from '../../data/site';
 interface Props { series: Series[]; slug: string }
 const { series, slug } = Astro.props;
 const at = series.findIndex((x) => x.slug === slug);
@@ -25,8 +25,8 @@ const group = s && groups.find((g) => g.id === s.group)!;
 <ul class="tiles" data-gallery>
   {s.images.map((src, i) => (
     <li data-tina-field={field(s, 'images', i)}>
-      <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
-        <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} eager={i < 4} />
+      <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} data-name={`${s.title}, ${i + 1} of ${s.images.length}`} data-alt={altFor(s, src)} aria-label={`${altFor(s, src, { wordsBelow: true })}, open`}>
+        <Photo src={src} alt={altFor(s, src, { wordsBelow: true })} sizes="(max-width: 760px) 45vw, 400px" priority={i === 0} eager={i < 4} />
       </a>
       {wordsOf.has(src) && <details class="words" data-tina-field={field(s, 'words')}><summary>read it as text</summary><p>{wordsOf.get(src)}</p></details>}
     </li>

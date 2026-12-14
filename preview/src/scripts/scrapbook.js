@@ -151,7 +151,8 @@ if (gallery && viewer) {
     const tile = links[at].querySelector('img');
     img.srcset = tile.srcset;
     img.src = links[at].href;
-    img.alt = tile.alt;
+    // a poem's tile points to its words below it; the open picture, alone in the viewer, carries them itself
+    img.alt = links[at].dataset.alt ?? tile.alt;
     count.textContent = `${at + 1} of ${links.length}`;
     // fetch the neighbours now, so previous and next don't flash an empty frame
     for (const n of [at - 1, at + 1]) {
@@ -233,7 +234,7 @@ if (gallery && viewer) {
     item('series').hidden = !a.dataset.series;
     if (a.dataset.series) item('series').href = a.dataset.series;
     const piece = new URL(a.dataset.piece, location.href).href;
-    item('buy').href = `mailto:${menu.dataset.email}?subject=${encodeURIComponent(`about ${a.querySelector('img').alt}`)}&body=${encodeURIComponent(piece)}`;
+    item('buy').href = `mailto:${menu.dataset.email}?subject=${encodeURIComponent(`about ${a.dataset.name}`)}&body=${encodeURIComponent(piece)}`;
     item('copy').textContent = 'copy a link to it';
     menu.querySelector('.hint').hidden = from === more || !matchMedia('(hover: hover)').matches;
     // inside the open viewer, since a modal dialog leaves everything outside it inert

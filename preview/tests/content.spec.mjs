@@ -156,3 +156,19 @@ test('a blank social link is left out', () => {
     { key: 'bluesky', href: 'https://b.example/' },
   ]);
 });
+
+// "make sure all art has image descriptions ... and all the poems are transcribed for screen readers" (Joe, 2026-12-14)
+test('every piece of art has its words or a description, and a screen reader hears it', async ({ page }) => {
+  const { series } = JSON.parse(readFileSync('src/content/work/work.json', 'utf8'));
+  const told = (s, src) => [...(s.words ?? []), ...(s.descriptions ?? [])].find((d) => d.image === src)?.text?.trim();
+  expect(series.flatMap((s) => s.images.filter((src) => !told(s, src)).map((src) => `${s.slug}: ${src}`))).toEqual([]);
+  const s = series.find((x) => x.words?.length && x.descriptions?.length) ?? series.find((x) => x.words?.length);
+  await page.goto(`/work/${s.slug}`);
+  const poem = s.words[0];
+  const first = poem.text.split('\n').find(Boolean).trim();
+  await page.locator(`[data-gallery] a[href="${poem.image}"]`).click();
+  await expect(page.locator('dialog.viewer img')).toHaveAttribute('alt', new RegExp(first.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await page.goto('/work/everything');
+  const shown = series.find((x) => x.descriptions?.length).descriptions[0];
+  await expect(page.locator(`a[href="${shown.image}"] img`).first()).toHaveAttribute('alt', new RegExp(`^${shown.text.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+});

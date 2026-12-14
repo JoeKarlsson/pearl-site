@@ -409,6 +409,18 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
           paragraph('text', 'Its words', { required: true, description: 'Line breaks as in the poem; a blank line between stanzas.' }),
         ],
       },
+      {
+        type: 'object',
+        name: 'descriptions',
+        label: 'What the pictures show',
+        list: true,
+        description: 'For each picture that isn’t words: what it shows, in a sentence or two, so people who can’t see it hear it described. A picture with words in it goes under Words in the pictures instead.',
+        ui: { itemProps: (item: { image?: string }) => ({ label: item?.image?.replace(/^.*\//, '') }) },
+        fields: [
+          { type: 'image', name: 'image', label: 'Picture', required: true },
+          paragraph('text', 'What it shows', { required: true }),
+        ],
+      },
       paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
     ],
   },

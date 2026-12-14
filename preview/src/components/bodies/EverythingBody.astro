@@ -4,7 +4,7 @@
 // scrapbook.js); a click opens it in the viewer, with previous and next through all of them.
 import Photo from '../Photo.astro';
 import Viewer from '../Viewer.astro';
-import type { Series } from '../../data/site';
+import { altFor, type Series } from '../../data/site';
 interface Props { series: Series[] }
 const { series } = Astro.props;
 const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i })));
@@ -18,9 +18,9 @@ const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i })));
     <ul class="wall" data-gallery>
       {pieces.map(({ s, src, i }, n) => (
         <li>
-          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} data-series={`/work/${s.slug}`} data-caption={s.title}
-            aria-label={`${s.title}, ${i + 1} of ${s.images.length}, open`}>
-            <Photo src={src} alt={`${s.title}, ${i + 1} of ${s.images.length}`} sizes="72px" eager={n < 24} />
+          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} data-series={`/work/${s.slug}`} data-caption={s.title} data-name={`${s.title}, ${i + 1} of ${s.images.length}`}
+            aria-label={`${altFor(s, src)}, open`}>
+            <Photo src={src} alt={altFor(s, src)} sizes="72px" eager={n < 24} />
           </a>
         </li>
       ))}

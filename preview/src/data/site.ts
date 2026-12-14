@@ -43,9 +43,21 @@ export type Series = {
   blackout?: string;
   // the words in a picture of words (a typed or blackout poem), shown under its tile for screen readers and search
   words?: { image: string; text: string }[];
+  // what a picture that isn't words shows, for people who can't see it
+  descriptions?: { image: string; text: string }[];
 };
 
 export const series = workFile.series as Series[];
+
+// What a screen reader hears for a piece: what it shows (or, for a poem, its words), then where it sits in its series.
+// On the series page a poem's words follow its picture as text, so there it says so instead of reading them twice.
+export const altFor = (s: Series, src: string, { wordsBelow = false } = {}): string => {
+  const where = `${s.title}, ${s.images.indexOf(src) + 1} of ${s.images.length}`;
+  const words = s.words?.find((w) => w.image === src)?.text;
+  if (words) return wordsBelow ? `${where}, a poem; its words follow` : `${where}, a poem: ${words.replace(/\s+/g, ' ').trim()}`;
+  const shows = s.descriptions?.find((d) => d.image === src)?.text;
+  return shows ? `${shows.replace(/\.$/, '')} (${where})` : where;
+};
 
 export type Product = {
   slug: string;

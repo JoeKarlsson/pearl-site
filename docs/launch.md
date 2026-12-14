@@ -11,6 +11,7 @@ She can type most of these into the editor herself (TinaCMS, `npm run cms` in `p
 | A Stripe Payment Link for each "buy now" product (5) | Shop → each product → "Stripe Payment Link"; issue #1 | the buttons go nowhere; the `fixme` test in `tests/decisions.spec.mjs` turns on when they're in |
 | Her PO box | Site details → "PO box" | postcards shows "PO BOX [needed]" |
 | Check the poem transcriptions (My work → dirty kiss / blackout poems → "Words in the pictures"); one word in "a spell for building your power" is `[illegible]` | the CMS | the guess stays marked |
+| Check the picture descriptions (My work → each series → "What the pictures show") and the sketchbook's hand-lettered spread under "Words in the pictures"; name the writers in the self/shelf portraits, and write out the vase blackout poem's kept words (self/shelf, 9 of 10: only "blossom" can be read from the photo) | the CMS | descriptions stay; portraits stay unnamed |
 
 ## 2. Domain and hosting (Cloudflare)
 
