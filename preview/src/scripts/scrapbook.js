@@ -95,6 +95,18 @@ if (!still && (drifters.length || books.length)) {
   addEventListener('resize', ask);
   if (books.length) {
     root.setAttribute('data-book-live', '');
+    // pinned centred on the screen ("I want this part of the homepage to be centered on the page", Joe, 2026-12-14),
+    // from the notebook's real height, but never so low that the sticker sheet hanging off its lower corner (44px at
+    // most, scaled with it) leaves the screen
+    const centreStages = () => books.forEach((book) => {
+      const h = book.querySelector('.nb').getBoundingClientRect().height;
+      const hang = 52 * Number(getComputedStyle(root).getPropertyValue('--big') || 1);
+      book.querySelector('.stage').style.top = `${Math.max(16, Math.min((innerHeight - h) / 2, innerHeight - h - hang))}px`;
+    });
+    centreStages();
+    addEventListener('resize', centreStages);
+    // and again as its pictures and fonts arrive and change its height
+    if ('ResizeObserver' in window) { const sized = new ResizeObserver(centreStages); books.forEach((book) => sized.observe(book.querySelector('.nb'))); }
     // the margin collage steps aside beside the pinned notebook, so that screen holds still (it has its own, pinned with it)
     const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')];
     const clearBesideBooks = () => {
@@ -446,12 +458,16 @@ if (sheets.length) {
     return el;
   };
   const pageLayer = makeLayer(document.querySelector('.wrap'));
-  // jewels stuck beside the pinned notebook pin with it, so that screen holds still while you scroll
-  const stage = document.querySelector('[data-book] .stage');
+  // jewels stuck on the table anywhere along the notebook's turning pin with it, so they stay put while its pages
+  // turn instead of scrolling up under it ("I'd rather just have those be persistent while you're like doing the
+  // scroll jacking", Joe, 2026-12-14)
+  const turning = document.querySelector('[data-book]');
+  const stage = turning?.querySelector('.stage');
   const pinLayer = stage && makeLayer(stage);
+  const pinning = () => pinLayer && getComputedStyle(pinLayer).display !== 'none';
   const layerAt = (y) => {
-    if (!pinLayer || getComputedStyle(pinLayer).display === 'none') return pageLayer;
-    const r = stage.getBoundingClientRect();
+    if (!pinning()) return pageLayer;
+    const r = turning.getBoundingClientRect();
     return y >= r.top && y <= r.bottom ? pinLayer : pageLayer;
   };
   // paper a jewel can stick to: a notebook page (front or back of a leaf, or the left page) or a spread's page
@@ -506,7 +522,7 @@ if (sheets.length) {
     } else {
       img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
       // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
-      (s.pin && pinLayer && getComputedStyle(pinLayer).display !== 'none' ? pinLayer : pageLayer).append(img);
+      (s.pin && pinning() ? pinLayer : pageLayer).append(img);
     }
     // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
     if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
@@ -527,7 +543,9 @@ if (sheets.length) {
     }
     const layer = layerAt(clientY);
     const box = layer.getBoundingClientRect();
-    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: Math.round(clientY - box.top - SIZE / 2), r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
+    // on the pinned layer it lands on the screen where it's dropped: the stage may not be pinned yet, so keep it on it
+    const y = Math.round(clientY - box.top - SIZE / 2);
+    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: layer === pinLayer ? Math.min(Math.max(y, 0), Math.round(box.height) - SIZE) : y, r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
     stick(s, true);
     saved.push(s);
     save();
@@ -547,6 +565,17 @@ if (sheets.length) {
       if (tries === 1 || clear(x, y)) return place(name, x, y);
     }
   };
+  // a table jewel kept from before, lying along the notebook's turning, moves onto its pinned layer, where it'd land now
+  if (pinning()) {
+    const along = turning.getBoundingClientRect().top - pageLayer.getBoundingClientRect().top;
+    let moved = false;
+    for (const s of saved) {
+      if (s.on != null || s.pin || s.y < along || s.y > along + turning.offsetHeight) continue;
+      Object.assign(s, { pin: true, y: Math.min(Math.max(Math.round((s.y - along) % stage.offsetHeight), 0), stage.offsetHeight - SIZE) });
+      moved = true;
+    }
+    if (moved) save();
+  }
   saved.forEach((s) => stick(s, false));
 
   let dragged = false;

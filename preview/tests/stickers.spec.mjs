@@ -32,3 +32,18 @@ test('corner stickers stay clear of the nav', async ({ page }) => {
     }
   }
 });
+
+// "I'd rather just have those be persistent while you're like doing the scroll jacking" (Joe, 2026-12-14): a jewel
+// stuck on the table along the notebook's turning stays on screen with it, kept ones from before included
+test('a table jewel kept along the home notebook pins with it', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const y = await page.evaluate(() => {
+    const book = document.querySelector('[data-book]').getBoundingClientRect();
+    const wrap = document.querySelector('.wrap').getBoundingClientRect();
+    return Math.round(book.top - wrap.top + book.height * 0.6);
+  });
+  await page.evaluate((y) => localStorage.setItem('stickers:/', JSON.stringify([{ name: 'sequin', x: 0, y, r: 0 }])), y);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(page.locator('[data-book] .stage > .stuck-layer img')).toHaveCount(1);
+  expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stickers:/')))[0].pin).toBe(true);
+});

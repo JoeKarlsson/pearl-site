@@ -151,6 +151,28 @@ test('no margin piece is sliced by the footer', async ({ page }) => {
   expect(sliced).toEqual([]);
 });
 
+// "centered on the page", and jewels on both sides of it ("a bunch ... on the left and none on the right"), Joe 2026-12-14
+test('the pinned notebook is centred on the screen with jewels on both sides', async ({ page }) => {
+  desktopOnly();
+  for (const [width, height] of [[1512, 800], [2020, 1355]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await scriptReady(page);
+    await page.evaluate(() => { const b = document.querySelector('[data-book]'); scrollTo(0, b.getBoundingClientRect().top + scrollY + innerHeight * 0.3); });
+    await expect.poll(() => page.locator('[data-book] .nb').evaluate((el) => Math.round(el.getBoundingClientRect().top)), 'pinned').toBeGreaterThan(0);
+    const { above, below, sides } = await page.evaluate(() => {
+      const r = document.querySelector('[data-book] .nb').getBoundingClientRect();
+      const sides = [...document.querySelectorAll('.scatter.pinned .piece')].map((p) => {
+        const c = p.getBoundingClientRect();
+        return [p.classList.contains('r') ? 'r' : 'l', c.left + c.width / 2 > innerWidth / 2 ? 'r' : 'l'];
+      });
+      return { above: r.top, below: innerHeight - r.bottom, sides };
+    });
+    expect(Math.abs(above - below), `${width}x${height}`).toBeLessThan(4);
+    for (const [meant, landed] of sides) expect(landed, `${width}x${height}`).toBe(meant);
+  }
+});
+
 test('the notebook\'s jewels hold still with it, and move only when a page turns', async ({ page }) => {
   desktopOnly();
   await page.goto('/', { waitUntil: 'networkidle' });
