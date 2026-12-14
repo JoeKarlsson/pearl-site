@@ -136,6 +136,21 @@ test('the margin collage steps aside beside the notebook', async ({ page }) => {
   expect(beside.filter((v) => v !== 'hidden')).toEqual([]);
 });
 
+// "footer cuts of margin images" (Joe, 2026-12-14): the footer's red covers the margin, so a piece crossing its top stays out
+test('no margin piece is sliced by the footer', async ({ page }) => {
+  desktopOnly();
+  await page.setViewportSize({ width: 1130, height: 800 });
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await scriptReady(page);
+  const sliced = await page.evaluate(() => {
+    const foot = document.querySelector('.colophon').getBoundingClientRect().top;
+    return [...document.querySelectorAll('.scatter:not(.pinned) .piece:not(.past-end) .deco')]
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.top < foot && r.bottom > foot; })
+      .map((el) => el.currentSrc);
+  });
+  expect(sliced).toEqual([]);
+});
+
 test('the notebook\'s jewels hold still with it, and move only when a page turns', async ({ page }) => {
   desktopOnly();
   await page.goto('/', { waitUntil: 'networkidle' });

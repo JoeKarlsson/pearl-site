@@ -10,9 +10,11 @@ const root = document.documentElement;
 // A margin piece the collage layer would clip at the page's end stays out: whole or not at all ("some elements are still
 // being cut off", Joe, 2026-12-12). A piece is a square centred on its top, turned up to 30deg: its corner reaches .7 of its width below (its own inline width: a hidden one measures 0),
 // and a drifting one (below) slides down by up to its rate times half the screen while it's on screen.
+// The footer paints its red edge to edge over the layer, so the collage ends at the footer's top, not the layer's.
 const field = document.querySelector('.scatter:not(.pinned)');
+const colophon = document.querySelector('.colophon');
 const dropClippedPieces = () => {
-  const end = field.clientHeight;
+  const end = Math.min(field.clientHeight, colophon ? colophon.getBoundingClientRect().top - field.getBoundingClientRect().top : Infinity);
   for (const el of field.querySelectorAll('.piece')) {
     const drift = Math.max(0, Number(el.querySelector('[data-drift]')?.dataset.drift ?? 0)) * innerHeight / 2;
     el.classList.toggle('past-end', parseFloat(el.style.top) + parseFloat(el.style.width) * .7 + drift > end);
