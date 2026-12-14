@@ -15,7 +15,7 @@ const wordsOf = new Map((s?.words ?? []).map((w) => [w.image, w.text]));
 const group = s && groups.find((g) => g.id === s.group)!;
 ---
 {s ? (<>
-<p class="cap" style="margin:0 0 6px"><a href="/work">my work</a> / {group.title}</p>
+<p class="cap crumb"><a href="/work">my work</a> / {group.title}</p>
 <h1 class="page-title on-red" data-tina-field={field(s, 'title')}>{s.title}</h1>
 {s.note && <p class="lede" style="margin:-6px 0 28px" data-tina-field={field(s, 'note')}>{s.note}</p>}
 {s.shop?.href && s.shop?.label && <p class="shop-link" data-tina-field={field(s, 'shop')}><a href={s.shop.href}>{s.shop.label}</a></p>}

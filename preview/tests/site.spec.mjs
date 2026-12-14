@@ -350,3 +350,37 @@ test('the home page holds still while it loads', async ({ page }, info) => {
   }));
   expect(cls).toBeLessThan(0.05);
 });
+
+// "the space between the top header and the top of that section differs between pages ... We need to make sure we
+// have internal consistency" (Joe, 2026-12-14): every page starts the same distance under the header, and its last
+// section stops the same distance above the footer (a row of loose stickers, .field, counts as part of the table)
+test('every page starts and ends the same distance from the header and footer', async ({ page }, info) => {
+  test.skip(!['desktop', 'phone'].includes(info.project.name), 'layout, desktop and phone');
+  const xml = await (await page.request.get('/sitemap.xml')).text();
+  const paths = [...xml.matchAll(/<loc>https?:\/\/[^/]+([^<]*)<\/loc>/g)].map((m) => m[1]).filter((p) => p !== '/');
+  const off = [];
+  for (const path of [...paths, '/no-such-page']) {
+    await page.goto(path);
+    const [top, bottom] = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      const blocks = (el) => [...el.children].flatMap((e) => (getComputedStyle(e).display === 'contents' ? blocks(e) : [e]))
+        .filter((e) => e.offsetHeight && !/absolute|fixed/.test(getComputedStyle(e).position) && !e.matches('script, style, dialog'));
+      const all = blocks(main);
+      const first = all[0];
+      const last = all.filter((e) => !e.matches('.field')).at(-1);
+      // offsets, not boxes: a tilted postcard's corners would read as a different gap
+      const head = document.querySelector('.site-head');
+      const top = main.offsetTop + first.offsetTop - (head.offsetTop + head.offsetHeight) + (first.matches('.crumb') ? 12 : 0);
+      // the last section's margin falls through main's bottom, so measure to the footer itself
+      const foot = document.querySelector('.colophon').getBoundingClientRect().top - main.getBoundingClientRect().top;
+      const tail = foot - (last.offsetTop + last.offsetHeight) - (all.at(-1).matches('.field') ? all.at(-1).offsetHeight : 0);
+      return [top, Math.round(tail)];
+    });
+    const want = parseFloat(await page.evaluate(() => { const d = document.createElement('div'); d.style.height = 'var(--gap-section)'; document.body.append(d); const h = d.offsetHeight; d.remove(); return h; }));
+    if (top !== 30) off.push(`${path}: starts ${top}px under the header`);
+    // the wide 404 page is loose cards on a table, whose own room is the gap: its lowest card ends ~90px up
+    const looseDesk = path === '/no-such-page' && info.project.name === 'desktop';
+    if (!looseDesk && Math.abs(bottom - want) > 1) off.push(`${path}: ends ${bottom}px above the footer, not ${want}`);
+  }
+  expect(off).toEqual([]);
+});

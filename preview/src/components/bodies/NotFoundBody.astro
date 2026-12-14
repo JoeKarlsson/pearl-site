@@ -58,7 +58,7 @@ const stickers = [
   </ul>
 </div>
 <style>
-  .lost-desk { position: relative; min-height: 820px; padding-top: 30px; container-type: inline-size; }
+  .lost-desk { position: relative; min-height: 820px; container-type: inline-size; }
   .lost-machine { position: relative; z-index: 5; width: clamp(320px, 36cqi, 480px); margin: 0 auto; display: flex; flex-direction: column; align-items: center; container-type: inline-size; }
   .note { position: relative; width: 76%; background: #fff; padding: 7cqi 7cqi 33cqi; z-index: 1; }
   .note h1 { font-family: var(--stamp); font-weight: 400; font-size: 10cqi; line-height: 1; margin: 0 0 4cqi; }
@@ -91,7 +91,7 @@ const stickers = [
 
   /* tablets and phones: the typewriter on top, the stickers two by two under it, capped so they stay sticker sized */
   @media (max-width: 1200px) {
-    .lost-desk { min-height: 0; padding-bottom: 20px; }
+    .lost-desk { min-height: 0; margin-bottom: var(--gap-section); }
     .lost-desk > :global(.deco) { display: none; }
     .lost-machine { width: min(100%, 360px); }
     .stickers { display: grid; grid-template-columns: 1fr 1fr; gap: 64px 30px; max-width: 560px; margin: 40px auto 0; padding-bottom: 30px; }

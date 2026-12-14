@@ -1,6 +1,7 @@
 /* The notebook that turns a page as you scroll (src/scripts/scrapbook.js, [data-book]): FlipBook on the
    home page. Without motion, or on a phone, its .stacked spreads show instead. */
-.book { position: relative; margin: 0 0 60px; }
+/* at least 60px: the ribbon hangs 52px below the notebook (scrapbook.js, centreStages) */
+.book { position: relative; margin: 0 0 max(60px, var(--gap-section)); }
 .stage { position: relative; display: grid; place-items: center; }
 .nb { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
 /* design-ok: the one shadow on the page; the notebook lifts off the table */

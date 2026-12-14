@@ -22,6 +22,8 @@
 
 :root {
   color-scheme: only light;
+  /* the one space between sections and above the footer, on every page (Joe, 2026-12-14: "internal consistency") */
+  --gap-section: clamp(40px, 6vw, 80px);
   --red: #ff0b0b;        /* sampled from her Canva site */
   --red-ink: #c8070a;    /* red text on paper: 5.7:1, passes AA */
   --paper: #fbf8f2;

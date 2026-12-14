@@ -15,7 +15,7 @@ import { products } from '../data/site';
   <Deco name="gem-pink-oval" x="88%" y="calc(100% - 60px)" w="60px" r={20} />
 </section>
 <style is:global>
-  .shelf { position: relative; margin: 0 0 clamp(50px, 8vw, 100px); }
+  .shelf { position: relative; margin: 0 0 var(--gap-section); }
   .shelf h2 { color: #fff; }
   .shelf ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 50px 34px; }
   .shelf li { rotate: var(--tilt); }

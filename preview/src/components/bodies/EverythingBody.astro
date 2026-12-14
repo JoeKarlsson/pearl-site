@@ -9,7 +9,7 @@ interface Props { series: Series[] }
 const { series } = Astro.props;
 const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i })));
 ---
-<p class="cap" style="margin:0 0 6px"><a href="/work">my work</a> / everything</p>
+<p class="cap crumb"><a href="/work">my work</a> / everything</p>
 <h1 class="page-title on-red">everything</h1>
 <p class="lede" style="margin:-6px 0 28px">{pieces.length} pieces, every series on one page</p>
 

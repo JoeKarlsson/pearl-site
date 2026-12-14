@@ -49,7 +49,7 @@ h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clam
 h1.on-red { color: #fff; }
 
 /* a notebook spread: two pages, the spiral from her notebook photo down the middle */
-.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 clamp(40px, 6vw, 80px); }
+.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 var(--gap-section); }
 /* design-ok: the one shadow on the page; the binder lifts off the table */
 .spread { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
 .page { background: var(--paper) var(--grain); padding: clamp(22px, 3.4vw, 48px); position: relative; min-width: 0; }
@@ -89,12 +89,12 @@ h1.on-red { color: #fff; }
 .covers p { margin: 2px 0 0; font-size: 0.9375rem; }
 
 /* series gallery: one photo fills each page */
-.gallery-nav { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: -10px 0 40px; }
+.gallery-nav { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin: -10px 0 var(--gap-section); }
 .gallery-nav a { display: inline-block; padding: 11px 16px; min-height: 44px; background: var(--paper); border-radius: 10px; text-decoration: none; }
 .gallery-nav a:hover { text-decoration: underline; }
 
 /* shop: the clipboard order sheet */
-.board { --clipw: min(300px, 55vw); position: relative; background: #b39b7b; border-radius: 26px; padding: calc(var(--clipw) * .592 - 20px) clamp(14px, 3vw, 40px) clamp(20px, 3vw, 40px); margin: 30px 0 clamp(40px, 6vw, 80px); }
+.board { --clipw: min(300px, 55vw); position: relative; background: #b39b7b; border-radius: 26px; padding: calc(var(--clipw) * .592 - 20px) clamp(14px, 3vw, 40px) clamp(20px, 3vw, 40px); margin: 30px 0 var(--gap-section); }
 .clip { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: var(--clipw); aspect-ratio: 490 / 290;
   background: url(/kit/clipboard-clip.webp) no-repeat center / 100% 100%; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .3)); }
 .sheet { position: relative; background: #fff; padding: clamp(24px, 4vw, 56px); border-radius: 3px; }
@@ -221,6 +221,8 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
 .doodles { position: relative; height: 150px; margin-top: 30px; }
 
 .cap a { display: inline-block; padding: 12px 0; }
+/* the trail over a page title rises by its link's padding, so its words start where other pages' titles do */
+.crumb { margin: -12px 0 6px; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .img-link { display: block; padding: 0 !important; }
