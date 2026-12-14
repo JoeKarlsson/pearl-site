@@ -26,7 +26,10 @@ export default defineConfig({
     // iPhone Safari's engine: a smoke run of every page (loads, no errors, fits, axe) plus the touch features,
     // since a full second phone run doubles CI's time
     { name: 'iphone', use: { ...devices['iPhone 15'] }, grep: /loads clean|sticker sheet|typewriter/ },
-    // Safari on a Mac: the motion runs on computers, and WebKit lays out a page its own way
-    { name: 'desktop-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }, testMatch: 'motion.spec.mjs' },
+    // Safari on a Mac: the motion runs on computers, and WebKit lays out a page its own way. Linux WebKit (CI's)
+    // paints in software on the page's own thread, and measured on CI's runner (2026-12-14) a home-page frame of
+    // the tests' virtual time costs 52 ms against Chrome's 3, so a test there takes about ten times its simulated
+    // time. Results don't depend on that (tests/fixtures.mjs), so this budget only lets a slow, right run finish.
+    { name: 'desktop-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }, testMatch: 'motion.spec.mjs', timeout: 120_000 },
   ],
 });
