@@ -22,6 +22,17 @@ globalThis.placement = {
     return { x, y };
   },
 
+  // Is the point (x, y) on the picture an object-fit: contain <img> shows inside its box, rather than on the empty
+  // band beside or above it? `alignX` is its object-position across, 0 to 1 (centred, .5, by default). An image
+  // not loaded yet (no natural size) counts as the whole box.
+  insideContained(box, naturalWidth, naturalHeight, x, y, alignX = 0.5) {
+    if (!(naturalWidth > 0 && naturalHeight > 0)) return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    const scale = Math.min(box.width / naturalWidth, box.height / naturalHeight);
+    const w = naturalWidth * scale, h = naturalHeight * scale;
+    const left = box.left + (box.width - w) * alignX, top = box.top + (box.height - h) / 2;
+    return x >= left && x <= left + w && y >= top && y <= top + h;
+  },
+
   // The points a sticker sheet checks for her words under it: the middles of a cols x rows grid laid over it.
   samplePoints(rect, cols = 7, rows = 4) {
     const points = [];

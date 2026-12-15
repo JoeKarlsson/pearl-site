@@ -100,3 +100,26 @@ test('the footer name reads as her name, with its o\'s drawn as pearls', async (
   const copied = await name.evaluate((el) => { getSelection().selectAllChildren(el); return getSelection().toString().replace(/\s+/g, ' ').trim(); });
   expect(copied).toBe(herName);
 });
+
+// Pearl: "clicking in the dark space around the image takes you back", the band beside a fitted picture included
+test('a click on the dark space beside the open picture closes the viewer, a click on the picture doesn\'t', async ({ page }) => {
+  // where a click lands, not motion: with motion on, the page root takes clicks while the picture grows into the viewer
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/portraits', { waitUntil: 'networkidle' });
+  await page.locator('[data-gallery] a').first().click();
+  const img = page.locator('dialog.viewer img');
+  await expect(img).toHaveJSProperty('complete', true);
+  const shown = await img.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const scale = Math.min(r.width / el.naturalWidth, r.height / el.naturalHeight);
+    const w = el.naturalWidth * scale;
+    const left = r.left + (r.width - w) * (parseFloat(getComputedStyle(el).objectPosition) / 100);
+    return { left, w, top: r.top, height: r.height, boxLeft: r.left };
+  });
+  await page.mouse.click(shown.left + shown.w / 2, shown.top + shown.height / 2);
+  await expect(page.locator('dialog.viewer')).toHaveAttribute('open', '');
+  // the empty band of the picture's box, between its edge and the picture (portraits are tall, so there is one)
+  expect(shown.left - shown.boxLeft).toBeGreaterThan(40);
+  await page.mouse.click((shown.boxLeft + shown.left) / 2, shown.top + shown.height - 30);
+  await expect(page.locator('dialog.viewer')).not.toHaveAttribute('open', '');
+});

@@ -3,6 +3,7 @@
 // Copy in quotes is hers, verbatim (Canva draft and Squarespace, 2026-12-09); a missing field is a fact we don't
 // have yet, and the page says it's needed.
 import type { Seo } from './pages';
+import type { RichContent } from '../lib/richText';
 import siteFile from '../content/settings/site.json' with { type: 'json' };
 import bibliographyFile from '../content/pages/bibliography.json' with { type: 'json' };
 import notFoundFile from '../content/pages/not-found.json' with { type: 'json' };
@@ -35,6 +36,8 @@ export type Series = {
   title: string;
   group: (typeof groups)[number]['id'];
   note?: string;
+  // her artist statement for the series, under its title (rich text, like a notebook page)
+  statement?: RichContent | null;
   cover: string;
   images: string[];
   // where to buy or commission work like this, shown on the series page and in its detail view
@@ -45,6 +48,8 @@ export type Series = {
   words?: { image: string; text: string }[];
   // what a picture that isn't words shows, for people who can't see it
   descriptions?: { image: string; text: string }[];
+  // her own words about a piece (title, materials, a story), beside it in the detail view
+  about?: { image: string; text: string }[];
 };
 
 export const series = workFile.series as Series[];
@@ -58,6 +63,17 @@ export const altFor = (s: Series, src: string, { wordsBelow = false } = {}): str
   const shows = s.descriptions?.find((d) => d.image === src)?.text;
   return shows ? `${shows.replace(/\.$/, '')} (${where})` : where;
 };
+
+// What the detail view shows beside a piece: its kind of work and series, her words about it, and a poem's words.
+// On its own series page the series isn't a link (`linkSeries: false`), and the piece menu has no "see the series".
+export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) => ({
+  'data-group': groups.find((g) => g.id === s.group)?.title,
+  'data-series': linkSeries ? `/work/${s.slug}` : undefined,
+  'data-series-title': s.title,
+  'data-about': s.about?.find((a) => a.image === src)?.text,
+  'data-words': s.words?.find((w) => w.image === src)?.text,
+  'data-alt': altFor(s, src, { wordsBelow: true }),
+});
 
 export type Product = {
   slug: string;

@@ -9,6 +9,12 @@ const { label, shop } = Astro.props;
 ---
 <dialog class="viewer" aria-label={label}>
   <img sizes="100vw" alt="" />
+  <!-- beside the piece: its kind of work and series, her words about it, a poem's words (scrapbook.js fills it) -->
+  <div class="info">
+    <p class="cap where"><span class="group"></span> / <a class="series"></a><span class="series"></span></p>
+    <p class="about"></p>
+    <p class="poem"></p>
+  </div>
   <p class="count" aria-live="polite"></p>
   <form method="dialog"><button class="close" aria-label="close">close</button></form>
   {shop?.href && shop?.label && <a class="shop-link" href={shop.href}>{shop.label}</a>}
@@ -23,7 +29,16 @@ const { label, shop } = Astro.props;
   /* the page behind stays put while the viewer is open */
   .viewer:modal { overscroll-behavior: contain; }
   .viewer::backdrop { background: #1c0606; overflow: hidden; overscroll-behavior: contain; }
-  .viewer img { position: absolute; inset: 64px 72px; width: calc(100% - 144px); height: calc(100% - 128px); object-fit: contain; }
+  /* the picture sits against its card, so the two read as one; placement.insideContained is told the same */
+  .viewer { --info: clamp(260px, 24vw, 360px); --align-x: 100%; }
+  .viewer img { position: absolute; inset: 64px calc(var(--info) + 96px) 64px 72px; width: calc(100% - var(--info) - 168px); height: calc(100% - 128px); object-fit: contain; object-position: var(--align-x) 50%; }
+  .viewer .info { position: absolute; top: 64px; right: 72px; width: var(--info); max-height: calc(100% - 128px); overflow-y: auto; box-sizing: border-box;
+    padding: 18px 22px; background: var(--paper); color: var(--ink); border-radius: 4px; font-size: 1.0625rem; }
+  .viewer .info p { margin: 0; }
+  .viewer .info p + p:not([hidden]) { margin-top: 14px; }
+  .viewer .where a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .viewer .about, .viewer .poem { white-space: pre-line; }
+  .viewer .info :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .viewer button { position: absolute; min-width: 44px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px;
     background: var(--paper); color: var(--ink); font: inherit; font-size: 1.125rem; cursor: pointer; }
   .viewer button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -37,7 +52,9 @@ const { label, shop } = Astro.props;
   .viewer a.shop-link:hover { background: #fff; color: var(--red-ink); }
   .viewer .count { position: absolute; top: 12px; left: 12px; margin: 0; padding: 10px 14px; color: #fff; font-size: 1rem; }
   @media (max-width: 760px) {
-    .viewer img { inset: 64px 8px 76px; width: calc(100% - 16px); height: calc(100% - 140px); }
+    .viewer { --info-h: min(34vh, 260px); --align-x: 50%; }
+    .viewer img { inset: 64px 8px calc(var(--info-h) + 84px); width: calc(100% - 16px); height: calc(100% - var(--info-h) - 148px); }
+    .viewer .info { top: auto; right: 8px; left: 8px; bottom: 72px; width: auto; max-height: var(--info-h); padding: 14px 16px; }
     .viewer .prev, .viewer .next { top: auto; bottom: 14px; translate: none; }
   }
 </style>

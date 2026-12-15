@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/scripts/placement.js';
 
-const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard } = globalThis.placement;
+const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard, insideContained } = globalThis.placement;
 
 test('the notebook fits as it is, shrinks a little, or lies flat when it would be under 85%', () => {
   assert.equal(notebookFit(800, 740), '', 'room to spare: no shrink');
@@ -118,3 +118,19 @@ for (const width of [1128, 820, 342]) {
     }
   });
 }
+
+test('a click in the viewer is on the picture only where the fitted picture is, not the empty band round it', () => {
+  // a 1000x500 box holding a tall 400x800 picture: fitted to 250x500, centred from x 375 to 625
+  const box = { left: 0, top: 0, right: 1000, bottom: 500, width: 1000, height: 500 };
+  assert.equal(insideContained(box, 400, 800, 500, 250), true, 'the middle');
+  assert.equal(insideContained(box, 400, 800, 376, 10), true, 'just inside its left edge');
+  assert.equal(insideContained(box, 400, 800, 374, 250), false, 'the band to its left');
+  assert.equal(insideContained(box, 400, 800, 900, 250), false, 'the band to its right');
+  // a wide picture leaves bands above and below instead
+  assert.equal(insideContained(box, 2000, 500, 500, 100), false, 'above a wide picture');
+  assert.equal(insideContained(box, 2000, 500, 500, 250), true);
+  assert.equal(insideContained(box, 0, 0, 900, 250), true, 'not loaded yet: the whole box');
+  // pushed right (object-position 100%), as on a wide screen: it runs from x 750 to 1000
+  assert.equal(insideContained(box, 400, 800, 800, 250, 1), true);
+  assert.equal(insideContained(box, 400, 800, 500, 250, 1), false, 'the middle is now the empty band');
+});

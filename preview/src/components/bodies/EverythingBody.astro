@@ -9,7 +9,7 @@
 import Photo from '../Photo.astro';
 import Cutout from '../Cutout.astro';
 import Viewer from '../Viewer.astro';
-import { altFor, site, type Series } from '../../data/site';
+import { altFor, pieceInfo, site, type Series } from '../../data/site';
 import { kinds, boardThings } from '../../data/collage';
 import { sizeOf } from '../../data/imageSize';
 interface Props { series: Series[] }
@@ -37,7 +37,7 @@ const signature = site.name.split(' ')[0].toUpperCase();
     <ul class="moodboard" data-board data-gallery data-kit={JSON.stringify(kit)}>
       {pieces.map(({ s, src, i }, n) => (
         <li class:list={{ words: WORDS.has(s.slug) }}>
-          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} data-series={`/work/${s.slug}`} data-caption={s.title}
+          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} {...pieceInfo(s, src)} data-caption={s.title}
             data-name={`${s.title}, ${i + 1} of ${s.images.length}`} aria-label={`${altFor(s, src)}, open`}>
             <Photo src={src} alt={altFor(s, src)} sizes="(max-width: 600px) 45vw, 420px" eager={n < 12} />
           </a>

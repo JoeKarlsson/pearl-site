@@ -268,6 +268,21 @@ if (gallery && viewer) {
   const img = viewer.querySelector('img');
   const count = viewer.querySelector('.count');
   let at = 0;
+  const info = viewer.querySelector('.info');
+  const showInfo = (d) => {
+    info.querySelector('.group').textContent = d.group ?? '';
+    // on the series page its name is plain; on everything it links to the series
+    const [link, plain] = info.querySelectorAll('.series');
+    link.hidden = !d.series;
+    plain.hidden = !!d.series;
+    link.textContent = plain.textContent = d.seriesTitle ?? '';
+    if (d.series) link.href = d.series;
+    for (const [part, text] of [['about', d.about], ['poem', d.words]]) {
+      const p = info.querySelector(`.${part}`);
+      p.textContent = text ?? '';
+      p.hidden = !text;
+    }
+  };
   const show = (i) => {
     at = (i + links.length) % links.length;
     // the tile's WebP srcset, not the link's original JPEG (kept for no-JS and open-in-new-tab)
@@ -276,6 +291,7 @@ if (gallery && viewer) {
     img.src = links[at].href;
     // a poem's tile points to its words below it; the open picture, alone in the viewer, carries them itself
     img.alt = links[at].dataset.alt ?? tile.alt;
+    showInfo(links[at].dataset);
     count.textContent = `${at + 1} of ${links.length}`;
     // fetch the neighbours now, so previous and next don't flash an empty frame
     for (const n of [at - 1, at + 1]) {
@@ -340,8 +356,13 @@ if (gallery && viewer) {
     if (ev.key === 'ArrowLeft') show(at - 1);
     if (ev.key === 'ArrowRight') show(at + 1);
   });
-  // a click on the dark backdrop (the dialog itself, not its picture or buttons) closes it
-  viewer.addEventListener('click', (ev) => { if (ev.target === viewer) close(); });
+  // a click on the dark backdrop (the dialog itself, not its picture, its info or buttons) closes it
+  // (the <img> fills a box with the picture fitted inside it, so a click on the box's empty band closes it too)
+  viewer.addEventListener('click', (ev) => {
+    const onPicture = ev.target === img && placement.insideContained(img.getBoundingClientRect(), img.naturalWidth, img.naturalHeight, ev.clientX, ev.clientY,
+      parseFloat(getComputedStyle(img).objectPosition) / 100);
+    if (ev.target === viewer || (ev.target === img && !onPicture)) close();
+  });
   // back on the page, focus returns to the tile last shown
   viewer.addEventListener('close', () => links[at].focus());
 

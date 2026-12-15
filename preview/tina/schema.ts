@@ -412,6 +412,7 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
         ],
       }),
       text('note', 'Note', { description: 'Optional, shown under the title.' }),
+      richPage('statement', 'Artist statement', 'Optional: a few words or paragraphs about the series, shown under its title.'),
       { type: 'image', name: 'cover', label: 'Cover', required: true },
       { type: 'image', name: 'images', label: 'Pictures', list: true },
       {
@@ -443,6 +444,18 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
         fields: [
           { type: 'image', name: 'image', label: 'Picture', required: true },
           paragraph('text', 'What it shows', { required: true }),
+        ],
+      },
+      {
+        type: 'object',
+        name: 'about',
+        label: 'About each piece',
+        list: true,
+        description: 'Optional, in your words: a title, what it’s made of, when, a story. Shown beside the piece when someone opens it.',
+        ui: { itemProps: (item: { image?: string }) => ({ label: item?.image?.replace(/^.*\//, '') }) },
+        fields: [
+          { type: 'image', name: 'image', label: 'Picture', required: true },
+          paragraph('text', 'About it', { required: true }),
         ],
       },
       paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
