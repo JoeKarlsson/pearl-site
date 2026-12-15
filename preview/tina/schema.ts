@@ -394,6 +394,18 @@ const slugField = text('slug', 'Web address', {
 const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
   {
     type: 'object',
+    name: 'sections',
+    label: 'Contents sections',
+    description: 'Optional words under each section’s title in the contents on My work. Leave one empty for none.',
+    fields: [
+      paragraph('poetry', 'Under “poetry”'),
+      paragraph('photography', 'Under “photography”'),
+      paragraph('art', 'Under “collage, drawing and illustration”'),
+      paragraph('clothing', 'Under “upcycled clothing”'),
+    ],
+  },
+  {
+    type: 'object',
     name: 'series',
     label: 'Series',
     list: true,

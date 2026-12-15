@@ -34,10 +34,11 @@
   ::view-transition-new(work-photo):only-child { animation: .24s .06s both fade-on; }
 }
 
+/* how far, how high and how turned are picked per page change (transitions.js); these are the fallbacks */
 @keyframes sheet-on {
-  0% { translate: calc(var(--way) * 22px) 10px; rotate: calc(var(--way) * .9deg); }
-  33.33% { translate: calc(var(--way) * -3px) -1px; rotate: calc(var(--way) * -.35deg); }
-  66.67% { translate: calc(var(--way) * 1.5px) .5px; rotate: calc(var(--way) * .15deg); }
+  0% { translate: calc(var(--way) * var(--sheet-x, 22px)) var(--sheet-y, 10px); rotate: var(--sheet-r, .9deg); }
+  33.33% { translate: calc(var(--way) * -1 * var(--sheet-o, 3px)) calc(var(--sheet-y, 10px) * -.1); rotate: calc(var(--sheet-r, .9deg) * -.4); }
+  66.67% { translate: calc(var(--way) * .5 * var(--sheet-o, 3px)) calc(var(--sheet-y, 10px) * .05); rotate: calc(var(--sheet-r, .9deg) * .17); }
   100% { translate: 0 0; rotate: 0deg; }
 }
 /* design-ok: these fade a picture's snapshot during a page change, not a translucent colour */

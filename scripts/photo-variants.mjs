@@ -63,5 +63,11 @@ for (const file of current.sort()) {
   const { isOpaque } = await sharp(kit + file).stats();
   sizes[`/kit/${file}`] = isOpaque ? { width, height } : { width, height, cutout: true };
 }
+// her drawings retraced as SVG (the oyster) need no copies: their shape comes from the viewBox, and `vector` tells
+// Cutout.astro to skip the srcset
+for (const file of readdirSync(kit).filter((f) => /\.svg$/i.test(f)).sort()) {
+  const [, , width, height] = readFileSync(kit + file, 'utf8').match(/viewBox="([^"]+)"/)[1].trim().split(/[\s,]+/).map(Number);
+  sizes[`/kit/${file}`] = { width, height, cutout: true, vector: true };
+}
 writeFileSync(new URL('../preview/src/data/kit-sizes.json', import.meta.url), `${JSON.stringify(sizes, null, 2)}\n`);
 console.log(`${made} new variants in ${out}`);

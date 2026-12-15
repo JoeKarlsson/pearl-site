@@ -123,7 +123,7 @@ globalThis.placement = {
     const putThing = (thing, x, y, w) => spots.push({ name: thing.name, x, y, w, h: w * thing.ratio });
 
     let since = 0;
-    shuffled(pieces.map((p, i) => i)).forEach((i, n) => {
+    shuffled(pieces.map((p, i) => i).filter((i) => !pieces[i].last)).forEach((i, n) => {
       // The board opens with two rows of her work (`openRows`; a small board of a dozen pieces opens with none). After that one of her things every 2-4 pieces (4-6 on a phone): a
       // count, not a coin flip, which would leave screens with none and then a pile. Never two down one column in a row,
       // and smaller than the art beside it.
@@ -146,6 +146,16 @@ globalThis.placement = {
       const h = w * p.ratio;
       placed[i] = { x: c * (colW + gap), y: top, w, h };
       for (let k = c; k < c + span; k++) { sky[k] = top + h + gap; lastWasThing[k] = false; }
+    });
+
+    // a `last` piece (my work's "see all my art" card) ends the board: two columns wide, in the lower right
+    pieces.forEach((p, i) => {
+      if (!p.last) return;
+      const span = Math.min(2, cols), c = cols - span;
+      const top = Math.max(...sky.slice(c));
+      const w = colW * span + gap * (span - 1);
+      placed[i] = { x: c * (colW + gap), y: top, w, h: w * p.ratio };
+      for (let k = c; k < cols; k++) { sky[k] = top + w * p.ratio + gap; lastWasThing[k] = false; }
     });
 
     // a column that ends well short of the others gets one of her things, so the board ends even

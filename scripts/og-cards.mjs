@@ -62,7 +62,7 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 <div class="k slip"><h1>${title}</h1><p>pearl monroe</p></div>
 <img class="k tape" src="kit/ref/tape-pink.webp">
 <img class="k" src="kit/ref/bow-velvet-red.webp" style="left:960px;top:-10px;width:220px;rotate:12deg">
-<img class="k" src="kit/oyster.webp" style="left:470px;top:440px;width:120px;rotate:-6deg">
+<img class="k" src="kit/oyster-mark.svg" style="left:470px;top:440px;width:120px;rotate:-6deg">
 <img class="k" src="kit/ref/star-gold-big.webp" style="left:20px;top:470px;width:120px;rotate:-12deg">
 <img class="k" src="kit/ref/blob-13.webp" style="left:600px;top:40px;width:50px">
 </body></html>`;

@@ -177,10 +177,13 @@ document.querySelectorAll('[data-board]').forEach((board) => {
   const items = [...board.children];
   const label = wrap.querySelector('.lift-label');
   let laidAt = 0;
+  let shown = items;
   const layout = () => {
     setDown(); // a lifted piece's offsets are from the old layout
     board.querySelectorAll('.thing, .jewel').forEach((el) => el.remove());
-    const pieces = items.map((li) => { const img = li.querySelector('img'); return { ratio: img.height / img.width, words: li.classList.contains('words') }; });
+    // the pieces this screen shows (a phone leaves some out); the card at the end has its own shape, no picture
+    shown = items.filter((li) => getComputedStyle(li).display !== 'none');
+    const pieces = shown.map((li) => { const img = li.querySelector('img'); return { ratio: li.dataset.ratio ? Number(li.dataset.ratio) : img.height / img.width, words: li.classList.contains('words'), last: li.classList.contains('more') }; });
     const lay = (width) => placement.moodBoard({ pieces, things: kit.things, kinds: kit.kinds, width, openRows: Number(board.dataset.openRows ?? 2) });
     // a small board is laid out at its full, unshrunk size. One in a [data-board-fill] box (the contents' collage) is
     // shrunk just enough to fill the box's height, so it runs the length of the list beside it (Joe, 2026-12-15:
@@ -197,20 +200,22 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     }
     const laid = lay(laidAt);
     laid.pieces.forEach((p, i) => {
-      Object.assign(items[i].style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
+      // across in shares of the board's width, so until a resize lays it out again it stretches with the window
+      // instead of running past the page
+      Object.assign(shown[i].style, { left: `${(p.x / laidAt) * 100}%`, top: `${p.y}px`, width: `${(p.w / laidAt) * 100}%`, height: `${p.h}px` });
     });
     for (const t of laid.things) {
       const li = document.createElement('li');
       li.className = 'thing';
       li.ariaHidden = 'true';
-      li.style.cssText = `left:${t.x}px;top:${t.y}px;width:${t.w}px;z-index:20`;
+      li.style.cssText = `left:${(t.x / laidAt) * 100}%;top:${t.y}px;width:${(t.w / laidAt) * 100}%;z-index:20`;
       li.append(cutout(t.name, '', ''));
       board.append(li);
     }
     for (const j of laid.jewels) {
       const img = cutout(j.name, 'jewel', `left:${j.x}px;top:${j.y}px;width:${j.w}px;rotate:${j.turn}deg;z-index:2`);
       img.ariaHidden = 'true';
-      items[j.piece].append(img);
+      shown[j.piece].append(img);
     }
     board.style.height = `${laid.height}px`;
     board.classList.add('laid');
@@ -242,7 +247,8 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     lifted = null;
     label.classList.remove('on');
   };
-  const pieceOf = (e) => e.target.closest?.('li:not(.thing)');
+  // the card at the end lifts (the site's lift-off) but has no series label
+  const pieceOf = (e) => e.target.closest?.('li:not(.thing, .more)');
   let leaving;
   board.addEventListener('pointerover', (e) => {
     if (e.pointerType === 'touch' || !pieceOf(e)) return;
@@ -254,7 +260,7 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     leaving = setTimeout(setDown, 60);
   });
   // only keyboard focus lifts: a tap or click focuses the link too, and opens it
-  board.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && !viewer?.open) liftOut(pieceOf(e)); });
+  board.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && !viewer?.open && pieceOf(e)) liftOut(pieceOf(e)); });
   board.addEventListener('focusout', setDown);
   document.querySelector('dialog.viewer')?.addEventListener('close', setDown);
   // scrolling sets a pointed-at piece down, but not the one the keyboard is on (Tab scrolls the page to it)
@@ -272,10 +278,10 @@ document.querySelectorAll('[data-board]').forEach((board) => {
   let seen;
   const layoutIfResized = () => { const now = width(); if (wrap.clientWidth && now !== seen) { seen = now; layout(); } };
   layoutIfResized();
-  let resizing;
+  let resizing = 0;
   new ResizeObserver(() => {
-    clearTimeout(resizing);
-    resizing = setTimeout(layoutIfResized, laidAt ? 150 : 0);
+    cancelAnimationFrame(resizing);
+    resizing = requestAnimationFrame(layoutIfResized);
   }).observe(wrap);
 });
 
@@ -284,7 +290,7 @@ document.querySelectorAll('[data-board]').forEach((board) => {
 const gallery = document.querySelector('[data-gallery]');
 const viewer = document.querySelector('dialog.viewer');
 if (gallery && viewer) {
-  const links = [...gallery.querySelectorAll('a')];
+  const links = [...gallery.querySelectorAll('a[data-piece]')];
   const img = viewer.querySelector('img');
   const count = viewer.querySelector('.count');
   let at = 0;
@@ -626,38 +632,41 @@ if (blackout) {
 }
 
 // [data-peek]: my work's contents. Resting on a series' line (or tabbing to it) swaps the collage beside the list to
-// that series' own board (Joe, 2026-12-15: "I want them animating in and out as they get swapped out"). Calm, since the
-// switching was "very visually distracting": it waits for the pointer to settle on a line (180ms), the old board fades
-// out whole in two poses, then the new one's pieces settle in a few px, one after another, in two poses on twos. Only
-// one board is ever on the page: a swap that interrupts another hides every other board first. With reduced motion
-// they simply swap.
+// that series' own board. The new board replaces the old at once, so there is never an empty frame or two collages
+// at once (Joe, 2026-12-15: "stacking over each other"); then each of its pieces settles onto the page its own way:
+// from its own direction and distance (8-24px), turned 3-12deg either way, a little big or small, at its own moment
+// in the first 160ms, in three or four poses on twos with the collage's snap and jitter. Nothing slides in as one
+// block or all from one side (Joe: "they all like shift in badly ... in the same direction"). The pointer rests 100ms
+// first, so sweeping down the list swaps nothing. With reduced motion it simply swaps.
 const peekBox = document.querySelector('[data-peek]');
 if (peekBox) {
-  const boards = new Map([...peekBox.querySelectorAll('[data-peek-board]')].map((b) => [b.dataset.peekBoard, b]));
-  let shown = [...boards.values()].find((b) => !b.hidden);
-  const POSE = 1000 / 12;
-  let swapping = 0;
-  const swap = async (slug) => {
-    const next = boards.get(slug);
+  const boards = [...peekBox.querySelectorAll('[data-peek-board]')];
+  let shown = boards.find((b) => !b.hidden);
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
+  const shake = (n) => (Math.random() * 2 - 1) * n;
+  const settle = (li) => {
+    const angle = rand(0, 2 * Math.PI), far = rand(8, 24), turn = rand(3, 12) * (Math.random() < .5 ? -1 : 1);
+    const size = rand(-.06, .08), poses = Math.random() < .5 ? 3 : 4;
+    li.animate(Array.from({ length: poses + 1 }, (_, i) => {
+      const left = 1 - snap(i / poses), j = i > 0 && i < poses ? 1 : 0;
+      return {
+        translate: `${(Math.cos(angle) * far * left + j * shake(1.5)).toFixed(1)}px ${(Math.sin(angle) * far * left + j * shake(1.5)).toFixed(1)}px`,
+        rotate: `${(turn * left + j * shake(.4)).toFixed(2)}deg`,
+        scale: `${(1 + size * left).toFixed(3)}`,
+        easing: 'steps(1, end)',
+      };
+    }), { duration: poses * 1000 / 12, delay: rand(0, 160), fill: 'backwards', composite: 'add' });
+  };
+  const swap = (slug) => {
+    const next = boards.find((b) => b.dataset.peekBoard === slug);
     if (!next || next === shown) return;
-    const was = shown;
     shown = next;
-    const turn = ++swapping;
-    for (const b of boards.values()) {
+    for (const b of boards) {
       b.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-      if (b !== was) b.hidden = true;
+      b.hidden = b !== next;
     }
-    if (still) { was.hidden = true; next.hidden = false; return; }
-    await was.animate([{ opacity: .45 }, { opacity: 0 }], { duration: 2 * POSE, easing: 'steps(1, end)', fill: 'forwards' }).finished.catch(() => {});
-    if (turn !== swapping) return; // a newer swap took over
-    was.hidden = true;
-    was.getAnimations().forEach((a) => a.cancel());
-    next.hidden = false;
-    [...next.querySelectorAll('[data-board] > li')].forEach((li, k) => li.animate([
-      { transform: `translateY(-6px) rotate(${k % 2 ? 2 : -2}deg)`, opacity: 0 },
-      { transform: `translateY(-2px) rotate(${k % 2 ? .6 : -.6}deg)`, opacity: .7 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 2 * POSE, delay: k * 30, easing: 'steps(1, end)', fill: 'backwards' }));
+    if (!still) next.querySelectorAll('[data-board] > li').forEach(settle);
   };
   let resting;
   const pick = (e) => {
@@ -665,7 +674,7 @@ if (peekBox) {
     if (!a) return;
     clearTimeout(resting);
     if (e.type === 'focusin') swap(a.dataset.peekFor);
-    else resting = setTimeout(() => swap(a.dataset.peekFor), 180);
+    else resting = setTimeout(() => swap(a.dataset.peekFor), 100);
   };
   peekBox.addEventListener('pointerover', pick);
   peekBox.addEventListener('pointerleave', () => clearTimeout(resting));
@@ -781,10 +790,12 @@ if (sheets.length) {
     }
     stuckNow.add(img);
     showPeelAll();
-    // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos
+    // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos; each jewel
+    // its own size and turn, so no two land alike
+    const big = .18 + Math.random() * .14, turn = (3 + Math.random() * 6) * (Math.random() < .5 ? -1 : 1);
     if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
       const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
-      return { transform: `scale(${(1.25 - .25 * e).toFixed(3)}) rotate(${(-6 * (1 - e)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+      return { transform: `scale(${(1 + big - big * e).toFixed(3)}) rotate(${(turn * (1 - e)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
     }), { duration: 500, composite: 'add' });
   };
   const place = (name, clientX, clientY, onto) => {
@@ -1214,9 +1225,11 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
     stamp.unobserve(e.target);
     setTimeout(() => {
       e.target.classList.replace('unstamped', 'stamped');
+      // each title its own stamp: how big it starts, which way and how far it's turned, a little jitter between poses
+      const big = .12 + Math.random() * .12, turn = (3 + Math.random() * 5) * (Math.random() < .5 ? -1 : 1);
       e.target.animate(Array.from({ length: 7 }, (_, i) => {
-        const p = back(i / 6);
-        return { transform: `scale(${(1.18 - .18 * p).toFixed(3)}) rotate(${(-6 * (1 - p)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+        const p = back(i / 6), j = i > 0 && i < 6 ? jitter(.4) : 0;
+        return { transform: `scale(${(1 + big - big * p).toFixed(3)}) rotate(${(turn * (1 - p) + j).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
       }), { duration: 500, composite: 'add' });
     }, 120);
   }), { rootMargin: '0px 0px -10% 0px' });
@@ -1226,14 +1239,15 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
 // ---- One lift-off and one peel for everything you can point at (Joe, DECISIONS.md 2026-12-15: "consistent across the
 // whole site", on twos, "a shadow underneath"). Cards, tiles, covers, products, board pieces and the desk lift with the
 // desk light (A): up 8px over a growing soft shadow, three poses in with a small overshoot, two out. Loose collage
-// (margin and page pieces, stickers, stuck jewels) peels instead (B): it tips up from its bottom-left corner. Only the
+// (margin and page pieces, stickers, stuck jewels) peels instead (B): it tips up from a corner. Each piece has its own
+// peel (corner, tip, turn, lift, overshoot), so no two move alike (Joe: they looked like "low effort clones"). Only the
 // picture moves, never the link it's in, so the pointer stays on it; both are added on top of a piece's own place,
 // turn and moves. Pointer devices only, and keyboard focus for the links; nothing with reduced motion.
 if (!still && matchMedia('(hover: hover)').matches) {
   const POSE = 1000 / FPS;
   const RISE = [.55, 1.12, 1], FALL = [.45, 0];
   const LIFTS = [
-    ['.tiles a, [data-board] > li:not(.thing) > a', 'img'],
+    ['.tiles a, [data-board] > li:not(.thing) > a', 'img, .paper'],
     ['.cover-link', ':scope > *'],
     ['.shelf li a', '.mat'],
     ['.good, .covers a', '.taped'],
@@ -1244,14 +1258,32 @@ if (!still && matchMedia('(hover: hover)').matches) {
     translate: `0 ${(-8 * u).toFixed(1)}px`,
     filter: `drop-shadow(0 ${(6 + 10 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.32 * Math.min(u, 1)).toFixed(3)}))`,
   });
-  // tipped about its bottom-left corner (10% in, 90% down), as a turn about its middle moved there and back
-  const peeled = (el) => {
-    const ox = -.4 * el.offsetWidth, oy = .4 * el.offsetHeight;
-    return (u) => ({
-      transform: `translate(${ox}px, ${oy}px) perspective(500px) rotateX(${(18 * u).toFixed(1)}deg) rotateZ(${(-6 * u).toFixed(1)}deg) translate(${-ox}px, ${-oy}px) translateY(${(-6 * u).toFixed(1)}px)`,
-      filter: `drop-shadow(${(4 * u).toFixed(1)}px ${(6 + 8 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.3 * Math.min(u, 1)).toFixed(3)}))`,
-    });
+  // each piece's own peel, picked the first time it's pointed at and kept: the corner it hinges on (10% in from it), how
+  // far it tips back (10-24deg) and sideways (0-10deg), which way and how far it turns (3-10deg), how high it lifts
+  // (3-9px) and how far it overshoots (6-20%). The shadow always falls down and right, one light for the whole site.
+  const pick = (lo, hi) => lo + Math.random() * (hi - lo);
+  const peels = new WeakMap();
+  const peelOf = (el) => {
+    if (!peels.has(el)) {
+      const sx = Math.random() < .5 ? -1 : 1, sy = Math.random() < .5 ? -1 : 1;
+      peels.set(el, { sx, sy, tip: pick(10, 24), side: pick(0, 10), turn: pick(3, 10) * (Math.random() < .5 ? -1 : 1), lift: pick(3, 9), over: pick(1.06, 1.2), slow: Math.random() < .5 });
+    }
+    return peels.get(el);
   };
+  // as a turn about the hinge corner: moved there, turned, moved back. The in-between poses get the collage's jitter
+  const peeled = (el) => {
+    const k = peelOf(el);
+    const ox = k.sx * .4 * el.offsetWidth, oy = k.sy * .4 * el.offsetHeight;
+    return (u) => {
+      const j = u > 0 && u < 1 ? 1 : 0;
+      return {
+        transform: `translate(${ox}px, ${oy}px) perspective(500px) rotateX(${(k.sy * k.tip * u + j * jitter(.4)).toFixed(1)}deg) rotateY(${(k.sx * k.side * u).toFixed(1)}deg) rotateZ(${(k.turn * u + j * jitter(.4)).toFixed(1)}deg) translate(${-ox}px, ${-oy}px) translate(${(j * jitter(1.5)).toFixed(1)}px, ${(-k.lift * u + j * jitter(1.5)).toFixed(1)}px)`,
+        filter: `drop-shadow(${(4 * u).toFixed(1)}px ${(6 + 8 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.3 * Math.min(u, 1)).toFixed(3)}))`,
+      };
+    };
+  };
+  // its own rise too: three or four poses, up to its own overshoot
+  const riseOf = (el) => { const { over, slow } = peelOf(el); return slow ? [.35, .75, over, 1] : [.5, over, 1]; };
   const running = new WeakMap();
   const pose = (el, seq, at, hold) => {
     running.get(el)?.cancel();
@@ -1262,7 +1294,7 @@ if (!still && matchMedia('(hover: hover)').matches) {
   const go = (target, parts, at, rise) => {
     if (rise === up.has(target)) return;
     rise ? up.add(target) : up.delete(target);
-    for (const el of parts) pose(el, rise ? RISE : FALL, at(el), rise);
+    for (const el of parts) pose(el, rise ? (at === peeled ? riseOf(el) : RISE) : FALL, at(el), rise);
   };
   const watch = (selector, partsOf, at) => {
     const set = (rise) => (e) => {

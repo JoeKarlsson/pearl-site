@@ -92,6 +92,14 @@
     sessionStorage.removeItem(KEY);
     const from = old?.to === to ? old.from : null;
     ev.viewTransition.types.add(from && isBack(from, to, old.idx) ? 'back' : 'forward');
+    // every sheet lands its own way: the side still says forward or back, but how far, how high and how turned changes
+    // each time (Joe, 2026-12-15: pages that "all clink in the same way" looked bad)
+    const pick = (lo, hi) => lo + Math.random() * (hi - lo);
+    const root = document.documentElement.style;
+    root.setProperty('--sheet-x', `${pick(12, 30).toFixed(1)}px`);
+    root.setProperty('--sheet-y', `${pick(-14, 18).toFixed(1)}px`);
+    root.setProperty('--sheet-r', `${(pick(.3, 1.6) * (Math.random() < .5 ? -1 : 1)).toFixed(2)}deg`);
+    root.setProperty('--sheet-o', `${pick(1, 4.5).toFixed(1)}px`);
     headerAtRest();
     ev.viewTransition.finished.then(unname);
     let el = null;

@@ -951,5 +951,11 @@
   "/kit/upcycled-bow-jacket.jpg": {
     "width": 1050,
     "height": 1400
+  },
+  "/kit/oyster-mark.svg": {
+    "width": 196,
+    "height": 196,
+    "cutout": true,
+    "vector": true
   }
 }

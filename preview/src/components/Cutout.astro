@@ -10,6 +10,6 @@ const { src: given, fallback = '240px', loading = 'lazy', ...attrs } = Astro.pro
 const src = kitPath(given);
 const size = sizeOf(src, { required: Astro.isPrerendered });
 const name = src.replace(/^\/kit\//, '').replace(/\.\w+$/, '');
-const srcset = size && [...[240, 480].filter((w) => w < size.width).map((w) => `/kit/w/${name}-${w}.webp ${w}w`), `${src} ${size.width}w`].join(', ');
+const srcset = size && !size.vector ? [...[240, 480].filter((w) => w < size.width).map((w) => `/kit/w/${name}-${w}.webp ${w}w`), `${src} ${size.width}w`].join(', ') : undefined;
 ---
-<img src={src} srcset={srcset} sizes={size && `auto, ${fallback}`} width={size?.width} height={size?.height} alt="" loading={loading} {...attrs} />
+<img src={src} srcset={srcset} sizes={srcset ? `auto, ${fallback}` : undefined} width={size?.width} height={size?.height} alt="" loading={loading} {...attrs} />

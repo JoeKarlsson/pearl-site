@@ -206,8 +206,9 @@ test.describe('speed', () => {
 
     test(`${path}: collage pieces offer their smaller copies`, async ({ page }) => {
       await page.goto(path);
-      // the typewriter is the home page's largest picture, loaded at once, so it can't size itself with sizes="auto"
-      const fullSizeOnly = await page.locator('img[src^="/kit/ref/"]:not(.typewriter):not([srcset]), img.sticker:not([srcset])')
+      // the typewriter is the home page's largest picture, loaded at once, so it can't size itself with sizes="auto";
+      // an SVG (the retraced oyster) is the same file at every size
+      const fullSizeOnly = await page.locator('img[src^="/kit/ref/"]:not(.typewriter):not([srcset]), img.sticker:not([srcset]):not([src$=".svg"])')
         .evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src')));
       expect(fullSizeOnly).toEqual([]);
     });

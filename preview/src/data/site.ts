@@ -53,6 +53,8 @@ export type Series = {
 };
 
 export const series = workFile.series as Series[];
+// her optional words under each section's title in the contents, by section id
+export const sectionNotes: Partial<Record<(typeof groups)[number]['id'], string | null>> = (workFile as { sections?: Record<string, string | null> }).sections ?? {};
 
 // What a screen reader hears for a piece: what it shows (or, for a poem, its words), then where it sits in its series.
 // On the series page a poem's words follow its picture as text, so there it says so instead of reading them twice.
@@ -142,7 +144,7 @@ export const oracle = {
 // Her Canva collage stickers (transparent PNGs), for the whimsy.
 export const stickers = {
   pearl: '/kit/pearl.webp',
-  oyster: '/kit/oyster.webp',
+  oyster: '/kit/oyster-mark.svg',
   starGold: '/kit/star-gold.webp',
   starChrome: '/kit/star-chrome-black.webp',
   starPink: '/kit/star-pink.webp',

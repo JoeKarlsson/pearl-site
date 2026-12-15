@@ -176,3 +176,14 @@ test('a collage beside the contents fills the list\'s height, or as much of its 
   // a two-piece series fills as much as the largest it's drawn at allows
   assert.equal(fitBoard({ heightAt: () => 100, width: 480, room: 860 }).shrink, 3);
 });
+
+test('moodBoard: a last piece ends the board, two columns wide in the lower right', () => {
+  const pieces = [...Array.from({ length: 14 }, (_, k) => ({ ratio: [1.3, .8, 1][k % 3] })), { ratio: .62, words: true, last: true }];
+  for (const width of [1100, 600]) {
+    const board = placement.moodBoard({ pieces, things: [], kinds: [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }], width });
+    const card = board.pieces.at(-1);
+    assert.ok(Math.abs(card.x + card.w - width) < 1, `flush right at ${width}`);
+    assert.ok(board.pieces.slice(0, -1).every((p) => p.x + p.w <= card.x + 1 || p.y + p.h <= card.y + 1), `nothing below it at ${width}`);
+    assert.ok(card.w > width / 4, `two columns wide at ${width}`);
+  }
+});

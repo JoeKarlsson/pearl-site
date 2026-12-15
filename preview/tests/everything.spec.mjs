@@ -153,13 +153,25 @@ test('every card on the site lifts off the same way, and loose collage peels up 
   await piece.scrollIntoViewIfNeeded();
   await piece.hover({ force: true });
   await page.until(async () => /matrix3d/.test(await piece.evaluate((el) => getComputedStyle(el).transform)), 'peeled up in 3D');
+  // Joe: the margin peels looked like "low effort clones": each piece peels its own way
+  const peels = new Set();
+  const loose = (await page.locator('main .deco:visible, main .sticker:visible').all()).slice(0, 4);
+  expect(loose.length).toBeGreaterThan(1);
+  for (const el of loose) {
+    await el.hover({ force: true });
+    peels.add(await el.evaluate((d) => d.getAnimations().map((a) => a.effect.getKeyframes().at(-1).transform.replace(/translate\([^)]*\)$/, '')).join()));
+  }
+  expect(peels.size).toBe(loose.length);
 });
 
 // Joe, 2026-12-15: a piece on my work's everything board opens on my work, and Back closes it there
 test('a piece on my work\'s board opens in the viewer on my work, and Back closes it without leaving', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/work', { waitUntil: 'networkidle' });
-  await page.locator('.everything-peek [data-board] > li:not(.thing) > a').nth(4).click({ force: true });
+  // the way to everything is a page of the collage, its last piece (Joe: "It should be a part of the collage"), and a
+  // keyboard or screen reader reaches it
+  await expect(page.getByRole('link', { name: 'see all my art →' })).toHaveAttribute('href', '/work/everything');
+  await page.locator('.everything-peek [data-board] > li:not(.thing, .more) > a').nth(4).click({ force: true });
   await expect(page.locator('dialog.viewer')).toHaveAttribute('open', '');
   expect(new URL(page.url()).pathname).toBe('/work');
   await page.locator('dialog.viewer .next').click();

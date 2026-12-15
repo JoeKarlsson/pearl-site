@@ -24,7 +24,7 @@ img.k { position: absolute; }
 </style></head><body>
 <img class="k" src="kit/ref/tape-pink.webp" style="left:560px;top:215px;width:300px;rotate:3deg;z-index:2">
 <div class="card">
-  <img class="mark" src="kit/oyster-176.webp" alt="">
+  <img class="mark" src="kit/oyster-mark.svg" alt="">
   <div class="name">Pearl Monroe</div>
   <div class="what">GIFT CARD</div>
   <div class="lines"><span>amount $</span><span>to</span><span>from</span></div>

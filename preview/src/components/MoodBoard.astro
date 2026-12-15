@@ -9,20 +9,24 @@
 // links each to itself in its series.
 import Photo from './Photo.astro';
 import Cutout from './Cutout.astro';
-import { altFor, pieceInfo, type Series } from '../data/site';
+import { altFor, pieceInfo, stickers, type Series } from '../data/site';
 import { kinds, boardThings } from '../data/collage';
 import { sizeOf } from '../data/imageSize';
 // openRows: rows of her work before the first of her things (a short board wants them from the start)
-interface Props { pieces: { s: Series; src: string; i: number; n: number }[]; small?: 'gallery' | 'series'; openRows?: number }
-const { pieces, small, openRows } = Astro.props;
+// more: a paper card at the end of the board, one of its pieces, that links on (my work's "see all my art").
+// phoneFirsts: on a phone, only the first this many of each series (a shorter board)
+interface Props { pieces: { s: Series; src: string; i: number; n: number }[]; small?: 'gallery' | 'series'; openRows?: number; more?: { href: string; text: string }; phoneFirsts?: number }
+const { pieces, small, openRows, more, phoneFirsts } = Astro.props;
 // a small board shows a piece at a third to a half of its everything size: about a column of 190px, shrunk
 const SMALL_SIZES = '(max-width: 600px) 90px, 140px';
 // on a board that opens its pieces in the page's viewer (everything, my work's top) a link goes to the picture itself
 const hrefOf = (s: Series, src: string, i: number) => (small === 'series' ? `/work/${s.slug}#${i + 1}` : src);
 // her words: poems, blackout pages and her hand-lettered sketchbook, which nothing is ever laid over
 const WORDS = new Set(['dirty-kiss', 'blackout-poems', 'sketchbook']);
+// a kit name's file: a sticker's own (the oyster is the retraced SVG), else its cutout
+const fileOf = (path: string) => (stickers as Record<string, string>)[path] ?? `/kit/${path}.webp`;
 const cut = (path: string) => {
-  const size = sizeOf(`/kit/${path}.webp`, { required: true })!;
+  const size = sizeOf(fileOf(path), { required: true })!;
   return { name: path, ratio: size.height / size.width };
 };
 const kit = {
@@ -33,19 +37,24 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
 ---
 <!-- a small board is a picture for the eye; the links beside it (see all, the contents' lines) are the way in for a
      keyboard or a screen reader, so its pieces aren't Tab stops -->
-<div class:list={['board-wrap', { small }]} aria-hidden={small ? 'true' : undefined}>
+<div class:list={['board-wrap', { small }]} aria-hidden={small && !more ? 'true' : undefined}>
   <ul class="moodboard" data-board data-gallery={small === 'series' ? undefined : ''} data-kit={JSON.stringify(kit)} data-open-rows={openRows}>
     {pieces.map(({ s, src, i, n }, at) => (
-      <li class:list={{ words: WORDS.has(s.slug) }}>
+      <li class:list={{ words: WORDS.has(s.slug), 'not-on-phone': phoneFirsts != null && i >= phoneFirsts }} aria-hidden={small && more ? 'true' : undefined}>
         <a href={hrefOf(s, src, i)} tabindex={small ? -1 : undefined} data-piece={`/work/${s.slug}#${i + 1}`} {...pieceInfo(s, src)} data-caption={s.title}
           data-name={`${s.title}, ${i + 1} of ${s.images.length}`} aria-label={`${altFor(s, src)}, open`}>
           <Photo src={src} alt={altFor(s, src)} sizes={small ? SMALL_SIZES : "(max-width: 600px) 45vw, 420px"} eager={small === 'gallery' || (!small && at < 12)} />
         </a>
       </li>
     ))}
+    {more && (
+      <li class="more words" data-ratio=".62">
+        <a href={more.href}><span class="paper">{more.text}</span></a>
+      </li>
+    )}
   </ul>
   <!-- her things and jewels, cloned onto the board where placement.moodBoard puts them -->
-  <template data-cutouts>{cutouts.map((name) => <Cutout src={`/kit/${name}.webp`} data-name={name} fallback="160px" />)}</template>
+  <template data-cutouts>{cutouts.map((name) => <Cutout src={fileOf(name)} data-name={name} fallback="160px" />)}</template>
   <p class="lift-label" aria-hidden="true"></p>
 </div>
 
@@ -74,11 +83,23 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
   .moodboard :global(.thing) { filter: drop-shadow(0 4px 5px rgb(0 0 0 / .22)); }
   .moodboard :global(.thing img) { width: 100%; height: auto; }
   .moodboard :global(img.jewel[src*="/bow-velvet"]) { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff); } /* design-ok: the velvet bows' sticker edge, as everywhere */
+  /* the card at the end (my work's "see all my art"): a page torn from her notebook, ruled, with its red margin line,
+     her typewriter words big enough to read once the board is shrunk; it lifts like the pieces round it */
+  .moodboard li.more .paper { display: flex; align-items: center; box-sizing: border-box; width: 100%; height: 100%; min-height: 160px; padding: 6% 8% 6% 22%;
+    background: linear-gradient(90deg, transparent calc(16% - 1px), rgb(214 40 40 / .55) calc(16% - 1px) 16%, transparent 16%),
+      repeating-linear-gradient(transparent 0 33px, rgb(110 150 200 / .45) 33px 34px), var(--paper);
+    box-shadow: 0 1px 1.5px rgb(0 0 0 / .18); /* design-ok: paper on paper, like the pieces */
+    color: var(--ink); font-size: 3rem; line-height: 1.15; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .moodboard li.more a:hover .paper { color: var(--red-ink); }
   .board-wrap { position: relative; }
   .lift-label { position: absolute; z-index: 61; margin: 0; pointer-events: none; background: #fff; outline: 1px solid var(--edge); padding: 4px 10px 3px;
     font-size: .9375rem; line-height: 1.3; white-space: nowrap; rotate: -1.5deg; opacity: 0; }
   .lift-label.on { opacity: 1; }
   .lift-label :global(small) { display: block; font-size: .8125rem; color: #6b6862; }
   @media (prefers-reduced-motion: no-preference) { .lift-label { transition: opacity .15s; } }
-  @media (max-width: 600px) { .moodboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+  @media (max-width: 600px) {
+    .moodboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .moodboard li.not-on-phone { display: none; }
+    .moodboard li.more .paper { font-size: 2.75rem; overflow-wrap: anywhere; }
+  }
 </style>

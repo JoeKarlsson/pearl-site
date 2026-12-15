@@ -22,10 +22,9 @@ const firsts = all.filter((p) => p.i < 3);
 <section class="spread single everything-peek" aria-labelledby="peek-h">
   <div class="page">
     <h2 id="peek-h">everything</h2>
-    <MoodBoard pieces={firsts} small="gallery" />
+    <!-- the way in is a page of the collage itself, the board's last piece (Joe: "It should be a part of the collage") -->
+    <MoodBoard pieces={firsts} small="gallery" more={{ href: '/work/everything', text: 'see all my art →' }} phoneFirsts={1} />
     <p class="sign" aria-hidden="true">{site.name.split(' ')[0].toUpperCase()} / everything</p>
-    <!-- the way in, as a piece of the collage: a taped paper slip over the board's lower right corner -->
-    <a class="see-all" href="/work/everything"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="120px" />see all {all.length} pieces →</a>
   </div>
 </section>
 <Viewer label="everything" />
@@ -61,13 +60,4 @@ const firsts = all.filter((p) => p.i < 3);
   @media (max-width: 600px) { .everything-peek :global(.board-wrap.small) { --shrink: .42; } }
   .everything-peek > .page { position: relative; }
   .everything-peek .sign { margin: 28px 0 0; font-size: 1.1875rem; letter-spacing: .06em; }
-  /* a white slip with the desk labels' ink border, taped on and turned a little */
-  .see-all { position: absolute; right: clamp(16px, 3vw, 44px); bottom: clamp(18px, 2.4vw, 30px); z-index: 70; display: block; padding: 14px 20px 12px;
-    background: #fff; border: 2px solid var(--ink); color: var(--ink); font-size: 1.125rem; text-decoration: underline; text-underline-offset: 4px; rotate: -3deg;
-    filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); } /* design-ok: the desk light, like the desk's labels */
-  .see-all:hover { color: var(--red-ink); }
-  .see-all:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
-  /* a phone has no corner to spare beside the signature: the slip sits under it, at the right */
-  @media (max-width: 600px) { .see-all { position: relative; right: auto; bottom: auto; display: table; margin: 26px 4px 6px auto; } }
-  .see-all :global(.t) { position: absolute; top: -14px; left: 50%; width: 90px; translate: -50% 0; rotate: 4deg; pointer-events: none; }
 </style>
