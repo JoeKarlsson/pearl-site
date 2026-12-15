@@ -272,17 +272,23 @@ if (gallery && viewer) {
   const showInfo = (d) => {
     info.querySelector('.group').textContent = d.group ?? '';
     // on the series page its name is plain; on everything it links to the series
-    const [link, plain] = info.querySelectorAll('.series');
-    link.hidden = !d.series;
-    plain.hidden = !!d.series;
-    link.textContent = plain.textContent = d.seriesTitle ?? '';
-    if (d.series) link.href = d.series;
+    const series = info.querySelector('.series');
+    series.textContent = d.seriesTitle ?? '';
+    if (d.series) series.href = d.series;
+    else series.removeAttribute('href');
     for (const [part, text] of [['about', d.about], ['poem', d.words]]) {
       const p = info.querySelector(`.${part}`);
       p.textContent = text ?? '';
       p.hidden = !text;
     }
   };
+  // on a phone the picture takes the room above the card, so a one-line card leaves it as big as it can be. Measured
+  // when the card is laid out (a closed dialog has no size), and again as its words change.
+  const resizeWatch = new ResizeObserver(() => {
+    const tall = info.scrollHeight;
+    if (tall) viewer.style.setProperty('--info-h', `${Math.min(tall, innerHeight * 0.34, 260)}px`);
+  });
+  info.querySelectorAll(':scope > *').forEach((part) => resizeWatch.observe(part));
   const show = (i) => {
     at = (i + links.length) % links.length;
     // the tile's WebP srcset, not the link's original JPEG (kept for no-JS and open-in-new-tab)
