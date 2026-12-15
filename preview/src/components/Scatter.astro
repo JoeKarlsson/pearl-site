@@ -7,15 +7,11 @@
 // pieces beside the notebook while it's pinned, so that screen holds still.
 // src/scripts/scrapbook.js pastes them in and keeps them moving at the edges; a click re-sticks one.
 import Deco from './Deco.astro';
+import { kinds } from '../data/collage';
 interface Props { rows?: number }
 const { rows = 40 } = Astro.props;
 const ROW = 195; // px between pieces, alternating sides; the layer clips at the page's end. A quarter closer than at first ("a couple more gems", Joe, 2026-12-11)
 
-const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
-const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow', 'flower-crystal', 'flower-crystal-pink', 'sequin', 'star-gold-big', 'star-chrome-small'];
-const pearls = ['pearl-blob', 'pearl-heart', 'star-pearl', 'star-pearl-small', 'stars-pearl-pair'];
-// kind: [share, smallest px, largest px]. Mostly gems: "We're also very bow heavy. I want more gems" (Joe, 2026-12-11)
-const kinds = [[bows, 0.15, 110, 170], [gems, 0.55, 50, 90], [pearls, 0.3, 40, 80]] as const;
 
 let seed = [...Astro.url.pathname].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
