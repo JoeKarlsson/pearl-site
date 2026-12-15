@@ -120,9 +120,9 @@ test('a click on the dark space beside the open picture closes the viewer, a cli
   });
   await page.mouse.click(shown.left + shown.w / 2, shown.top + shown.height / 2);
   await expect(page.locator('dialog.viewer')).toHaveAttribute('open', '');
-  // the empty band of the picture's box, between its edge and the picture (portraits are tall, so there is one)
-  expect(shown.left - shown.boxLeft).toBeGreaterThan(40);
-  await page.mouse.click((shown.boxLeft + shown.left) / 2, shown.top + shown.height - 30);
+  // the dark space left of the picture: the empty band of its box where it has one, else the viewer behind it
+  expect(shown.left).toBeGreaterThan(40);
+  await page.mouse.click(shown.left / 2, shown.top + shown.height - 30);
   await expect(page.locator('dialog.viewer')).not.toHaveAttribute('open', '');
 });
 
@@ -153,4 +153,60 @@ test('every card on the site lifts off the same way, and loose collage peels up 
   await piece.scrollIntoViewIfNeeded();
   await piece.hover({ force: true });
   await page.until(async () => /matrix3d/.test(await piece.evaluate((el) => getComputedStyle(el).transform)), 'peeled up in 3D');
+});
+
+// Joe, 2026-12-15: a piece on my work's everything board opens on my work, and Back closes it there
+test('a piece on my work\'s board opens in the viewer on my work, and Back closes it without leaving', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work', { waitUntil: 'networkidle' });
+  await page.locator('.everything-peek [data-board] > li:not(.thing) > a').nth(4).click({ force: true });
+  await expect(page.locator('dialog.viewer')).toHaveAttribute('open', '');
+  expect(new URL(page.url()).pathname).toBe('/work');
+  await page.locator('dialog.viewer .next').click();
+  await page.goBack();
+  await expect(page.locator('dialog.viewer')).not.toHaveAttribute('open', '');
+  expect(new URL(page.url()).pathname).toBe('/work');
+});
+
+// Joe, 2026-12-15: "if I hover over Blackout Poems in the content section, it just shows me of a collage of the blackout poems"
+test('pointing at a series in the contents shows a collage of just that series, the height of the list', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work', { waitUntil: 'networkidle' });
+  await page.locator('a[data-peek-for="blackout-poems"]').hover();
+  const shown = page.locator('[data-peek-board]:not([hidden])');
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveAttribute('data-peek-board', 'blackout-poems');
+  const srcs = await shown.locator('[data-board] > li:not(.thing) img').evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
+  expect(srcs.length).toBeGreaterThan(0);
+  expect(srcs.every((s) => s.includes('blackout-poems') || s.includes('self-shelf'))).toBe(true);
+  const [box, wrap] = await page.evaluate(() => [document.querySelector('.peek').getBoundingClientRect().height, document.querySelector('[data-peek-board]:not([hidden]) .board-wrap').getBoundingClientRect().height]);
+  expect(wrap / (box - 40)).toBeGreaterThan(0.75);
+});
+
+// Joe: "They're not disappearing correctly right now. It's just like kind of stacking over each other": skimming down
+// the contents never shows two collages at once, and the one that stays is the line the pointer stopped on
+test('skimming the contents swaps one collage at a time and lands on the last line', async ({ page }, info) => {
+  test.skip(info.project.name.startsWith('phone') || info.project.name === 'iphone', 'phones show thumbs, not the collage');
+  await useVirtualTime(page);
+  await page.goto('/work');
+  const lines = page.locator('a[data-peek-for]');
+  const showing = () => page.locator('[data-peek-board]').evaluateAll((bs) => bs.filter((b) => !b.hidden && getComputedStyle(b).opacity !== '0').length);
+  // a quick skim swaps nothing until the pointer rests; a slower one starts swaps that the next line interrupts
+  for (const [i, pause] of [60, 60, 260, 260, 260].entries()) {
+    await lines.nth(i + 1).hover();
+    for (let t = 0; t < pause; t += 20) {
+      await page.advance(20);
+      expect(await showing()).toBeLessThanOrEqual(1);
+    }
+  }
+  // tabbing swaps at once, so a quick run of tabs interrupts each fade part way
+  for (const i of [6, 7, 8, 5]) {
+    await lines.nth(i).focus();
+    for (let t = 0; t < 60; t += 20) {
+      await page.advance(20);
+      expect(await showing()).toBeLessThanOrEqual(1);
+    }
+  }
+  const last = await lines.nth(5).getAttribute('data-peek-for');
+  await page.until(async () => (await page.locator(`[data-peek-board="${last}"]`).isVisible()) && (await showing()) === 1, 'landed on the last line');
 });

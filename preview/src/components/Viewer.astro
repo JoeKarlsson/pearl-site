@@ -29,10 +29,11 @@ const { label, shop } = Astro.props;
   /* the page behind stays put while the viewer is open */
   .viewer:modal { overscroll-behavior: contain; }
   .viewer::backdrop { background: #1c0606; overflow: hidden; overscroll-behavior: contain; }
-  /* the picture sits against its card, so the two read as one; placement.insideContained is told the same */
-  .viewer { --info: clamp(260px, 24vw, 360px); --align-x: 100%; }
-  .viewer img { position: absolute; inset: 64px calc(var(--info) + 96px) 64px 72px; width: calc(100% - var(--info) - 168px); height: calc(100% - 128px); object-fit: contain; object-position: var(--align-x) 50%; }
-  .viewer .info { position: absolute; top: 64px; right: 72px; width: var(--info); max-height: calc(100% - 128px); overflow-y: auto; box-sizing: border-box;
+  /* on a wide screen scrapbook.js sizes the picture's box to the picture and centres it and its card together, the
+     card beside it, level with its top (--pic-left, --pic-w, --info-left, --info-top); these are the fallbacks */
+  .viewer { --info: clamp(260px, 24vw, 360px); }
+  .viewer img { position: absolute; top: 64px; left: var(--pic-left, 140px); width: var(--pic-w, calc(100% - var(--info) - 304px)); height: calc(100% - 128px); object-fit: contain; }
+  .viewer .info { position: absolute; top: var(--info-top, 64px); left: var(--info-left, auto); right: 140px; width: var(--info); max-height: calc(100% - 128px); overflow-y: auto; box-sizing: border-box;
     padding: 18px 22px; background: var(--paper); color: var(--ink); border-radius: 4px; font-size: 1.0625rem; }
   .viewer .info p { margin: 0; }
   .viewer .info p + p:not([hidden]) { margin-top: 14px; }
@@ -55,7 +56,7 @@ const { label, shop } = Astro.props;
   .viewer .count { position: absolute; top: 12px; left: 12px; margin: 0; padding: 10px 14px; color: #fff; font-size: 1rem; }
   @media (max-width: 760px) {
     /* scrapbook.js sets --info-h to the card's own height, up to this */
-    .viewer { --info-h: min(34vh, 260px); --align-x: 50%; }
+    .viewer { --info-h: min(34vh, 260px); }
     .viewer img { inset: 64px 8px calc(var(--info-h) + 84px); width: calc(100% - 16px); height: calc(100% - var(--info-h) - 148px); }
     .viewer .info { top: auto; right: 8px; left: 8px; bottom: 72px; width: auto; max-height: var(--info-h); padding: 14px 16px; }
     .viewer .prev, .viewer .next { top: auto; bottom: 14px; translate: none; }

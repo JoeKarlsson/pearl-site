@@ -315,6 +315,16 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
   await expect(main).not.toHaveJSProperty('currentSrc', before);
   await expect(frames.nth(2)).toHaveAttribute('aria-current', 'true');
   await expect(page.locator('[data-strip-count]')).toHaveText(`3 of ${count}`);
+  // Joe: "it keeps changing its height": the big frame holds one shape, so stepping through never moves the strip,
+  // and the arrows beside the strip step through the pictures
+  const stripTop = () => page.locator('[data-strip]').evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  const top = await stripTop();
+  for (let i = 3; i < count; i++) {
+    await page.locator('[data-strip-step="1"]').click();
+    await expect(page.locator('[data-strip-count]')).toHaveText(`${i + 1} of ${count}`);
+    expect(await stripTop()).toBe(top);
+  }
+  await expect(page.locator('[data-strip-step="1"]')).toBeDisabled();
   // a phone doesn't scroll sideways because of the strip
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 

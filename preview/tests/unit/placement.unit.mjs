@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/scripts/placement.js';
 
-const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard, insideContained } = globalThis.placement;
+const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard, insideContained, besideCard, fitBoard } = globalThis.placement;
 
 test('the notebook fits as it is, shrinks a little, or lies flat when it would be under 85%', () => {
   assert.equal(notebookFit(800, 740), '', 'room to spare: no shrink');
@@ -133,4 +133,46 @@ test('a click in the viewer is on the picture only where the fitted picture is, 
   // pushed right (object-position 100%), as on a wide screen: it runs from x 750 to 1000
   assert.equal(insideContained(box, 400, 800, 800, 250, 1), true);
   assert.equal(insideContained(box, 400, 800, 500, 250, 1), false, 'the middle is now the empty band');
+});
+
+test('a short board can bring her things in from the start', () => {
+  const pieces = Array.from({ length: 12 }, () => ({ ratio: 1.25, words: false }));
+  const things = [{ name: 'ref/rose', ratio: 1.4 }];
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }];
+  // 1200 wide: 6 columns, so 12 pieces are exactly the two opening rows and leave no room for a thing among them
+  const usual = moodBoard({ pieces, things, kinds, width: 1200 });
+  const open = moodBoard({ pieces, things, kinds, width: 1200, openRows: 0 });
+  const among = (b) => b.things.filter((t) => t.y < Math.max(...b.pieces.map((p) => p.y))).length;
+  assert.equal(among(usual), 0);
+  assert.ok(among(open) > 0, 'things among the pieces');
+});
+
+test('the detail view centres a picture and its card together, whatever the picture\'s shape', () => {
+  const base = { screen: 1512, room: 672, side: 140, gap: 24, card: 360 };
+  // a tall picture: as tall as the room, and the pair in the middle
+  const tall = besideCard({ ...base, ratio: 0.75 });
+  assert.equal(tall.width, 504);
+  assert.equal(tall.left, (1512 - 504 - 24 - 360) / 2);
+  assert.equal(tall.top, 0);
+  // a wide one: as wide as there's room for, centred in the room's height
+  const wide = besideCard({ ...base, ratio: 2 });
+  assert.equal(wide.width, 1512 - 280 - 24 - 360);
+  assert.equal(wide.left, 140);
+  assert.equal(wide.top, (672 - wide.width / 2) / 2);
+  // the space left of the picture equals the space right of the card
+  assert.equal(tall.left, 1512 - (tall.left + tall.width + 24 + 360));
+});
+
+test('a collage beside the contents fills the list\'s height, or as much of its box as its columns allow', () => {
+  const pieces = Array.from({ length: 11 }, (_, k) => ({ ratio: [1.25, 0.8, 1.5][k % 3], words: false }));
+  const things = [{ name: 'ref/rose', ratio: 1.4 }];
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }];
+  const heightAt = (w) => moodBoard({ pieces, things, kinds, width: w, openRows: 0 }).height;
+  const { layoutWidth, shrink } = fitBoard({ heightAt, width: 480, room: 860 });
+  const shownH = heightAt(layoutWidth) * shrink, shownW = layoutWidth * shrink;
+  assert.ok(shownH <= 860.5 && shownW <= 480.5, 'inside its box');
+  assert.ok(Math.max(shownH / 860, shownW / 480) > 0.99, 'fills it one way');
+  assert.ok(Math.min(shownH / 860, shownW / 480) > 0.75, 'and most of it the other');
+  // a two-piece series fills as much as the largest it's drawn at allows
+  assert.equal(fitBoard({ heightAt: () => 100, width: 480, room: 860 }).shrink, 3);
 });

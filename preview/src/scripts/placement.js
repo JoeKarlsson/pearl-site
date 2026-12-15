@@ -33,6 +33,29 @@ globalThis.placement = {
     return x >= left && x <= left + w && y >= top && y <= top + h;
   },
 
+  // The detail view on a wide screen: a picture of `ratio` (width / height), as big as fits in `room` px of height and
+  // the screen's width less its `side` margins, `gap` and the `card` beside it; the two centred together. Gives the
+  // picture's left and width, and `top`: how far below the room's top the picture starts (it's centred in the room).
+  besideCard({ screen, room, ratio, side, gap, card }) {
+    const width = Math.max(0, Math.min(screen - 2 * side - gap - card, room * ratio));
+    const left = (screen - width - gap - card) / 2;
+    return { left, width, top: (room - width / ratio) / 2 };
+  },
+
+  // How to draw a board so it fills `room` px of height in a box `width` wide: the width to lay it out at and how far to
+  // shrink it. `heightAt(layoutWidth)` is its laid-out height. Its height comes in steps, a column more or fewer at a
+  // time, so one fit leaves the room short at the bottom and the next is too tall; the taller one is shrunk to the room's
+  // height and drawn narrower (centred). Whichever fills more of its box wins. Shrinks run from `lo` to `hi`.
+  fitBoard({ heightAt, width, room, lo = 0.2, hi = 3 }) {
+    const shown = (s) => heightAt(width / s) * s;
+    if (!(room > 0)) return { layoutWidth: width / lo, shrink: lo };
+    if (shown(hi) <= room) return { layoutWidth: width / hi, shrink: hi };
+    for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (shown(mid) <= room) lo = mid; else hi = mid; }
+    const short = shown(lo) / room;
+    const tall = shown(hi);
+    return short >= room / tall ? { layoutWidth: width / lo, shrink: lo } : { layoutWidth: width / hi, shrink: (hi * room) / tall };
+  },
+
   // The points a sticker sheet checks for her words under it: the middles of a cols x rows grid laid over it.
   samplePoints(rect, cols = 7, rows = 4) {
     const points = [];
@@ -64,7 +87,7 @@ globalThis.placement = {
   //   kinds:  [{ names: [{ name, ratio }], share, lo, hi }], the margin collage's bows, gems and pearls at its sizes (Scatter.astro)
   //   edge:   how far a jewel may hang past the board's sides (the sheet's padding)
   // Seeded, so a visit lays out the same board each time and the tests can count on it.
-  moodBoard({ pieces, things, kinds, width, edge = 20, seed = 21 }) {
+  moodBoard({ pieces, things, kinds, width, edge = 20, seed = 21, openRows = 2 }) {
     let t = seed >>> 0;
     const rand = () => { t += 0x6d2b79f5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
     const between = (lo, hi) => lo + rand() * (hi - lo);
@@ -101,12 +124,12 @@ globalThis.placement = {
 
     let since = 0;
     shuffled(pieces.map((p, i) => i)).forEach((i, n) => {
-      // The board opens with two rows of her work. After that one of her things every 2-4 pieces (4-6 on a phone): a
+      // The board opens with two rows of her work (`openRows`; a small board of a dozen pieces opens with none). After that one of her things every 2-4 pieces (4-6 on a phone): a
       // count, not a coin flip, which would leave screens with none and then a pile. Never two down one column in a row,
       // and smaller than the art beside it.
       since++;
       const [least, most] = phone ? [4, 6] : [2, 4];
-      if (things.length && n >= cols * 2 && since >= least && (since >= most || rand() < 0.5) && !lastWasThing[lowest(1)[0]]) {
+      if (things.length && n >= cols * openRows && since >= least && (since >= most || rand() < 0.5) && !lastWasThing[lowest(1)[0]]) {
         since = 0;
         const thing = standing(lowest(1)[1]);
         const span = fits(thing.ratio < 0.7 && !phone); // the wide ones (scissors, a postcard) take two columns

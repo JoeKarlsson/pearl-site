@@ -5,6 +5,7 @@ import Snapshot from '../Snapshot.astro';
 import Photo from '../Photo.astro';
 import Contents from '../Contents.astro';
 import MoodBoard from '../MoodBoard.astro';
+import Viewer from '../Viewer.astro';
 import { field } from '../../lib/tina';
 import { groups, site, type Series } from '../../data/site';
 interface Props { series: Series[] }
@@ -12,8 +13,8 @@ const { series } = Astro.props;
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
 const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink'];
 // the top of my work: the everything board in miniature (Pearl: "small notebook contained preview of the everything
-// page"; Joe: "it should look like the everything page ... like a collage"), the first three of every series, each
-// linking to the same piece on everything
+// page"; Joe: "it should look like the everything page ... like a collage"), the first three of every series; a click
+// opens the piece in the viewer here, and Back closes it (Joe, 2026-12-15)
 const all = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i }))).map((p, n) => ({ ...p, n }));
 const firsts = all.filter((p) => p.i < 3);
 ---
@@ -21,10 +22,13 @@ const firsts = all.filter((p) => p.i < 3);
 <section class="spread single everything-peek" aria-labelledby="peek-h">
   <div class="page">
     <h2 id="peek-h">everything</h2>
-    <MoodBoard pieces={firsts} preview />
-    <p class="sign"><a class="act" href="/work/everything">see all {all.length} pieces</a><span aria-hidden="true">{site.name.split(' ')[0].toUpperCase()} / everything</span></p>
+    <MoodBoard pieces={firsts} small="gallery" />
+    <p class="sign" aria-hidden="true">{site.name.split(' ')[0].toUpperCase()} / everything</p>
+    <!-- the way in, as a piece of the collage: a taped paper slip over the board's lower right corner -->
+    <a class="see-all" href="/work/everything"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="120px" />see all {all.length} pieces →</a>
   </div>
 </section>
+<Viewer label="everything" />
 <Contents />
 {groups.map((g, gi) => {
   const items = series.filter((s) => s.group === g.id);
@@ -52,9 +56,18 @@ const firsts = all.filter((p) => p.i < 3);
   .everything-peek > .page { padding: clamp(22px, 3.4vw, 48px) clamp(20px, 3.4vw, 56px) 28px; }
   /* room for a jewel poking over a top corner, so none lands on the heading */
   .everything-peek h2 { margin: 0 0 36px; }
-  /* laid out at about the everything page's width, then shrunk: the same board, small (scrapbook.js reads its width
-     unzoomed, so it gets everything's columns) */
-  .everything-peek :global(.moodboard) { zoom: .55; }
-  @media (max-width: 600px) { .everything-peek :global(.moodboard) { zoom: .42; } }
-  .everything-peek .sign { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 24px 0 0; font-size: 1.1875rem; letter-spacing: .06em; }
+  /* the everything board, laid out at about its own page's width and shrunk (MoodBoard.astro, `small`) */
+  .everything-peek :global(.board-wrap.small) { --shrink: .55; }
+  @media (max-width: 600px) { .everything-peek :global(.board-wrap.small) { --shrink: .42; } }
+  .everything-peek > .page { position: relative; }
+  .everything-peek .sign { margin: 28px 0 0; font-size: 1.1875rem; letter-spacing: .06em; }
+  /* a white slip with the desk labels' ink border, taped on and turned a little */
+  .see-all { position: absolute; right: clamp(16px, 3vw, 44px); bottom: clamp(18px, 2.4vw, 30px); z-index: 70; display: block; padding: 14px 20px 12px;
+    background: #fff; border: 2px solid var(--ink); color: var(--ink); font-size: 1.125rem; text-decoration: underline; text-underline-offset: 4px; rotate: -3deg;
+    filter: drop-shadow(0 6px 6px rgb(0 0 0 / .3)); } /* design-ok: the desk light, like the desk's labels */
+  .see-all:hover { color: var(--red-ink); }
+  .see-all:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+  /* a phone has no corner to spare beside the signature: the slip sits under it, at the right */
+  @media (max-width: 600px) { .see-all { position: relative; right: auto; bottom: auto; display: table; margin: 26px 4px 6px auto; } }
+  .see-all :global(.t) { position: absolute; top: -14px; left: 50%; width: 90px; translate: -50% 0; rotate: 4deg; pointer-events: none; }
 </style>

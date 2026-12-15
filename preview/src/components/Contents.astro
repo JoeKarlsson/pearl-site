@@ -1,11 +1,14 @@
 ---
 // My work's contents page: each series a line with dotted leaders to its count, like a zine's contents
-// (Joe's pick, DECISIONS.md 2026-12-10). Hovering or focusing a line pins its cover beside the list,
-// whole (scrapbook.js, [data-peek]); on a phone each line carries its own small cover instead.
+// (Joe's pick, DECISIONS.md 2026-12-10). Beside the list, a collage of the series pointed at or focused, its own
+// pieces only, the everything board in miniature (MoodBoard.astro); swapping series, the old one's pieces lift away and
+// the new one's paste in, on twos (scrapbook.js, [data-peek]; Joe, 2026-12-15). On a phone each line carries its own
+// small cover instead.
 import Photo from './Photo.astro';
-import Cutout from './Cutout.astro';
+import MoodBoard from './MoodBoard.astro';
 import { series, groups } from '../data/site';
 const first = series.find((s) => s.group === groups[0].id)!;
+const total = series.reduce((n, s) => n + s.images.length, 0);
 ---
 <section class="spread single contents" data-peek aria-labelledby="contents-h">
   <div class="page">
@@ -17,7 +20,7 @@ const first = series.find((s) => s.group === groups[0].id)!;
           <ul>
             {series.filter((s) => s.group === g.id).map((s) => (
               <li>
-                <a href={`/work/${s.slug}`} data-caption={s.title}>
+                <a href={`/work/${s.slug}`} data-peek-for={s.slug}>
                   <Photo class="thumb" src={s.cover} sizes="64px" />
                   <span class="t">{s.title}</span>
                   <span class="n">{s.images.length} pieces{s.note ? `, ${s.note}` : ''}</span>
@@ -30,18 +33,21 @@ const first = series.find((s) => s.group === groups[0].id)!;
       <h3>all at once</h3>
       <ul>
         <li>
-          <a href="/work/everything" data-caption="everything">
+          <a href="/work/everything">
             <Photo class="thumb" src={first.cover} sizes="64px" />
             <span class="t">everything</span>
-            <span class="n">{series.reduce((n, s) => n + s.images.length, 0)} pieces on one page</span>
+            <span class="n">{total} pieces on one page</span>
           </a>
         </li>
       </ul>
     </div>
-    <figure class="peek" aria-hidden="true">
-      <Cutout class="tape" src="/kit/ref/tape-pink.webp" fallback="120px" />
-      <Photo src={first.cover} sizes="320px" priority />
-      <figcaption>{first.title}</figcaption>
+    <figure class="peek" aria-hidden="true" data-board-fill="40">
+      {series.map((s) => (
+        <div class="peek-board" data-peek-board={s.slug} hidden={s !== first}>
+          <MoodBoard pieces={s.images.map((src, i) => ({ s, src, i, n: i }))} small="series" openRows={0} />
+          <p class="name">{s.title}</p>
+        </div>
+      ))}
     </figure>
   </div>
 </section>
@@ -59,10 +65,13 @@ const first = series.find((s) => s.group === groups[0].id)!;
   a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   a :global(.thumb) { display: none; }
 
-  .peek { position: sticky; top: 40px; align-self: start; margin: 64px 0 0; background: #fff; padding: 12px 12px 40px; rotate: 3deg; }
-  .peek :global(img:not(.tape)) { width: 100%; height: auto; max-height: 420px; object-fit: contain; }
-  .peek figcaption { position: absolute; left: 12px; bottom: 10px; font-size: 0.9375rem; }
-  .tape { position: absolute; top: -16px; left: 50%; translate: -50% 0; width: 120px; rotate: -4deg; }
+  /* the collage beside the list, kept on screen as the list scrolls; one series' board at a time */
+  /* the collage runs the whole height of the list beside it (scrapbook.js fits it to the box, 40px kept for its name) */
+  .peek { position: relative; align-self: stretch; margin: 64px 0 0; }
+  .peek-board { position: absolute; inset: 0 0 auto; }
+  /* a collage that fits by height is narrower than the column: centred in it */
+  .peek :global(.board-wrap) { margin-inline: auto; }
+  .peek .name { margin: 14px 0 0; font-size: 0.9375rem; }
 
   @media (max-width: 760px) {
     /* minmax(0, ...) and a count that wraps, so a long count can't push past the paper on a phone */

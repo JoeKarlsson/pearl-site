@@ -179,10 +179,23 @@ document.querySelectorAll('[data-board]').forEach((board) => {
   let laidAt = 0;
   const layout = () => {
     setDown(); // a lifted piece's offsets are from the old layout
-    laidAt = board.clientWidth;
     board.querySelectorAll('.thing, .jewel').forEach((el) => el.remove());
     const pieces = items.map((li) => { const img = li.querySelector('img'); return { ratio: img.height / img.width, words: li.classList.contains('words') }; });
-    const laid = placement.moodBoard({ pieces, things: kit.things, kinds: kit.kinds, width: laidAt });
+    const lay = (width) => placement.moodBoard({ pieces, things: kit.things, kinds: kit.kinds, width, openRows: Number(board.dataset.openRows ?? 2) });
+    // a small board is laid out at its full, unshrunk size. One in a [data-board-fill] box (the contents' collage) is
+    // shrunk just enough to fill the box's height, so it runs the length of the list beside it (Joe, 2026-12-15:
+    // "take up the whole height, not just the corner")
+    let shrink = parseFloat(getComputedStyle(wrap).getPropertyValue('--shrink')) || 1;
+    laidAt = wrap.clientWidth / shrink;
+    const fill = wrap.closest('[data-board-fill]');
+    if (fill) {
+      wrap.style.width = '';
+      const box = wrap.clientWidth;
+      ({ layoutWidth: laidAt, shrink } = placement.fitBoard({ heightAt: (w) => lay(w).height, width: box, room: fill.clientHeight - Number(fill.dataset.boardFill || 0) }));
+      wrap.style.setProperty('--shrink', shrink);
+      wrap.style.width = `${laidAt * shrink}px`;
+    }
+    const laid = lay(laidAt);
     laid.pieces.forEach((p, i) => {
       Object.assign(items[i].style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
     });
@@ -201,6 +214,8 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     }
     board.style.height = `${laid.height}px`;
     board.classList.add('laid');
+    // a small board is drawn shrunk: its wrapper takes the height it shows at
+    if (shrink !== 1) wrap.style.height = `${laid.height * shrink}px`;
   };
 
   // Pointed at: the picture lifts off like every card on the site (the lift-off, below), over its neighbours, with its
@@ -215,8 +230,10 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     lifted = li;
     const [series, of] = a.dataset.name.split(/, (?=\d+ of \d+$)/);
     label.replaceChildren(series, Object.assign(document.createElement('small'), { textContent: of }));
-    label.style.left = `${Math.min(r.left + 8, innerWidth - 200)}px`;
-    label.style.top = `${Math.min(r.bottom - 8, innerHeight - 64)}px`;
+    // placed in the board's wrapper, from where the piece is drawn (a small board is scaled)
+    const w = wrap.getBoundingClientRect();
+    label.style.left = `${r.left - w.left + 8}px`;
+    label.style.top = `${r.bottom - w.top - 8}px`;
     label.classList.add('on');
   };
   const setDown = () => {
@@ -248,9 +265,18 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     if (kept) liftOut(kept);
   }, { passive: true });
 
+  // laid out now if it has a width, then again whenever its width changes; a board kept hidden (the contents'
+  // collages, one shown at a time) is laid out as it's first shown. Layout sets the wrap's own height, so the observer
+  // never lays out inside its own callback: that is a resize loop, which Safari reports as an uncaught error.
+  const width = () => (wrap.closest('[data-board-fill]') ? `${wrap.parentElement.clientWidth}x${wrap.closest('[data-board-fill]').clientHeight}` : wrap.clientWidth / (parseFloat(getComputedStyle(wrap).getPropertyValue('--shrink')) || 1));
+  let seen;
+  const layoutIfResized = () => { const now = width(); if (wrap.clientWidth && now !== seen) { seen = now; layout(); } };
+  layoutIfResized();
   let resizing;
-  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (board.clientWidth !== laidAt) layout(); }, 150); });
-  layout();
+  new ResizeObserver(() => {
+    clearTimeout(resizing);
+    resizing = setTimeout(layoutIfResized, laidAt ? 150 : 0);
+  }).observe(wrap);
 });
 
 // [data-gallery]: each tile links to its image; open it in the page's <dialog class="viewer"> instead,
@@ -283,6 +309,23 @@ if (gallery && viewer) {
     if (tall) viewer.style.setProperty('--info-h', `${Math.min(tall, innerHeight * 0.34, 260)}px`);
   });
   info.querySelectorAll(':scope > *').forEach((part) => resizeWatch.observe(part));
+  // On a wide screen: the picture's box is the picture's own width at the height there is, and it and its card are
+  // centred together (Joe: a picture pushed to one side "looks fucking terrible"). The 140px sides keep clear of
+  // previous and next.
+  const wide = matchMedia('(min-width: 761px)');
+  const place = () => {
+    // the picture's own shape (a series tile is a square box with the picture fitted in it)
+    const tile = links[at].querySelector('img');
+    const ratio = tile.naturalWidth ? tile.naturalWidth / tile.naturalHeight : tile.getAttribute('width') / tile.getAttribute('height');
+    if (!wide.matches || !(ratio > 0)) { for (const v of ['--pic-left', '--pic-w', '--info-left', '--info-top']) viewer.style.removeProperty(v); return; }
+    const side = 140, gap = 24, infoW = info.offsetWidth, room = innerHeight - 128;
+    const { left, width, top } = placement.besideCard({ screen: innerWidth, room, ratio, side, gap, card: infoW });
+    viewer.style.setProperty('--pic-left', `${left}px`);
+    viewer.style.setProperty('--pic-w', `${width}px`);
+    viewer.style.setProperty('--info-left', `${left + width + gap}px`);
+    viewer.style.setProperty('--info-top', `${64 + top}px`);
+  };
+  addEventListener('resize', () => { if (viewer.open) place(); });
   const show = (i) => {
     at = (i + links.length) % links.length;
     // the tile's WebP srcset, not the link's original JPEG (kept for no-JS and open-in-new-tab)
@@ -292,6 +335,8 @@ if (gallery && viewer) {
     // a poem's tile points to its words below it; the open picture, alone in the viewer, carries them itself
     img.alt = links[at].dataset.alt ?? tile.alt;
     showInfo(links[at].dataset);
+    place();
+    if (history.state?.viewer) history.replaceState({ viewer: true }, '', `#${at + 1}`);
     count.textContent = `${at + 1} of ${links.length}`;
     // fetch the neighbours now, so previous and next don't flash an empty frame
     for (const n of [at - 1, at + 1]) {
@@ -339,12 +384,18 @@ if (gallery && viewer) {
       }
     });
   };
-  const close = () => morph('tile', () => viewer.close());
+  // Opening a piece adds a step to the browser's history, so Back closes it and leaves you where you were (Joe,
+  // 2026-12-15: "I hit back, it wanted to take me to the back to the previous page I was on"); previous and next
+  // rewrite that step's #n, so Back never walks through the pieces.
+  const closeNow = () => morph('tile', () => viewer.close());
+  const close = () => (history.state?.viewer ? history.back() : closeNow());
+  addEventListener('popstate', () => { if (viewer.open && !history.state?.viewer) closeNow(); });
   links.forEach((a, i) => a.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
     ev.preventDefault();
     at = i;
-    morph('viewer', () => { show(i); viewer.showModal(); });
+    history.pushState({ viewer: true }, '', `#${i + 1}`);
+    morph('viewer', () => { show(i); viewer.showModal(); place(); });
   }));
   viewer.querySelector('.close').addEventListener('click', (ev) => { ev.preventDefault(); close(); });
   viewer.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
@@ -359,8 +410,7 @@ if (gallery && viewer) {
   // a click on the dark backdrop (the dialog itself, not its picture, its info or buttons) closes it
   // (the <img> fills a box with the picture fitted inside it, so a click on the box's empty band closes it too)
   viewer.addEventListener('click', (ev) => {
-    const onPicture = ev.target === img && placement.insideContained(img.getBoundingClientRect(), img.naturalWidth, img.naturalHeight, ev.clientX, ev.clientY,
-      parseFloat(getComputedStyle(img).objectPosition) / 100);
+    const onPicture = ev.target === img && placement.insideContained(img.getBoundingClientRect(), img.naturalWidth, img.naturalHeight, ev.clientX, ev.clientY);
     if (ev.target === viewer || (ev.target === img && !onPicture)) close();
   });
   // back on the page, focus returns to the tile last shown
@@ -440,6 +490,7 @@ if (gallery && viewer) {
     at = linked[1] - 1;
     show(at);
     viewer.showModal();
+    place();
   }
 }
 
@@ -450,9 +501,11 @@ const stripMain = document.querySelector('[data-strip-main] img.work');
 if (strip && stripMain) {
   const frames = [...strip.querySelectorAll('a')];
   const count = document.querySelector('[data-strip-count]');
-  frames.forEach((a, i) => a.addEventListener('click', (ev) => {
-    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
-    ev.preventDefault();
+  const steps = [...document.querySelectorAll('[data-strip-step]')];
+  let at = 0;
+  const showFrame = (i) => {
+    const a = frames[i];
+    at = i;
     const thumb = a.querySelector('img');
     // the frame's own size first, so the big frame takes the new picture's shape before it loads
     stripMain.setAttribute('width', thumb.getAttribute('width'));
@@ -462,7 +515,35 @@ if (strip && stripMain) {
     stripMain.alt = a.dataset.alt;
     frames.forEach((f) => (f === a ? f.setAttribute('aria-current', 'true') : f.removeAttribute('aria-current')));
     count.textContent = `${i + 1} of ${frames.length}`;
+    steps.forEach((b) => (b.disabled = at + +b.dataset.stripStep < 0 || at + +b.dataset.stripStep >= frames.length));
+    a.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  };
+  frames.forEach((a, i) => a.addEventListener('click', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
+    ev.preventDefault();
+    showFrame(i);
   }));
+  // the arrows beside the strip step through the pictures; a frame scrolled out of sight comes back into view
+  steps.forEach((b) => b.addEventListener('click', () => showFrame(at + +b.dataset.stripStep)));
+  steps[0].disabled = true;
+  // a mouse can drag the strip sideways (touch already swipes it); a drag never counts as a click on a frame
+  strip.addEventListener('dragstart', (ev) => ev.preventDefault()); // the browser's own link drag would take over
+  strip.addEventListener('pointerdown', (down) => {
+    if (down.pointerType !== 'mouse' || down.button) return;
+    const from = strip.scrollLeft;
+    const move = (ev) => {
+      if (!strip.classList.contains('dragging') && Math.abs(ev.clientX - down.clientX) < 5) return;
+      strip.classList.add('dragging');
+      strip.scrollLeft = from - (ev.clientX - down.clientX);
+    };
+    const up = () => {
+      removeEventListener('pointermove', move);
+      // the click that ends a drag lands after pointerup; let it pass the frames, then take their clicks back
+      setTimeout(() => strip.classList.remove('dragging'));
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up, { once: true });
+  });
 }
 
 // [data-closest] on the 404: offer the public page whose path is nearest the one asked for (placement.closestPath,
@@ -544,21 +625,51 @@ if (blackout) {
   blackout.querySelector('.bo-bar').hidden = false;
 }
 
-// [data-peek]: hovering or focusing a link pins its picture, bigger, in the figure beside it, captioned with its
-// data-caption: my work's contents (a series line's own phone thumbnail).
+// [data-peek]: my work's contents. Resting on a series' line (or tabbing to it) swaps the collage beside the list to
+// that series' own board (Joe, 2026-12-15: "I want them animating in and out as they get swapped out"). Calm, since the
+// switching was "very visually distracting": it waits for the pointer to settle on a line (180ms), the old board fades
+// out whole in two poses, then the new one's pieces settle in a few px, one after another, in two poses on twos. Only
+// one board is ever on the page: a swap that interrupts another hides every other board first. With reduced motion
+// they simply swap.
 const peekBox = document.querySelector('[data-peek]');
 if (peekBox) {
-  const peek = peekBox.querySelector('.peek');
-  const img = peek.querySelector('img:not(.tape)');
-  const show = (e) => {
-    const a = e.target.closest('a[data-caption]');
-    const thumb = a?.querySelector('img');
-    if (!thumb || img.getAttribute('src') === thumb.getAttribute('src')) return;
-    for (const attr of ['src', 'srcset', 'width', 'height']) img.setAttribute(attr, thumb.getAttribute(attr));
-    peek.querySelector('figcaption').textContent = a.dataset.caption;
+  const boards = new Map([...peekBox.querySelectorAll('[data-peek-board]')].map((b) => [b.dataset.peekBoard, b]));
+  let shown = [...boards.values()].find((b) => !b.hidden);
+  const POSE = 1000 / 12;
+  let swapping = 0;
+  const swap = async (slug) => {
+    const next = boards.get(slug);
+    if (!next || next === shown) return;
+    const was = shown;
+    shown = next;
+    const turn = ++swapping;
+    for (const b of boards.values()) {
+      b.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+      if (b !== was) b.hidden = true;
+    }
+    if (still) { was.hidden = true; next.hidden = false; return; }
+    await was.animate([{ opacity: .45 }, { opacity: 0 }], { duration: 2 * POSE, easing: 'steps(1, end)', fill: 'forwards' }).finished.catch(() => {});
+    if (turn !== swapping) return; // a newer swap took over
+    was.hidden = true;
+    was.getAnimations().forEach((a) => a.cancel());
+    next.hidden = false;
+    [...next.querySelectorAll('[data-board] > li')].forEach((li, k) => li.animate([
+      { transform: `translateY(-6px) rotate(${k % 2 ? 2 : -2}deg)`, opacity: 0 },
+      { transform: `translateY(-2px) rotate(${k % 2 ? .6 : -.6}deg)`, opacity: .7 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 2 * POSE, delay: k * 30, easing: 'steps(1, end)', fill: 'backwards' }));
   };
-  peekBox.addEventListener('mouseover', show);
-  peekBox.addEventListener('focusin', show);
+  let resting;
+  const pick = (e) => {
+    const a = e.target.closest?.('a[data-peek-for]');
+    if (!a) return;
+    clearTimeout(resting);
+    if (e.type === 'focusin') swap(a.dataset.peekFor);
+    else resting = setTimeout(() => swap(a.dataset.peekFor), 180);
+  };
+  peekBox.addEventListener('pointerover', pick);
+  peekBox.addEventListener('pointerleave', () => clearTimeout(resting));
+  peekBox.addEventListener('focusin', pick);
 }
 
 // [data-clock]: the footer's time in Saint Paul, where she works.
