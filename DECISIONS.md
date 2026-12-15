@@ -130,3 +130,4 @@
 - 2026-12-15: A3 on a phone: the tchotchkes are "kind of too big, need to scale"; the board leads with her pieces, not "two Trotchkis up as the first thing you see"; "the balance still doesn't feel right". Joe.
 - 2026-12-15: A3 is the direction for the everything page: "I like A3's direction". Joe.
 - 2026-12-15: The everything board's tchotchkes are far bigger than on every other page and don't fit the site: "why are the Tchotchkis so much bigger on this page than any other pages? It doesn't feel balanced at all ... especially the Tchotchkis on the margins". Its margins and jewels match the rest of the site's collage. Joe.
+- 2026-12-15: The rose, black satin bow and red tape cut from Pearl's vision board are licensed: "They've been licensed. You're good to go." A3 round 5 is approved to build and ship: "this looks fine. You can ship it". Joe.
