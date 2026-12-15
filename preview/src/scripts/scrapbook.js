@@ -166,7 +166,7 @@ if (!still && (drifters.length || books.length)) {
 // [data-board]: the everything page as one mood board (EverythingBody.astro). placement.moodBoard lays her pieces out in
 // straight columns to the sheet's width, with her things in spots of their own and jewels over the pictures' corners,
 // cloned from the page's <template data-cutouts>. Pointing at a piece (or tabbing to it) lifts it out, bigger, with its
-// series on a label; the pieces crossing the middle of the screen rise toward you as you scroll.
+// series on a label (Pearl: the pop-out was distracting, so it's small, nothing moves on scroll, and only the picture moves).
 const board = document.querySelector('[data-board]');
 if (board) {
   const kit = JSON.parse(board.dataset.kit);
@@ -183,7 +183,6 @@ if (board) {
     const laid = placement.moodBoard({ pieces, things: kit.things, kinds: kit.kinds, width: laidAt });
     laid.pieces.forEach((p, i) => {
       Object.assign(items[i].style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
-      items[i].dataset.rise = p.rise;
     });
     for (const t of laid.things) {
       const li = document.createElement('li');
@@ -200,27 +199,7 @@ if (board) {
     }
     board.style.height = `${laid.height}px`;
     board.classList.add('laid');
-    rise();
   };
-
-  // Rising: up to the piece's own rise on the line through the middle of the screen, back to rest a quarter of a screen
-  // away. Nearer the middle stacks higher, over her resting words (z 35).
-  const rise = () => {
-    if (still || !board.classList.contains('laid')) return;
-    const mid = innerHeight / 2, reach = innerHeight / 4;
-    const tops = items.map((li) => { const r = li.getBoundingClientRect(); return r.top + r.height / 2; });
-    items.forEach((li, n) => {
-      if (li === lifted) return;
-      const near = Math.max(0, 1 - Math.abs(tops[n] - mid) / reach);
-      const eased = near * near * (3 - 2 * near);
-      li.style.setProperty('--rise', 1 + li.dataset.rise * eased);
-      li.style.setProperty('--lift', eased.toFixed(3));
-      li.classList.toggle('risen', eased > 0);
-      li.style.zIndex = eased > 0 ? 36 + Math.round(eased * 8) : 30;
-    });
-  };
-  let frame;
-  addEventListener('scroll', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(rise); }, { passive: true });
 
   // Lifting out: only the picture moves (the link stays put under the pointer), kept on screen, with its label below it.
   let lifted = null;
@@ -229,14 +208,13 @@ if (board) {
     setDown();
     const a = li.querySelector('a');
     const r = li.getBoundingClientRect();
-    const risen = parseFloat(li.style.getPropertyValue('--rise')) || 1;
-    const k = Math.max(1.3, Math.min(2.6, 460 / r.width, (innerHeight * 0.62) / r.height));
+    const k = Math.max(1.08, Math.min(1.35, 260 / r.width, (innerHeight * 0.62) / r.height));
     const halfW = (r.width * k) / 2, halfH = (r.height * k) / 2, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const px = Math.min(Math.max(cx, halfW + 14), innerWidth - halfW - 14) - cx;
     const py = Math.min(Math.max(cy, halfH + 54), innerHeight - halfH - 64) - cy;
-    a.style.setProperty('--k', k / risen);
-    a.style.setProperty('--px', `${px / risen}px`);
-    a.style.setProperty('--py', `${py / risen}px`);
+    a.style.setProperty('--k', k);
+    a.style.setProperty('--px', `${px}px`);
+    a.style.setProperty('--py', `${py}px`);
     li.classList.add('lifted');
     lifted = li;
     const [series, of] = a.dataset.name.split(/, (?=\d+ of \d+$)/);
@@ -252,7 +230,6 @@ if (board) {
     lifted.classList.remove('lifted');
     lifted = null;
     label.classList.remove('on');
-    rise();
   };
   const pieceOf = (e) => e.target.closest?.('li:not(.thing)');
   let leaving;

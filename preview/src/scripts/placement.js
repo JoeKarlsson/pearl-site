@@ -110,8 +110,7 @@ globalThis.placement = {
       const [c, top] = lowest(span);
       const w = colW * span + gap * (span - 1);
       const h = w * p.ratio;
-      // pieces crossing the middle of the screen rise toward you: two-column ones less, and little on a phone
-      placed[i] = { x: c * (colW + gap), y: top, w, h, rise: phone ? 0.15 : span > 1 ? 0.22 : 0.45 };
+      placed[i] = { x: c * (colW + gap), y: top, w, h };
       for (let k = c; k < c + span; k++) { sky[k] = top + h + gap; lastWasThing[k] = false; }
     });
 
@@ -125,8 +124,7 @@ globalThis.placement = {
     });
 
     // Jewels over a corner of seven in ten pictures, about a third of each over the picture, never on her words, never
-    // on more than a sliver of the middle of the picture next door (where it sits, and where it lands when its own
-    // picture has risen all the way), never past the sheet.
+    // on more than a sliver of the middle of the picture next door, never past the sheet.
     const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const middle = (p) => ({ x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 });
     const clear = (own, box) => placed.every((p, j) => j === own || (pieces[j].words ? overlap(box, p) === 0 : overlap(box, middle(p)) <= p.w * p.h * 0.025));
@@ -146,9 +144,7 @@ globalThis.placement = {
         const x = corner % 2 ? p.w - w * 0.35 : -w * 0.65;
         const y = corner > 1 ? p.h - h * 0.35 : -h * 0.65;
         const rest = { x: p.x + x, y: p.y + y, w, h };
-        const up = 1 + p.rise, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
-        const risen = { x: cx + (rest.x - cx) * up, y: cy + (rest.y - cy) * up, w: w * up, h: h * up };
-        if (rest.x < -edge + 4 || rest.x + w > width + edge - 4 || !clear(i, rest) || !clear(i, risen)) continue;
+        if (rest.x < -edge + 4 || rest.x + w > width + edge - 4 || !clear(i, rest)) continue;
         jewels.push({ piece: i, name: jewel.name, x, y, w, turn });
         break;
       }

@@ -28,19 +28,25 @@ test('everything shows every piece, lifts out the one pointed at, and opens it i
   await expect(page.locator('dialog.viewer .count')).toHaveText(`21 of ${count}`);
 });
 
-test('the pieces crossing the middle of the screen rise as you scroll, and hold still when asked', async ({ page }) => {
+// Pearl: the pop-outs were distracting; scrolling moves nothing, and pointing lifts only the picture, a little
+test('scrolling leaves the board still, and a pointed-at piece lifts a little without its jewel', async ({ page }) => {
   await useVirtualTime(page);
   await page.goto('/work/everything', { waitUntil: 'networkidle' });
-  const risen = () => page.locator('[data-board] li.risen').count();
-  await page.mouse.wheel(0, 1400);
-  await page.until(async () => (await risen()) > 0);
-  const scale = await page.locator('[data-board] li.risen').first().evaluate((li) => parseFloat(li.style.getPropertyValue('--rise')));
-  expect(scale).toBeGreaterThan(1);
-  await page.evaluate(() => localStorage.setItem('pearl-still', '1'));
-  await page.reload({ waitUntil: 'networkidle' });
   await page.mouse.wheel(0, 1400);
   await page.advance(500);
-  expect(await risen()).toBe(0);
+  const scaled = await page.locator('[data-board] > li').evaluateAll((lis) => lis.filter((li) => getComputedStyle(li).scale !== 'none' && getComputedStyle(li).scale !== '1').length);
+  expect(scaled).toBe(0);
+  const li = page.locator('[data-board] > li:not(.thing):has(.jewel)').nth(6);
+  await li.scrollIntoViewIfNeeded();
+  const jewel = li.locator('.jewel');
+  const before = await jewel.boundingBox();
+  await li.locator('a').hover();
+  await expect(li).toHaveClass(/lifted/);
+  await page.advance(400);
+  await expect(jewel).toBeVisible();
+  expect(await jewel.boundingBox()).toEqual(before);
+  const k = await li.locator('a').evaluate((a) => parseFloat(a.style.getPropertyValue('--k')));
+  expect(k).toBeLessThanOrEqual(1.35);
 });
 
 // T: "her own right-click menu"

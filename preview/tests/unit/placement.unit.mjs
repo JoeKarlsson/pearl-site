@@ -109,15 +109,12 @@ for (const width of [1128, 820, 342]) {
       assert.ok(!boardPieces[j.piece].words, 'never on a poem');
       assert.ok(j.w <= own.w * 0.5 + 0.01, 'no bigger than half its picture');
       const ratio = [...boardKinds.flatMap((k) => k.names)].find((n) => n.name === j.name).ratio;
-      for (const up of [1, 1 + own.rise]) {
-        const cx = own.x + own.w / 2, cy = own.y + own.h / 2;
-        const box = { x: cx + (own.x + j.x - cx) * up, y: cy + (own.y + j.y - cy) * up, w: j.w * up, h: j.w * ratio * up };
-        board.pieces.forEach((p, k) => {
-          if (k === j.piece) return;
-          if (boardPieces[k].words) assert.equal(overlapOf(box, p), 0, `a jewel (scale ${up}) on poem ${k}`);
-          else assert.ok(overlapOf(box, { x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 }) <= p.w * p.h * 0.025 + 0.01, `a jewel (scale ${up}) on the middle of piece ${k}`);
-        });
-      }
+      const box = { x: own.x + j.x, y: own.y + j.y, w: j.w, h: j.w * ratio };
+      board.pieces.forEach((p, k) => {
+        if (k === j.piece) return;
+        if (boardPieces[k].words) assert.equal(overlapOf(box, p), 0, `a jewel on poem ${k}`);
+        else assert.ok(overlapOf(box, { x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 }) <= p.w * p.h * 0.025 + 0.01, `a jewel on the middle of piece ${k}`);
+      });
     }
   });
 }
