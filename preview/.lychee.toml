@@ -11,4 +11,6 @@ exclude = [
   "^https://www\\.instagram\\.com/",
   # puts automated requests behind a bot check, so GitHub's runner times out on every /works page; they load fine in a browser (Joe, 2026-12-11)
   "^https://openlibrary\\.org/",
+  # Vercel Security Checkpoint answers every script 429, from a home connection too (checked 2026-12-14)
+  "^https://www\\.startribune\\.com/",
 ]
