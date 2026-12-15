@@ -187,3 +187,19 @@ test('moodBoard: a last piece ends the board, two columns wide in the lower righ
     assert.ok(card.w > width / 4, `two columns wide at ${width}`);
   }
 });
+
+// The stickers' fades never played (Joe, 2026-12-15: "it just vaporizes instantly"): an opacity keyframe on an animation
+// added onto a piece's own place (composite 'add') adds to 1 and clamps there. Fades run as their own track (fade()).
+test('no animation fades while it adds onto a piece (opacity clamps at 1 there)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../../src/scripts/scrapbook.js', import.meta.url), 'utf8');
+  const bad = [];
+  for (let at = source.indexOf('.animate('); at !== -1; at = source.indexOf('.animate(', at + 1)) {
+    // the whole call, to its closing bracket
+    let depth = 0, end = at + '.animate'.length;
+    do { const ch = source[end++]; if (ch === '(') depth++; else if (ch === ')') depth--; } while (depth > 0 && end < source.length);
+    const call = source.slice(at, end);
+    if (/opacity/.test(call) && /composite: 'add'/.test(call)) bad.push(source.slice(0, at).split('\n').length);
+  }
+  assert.deepEqual(bad, [], `lines of scrapbook.js: ${bad.join(', ')}`);
+});

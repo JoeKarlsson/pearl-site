@@ -345,8 +345,10 @@ test('clicking the notebook\'s sticker sheet keeps the spread you were reading, 
   await landed(page, sheet);
   const button = await sheet.locator('button').first().boundingBox();
   const scrolled = await page.evaluate(() => scrollY);
+  // a click picks it up; the next click, out on the red table, puts it down there
   await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
-  await expect(page.locator('.stuck-layer img'), 'the click stuck a jewel').toHaveCount(1);
+  await page.mouse.click(24, 420);
+  await expect(page.locator('.stuck-layer img:not(.poof-bit)'), 'the clicks stuck a jewel').toHaveCount(1);
   await page.advance(100);
   expect(await page.evaluate(() => scrollY), 'the click scrolls nothing').toBe(scrolled);
   expect(await page.locator('[data-book]').getAttribute('data-spread'), 'stays on the spread you were reading').toBe('3');
@@ -366,9 +368,9 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   await sheet.scrollIntoViewIfNeeded();
   await landed(page, sheet);
   expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
-  const stuck = page.locator('.stuck-layer img');
-  // a click (or Enter, or a screen reader) puts it in the margin of what's on screen
-  await sheet.locator('button').first().click();
+  const stuck = page.locator('.stuck-layer img:not(.poof-bit)');
+  // Enter (or a screen reader), which can't point, puts it in the margin of what's on screen
+  await sheet.locator('button').first().press('Enter');
   await expect(stuck).toHaveCount(1);
   // dragged onto the red table, at the screen's edge: it lands where it's dropped, behind the pages
   await dragTo(page, sheet.locator('button').nth(2), 6, 300);
@@ -387,16 +389,61 @@ test('a jewel kept from an earlier visit peels off when clicked', async ({ page 
   await open(page, '/');
   const sheet = page.locator('[data-book] [data-stickers]');
   if (await phoneHidesSheet(page)) return;
-  const stuck = page.locator('.stuck-layer img');
-  await sheet.locator('button').first().click();
+  const stuck = page.locator('.stuck-layer img:not(.poof-bit)');
+  await sheet.locator('button').first().press('Enter');
   await expect(stuck).toHaveCount(1);
   await open(page, '/');
   await expect(stuck, 'kept').toHaveCount(1);
   // sent to it: a clicked-off one lands at a random spot and can lie under another
   await stuck.first().dispatchEvent('click');
-  // Joe: "it's supposed to do a little animation, but sometimes they just disappear": it peels off, then goes
-  expect(await animating(stuck.first()), 'peels before it goes').toBe(true);
-  await page.until(async () => (await stuck.count()) === 0, 'gone once peeled');
+  // Joe: "I want it like a fun animation for it to kind of disappear ... Right now, it's just like vaporizes instantly":
+  // it poofs, really fading (an opacity on an added move never did), with a burst of tiny copies, then goes
+  const seen = () => page.evaluate(() => {
+    const el = document.querySelector('.stuck-layer img:not(.poof-bit)');
+    return { opacity: el ? Number(getComputedStyle(el).opacity) : null, bits: document.querySelectorAll('.poof-bit').length };
+  });
+  expect((await seen()).bits, 'a burst of tiny copies').toBeGreaterThan(3);
+  await page.until(async () => { const { opacity } = await seen(); return opacity !== null && opacity < .6; }, 'fades as it poofs');
+  await page.until(async () => (await page.locator('.stuck-layer img').count()) === 0, 'gone once poofed');
+});
+
+// Joe: "I want to be able to click it, hold it, and drag it to where I want ... now I'm just clicking and it goes somewhere
+// random". Pressed, a jewel peels off the sheet under the pointer and follows it, and lands where it's let go; a click
+// without a drag picks it up until the next click puts it down; Esc puts it back
+test('a jewel peels off the sheet under the pointer: dragged, or carried after a click, it lands where you put it', async ({ page }) => {
+  desktopOnly();
+  await open(page, '/about');
+  const sheet = page.locator('[data-stickers]');
+  await sheet.scrollIntoViewIfNeeded();
+  await landed(page, sheet);
+  const stuck = page.locator('.stuck-layer img:not(.poof-bit)');
+  const button = sheet.locator('button').nth(1);
+  const b = await button.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await expect(page.locator('.sticker-ghost'), 'peeled off, in hand').toHaveCount(1);
+  await expect(button, 'its spot on the sheet left empty').toHaveClass(/peeled/);
+  await page.mouse.move(40, 300, { steps: 8 });
+  const held = await page.locator('.sticker-ghost').evaluate((el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  expect(Math.hypot(held[0] - 40, held[1] - 300), 'follows the pointer').toBeLessThan(4);
+  await page.mouse.up();
+  await expect(stuck).toHaveCount(1);
+  await page.mouse.move(700, 5);
+  await landed(page, stuck.first());
+  const dropped = await stuck.first().boundingBox();
+  expect(Math.hypot(dropped.x + dropped.width / 2 - 40, dropped.y + dropped.height / 2 - 300), 'lands where let go').toBeLessThan(8);
+  // a click picks one up, and the next click puts it down there
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.move(60, 520, { steps: 4 });
+  await expect(page.locator('.sticker-ghost'), 'carried').toHaveCount(1);
+  await page.mouse.click(60, 520);
+  await expect(stuck).toHaveCount(2);
+  // Esc puts a carried one back
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.sticker-ghost')).toHaveCount(0);
+  await expect(button).not.toHaveClass(/peeled/);
+  await expect(stuck).toHaveCount(2);
 });
 
 // a jewel the sheet puts in the margin is one you can see and click again, not one under a decoration
@@ -409,6 +456,8 @@ test('a jewel clicked off the sheet never lands under a decoration', async ({ pa
   const covered = await page.evaluate(() => {
     const button = document.querySelector('[data-book] [data-stickers] button');
     for (let i = 0; i < 120; i++) button.click();
+    // where each comes to rest, not where it is on its flight in from the sheet
+    document.querySelectorAll('.stuck-layer img').forEach((img) => img.getAnimations().forEach((a) => a.finish()));
     return [...document.querySelectorAll('.stuck-layer img')].filter((img) => {
       const r = img.getBoundingClientRect();
       return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.deco');
@@ -450,6 +499,8 @@ test('a jewel dropped on a notebook page sticks on that page and turns with it',
   const onPage = leaf.locator('.front .stuck-on');
   await expect(onPage, 'stuck on the page').toHaveCount(1);
   await page.until(() => onPage.isVisible(), 'shows on the page');
+  // the pointer is still on it, so it's peeling up (the site's hover peel); let go of it first
+  await page.mouse.move(5, 5);
   await landed(page, onPage);
   const spot = await onPage.boundingBox();
   expect(Math.abs(spot.x + spot.width / 2 - (r.x + r.width * .7)), 'lands where dropped').toBeLessThan(8);
@@ -532,7 +583,7 @@ test('the about page has the sticker sheet on its first page, covering no text, 
   await sheet.scrollIntoViewIfNeeded();
   await page.until(() => sheet.isVisible(), 'sheet shows');
   expect(await coveredUnderSheet(sheet), 'under the sheet').toEqual([]);
-  await sheet.locator('button').first().click();
+  await sheet.locator('button').first().press('Enter');
   await expect(page.locator('.stuck-layer img')).toHaveCount(1);
   // Joe: it "disappears the second you go to the second page ... animate it, like going over to the new page"
   const second = page.locator('.spread').nth(1);

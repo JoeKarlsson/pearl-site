@@ -33,10 +33,11 @@ main, .colophon { position: relative; z-index: 1; }
 .deco, .sticker { pointer-events: auto; cursor: pointer; }
 a .deco, a .sticker { pointer-events: none; }
 /* pointed at, a piece peels up from a corner (scrapbook.js, the lift-off and peel) */
-/* the red and wine velvet bows vanish into the red table, so they get the desk stickers' die-cut white edge
-   (Desk.astro .obj > img); Joe, 2026-12-11, option A of the bows mockup */
+/* her bows and the ruby vanish into the red table, so every one of them, wherever it sits (margin, page, sticker band,
+   the everything board, the sticker sheet, held, stuck on), gets the desk stickers' die-cut white edge (Desk.astro .obj >
+   img); Joe, 2026-12-11, option A of the bows mockup, and 2026-12-15: "all the red bows should have die-cut lines" */
 /* design-ok: the desk's sticker edge and its one light */
-:is(img.deco, img.sticker, img.stuck-on, .stuck-layer img)[src*="/bow-velvet"] { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
+:is(img.deco, img.sticker, img.stuck-on, .stuck-layer img, .moodboard img, .sticker-sheet img, img.sticker-ghost):is([src*="/bow-"], [src*="/gem-ruby"]) { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 6px rgb(0 0 0 / .3)); }
 
 h1.page-title, h2 { font-family: var(--stamp); font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 4.5rem); line-height: 1; margin: 0 0 22px; }
 h1.on-red { color: #fff; }

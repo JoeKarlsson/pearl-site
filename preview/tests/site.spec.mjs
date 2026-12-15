@@ -92,6 +92,19 @@ for (const path of sitemap) {
   });
 }
 
+// Joe, 2026-12-15: "all the red bows should have die-cut lines around them. The red on red doesn't read very well": every
+// bow and the ruby, wherever it sits, carries the white die-cut edge
+for (const path of sitemap) {
+  test(`${path}: every bow and ruby has its die-cut edge`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the same rule at every width');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const bare = await page.locator('img[src*="/bow-"], img[src*="/gem-ruby"]').evaluateAll((imgs) => imgs
+      .filter((img) => img.getBoundingClientRect().width && !getComputedStyle(img).filter.includes('rgb(255, 255, 255)'))
+      .map((img) => `${img.getAttribute('src')} in ${img.parentElement.className || img.parentElement.tagName}`));
+    expect(bare).toEqual([]);
+  });
+}
+
 test('the header sits in the same place on every page', async ({ page }) => {
   const spots = new Set();
   for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/gift-card', '/contact', '/404']) {

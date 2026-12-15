@@ -7,6 +7,19 @@ requestAnimationFrame(() => {
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || 'still' in document.documentElement.dataset;
 const root = document.documentElement;
 
+// One way of moving for the whole site, never the same move twice (Joe, 2026-12-15: "I need it to feel more random and
+// different ... generally across the site"): poses at 12 a second (on twos), a little jitter on the in-between poses, an
+// easeOutBack snap whose strength varies, and one light from above. Every animation picks its own amounts from ranges.
+const FPS = 12;
+const POSE = 1000 / FPS;
+const jitter = (amount) => (Math.random() * 2 - 1) * amount;
+const pick = (lo, hi) => lo + Math.random() * (hi - lo);
+const either = () => (Math.random() < .5 ? -1 : 1);
+const back = (t, c = 1.45) => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+// a fade is its own track: on a move added onto a piece's own place (composite 'add') opacity adds to 1 and stays 1.
+// A fade in holds its start through any delay and lets go at the end; a fade out holds its end (the piece goes)
+const fade = (el, from, to, ms, delay = 0) => el.animate([{ opacity: from }, { opacity: to }], { duration: ms, delay, easing: `steps(${Math.max(1, Math.round(ms / POSE))}, start)`, fill: to > from ? 'backwards' : 'both' });
+
 // A margin piece the collage layer would clip at the page's end stays out: whole or not at all ("some elements are still
 // being cut off", Joe, 2026-12-12). A piece is a square centred on its top, turned up to 30deg: its corner reaches .7 of its width below (its own inline width: a hidden one measures 0),
 // and a drifting one (below) slides down by up to its rate times half the screen while it's on screen.
@@ -642,21 +655,18 @@ const peekBox = document.querySelector('[data-peek]');
 if (peekBox) {
   const boards = [...peekBox.querySelectorAll('[data-peek-board]')];
   let shown = boards.find((b) => !b.hidden);
-  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
-  const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
-  const shake = (n) => (Math.random() * 2 - 1) * n;
   const settle = (li) => {
-    const angle = rand(0, 2 * Math.PI), far = rand(8, 24), turn = rand(3, 12) * (Math.random() < .5 ? -1 : 1);
-    const size = rand(-.06, .08), poses = Math.random() < .5 ? 3 : 4;
+    const angle = pick(0, 2 * Math.PI), far = pick(8, 24), turn = pick(3, 12) * either();
+    const size = pick(-.06, .08), poses = Math.random() < .5 ? 3 : 4, c = pick(1.15, 1.9);
     li.animate(Array.from({ length: poses + 1 }, (_, i) => {
-      const left = 1 - snap(i / poses), j = i > 0 && i < poses ? 1 : 0;
+      const left = 1 - back(i / poses, c), j = i > 0 && i < poses ? 1 : 0;
       return {
-        translate: `${(Math.cos(angle) * far * left + j * shake(1.5)).toFixed(1)}px ${(Math.sin(angle) * far * left + j * shake(1.5)).toFixed(1)}px`,
-        rotate: `${(turn * left + j * shake(.4)).toFixed(2)}deg`,
+        translate: `${(Math.cos(angle) * far * left + j * jitter(1.5)).toFixed(1)}px ${(Math.sin(angle) * far * left + j * jitter(1.5)).toFixed(1)}px`,
+        rotate: `${(turn * left + j * jitter(.4)).toFixed(2)}deg`,
         scale: `${(1 + size * left).toFixed(3)}`,
         easing: 'steps(1, end)',
       };
-    }), { duration: poses * 1000 / 12, delay: rand(0, 160), fill: 'backwards', composite: 'add' });
+    }), { duration: poses * POSE, delay: pick(0, 160), fill: 'backwards', composite: 'add' });
   };
   const swap = (slug) => {
     const next = boards.find((b) => b.dataset.peekBoard === slug);
@@ -669,16 +679,16 @@ if (peekBox) {
     if (!still) next.querySelectorAll('[data-board] > li').forEach(settle);
   };
   let resting;
-  const pick = (e) => {
+  const choose = (e) => {
     const a = e.target.closest?.('a[data-peek-for]');
     if (!a) return;
     clearTimeout(resting);
     if (e.type === 'focusin') swap(a.dataset.peekFor);
     else resting = setTimeout(() => swap(a.dataset.peekFor), 100);
   };
-  peekBox.addEventListener('pointerover', pick);
+  peekBox.addEventListener('pointerover', choose);
   peekBox.addEventListener('pointerleave', () => clearTimeout(resting));
-  peekBox.addEventListener('focusin', pick);
+  peekBox.addEventListener('focusin', choose);
 }
 
 // [data-clock]: the footer's time in Saint Paul, where she works.
@@ -748,8 +758,62 @@ if (sheets.length) {
   const showPeelAll = () => sheets.forEach((sheet) => { sheet.querySelector('[data-peel-all]').hidden = !stuckNow.size; });
   const labelOf = (name) => sheets[0].querySelector(`[data-name="${name}"]`).dataset.label;
 
+  // Poofed away (Joe: "I want it like a fun animation for it to kind of disappear ... Everything should have a flourish"):
+  // it squashes, then lifts off its own way (20-40px, up to 60deg off straight up), turning 15-45deg either way and
+  // swelling 25-50% as it fades over its last three poses, while 4-6 tiny copies of it burst out and spin away. Seven
+  // poses on twos, then it's gone.
+  const poof = (img) => {
+    if (still) { img.remove(); return; }
+    const dir = pick(-60, 60) * Math.PI / 180, rise = pick(20, 40), turn = either() * pick(15, 45), grow = pick(.25, .5), n = 7;
+    const ms = n * POSE;
+    img.animate(Array.from({ length: n + 1 }, (_, i) => {
+      if (i === 1) return { transform: `scale(1.12, .86)`, easing: 'steps(1, end)' };
+      const t = Math.max(0, (i - 1) / (n - 1)) ** 1.5, j = i > 0 && i < n ? 1 : 0;
+      return { transform: `translate(${(Math.sin(dir) * rise * t + j * jitter(1.5)).toFixed(1)}px, ${(-Math.cos(dir) * rise * t + j * jitter(1.5)).toFixed(1)}px) rotate(${(turn * t).toFixed(1)}deg) scale(${(1 + grow * t).toFixed(3)})`, easing: 'steps(1, end)' };
+    }), { duration: ms, composite: 'add', fill: 'forwards' });
+    fade(img, 1, 0, 3 * POSE, ms - 3 * POSE);
+    const size = img.offsetWidth;
+    for (let k = 0, bits = Math.round(pick(4, 6)); k < bits; k++) {
+      const bit = Object.assign(img.cloneNode(), { className: 'poof-bit' });
+      const w = pick(14, 20), a = (k / bits) * 2 * Math.PI + jitter(.5), far = pick(25, 60), spin = either() * pick(90, 270);
+      bit.style.cssText = `position:absolute;width:${w}px;left:${img.offsetLeft + size / 2 - w / 2}px;top:${img.offsetTop + img.offsetHeight / 2 - w / 2}px;pointer-events:none;z-index:6`;
+      img.after(bit);
+      const m = Math.round(pick(4, 6));
+      bit.animate(Array.from({ length: m + 1 }, (_, i) => {
+        const t = 1 - (1 - i / m) ** 2;
+        return { transform: `translate(${(Math.cos(a) * far * t).toFixed(1)}px, ${(Math.sin(a) * far * t - 10 * Math.sin(t * Math.PI)).toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg) scale(${(1 - .6 * t).toFixed(2)})`, easing: 'steps(1, end)' };
+      }), { duration: m * POSE, delay: POSE, fill: 'both' }).finished.then(() => bit.remove());
+      fade(bit, 1, 0, 2 * POSE, (m - 1) * POSE);
+    }
+    setTimeout(() => img.remove(), ms);
+  };
+  // Stuck on: a jewel from a click flies from its spot on the sheet to where it lands along its own arc (30-90px high,
+  // turning 8-25deg either way), and one dropped there presses down; both land with the snap and a squash that keeps
+  // its volume, on twos
+  const land = (img, origin) => {
+    if (still) return;
+    const c = pick(1.2, 1.8), turn = either() * pick(8, 25);
+    if (origin) {
+      const a = origin.getBoundingClientRect(), b = img.getBoundingClientRect();
+      const dx = a.left + a.width / 2 - (b.left + b.width / 2), dy = a.top + a.height / 2 - (b.top + b.height / 2);
+      const high = pick(30, 90), n = Math.round(pick(7, 10)), small = a.width / b.width;
+      img.animate(Array.from({ length: n + 1 }, (_, i) => {
+        const t = i / n, e = back(t, c), arc = Math.sin(Math.min(t / .85, 1) * Math.PI) * high;
+        const squash = i === n - 1 ? [1.1, .9] : [1, 1], s = small + (1 - small) * Math.min(1, e);
+        return { transform: `translate(${(dx * (1 - e)).toFixed(1)}px, ${(dy * (1 - e) - arc).toFixed(1)}px) rotate(${(turn * (1 - e)).toFixed(1)}deg) scale(${(s * squash[0]).toFixed(3)}, ${(s * squash[1]).toFixed(3)})`, easing: 'steps(1, end)' };
+      }), { duration: n * POSE, composite: 'add' });
+      return;
+    }
+    const big = pick(.18, .32), n = 6;
+    img.animate(Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n, e = back(t, c), squash = i === n - 1 ? [1.08, .92] : [1, 1];
+      return { transform: `scale(${((1 + big - big * e) * squash[0]).toFixed(3)}, ${((1 + big - big * e) * squash[1]).toFixed(3)}) rotate(${(turn * (1 - e)).toFixed(2)}deg)`, easing: 'steps(1, end)' };
+    }), { duration: n * POSE, composite: 'add' });
+    fade(img, .001, 1, POSE);
+  };
+
   // x from the page's centre line, so a jewel stays put as the window changes width; y from the layer's top
-  const stick = (s, land) => {
+  const stick = (s, landing, origin) => {
     const img = document.createElement('img');
     // the sheet's own copies, at a sticker's size
     const from = sheets[0].querySelector(`[data-name="${s.name}"] img`);
@@ -757,9 +821,8 @@ if (sheets.length) {
     img.sizes = `${SIZE}px`;
     img.src = from.getAttribute('src');
     img.alt = '';
-    // peeled off: it lifts, turns and lets go before it's gone, so a click never just blinks it out
-    // (Joe: "it's supposed to do a little animation, but sometimes they just disappear"); an exit, so
-    // shorter than the landing and speeding up, on twos
+    // peeled off with a poof, so a click never just blinks it out (Joe: "it's supposed to do a little animation, but
+    // sometimes they just disappear")
     img.addEventListener('click', (ev) => {
       ev.stopPropagation();
       if (img.dataset.peeling != null) return;
@@ -769,12 +832,7 @@ if (sheets.length) {
       stuckNow.delete(img);
       showPeelAll();
       say(`${labelOf(s.name)} peeled off`);
-      if (still) return img.remove();
-      const turn = Math.random() < .5 ? -1 : 1;
-      img.animate(Array.from({ length: 5 }, (_, i) => {
-        const t = (i / 4) ** 2;
-        return { transform: `translateY(${(-22 * t).toFixed(1)}px) scale(${(1 + .18 * t).toFixed(3)}) rotate(${(turn * 18 * t).toFixed(2)}deg)`, opacity: (1 - t).toFixed(2), easing: 'steps(1, end)' };
-      }), { duration: 320, composite: 'add', fill: 'forwards' }).finished.then(() => img.remove());
+      poof(img);
     });
     if (s.on != null) {
       // on a page: kept as a share of the page's size, so it stays on the same spot of the paper
@@ -790,22 +848,16 @@ if (sheets.length) {
     }
     stuckNow.add(img);
     showPeelAll();
-    // pressed onto the table: lands a little big and turned, then down with a small overshoot, on twos; each jewel
-    // its own size and turn, so no two land alike
-    const big = .18 + Math.random() * .14, turn = (3 + Math.random() * 6) * (Math.random() < .5 ? -1 : 1);
-    if (land && !still) img.animate(Array.from({ length: 7 }, (_, i) => {
-      const t = i / 6, e = 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
-      return { transform: `scale(${(1 + big - big * e).toFixed(3)}) rotate(${(turn * (1 - e)).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
-    }), { duration: 500, composite: 'add' });
+    if (landing) land(img, origin);
   };
-  const place = (name, clientX, clientY, onto) => {
+  const place = (name, clientX, clientY, onto, origin) => {
     const paper = onto?.closest(PAPER);
     if (paper) {
       const box = paper.getBoundingClientRect();
       // the whole jewel stays on the paper
       const share = (v, size) => Math.round(Math.min(Math.max(v - SIZE / 2, 0), size - SIZE) / size * 1000) / 10;
       const s = { name, on: papers.indexOf(paper), x: share(clientX - box.left, box.width), y: share(clientY - box.top, box.height), r: Math.round(Math.random() * 40 - 20) };
-      stick(s, true);
+      stick(s, true, origin);
       saved.push(s);
       say(`${labelOf(name)} stuck on the page`);
       return save();
@@ -815,7 +867,7 @@ if (sheets.length) {
     // on the pinned layer it lands on the screen where it's dropped: the stage may not be pinned yet, so keep it on it
     const y = Math.round(clientY - box.top - SIZE / 2);
     const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: layer === pinLayer ? Math.min(Math.max(y, 0), Math.round(box.height) - SIZE) : y, r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
-    stick(s, true);
+    stick(s, true, origin);
     saved.push(s);
     say(`${labelOf(name)} stuck beside the page`);
     save();
@@ -823,23 +875,28 @@ if (sheets.length) {
   sheets.forEach((sheet) => sheet.querySelector('[data-peel-all]').addEventListener('click', () => {
     saved.length = 0;
     save();
-    stuckNow.forEach((img) => img.remove());
+    // every jewel poofs, in no order, 40-120ms apart (the last within about 600ms)
+    const gap = Math.min(pick(40, 120), 600 / Math.max(1, stuckNow.size));
+    [...stuckNow].sort(() => Math.random() - .5).forEach((img, k) => setTimeout(() => poof(img), still ? 0 : k * gap * pick(.7, 1.3)));
     stuckNow.clear();
     showPeelAll();
     say('all peeled off');
     // the button hides itself, so the focus goes back to the sheet's first jewel
     sheet.querySelector('button[data-name]').focus();
   }));
-  const placeInMargin = (name) => {
+  const placeInMargin = (name, origin) => {
     const page = document.querySelector('main').getBoundingClientRect();
     // a spot no decoration lies over (the notebook's pinned collage sits above this layer), so the jewel is
     // seen landing and a click can peel it off. Sampled across the jewel, since one isn't square and its middle
     // isn't the spot it's placed at.
     const clear = ({ x, y }) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => !document.elementFromPoint(x + i * SIZE / 3, y + j * SIZE / 3)?.closest('.deco')));
     const screen = { width: innerWidth, height: innerHeight };
+    // mostly on the sheet's side of the screen, so the jewel's flight isn't across the whole page
+    const sheetLeft = origin ? origin.getBoundingClientRect().left < innerWidth / 2 : Math.random() < .5;
+    const side = () => { let first = true; return () => (first ? ((first = false), (Math.random() < .75) === sheetLeft ? .2 : .8) : Math.random()); };
     for (let tries = 0; tries < 12; tries++) {
-      const spot = placement.marginSpot(page, screen, SIZE);
-      if (clear(spot)) return place(name, spot.x, spot.y);
+      const spot = placement.marginSpot(page, screen, SIZE, side());
+      if (clear(spot)) return place(name, spot.x, spot.y, null, origin);
     }
     // 12 random spots all covered (about one click in 30,000 on CI's screen): every spot on a grid of the margin
     // before landing under a decoration, which happens only when no part of the margin is clear
@@ -847,10 +904,10 @@ if (sheets.length) {
     for (const side of [0.25, 0.75]) for (const across of steps) for (const down of steps) {
       const rolls = [side, across, down];
       const spot = placement.marginSpot(page, screen, SIZE, () => rolls.shift());
-      if (clear(spot)) return place(name, spot.x, spot.y);
+      if (clear(spot)) return place(name, spot.x, spot.y, null, origin);
     }
     const spot = placement.marginSpot(page, screen, SIZE);
-    return place(name, spot.x, spot.y);
+    return place(name, spot.x, spot.y, null, origin);
   };
   // a table jewel kept from before, lying along the notebook's turning, moves onto its pinned layer, where it'd land now
   if (pinning()) {
@@ -865,41 +922,77 @@ if (sheets.length) {
   }
   saved.forEach((s) => stick(s, false));
 
-  let dragged = false;
+  // Peeling one off the sheet (Joe: "I want to be able to click it, hold it, and drag it to where I want"): pressed, the
+  // jewel peels up off the sheet from a corner and comes away under the pointer; dragged, it follows the pointer 1:1;
+  // let go, it presses down there. A click without a drag picks it up instead: it rides on the pointer until the next
+  // click puts it down (back on the sheet, or Esc, returns it). The keyboard and screen readers, which can't point,
+  // put it in the margin of what's on screen. The browser's own image drag is off, so it never takes the pointer.
+  let carried = null;
+  const lift = (button, x, y) => {
+    const img = button.querySelector('img');
+    const ghost = Object.assign(img.cloneNode(), { className: 'sticker-ghost' });
+    ghost.removeAttribute('srcset');
+    ghost.src = img.currentSrc || img.src;
+    document.body.append(ghost);
+    const at = (px, py) => { ghost.style.translate = `${px - SIZE / 2}px ${py - SIZE / 2}px`; };
+    at(x, y);
+    button.classList.add('peeled');
+    if (!still) {
+      // from its place on the sheet to under the pointer, tipping up off the sheet from a corner, on twos
+      const r = img.getBoundingClientRect(), small = r.width / SIZE;
+      const dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
+      const tip = either() * pick(18, 32), turn = either() * pick(6, 16), n = Math.round(pick(4, 5));
+      ghost.animate(Array.from({ length: n + 1 }, (_, i) => {
+        const t = i / n, e = back(t, pick(1.2, 1.6)), up = Math.sin(t * Math.PI);
+        return { transform: `translate(${(dx * (1 - e)).toFixed(1)}px, ${(dy * (1 - e) - 10 * up).toFixed(1)}px) perspective(400px) rotateX(${(tip * up).toFixed(1)}deg) rotate(${(turn * (1 - e)).toFixed(1)}deg) scale(${(small + (1 - small) * Math.min(e, 1.08)).toFixed(3)})`, easing: 'steps(1, end)' };
+      }), { duration: n * POSE });
+    }
+    return { ghost, at, button, name: button.dataset.name };
+  };
+  const putBack = (c) => { c.ghost.remove(); c.button.classList.remove('peeled'); };
+  const drop = (c, x, y) => {
+    putBack(c);
+    const onto = document.elementFromPoint(x, y);
+    if (!onto?.closest('[data-stickers]')) place(c.name, x, y, onto);
+  };
+  addEventListener('pointermove', (e) => carried?.at(e.clientX, e.clientY));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && carried) { putBack(carried); carried = null; } });
+  // carrying one: the next press anywhere puts it down there (a press back on the sheet returns it)
+  addEventListener('pointerdown', (e) => {
+    if (!carried) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const c = carried;
+    carried = null;
+    drop(c, e.clientX, e.clientY);
+  }, true);
   for (const sheet of sheets) {
+    sheet.addEventListener('dragstart', (ev) => ev.preventDefault());
     sheet.addEventListener('pointerdown', (ev) => {
       const button = ev.target.closest('button[data-name]');
       if (!button || ev.button) return;
-      const name = button.dataset.name;
-      dragged = false;
+      ev.preventDefault(); // no text selection or image drag while it's held
       const from = [ev.clientX, ev.clientY];
-      let ghost = null;
+      const held = lift(button, ev.clientX, ev.clientY);
+      let moved = false;
       const move = (e) => {
-        if (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6) return;
-        if (!ghost) {
-          dragged = true;
-          ghost = button.querySelector('img').cloneNode();
-          ghost.className = 'sticker-ghost';
-          document.body.append(ghost);
-        }
-        ghost.style.translate = `${e.clientX - SIZE / 2}px ${e.clientY - SIZE / 2}px`;
+        if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) >= 6) moved = true;
+        held.at(e.clientX, e.clientY);
       };
       addEventListener('pointermove', move);
       addEventListener('pointerup', (e) => {
         removeEventListener('pointermove', move);
-        if (!ghost) return;
-        ghost.remove();
-        const onto = document.elementFromPoint(e.clientX, e.clientY);
-        if (!sheet.contains(onto)) place(name, e.clientX, e.clientY, onto);
+        if (moved) drop(held, e.clientX, e.clientY);
+        else carried = held;
       }, { once: true });
+      addEventListener('pointercancel', () => { removeEventListener('pointermove', move); putBack(held); }, { once: true });
     });
     // a long press on a tablet drags the jewel, not the browser's save-image menu
     sheet.addEventListener('contextmenu', (ev) => ev.preventDefault());
     // a click, a tap, Enter or Space, a screen reader: no drag, so it goes in the margin of what's on screen
     sheet.addEventListener('click', (ev) => {
       const button = ev.target.closest('button[data-name]');
-      if (button && !dragged) placeInMargin(button.dataset.name);
-      dragged = false;
+      if (button && ev.detail === 0) placeInMargin(button.dataset.name, button);
     });
   }
 
@@ -984,9 +1077,6 @@ if (sheets.length) {
 // jitter on the in-between poses only, an easeOutBack snap of about 8%, one piece at a time at uneven
 // gaps, never more than 3 moving at once. Her work and her words never move.
 (() => {
-const FPS = 12;
-const jitter = (amount) => (Math.random() * 2 - 1) * amount;
-const back = (t, c = 1.45) => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
 const out = (t) => 1 - (1 - t) ** 3;
 const lerp = (a, b, t) => a + (b - a) * t;
 const MAX_MOVING = 3;
@@ -1226,11 +1316,12 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
     setTimeout(() => {
       e.target.classList.replace('unstamped', 'stamped');
       // each title its own stamp: how big it starts, which way and how far it's turned, a little jitter between poses
-      const big = .12 + Math.random() * .12, turn = (3 + Math.random() * 5) * (Math.random() < .5 ? -1 : 1);
+      const big = pick(.12, .24), turn = pick(3, 8) * either(), c = pick(1.2, 1.8);
       e.target.animate(Array.from({ length: 7 }, (_, i) => {
-        const p = back(i / 6), j = i > 0 && i < 6 ? jitter(.4) : 0;
-        return { transform: `scale(${(1 + big - big * p).toFixed(3)}) rotate(${(turn * (1 - p) + j).toFixed(2)}deg)`, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+        const p = back(i / 6, c), j = i > 0 && i < 6 ? jitter(.4) : 0;
+        return { transform: `scale(${(1 + big - big * p).toFixed(3)}) rotate(${(turn * (1 - p) + j).toFixed(2)}deg)`, easing: 'steps(1, end)' };
       }), { duration: 500, composite: 'add' });
+      fade(e.target, .001, 1, POSE);
     }, 120);
   }), { rootMargin: '0px 0px -10% 0px' });
   setTimeout(() => titles.forEach((el) => stamp.observe(el)), 200);
@@ -1244,7 +1335,6 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
 // picture moves, never the link it's in, so the pointer stays on it; both are added on top of a piece's own place,
 // turn and moves. Pointer devices only, and keyboard focus for the links; nothing with reduced motion.
 if (!still && matchMedia('(hover: hover)').matches) {
-  const POSE = 1000 / FPS;
   const RISE = [.55, 1.12, 1], FALL = [.45, 0];
   const LIFTS = [
     ['.tiles a, [data-board] > li:not(.thing) > a', 'img, .paper'],
@@ -1253,15 +1343,14 @@ if (!still && matchMedia('(hover: hover)').matches) {
     ['.good, .covers a', '.taped'],
     ['.obj', ':scope > img, .photo'],
   ];
-  const PEELS = '.deco, .sticker, .stuck-layer img';
+  const PEELS = '.deco, .sticker, .stuck-layer img:not(.poof-bit), .stuck-on';
   const lifted = (u) => ({
     translate: `0 ${(-8 * u).toFixed(1)}px`,
     filter: `drop-shadow(0 ${(6 + 10 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.32 * Math.min(u, 1)).toFixed(3)}))`,
   });
   // each piece's own peel, picked the first time it's pointed at and kept: the corner it hinges on (10% in from it), how
   // far it tips back (10-24deg) and sideways (0-10deg), which way and how far it turns (3-10deg), how high it lifts
-  // (3-9px) and how far it overshoots (6-20%). The shadow always falls down and right, one light for the whole site.
-  const pick = (lo, hi) => lo + Math.random() * (hi - lo);
+  // (3-9px) and how far it overshoots (6-20%). The shadow falls straight down, like every shadow on the site.
   const peels = new WeakMap();
   const peelOf = (el) => {
     if (!peels.has(el)) {
@@ -1278,7 +1367,7 @@ if (!still && matchMedia('(hover: hover)').matches) {
       const j = u > 0 && u < 1 ? 1 : 0;
       return {
         transform: `translate(${ox}px, ${oy}px) perspective(500px) rotateX(${(k.sy * k.tip * u + j * jitter(.4)).toFixed(1)}deg) rotateY(${(k.sx * k.side * u).toFixed(1)}deg) rotateZ(${(k.turn * u + j * jitter(.4)).toFixed(1)}deg) translate(${-ox}px, ${-oy}px) translate(${(j * jitter(1.5)).toFixed(1)}px, ${(-k.lift * u + j * jitter(1.5)).toFixed(1)}px)`,
-        filter: `drop-shadow(${(4 * u).toFixed(1)}px ${(6 + 8 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.3 * Math.min(u, 1)).toFixed(3)}))`,
+        filter: `drop-shadow(0 ${(6 + 8 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.3 * Math.min(u, 1)).toFixed(3)}))`,
       };
     };
   };
@@ -1332,12 +1421,12 @@ if (oracleBox) {
   const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
   const onTwos = (frames) => frames.map((f) => ({ ...f, easing: 'steps(1, end)' }));
   let lastArt = -1, lastQuote = -1, busy = false;
-  const pick = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
+  const another = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
   const draw = async ({ dealt = false } = {}) => {
     if (busy) return;
     busy = true;
-    lastArt = pick(art.length, lastArt);
-    lastQuote = pick(quotes.length, lastQuote);
+    lastArt = another(art.length, lastArt);
+    lastQuote = another(quotes.length, lastQuote);
     const card = document.createElement('div');
     card.className = 'drawn';
     const back = document.createElement('span');
