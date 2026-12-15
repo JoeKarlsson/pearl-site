@@ -176,6 +176,7 @@ if (board) {
   const label = document.querySelector('.lift-label');
   let laidAt = 0;
   const layout = () => {
+    setDown(); // a lifted piece's offsets are from the old layout
     laidAt = board.clientWidth;
     board.querySelectorAll('.thing, .jewel').forEach((el) => el.remove());
     const pieces = items.map((li) => { const img = li.querySelector('img'); return { ratio: img.height / img.width, words: li.classList.contains('words') }; });
