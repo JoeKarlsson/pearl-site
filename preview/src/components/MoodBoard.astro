@@ -3,7 +3,7 @@
 // things (typewriter, camera, scissors, a rose...) in spots of their own, and the margins' bows, gems and pearls over the
 // corners of her pictures, never on her words. scrapbook.js lays each board out ([data-board], placement.moodBoard) to its
 // sheet's width; without JS it's a plain grid. Pointing at a piece (or tabbing to it) lifts the picture out a little,
-// with its series on a label. On everything a click opens the piece in the viewer (`gallery`); the work page's small
+// with its series on a label (the site's one lift-off, scrapbook.js). On everything a click opens the piece in the viewer (`gallery`); the work page's small
 // board (`preview`) links each piece to the same piece on everything.
 import Photo from './Photo.astro';
 import Cutout from './Cutout.astro';
@@ -51,17 +51,11 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
   .moodboard.laid > li { position: absolute; z-index: 30; }
   .moodboard.laid a, .moodboard.laid a > :global(img) { width: 100%; height: 100%; }
   /* the thinnest paper edge (box-shadow: a rectangle needs no filter) */
-  .moodboard a > :global(img) { box-shadow: 0 1px 1.5px rgb(0 0 0 / .18); transform-origin: center; /* design-ok: paper on paper */
-    transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--k, 1)); }
-  /* lifted by the keyboard, the whole link moves out, its focus ring with it (a pointer lifts only the picture, so the
-     link stays under it); the ring is drawn before the scale, so it's divided by it */
-  .moodboard a:focus-visible { transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--k, 1)); outline: max(2px, calc(3px / var(--k, 1))) solid var(--ink); outline-offset: calc(4px / var(--k, 1)); }
-  .moodboard a:focus-visible > :global(img) { transform: none; }
+  .moodboard a > :global(img) { box-shadow: 0 1px 1.5px rgb(0 0 0 / .18); } /* design-ok: paper on paper */
+  .moodboard a:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   /* her words stay on top of the jewels next door */
   .moodboard li.words:not(.lifted) { z-index: 35; }
   .moodboard li.lifted { z-index: 60; }
-  /* design-ok: a piece lifted off the board casts a shadow, like the desk's lifted stickers; it is the whole effect */
-  .moodboard li.lifted a > :global(img) { box-shadow: 0 10px 18px rgb(40 0 0 / .28); }
   /* only the picture lifts: its jewel stays where it was, under it */
   .moodboard li.lifted > a { position: relative; z-index: 3; }
   .moodboard :global(.thing), .moodboard :global(.jewel) { position: absolute; height: auto; max-width: none; pointer-events: none; }
@@ -73,9 +67,6 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
     font-size: .9375rem; line-height: 1.3; white-space: nowrap; rotate: -1.5deg; opacity: 0; }
   .lift-label.on { opacity: 1; }
   .lift-label :global(small) { display: block; font-size: .8125rem; color: #6b6862; }
-  @media (prefers-reduced-motion: no-preference) {
-    .moodboard a, .moodboard a > :global(img) { transition: transform .22s var(--ease-out, cubic-bezier(.2, .8, .3, 1)), box-shadow .22s; }
-    .lift-label { transition: opacity .15s; }
-  }
+  @media (prefers-reduced-motion: no-preference) { .lift-label { transition: opacity .15s; } }
   @media (max-width: 600px) { .moodboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 </style>

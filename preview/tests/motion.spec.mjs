@@ -373,6 +373,8 @@ test('the sticker sheet: a jewel clicked off sticks behind the pages, a dragged 
   // dragged onto the red table, at the screen's edge: it lands where it's dropped, behind the pages
   await dragTo(page, sheet.locator('button').nth(2), 6, 300);
   await expect(stuck).toHaveCount(2);
+  // the pointer is still on it, so it's peeling up (the site's hover peel); let go of it first
+  await page.mouse.move(700, 400);
   await landed(page, stuck.nth(1));
   const dropped = await stuck.nth(1).boundingBox();
   expect(Math.abs(dropped.x + dropped.width / 2 - 6), 'lands where dropped').toBeLessThan(8);

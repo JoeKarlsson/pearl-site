@@ -21,7 +21,7 @@ const dropClippedPieces = () => {
   }
 };
 // checked again whenever the page's height changes (a mood board laying itself out, a font arriving), not only on resize
-if (field) new ResizeObserver(dropClippedPieces).observe(document.body);
+if (field) { dropClippedPieces(); new ResizeObserver(dropClippedPieces).observe(document.body); }
 
 // [data-settle]: stickers and tape press onto the page as they scroll in.
 // Whatever is already on screen at load starts settled (nothing animates on first paint).
@@ -203,32 +203,24 @@ document.querySelectorAll('[data-board]').forEach((board) => {
     board.classList.add('laid');
   };
 
-  // Lifting out: only the picture moves (the link stays put under the pointer), kept on screen, with its label below it.
+  // Pointed at: the picture lifts off like every card on the site (the lift-off, below), over its neighbours, with its
+  // series on a label under it.
   let lifted = null;
   const liftOut = (li) => {
     if (lifted === li) return;
     setDown();
     const a = li.querySelector('a');
     const r = li.getBoundingClientRect();
-    const k = Math.max(1.08, Math.min(1.35, 260 / r.width, (innerHeight * 0.62) / r.height));
-    const halfW = (r.width * k) / 2, halfH = (r.height * k) / 2, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const px = Math.min(Math.max(cx, halfW + 14), innerWidth - halfW - 14) - cx;
-    const py = Math.min(Math.max(cy, halfH + 54), innerHeight - halfH - 64) - cy;
-    a.style.setProperty('--k', k);
-    a.style.setProperty('--px', `${px}px`);
-    a.style.setProperty('--py', `${py}px`);
     li.classList.add('lifted');
     lifted = li;
     const [series, of] = a.dataset.name.split(/, (?=\d+ of \d+$)/);
     label.replaceChildren(series, Object.assign(document.createElement('small'), { textContent: of }));
-    label.style.left = `${cx + px - halfW + 8}px`;
-    label.style.top = `${cy + py + halfH - 8}px`;
+    label.style.left = `${Math.min(r.left + 8, innerWidth - 200)}px`;
+    label.style.top = `${Math.min(r.bottom - 8, innerHeight - 64)}px`;
     label.classList.add('on');
   };
   const setDown = () => {
     if (!lifted) return;
-    const a = lifted.querySelector('a');
-    for (const v of ['--k', '--px', '--py']) a.style.removeProperty(v);
     lifted.classList.remove('lifted');
     lifted = null;
     label.classList.remove('on');
@@ -1118,6 +1110,69 @@ if (!still && 'IntersectionObserver' in window && titles.length) {
     }, 120);
   }), { rootMargin: '0px 0px -10% 0px' });
   setTimeout(() => titles.forEach((el) => stamp.observe(el)), 200);
+}
+
+// ---- One lift-off and one peel for everything you can point at (Joe, DECISIONS.md 2026-12-15: "consistent across the
+// whole site", on twos, "a shadow underneath"). Cards, tiles, covers, products, board pieces and the desk lift with the
+// desk light (A): up 8px over a growing soft shadow, three poses in with a small overshoot, two out. Loose collage
+// (margin and page pieces, stickers, stuck jewels) peels instead (B): it tips up from its bottom-left corner. Only the
+// picture moves, never the link it's in, so the pointer stays on it; both are added on top of a piece's own place,
+// turn and moves. Pointer devices only, and keyboard focus for the links; nothing with reduced motion.
+if (!still && matchMedia('(hover: hover)').matches) {
+  const POSE = 1000 / FPS;
+  const RISE = [.55, 1.12, 1], FALL = [.45, 0];
+  const LIFTS = [
+    ['.tiles a, [data-board] > li:not(.thing) > a', 'img'],
+    ['.cover-link', ':scope > *'],
+    ['.shelf li a', '.mat'],
+    ['.good, .covers a', '.taped'],
+    ['.obj', ':scope > img, .photo'],
+  ];
+  const PEELS = '.deco, .sticker, .stuck-layer img';
+  const lifted = (u) => ({
+    translate: `0 ${(-8 * u).toFixed(1)}px`,
+    filter: `drop-shadow(0 ${(6 + 10 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.32 * Math.min(u, 1)).toFixed(3)}))`,
+  });
+  // tipped about its bottom-left corner (10% in, 90% down), as a turn about its middle moved there and back
+  const peeled = (el) => {
+    const ox = -.4 * el.offsetWidth, oy = .4 * el.offsetHeight;
+    return (u) => ({
+      transform: `translate(${ox}px, ${oy}px) perspective(500px) rotateX(${(18 * u).toFixed(1)}deg) rotateZ(${(-6 * u).toFixed(1)}deg) translate(${-ox}px, ${-oy}px) translateY(${(-6 * u).toFixed(1)}px)`,
+      filter: `drop-shadow(${(4 * u).toFixed(1)}px ${(6 + 8 * u).toFixed(1)}px ${(6 + 6 * u).toFixed(1)}px rgb(0 0 0 / ${(.3 * Math.min(u, 1)).toFixed(3)}))`,
+    });
+  };
+  const running = new WeakMap();
+  const pose = (el, seq, at, hold) => {
+    running.get(el)?.cancel();
+    const anim = el.animate(seq.map((u) => ({ ...at(u), easing: 'steps(1, end)' })), { duration: (seq.length - 1) * POSE, fill: hold ? 'forwards' : 'none', composite: 'add' });
+    running.set(el, anim);
+  };
+  const up = new WeakSet();
+  const go = (target, parts, at, rise) => {
+    if (rise === up.has(target)) return;
+    rise ? up.add(target) : up.delete(target);
+    for (const el of parts) pose(el, rise ? RISE : FALL, at(el), rise);
+  };
+  const watch = (selector, partsOf, at) => {
+    const set = (rise) => (e) => {
+      if (e.pointerType === 'touch' || 'still' in document.documentElement.dataset) return;
+      const target = e.target.closest?.(selector);
+      if (!target || target.contains(e.relatedTarget)) return;
+      if (e.type.startsWith('focus') && rise && !e.target.matches(':focus-visible')) return;
+      go(target, partsOf(target), at, rise);
+    };
+    document.addEventListener('pointerover', set(true));
+    document.addEventListener('pointerout', set(false));
+    document.addEventListener('focusin', set(true));
+    document.addEventListener('focusout', set(false));
+  };
+  for (const [selector, parts] of LIFTS) watch(selector, (t) => t.querySelectorAll(parts), () => lifted);
+  watch(PEELS, (t) => [t], peeled);
+  // a click pokes or peels a piece off with its own move: the hover's pose lets go first
+  document.addEventListener('pointerdown', (e) => {
+    const target = e.target.closest?.(PEELS);
+    if (target) { running.get(target)?.cancel(); up.delete(target); }
+  }, true);
 }
 })();
 

@@ -80,14 +80,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     .obj:not(.print) > img { pointer-events: none; }
     .obj:not(.print)::before { content: ""; position: absolute; inset: 8% 10% 3.5em; border-radius: 50%; rotate: var(--r); }
   }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .obj > img, .obj .photo { transition: translate var(--dur-hover) var(--ease-paper), filter var(--dur-hover) var(--ease-paper); }
-    .obj:hover > img, .obj:hover .photo, .obj:focus-visible > img, .obj:focus-visible .photo { translate: 0 -8px; }
-    /* design-ok: the same desk light; a lifted sticker casts a longer, softer shadow */
-    .obj:hover .photo, .obj:focus-visible .photo { filter: drop-shadow(0 16px 12px rgb(0 0 0 / .32)); }
-    /* design-ok: the die-cut edge again, under the lifted shadow */
-    .obj:hover > img, .obj:focus-visible > img { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 16px 12px rgb(0 0 0 / .32)); }
-  }
+  /* pointed at or Tab-focused, a piece lifts off with the desk light (scrapbook.js, the site's one lift-off) */
 
   /* phones and tablets (too narrow for the nav and the pieces side by side): back in the page's column,
      the typewriter on top and the links two by two under it. Capped and centred, so a tablet (or a laptop

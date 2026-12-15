@@ -28,7 +28,7 @@ test('everything shows every piece, lifts out the one pointed at, and opens it i
   await expect(page.locator('dialog.viewer .count')).toHaveText(`21 of ${count}`);
 });
 
-// Pearl: the pop-outs were distracting; scrolling moves nothing, and pointing lifts only the picture, a little
+// Pearl: the pop-outs were distracting; scrolling moves nothing, and pointing lifts only the picture, with the site's lift
 test('scrolling leaves the board still, and a pointed-at piece lifts a little without its jewel', async ({ page }) => {
   await useVirtualTime(page);
   await page.goto('/work/everything', { waitUntil: 'networkidle' });
@@ -42,11 +42,13 @@ test('scrolling leaves the board still, and a pointed-at piece lifts a little wi
   const before = await jewel.boundingBox();
   await li.locator('a').hover();
   await expect(li).toHaveClass(/lifted/);
-  await page.advance(400);
+  // the site's one lift-off (DECISIONS.md 2026-12-15, A): the picture rises 8px over a shadow, no bigger
+  const img = li.locator('a img');
+  await page.until(async () => (await img.evaluate((el) => getComputedStyle(el).translate)) === '0px -8px', 'lifted 8px');
+  expect(await img.evaluate((el) => getComputedStyle(el).filter)).toContain('drop-shadow');
+  expect(await img.evaluate((el) => getComputedStyle(el).scale)).toBe('none');
   await expect(jewel).toBeVisible();
   expect(await jewel.boundingBox()).toEqual(before);
-  const k = await li.locator('a').evaluate((a) => parseFloat(a.style.getPropertyValue('--k')));
-  expect(k).toBeLessThanOrEqual(1.35);
 });
 
 // T: "her own right-click menu"
@@ -122,4 +124,33 @@ test('a click on the dark space beside the open picture closes the viewer, a cli
   expect(shown.left - shown.boxLeft).toBeGreaterThan(40);
   await page.mouse.click((shown.boxLeft + shown.left) / 2, shown.top + shown.height - 30);
   await expect(page.locator('dialog.viewer')).not.toHaveAttribute('open', '');
+});
+
+// Joe: "I want to make sure we're consistent across the whole site on how that's working" (DECISIONS.md 2026-12-15)
+test('every card on the site lifts off the same way, and loose collage peels up from a corner', async ({ page }) => {
+  await useVirtualTime(page);
+  const rest = async (part) => page.until(async () => (await part.evaluate((el) => el.getAnimations().length)) === 0, 'at rest');
+  for (const [path, target, part] of [
+    ['/work/collages', '.tiles a', 'img'],
+    ['/work', '.cover-link.small', '.taped img:not(.t), img:not(.t)'],
+    ['/shop', '.good', '.taped'],
+    ['/', '.obj:has(.photo)', '.photo'],
+  ]) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.until(() => page.evaluate(() => document.documentElement.hasAttribute('data-scrap-ready')), 'scrapbook.js set up');
+    const t = page.locator(target).first();
+    await t.scrollIntoViewIfNeeded();
+    await t.hover();
+    const moved = t.locator(part).first();
+    await page.until(async () => (await moved.evaluate((el) => getComputedStyle(el).translate)) === '0px -8px', `${path} ${target}: lifted 8px`);
+    expect(await moved.evaluate((el) => getComputedStyle(el).filter), `${path}: shadow`).toContain('drop-shadow');
+    await page.mouse.move(2, 2);
+    await rest(moved);
+  }
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.until(() => page.evaluate(() => document.documentElement.hasAttribute('data-scrap-ready')), 'scrapbook.js set up');
+  const piece = page.locator('main .deco').first();
+  await piece.scrollIntoViewIfNeeded();
+  await piece.hover({ force: true });
+  await page.until(async () => /matrix3d/.test(await piece.evaluate((el) => getComputedStyle(el).transform)), 'peeled up in 3D');
 });

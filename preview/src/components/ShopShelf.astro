@@ -33,10 +33,4 @@ import { products } from '../data/site';
   .shelf .name { display: block; margin: 14px 0 2px; font-size: 1.125rem; line-height: 1.35; color: var(--ink); }
   .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 1rem; }
   .shelf li a:hover .verb, .shelf li a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .shelf li { transition: rotate var(--dur-hover) var(--ease-paper), translate var(--dur-hover) var(--ease-paper); }
-    /* the lift raises the link with it; this keeps the pointer on it at the bottom edge */
-    .shelf li a::after { content: ""; position: absolute; inset: 0 0 -8px; }
-    .shelf li:has(a:is(:hover, :focus-visible)) { rotate: 0deg; translate: 0 -6px; }
-  }
 </style>
