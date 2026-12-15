@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/scripts/placement.js';
 
-const { notebookFit, marginSpot, samplePoints, closestPath } = globalThis.placement;
+const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard } = globalThis.placement;
 
 test('the notebook fits as it is, shrinks a little, or lies flat when it would be under 85%', () => {
   assert.equal(notebookFit(800, 740), '', 'room to spare: no shrink');
@@ -52,3 +52,72 @@ test('the 404 suggests the nearest page only when it looks like a typo or an old
   assert.equal(closestPath('/completely-different-thing', paths), null);
   assert.equal(closestPath('/x', []), null, 'no pages to suggest');
 });
+
+// The everything board (DECISIONS.md 2026-12-15): her pieces at their real shapes, her things, and the margin's jewels.
+const work = JSON.parse((await import('node:fs')).readFileSync(new URL('../../src/content/work/work.json', import.meta.url)));
+const kitSizes = JSON.parse((await import('node:fs')).readFileSync(new URL('../../src/data/kit-sizes.json', import.meta.url)));
+const shape = (src) => kitSizes[src].height / kitSizes[src].width;
+const WORDS = ['dirty-kiss', 'blackout-poems', 'sketchbook'];
+const boardPieces = work.series.flatMap((s) => s.images.map((src) => ({ ratio: shape(src), words: WORDS.includes(s.slug) })));
+const cut = (name) => ({ name, ratio: shape(`/kit/ref/${name}.webp`) });
+const boardThings = ['typewriter', 'camera-super8', 'scissors', 'rose', 'shell', 'bow-satin-black', 'notepad', 'postcard-back-1'].map(cut);
+const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), share: 0.15, lo: 110, hi: 170 },
+  { names: ['gem-ruby', 'heart-gem-yellow', 'flower-crystal'].map(cut), share: 0.55, lo: 50, hi: 90 },
+  { names: ['pearl-heart', 'star-pearl'].map(cut), share: 0.3, lo: 40, hi: 80 }];
+const overlapOf = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+for (const width of [1128, 820, 342]) {
+  const board = moodBoard({ pieces: boardPieces, things: boardThings, kinds: boardKinds, width });
+  const boxes = [...board.pieces.map((p, i) => ({ ...p, kind: 'piece', i })), ...board.things.map((t) => ({ ...t, kind: 'thing' }))];
+  // the column a box starts in, and what sits right above it there
+  const colW = (width - board.gap * (board.cols - 1)) / board.cols;
+  const columnOf = (b) => Math.floor((b.x + 1) / (colW + board.gap));
+  const above = (b) => boxes.filter((o) => o !== b && o.y + o.h <= b.y + 1 && columnOf(o) <= columnOf(b) && columnOf(o) + Math.round(o.w / colW) > columnOf(b) - 1 && o.x < b.x + b.w && o.x + o.w > b.x);
+
+  test(`the everything board at ${width}px: every piece placed once, square-on, inside the board, nothing on top of another`, () => {
+    assert.equal(board.pieces.filter(Boolean).length, boardPieces.length);
+    for (const b of boxes) assert.ok(b.x >= -0.5 && b.x + b.w <= width + 0.5 && b.y >= 0, `${b.kind} at ${b.x},${b.y} inside`);
+    for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) assert.ok(overlapOf(boxes[a], boxes[b]) < 1, `${boxes[a].kind} ${a} and ${boxes[b].kind} ${b} overlap`);
+    assert.deepEqual(moodBoard({ pieces: boardPieces, things: boardThings, kinds: boardKinds, width }), board, 'the same board every visit');
+  });
+
+  test(`the everything board at ${width}px opens with two rows of her work, and never puts two of her things in a row`, () => {
+    for (const t of board.things.map((x) => boxes.find((b) => b.kind === 'thing' && b.x === x.x && b.y === x.y))) {
+      const over = above(t);
+      assert.ok(over.filter((o) => o.kind === 'piece').length >= 2, `a thing at y ${Math.round(t.y)} has two pieces above it`);
+      const nearest = over.sort((a, b) => b.y + b.h - (a.y + a.h))[0];
+      assert.equal(nearest.kind, 'piece', `the thing at y ${Math.round(t.y)} sits under a piece, not another thing`);
+    }
+    if (width < 600) for (const t of board.things) assert.ok(t.w <= colW * 0.63 && t.h <= colW * 0.63, `a phone's thing ${t.name} stays small (${Math.round(t.w)}x${Math.round(t.h)})`);
+  });
+
+  test(`the everything board at ${width}px: her things come steadily, never the same one twice on a screen, and the board ends even`, () => {
+    const ys = board.things.map((t) => t.y).sort((a, b) => a - b);
+    const longest = Math.max(...ys.slice(1).map((y, k) => y - ys[k]));
+    assert.ok(longest < (width < 600 ? 1400 : 900), `no long stretch without one of her things (longest ${Math.round(longest)}px)`);
+    for (const a of board.things) for (const b of board.things) if (a !== b && a.name === b.name) assert.ok(Math.abs(a.y - b.y) >= 900, `${a.name} twice within a screen`);
+    // a column ends within 140px of the longest, or ends on one of her things (another there would make two in a row)
+    const last = Array.from({ length: board.cols }, (_, c) => boxes.filter((b) => columnOf(b) <= c && columnOf(b) + Math.round(b.w / colW) > c).sort((a, b) => b.y + b.h - (a.y + a.h))[0]);
+    const longestEnd = Math.max(...last.map((b) => b.y + b.h));
+    for (const b of last) assert.ok(longestEnd - (b.y + b.h) < 140 || b.kind === 'thing', `a column ends ${Math.round(longestEnd - b.y - b.h)}px short, on a piece`);
+  });
+
+  test(`the everything board at ${width}px: jewels sit on pictures' corners, never on her words or the middle of the picture next door`, () => {
+    assert.ok(board.jewels.length >= boardPieces.length / 5, `about one picture in five or more has a jewel (${board.jewels.length})`);
+    for (const j of board.jewels) {
+      const own = board.pieces[j.piece];
+      assert.ok(!boardPieces[j.piece].words, 'never on a poem');
+      assert.ok(j.w <= own.w * 0.5 + 0.01, 'no bigger than half its picture');
+      const ratio = [...boardKinds.flatMap((k) => k.names)].find((n) => n.name === j.name).ratio;
+      for (const up of [1, 1 + own.rise]) {
+        const cx = own.x + own.w / 2, cy = own.y + own.h / 2;
+        const box = { x: cx + (own.x + j.x - cx) * up, y: cy + (own.y + j.y - cy) * up, w: j.w * up, h: j.w * ratio * up };
+        board.pieces.forEach((p, k) => {
+          if (k === j.piece) return;
+          if (boardPieces[k].words) assert.equal(overlapOf(box, p), 0, `a jewel (scale ${up}) on poem ${k}`);
+          else assert.ok(overlapOf(box, { x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 }) <= p.w * p.h * 0.025 + 0.01, `a jewel (scale ${up}) on the middle of piece ${k}`);
+        });
+      }
+    }
+  });
+}

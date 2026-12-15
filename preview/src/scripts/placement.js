@@ -44,4 +44,115 @@ globalThis.placement = {
     const best = paths.map((p) => [distance(asked, p), p]).sort((x, y) => x[0] - y[0])[0];
     return best && best[0] <= Math.max(2, best[1].length / 3) ? best[1] : null;
   },
+
+  // The everything page as her vision board (Joe's pick, DECISIONS.md 2026-12-15): every piece square-on in loose
+  // columns, her bigger things in spots of their own, small jewels over the corners of her pictures. All positions are
+  // px inside the board, `width` wide; a jewel's are inside its piece.
+  //   pieces: [{ ratio: height / width, words }]; words marks a poem, blackout page or sketchbook page, which nothing covers
+  //   things: [{ name, ratio }], her bigger things (typewriter, camera, rose...)
+  //   kinds:  [{ names: [{ name, ratio }], share, lo, hi }], the margin collage's bows, gems and pearls at its sizes (Scatter.astro)
+  //   edge:   how far a jewel may hang past the board's sides (the sheet's padding)
+  // Seeded, so a visit lays out the same board each time and the tests can count on it.
+  moodBoard({ pieces, things, kinds, width, edge = 20, seed = 21 }) {
+    let t = seed >>> 0;
+    const rand = () => { t += 0x6d2b79f5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+    const between = (lo, hi) => lo + rand() * (hi - lo);
+    const shuffled = (list) => list.map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+    // each used once before any repeats, and never twice within about a screen (900px) of itself
+    const bagOf = (list) => {
+      let bag = [];
+      const lastAt = new Map();
+      return (y) => {
+        if (!bag.length) bag = shuffled(list);
+        const i = bag.findLastIndex((x) => !(Math.abs(y - (lastAt.get(x.name) ?? -1e9)) < 900));
+        const [picked] = bag.splice(i < 0 ? bag.length - 1 : i, 1);
+        lastAt.set(picked.name, y);
+        return picked;
+      };
+    };
+
+    const phone = width < 600;
+    const gap = phone ? 12 : 22;
+    const cols = Math.max(2, Math.round(width / 190));
+    const colW = (width - gap * (cols - 1)) / cols;
+    const sky = new Array(cols).fill(0);
+    const lastWasThing = new Array(cols).fill(false);
+    const lowest = (span) => {
+      let best = 0, top = Infinity;
+      for (let c = 0; c <= cols - span; c++) { const y = Math.max(...sky.slice(c, c + span)); if (y < top) { top = y; best = c; } }
+      return [best, top];
+    };
+    // two columns only where both are about as full, or the shorter one is left with a hole above
+    const fits = (wide) => (wide && lowest(2)[1] - lowest(1)[1] < 50 ? 2 : 1);
+    const standing = bagOf(things);
+    const placed = [], spots = [];
+    const putThing = (thing, x, y, w) => spots.push({ name: thing.name, x, y, w, h: w * thing.ratio });
+
+    let since = 0;
+    shuffled(pieces.map((p, i) => i)).forEach((i, n) => {
+      // The board opens with two rows of her work. After that one of her things every 2-4 pieces (4-6 on a phone): a
+      // count, not a coin flip, which would leave screens with none and then a pile. Never two down one column in a row,
+      // and smaller than the art beside it.
+      since++;
+      const [least, most] = phone ? [4, 6] : [2, 4];
+      if (things.length && n >= cols * 2 && since >= least && (since >= most || rand() < 0.5) && !lastWasThing[lowest(1)[0]]) {
+        since = 0;
+        const thing = standing(lowest(1)[1]);
+        const span = fits(thing.ratio < 0.7 && !phone); // the wide ones (scissors, a postcard) take two columns
+        const [c, top] = lowest(span);
+        const room = colW * span + gap * (span - 1);
+        const w = Math.min(room * (phone ? between(0.45, 0.62) : between(0.5, 0.7)), (colW * (phone ? 0.62 : 0.8)) / thing.ratio);
+        putThing(thing, c * (colW + gap) + (room - w) * (phone ? between(0.15, 0.85) : 0.5), top, w);
+        for (let k = c; k < c + span; k++) { sky[k] = top + w * thing.ratio + gap; lastWasThing[k] = true; }
+      }
+      const p = pieces[i];
+      const span = fits(cols > 2 && rand() < (p.ratio < 1 ? 0.55 : 0.12));
+      const [c, top] = lowest(span);
+      const w = colW * span + gap * (span - 1);
+      const h = w * p.ratio;
+      // pieces crossing the middle of the screen rise toward you: two-column ones less, and little on a phone
+      placed[i] = { x: c * (colW + gap), y: top, w, h, rise: phone ? 0.15 : span > 1 ? 0.22 : 0.45 };
+      for (let k = c; k < c + span; k++) { sky[k] = top + h + gap; lastWasThing[k] = false; }
+    });
+
+    // a column that ends well short of the others gets one of her things, so the board ends even
+    const end = Math.max(...sky) - gap;
+    sky.forEach((top, c) => {
+      if (end - top < 120 || lastWasThing[c] || !things.length) return;
+      const thing = standing(top);
+      const w = Math.min(colW * (phone ? 0.6 : 0.85), phone ? (colW * 0.62) / thing.ratio : Infinity, (end - top) / thing.ratio);
+      if (w > 60) putThing(thing, c * (colW + gap) + (colW - w) / 2, top + (end - top - w * thing.ratio) / 2, w);
+    });
+
+    // Jewels over a corner of seven in ten pictures, about a third of each over the picture, never on her words, never
+    // on more than a sliver of the middle of the picture next door (where it sits, and where it lands when its own
+    // picture has risen all the way), never past the sheet.
+    const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    const middle = (p) => ({ x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 });
+    const clear = (own, box) => placed.every((p, j) => j === own || (pieces[j].words ? overlap(box, p) === 0 : overlap(box, middle(p)) <= p.w * p.h * 0.025));
+    const kits = kinds.map((k) => ({ ...k, next: bagOf(k.names) }));
+    const jewels = [];
+    placed.forEach((p, i) => {
+      if (pieces[i].words || rand() > 0.7) return;
+      let roll = rand();
+      const kind = kits.find((k) => (roll -= k.share) < 0) ?? kits[0];
+      const jewel = kind.next(p.y);
+      const w = Math.min(between(kind.lo, kind.hi) * (phone ? 0.5 : 1), p.w * 0.5);
+      const h = w * jewel.ratio;
+      const start = Math.floor(rand() * 4);
+      const turn = between(-18, 18);
+      for (let k = 0; k < 4; k++) {
+        const corner = (start + k) % 4;
+        const x = corner % 2 ? p.w - w * 0.35 : -w * 0.65;
+        const y = corner > 1 ? p.h - h * 0.35 : -h * 0.65;
+        const rest = { x: p.x + x, y: p.y + y, w, h };
+        const up = 1 + p.rise, cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+        const risen = { x: cx + (rest.x - cx) * up, y: cy + (rest.y - cy) * up, w: w * up, h: h * up };
+        if (rest.x < -edge + 4 || rest.x + w > width + edge - 4 || !clear(i, rest) || !clear(i, risen)) continue;
+        jewels.push({ piece: i, name: jewel.name, x, y, w, turn });
+        break;
+      }
+    });
+    return { height: end, gap, cols, pieces: placed, things: spots, jewels };
+  },
 };

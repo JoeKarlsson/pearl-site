@@ -163,6 +163,124 @@ if (!still && (drifters.length || books.length)) {
   frame();
 }
 
+// [data-board]: the everything page as one mood board (EverythingBody.astro). placement.moodBoard lays her pieces out in
+// straight columns to the sheet's width, with her things in spots of their own and jewels over the pictures' corners,
+// cloned from the page's <template data-cutouts>. Pointing at a piece (or tabbing to it) lifts it out, bigger, with its
+// series on a label; the pieces crossing the middle of the screen rise toward you as you scroll.
+const board = document.querySelector('[data-board]');
+if (board) {
+  const kit = JSON.parse(board.dataset.kit);
+  const cutouts = new Map([...document.querySelector('template[data-cutouts]').content.children].map((img) => [img.dataset.name, img]));
+  const cutout = (name, cls, style) => Object.assign(cutouts.get(name).cloneNode(), { className: cls, style });
+  const items = [...board.children];
+  const label = document.querySelector('.lift-label');
+  let laidAt = 0;
+  const layout = () => {
+    laidAt = board.clientWidth;
+    board.querySelectorAll('.thing, .jewel').forEach((el) => el.remove());
+    const pieces = items.map((li) => { const img = li.querySelector('img'); return { ratio: img.height / img.width, words: li.classList.contains('words') }; });
+    const laid = placement.moodBoard({ pieces, things: kit.things, kinds: kit.kinds, width: laidAt });
+    laid.pieces.forEach((p, i) => {
+      Object.assign(items[i].style, { left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` });
+      items[i].dataset.rise = p.rise;
+    });
+    for (const t of laid.things) {
+      const li = document.createElement('li');
+      li.className = 'thing';
+      li.ariaHidden = 'true';
+      li.style.cssText = `left:${t.x}px;top:${t.y}px;width:${t.w}px;z-index:20`;
+      li.append(cutout(t.name, '', ''));
+      board.append(li);
+    }
+    for (const j of laid.jewels) {
+      const img = cutout(j.name, 'jewel', `left:${j.x}px;top:${j.y}px;width:${j.w}px;rotate:${j.turn}deg;z-index:2`);
+      img.ariaHidden = 'true';
+      items[j.piece].append(img);
+    }
+    board.style.height = `${laid.height}px`;
+    board.classList.add('laid');
+    rise();
+  };
+
+  // Rising: up to the piece's own rise on the line through the middle of the screen, back to rest a quarter of a screen
+  // away. Nearer the middle stacks higher, over her resting words (z 35).
+  const rise = () => {
+    if (still || !board.classList.contains('laid')) return;
+    const mid = innerHeight / 2, reach = innerHeight / 4;
+    const tops = items.map((li) => { const r = li.getBoundingClientRect(); return r.top + r.height / 2; });
+    items.forEach((li, n) => {
+      if (li === lifted) return;
+      const near = Math.max(0, 1 - Math.abs(tops[n] - mid) / reach);
+      const eased = near * near * (3 - 2 * near);
+      li.style.setProperty('--rise', 1 + li.dataset.rise * eased);
+      li.style.setProperty('--lift', eased.toFixed(3));
+      li.classList.toggle('risen', eased > 0);
+      li.style.zIndex = eased > 0 ? 36 + Math.round(eased * 8) : 30;
+    });
+  };
+  let frame;
+  addEventListener('scroll', () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(rise); }, { passive: true });
+
+  // Lifting out: only the picture moves (the link stays put under the pointer), kept on screen, with its label below it.
+  let lifted = null;
+  const liftOut = (li) => {
+    if (lifted === li) return;
+    setDown();
+    const a = li.querySelector('a');
+    const r = li.getBoundingClientRect();
+    const risen = parseFloat(li.style.getPropertyValue('--rise')) || 1;
+    const k = Math.max(1.3, Math.min(2.6, 460 / r.width, (innerHeight * 0.62) / r.height));
+    const halfW = (r.width * k) / 2, halfH = (r.height * k) / 2, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const px = Math.min(Math.max(cx, halfW + 14), innerWidth - halfW - 14) - cx;
+    const py = Math.min(Math.max(cy, halfH + 54), innerHeight - halfH - 64) - cy;
+    a.style.setProperty('--k', k / risen);
+    a.style.setProperty('--px', `${px / risen}px`);
+    a.style.setProperty('--py', `${py / risen}px`);
+    li.classList.add('lifted');
+    lifted = li;
+    const [series, of] = a.dataset.name.split(/, (?=\d+ of \d+$)/);
+    label.replaceChildren(series, Object.assign(document.createElement('small'), { textContent: of }));
+    label.style.left = `${cx + px - halfW + 8}px`;
+    label.style.top = `${cy + py + halfH - 8}px`;
+    label.classList.add('on');
+  };
+  const setDown = () => {
+    if (!lifted) return;
+    const a = lifted.querySelector('a');
+    for (const v of ['--k', '--px', '--py']) a.style.removeProperty(v);
+    lifted.classList.remove('lifted');
+    lifted = null;
+    label.classList.remove('on');
+    rise();
+  };
+  const pieceOf = (e) => e.target.closest?.('li:not(.thing)');
+  let leaving;
+  board.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch' || !pieceOf(e)) return;
+    clearTimeout(leaving);
+    liftOut(pieceOf(e));
+  });
+  board.addEventListener('pointerout', (e) => {
+    if (e.pointerType === 'touch' || e.relatedTarget?.closest?.('[data-board] > li:not(.thing)')) return;
+    leaving = setTimeout(setDown, 60);
+  });
+  // only keyboard focus lifts: a tap or click focuses the link too, and opens it
+  board.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible') && !viewer?.open) liftOut(pieceOf(e)); });
+  board.addEventListener('focusout', setDown);
+  document.querySelector('dialog.viewer')?.addEventListener('close', setDown);
+  // scrolling sets a pointed-at piece down, but not the one the keyboard is on (Tab scrolls the page to it)
+  addEventListener('scroll', () => {
+    if (!lifted) return;
+    const kept = lifted.contains(document.activeElement) && document.activeElement.matches(':focus-visible') ? lifted : null;
+    setDown();
+    if (kept) liftOut(kept);
+  }, { passive: true });
+
+  let resizing;
+  addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (board.clientWidth !== laidAt) layout(); }, 150); });
+  layout();
+}
+
 // [data-gallery]: each tile links to its image; open it in the page's <dialog class="viewer"> instead,
 // with previous and next (buttons, arrow keys). Esc and the close button shut it.
 const gallery = document.querySelector('[data-gallery]');
@@ -428,7 +546,7 @@ if (blackout) {
 }
 
 // [data-peek]: hovering or focusing a link pins its picture, bigger, in the figure beside it, captioned with its
-// data-caption: my work's contents (a series line's own phone thumbnail) and everything (a piece).
+// data-caption: my work's contents (a series line's own phone thumbnail).
 const peekBox = document.querySelector('[data-peek]');
 if (peekBox) {
   const peek = peekBox.querySelector('.peek');

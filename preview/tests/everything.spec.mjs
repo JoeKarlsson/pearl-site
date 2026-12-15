@@ -1,29 +1,53 @@
 // Round four (DECISIONS.md 2026-12-13, "o, p, t"): everything on one page (P), her piece menu (T), and her name's
 // o's as pearls (O).
 import { readFileSync } from 'node:fs';
-import { test, expect } from './fixtures.mjs';
+import { test, expect, useVirtualTime } from './fixtures.mjs';
 
 const { name: herName } = JSON.parse(readFileSync(new URL('../src/content/settings/site.json', import.meta.url)));
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Chromium on the desktop, once'));
 
-// P: "everything she's made, on one page"
-test('everything shows every piece, previews the one pointed at, and opens it in the viewer', async ({ page }) => {
+// P, then the mood board (DECISIONS.md 2026-12-15, A3): every piece on one board with her things among them
+test('everything shows every piece, lifts out the one pointed at, and opens it in the viewer', async ({ page }) => {
+  await useVirtualTime(page);
   await page.goto('/work/everything', { waitUntil: 'networkidle' });
-  const tiles = page.locator('.wall a');
+  const tiles = page.locator('[data-board] a');
   const count = await tiles.count();
   await expect(page.locator('.lede')).toHaveText(`${count} pieces, every series on one page`);
+  // her things lie among the pieces, and jewels sit on the pictures' corners but never on her words
+  await page.until(async () => (await page.locator('[data-board] .thing').count()) > 0, 'her things on the board');
+  expect(await page.locator('[data-board] .jewel').count()).toBeGreaterThan(count / 5);
+  await expect(page.locator('[data-board] li.words .jewel')).toHaveCount(0);
+  // on screen first: scrolling sets a pointed-at piece down
+  await tiles.nth(20).scrollIntoViewIfNeeded();
+  await page.advance(100);
   await tiles.nth(20).hover();
-  await expect(page.locator('.peek figcaption')).toHaveText(await tiles.nth(20).getAttribute('data-caption'));
+  await expect(page.locator('.lift-label.on')).toContainText(await tiles.nth(20).getAttribute('data-caption'));
+  await expect(tiles.nth(20).locator('..')).toHaveClass(/lifted/);
   await tiles.nth(20).click();
   await expect(page.locator('dialog.viewer .count')).toHaveText(`21 of ${count}`);
+});
+
+test('the pieces crossing the middle of the screen rise as you scroll, and hold still when asked', async ({ page }) => {
+  await useVirtualTime(page);
+  await page.goto('/work/everything', { waitUntil: 'networkidle' });
+  const risen = () => page.locator('[data-board] li.risen').count();
+  await page.mouse.wheel(0, 1400);
+  await page.until(async () => (await risen()) > 0);
+  const scale = await page.locator('[data-board] li.risen').first().evaluate((li) => parseFloat(li.style.getPropertyValue('--rise')));
+  expect(scale).toBeGreaterThan(1);
+  await page.evaluate(() => localStorage.setItem('pearl-still', '1'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.mouse.wheel(0, 1400);
+  await page.advance(500);
+  expect(await risen()).toBe(0);
 });
 
 // T: "her own right-click menu"
 test('right-clicking a piece opens her menu; its link opens that piece', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/work/everything', { waitUntil: 'networkidle' });
-  const tile = page.locator('.wall a').nth(5);
+  const tile = page.locator('[data-board] a').nth(5);
   await tile.click({ button: 'right' });
   const menu = page.locator('[data-piece-menu]');
   await expect(menu.locator('[data-act]:visible')).toHaveText(['send it as a postcard', 'see the whole series', 'ask about buying it', 'copy a link to it']);

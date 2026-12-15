@@ -584,6 +584,11 @@
     "height": 257,
     "cutout": true
   },
+  "/kit/ref/bow-satin-black.webp": {
+    "width": 294,
+    "height": 295,
+    "cutout": true
+  },
   "/kit/ref/bow-velvet-red.webp": {
     "width": 492,
     "height": 312,
@@ -674,6 +679,11 @@
     "height": 811,
     "cutout": true
   },
+  "/kit/ref/rose.webp": {
+    "width": 362,
+    "height": 446,
+    "cutout": true
+  },
   "/kit/ref/scissors.webp": {
     "width": 700,
     "height": 350,
@@ -762,6 +772,11 @@
   "/kit/ref/tape-polka-rust.webp": {
     "width": 646,
     "height": 211,
+    "cutout": true
+  },
+  "/kit/ref/tape-red-square.webp": {
+    "width": 180,
+    "height": 102,
     "cutout": true
   },
   "/kit/ref/typewriter.webp": {

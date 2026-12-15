@@ -60,6 +60,8 @@ for (const path of sitemap) {
 
   test(`${path}: every Tab stop shows its focus ring on screen, and Tab gets out the other end`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a keyboard');
+    // every one of its ~100 pieces lifts out as Tab reaches it, and each stop waits out that move (0.22s)
+    test.slow(path === '/work/everything', 'a lift per piece');
     await page.goto(path, { waitUntil: 'networkidle' });
     const stops = await page.evaluate(() => document.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])').length);
     const seen = [];
