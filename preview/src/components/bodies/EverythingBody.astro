@@ -1,31 +1,12 @@
 ---
-// Everything she's made, as one big mood board like her own vision boards (Joe's pick, A3, DECISIONS.md 2026-12-15):
-// every piece square-on in loose columns on one sheet, her bigger things (typewriter, camera, scissors, a rose...) in
-// spots of their own among them, and the margins' bows, gems and pearls over the corners of her pictures, never on her words.
-// scrapbook.js lays the board out ([data-board], placement.moodBoard) to the sheet's width; without JS it's a plain grid.
-// Pointing at a piece (or tabbing to it) lifts the picture out a little, with its series on a label; its jewel stays on
-// the board (Pearl found the pop-outs distracting). A click opens it in the viewer, previous and next through all of them.
-// It fills itself from her series; there's nothing on it for her to edit.
-import Photo from '../Photo.astro';
-import Cutout from '../Cutout.astro';
+// Everything she's made, as one big mood board like her own vision boards (MoodBoard.astro). A click opens a piece in
+// the viewer, previous and next through all of them. It fills itself from her series; there's nothing on it for her to edit.
+import MoodBoard from '../MoodBoard.astro';
 import Viewer from '../Viewer.astro';
-import { altFor, pieceInfo, site, type Series } from '../../data/site';
-import { kinds, boardThings } from '../../data/collage';
-import { sizeOf } from '../../data/imageSize';
+import { site, type Series } from '../../data/site';
 interface Props { series: Series[] }
 const { series } = Astro.props;
-const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i })));
-// her words: poems, blackout pages and her hand-lettered sketchbook, which nothing is ever laid over
-const WORDS = new Set(['dirty-kiss', 'blackout-poems', 'sketchbook']);
-const cut = (path: string) => {
-  const size = sizeOf(`/kit/${path}.webp`, { required: true })!;
-  return { name: path, ratio: size.height / size.width };
-};
-const kit = {
-  things: boardThings.map(cut),
-  kinds: kinds.map(([names, share, lo, hi]) => ({ names: names.map((n) => cut(`ref/${n}`)), share, lo, hi })),
-};
-const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)].map((c) => c.name))];
+const pieces = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i }))).map((p, n) => ({ ...p, n }));
 const signature = site.name.split(' ')[0].toUpperCase();
 ---
 <p class="cap crumb"><a href="/work">my work</a> / everything</p>
@@ -34,61 +15,13 @@ const signature = site.name.split(' ')[0].toUpperCase();
 
 <section class="spread single everything" aria-label="every piece">
   <div class="page">
-    <ul class="moodboard" data-board data-gallery data-kit={JSON.stringify(kit)}>
-      {pieces.map(({ s, src, i }, n) => (
-        <li class:list={{ words: WORDS.has(s.slug) }}>
-          <a href={src} data-piece={`/work/${s.slug}#${i + 1}`} {...pieceInfo(s, src)} data-caption={s.title}
-            data-name={`${s.title}, ${i + 1} of ${s.images.length}`} aria-label={`${altFor(s, src)}, open`}>
-            <Photo src={src} alt={altFor(s, src)} sizes="(max-width: 600px) 45vw, 420px" eager={n < 12} />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <MoodBoard pieces={pieces} />
     <p class="sign" aria-hidden="true">{signature} / everything</p>
   </div>
 </section>
-<!-- her things and jewels, cloned onto the board where placement.moodBoard puts them -->
-<template data-cutouts>{cutouts.map((name) => <Cutout src={`/kit/${name}.webp`} data-name={name} fallback="160px" />)}</template>
-<p class="lift-label" aria-hidden="true"></p>
-
 <Viewer label="everything" />
 
 <style>
   .everything > .page { padding: clamp(22px, 3.4vw, 48px) clamp(20px, 3.4vw, 56px) 76px; }
-  /* without JS (and until it's laid out): a plain grid of her pieces, whole */
-  .moodboard { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px; align-items: start; }
-  .moodboard a { display: block; }
-  .moodboard :global(img) { display: block; width: 100%; height: auto; }
-  .moodboard.laid { display: block; position: relative; }
-  .moodboard.laid > li { position: absolute; z-index: 30; }
-  .moodboard.laid a, .moodboard.laid a > :global(img) { width: 100%; height: 100%; }
-  /* the thinnest paper edge (box-shadow: a rectangle needs no filter) */
-  .moodboard a > :global(img) { box-shadow: 0 1px 1.5px rgb(0 0 0 / .18); transform-origin: center; /* design-ok: paper on paper */
-    transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--k, 1)); }
-  /* lifted by the keyboard, the whole link moves out, its focus ring with it (a pointer lifts only the picture, so the
-     link stays under it); the ring is drawn before the scale, so it's divided by it */
-  .moodboard a:focus-visible { transform: translate(var(--px, 0px), var(--py, 0px)) scale(var(--k, 1)); outline: max(2px, calc(3px / var(--k, 1))) solid var(--ink); outline-offset: calc(4px / var(--k, 1)); }
-  .moodboard a:focus-visible > :global(img) { transform: none; }
-  /* her words stay on top of the jewels next door */
-  .moodboard li.words:not(.lifted) { z-index: 35; }
-  .moodboard li.lifted { z-index: 60; }
-  /* design-ok: a piece lifted off the board casts a shadow, like the desk's lifted stickers; it is the whole effect */
-  .moodboard li.lifted a > :global(img) { box-shadow: 0 10px 18px rgb(40 0 0 / .28); }
-  /* only the picture lifts: its jewel stays where it was, under it */
-  .moodboard li.lifted > a { position: relative; z-index: 3; }
-  .moodboard :global(.thing), .moodboard :global(.jewel) { position: absolute; height: auto; max-width: none; pointer-events: none; }
-  /* design-ok: a light shadow for her bigger things lying on the board; the jewels have none, like the margins' */
-  .moodboard :global(.thing) { filter: drop-shadow(0 4px 5px rgb(0 0 0 / .22)); }
-  .moodboard :global(.thing img) { width: 100%; height: auto; }
-  .moodboard :global(img.jewel[src*="/bow-velvet"]) { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff); } /* design-ok: the velvet bows' sticker edge, as everywhere */
   .sign { position: absolute; left: clamp(20px, 3.4vw, 56px); bottom: 24px; margin: 0; font-size: 1.1875rem; letter-spacing: .06em; }
-  .lift-label { position: fixed; z-index: 61; margin: 0; pointer-events: none; background: #fff; outline: 1px solid var(--edge); padding: 4px 10px 3px;
-    font-size: .9375rem; line-height: 1.3; white-space: nowrap; rotate: -1.5deg; opacity: 0; }
-  .lift-label.on { opacity: 1; }
-  .lift-label :global(small) { display: block; font-size: .8125rem; color: #6b6862; }
-  @media (prefers-reduced-motion: no-preference) {
-    .moodboard a, .moodboard a > :global(img) { transition: transform .22s var(--ease-out, cubic-bezier(.2, .8, .3, 1)), box-shadow .22s; }
-    .lift-label { transition: opacity .15s; }
-  }
-  @media (max-width: 600px) { .moodboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 </style>

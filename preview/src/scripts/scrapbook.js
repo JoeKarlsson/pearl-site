@@ -20,7 +20,8 @@ const dropClippedPieces = () => {
     el.classList.toggle('past-end', parseFloat(el.style.top) + parseFloat(el.style.width) * .7 + drift > end);
   }
 };
-if (field) { dropClippedPieces(); addEventListener('resize', dropClippedPieces); }
+// checked again whenever the page's height changes (a mood board laying itself out, a font arriving), not only on resize
+if (field) new ResizeObserver(dropClippedPieces).observe(document.body);
 
 // [data-settle]: stickers and tape press onto the page as they scroll in.
 // Whatever is already on screen at load starts settled (nothing animates on first paint).
@@ -167,13 +168,14 @@ if (!still && (drifters.length || books.length)) {
 // straight columns to the sheet's width, with her things in spots of their own and jewels over the pictures' corners,
 // cloned from the page's <template data-cutouts>. Pointing at a piece (or tabbing to it) lifts it out, bigger, with its
 // series on a label (Pearl: the pop-out was distracting, so it's small, nothing moves on scroll, and only the picture moves).
-const board = document.querySelector('[data-board]');
-if (board) {
+// MoodBoard.astro: everything's board, and the work page's small one.
+document.querySelectorAll('[data-board]').forEach((board) => {
   const kit = JSON.parse(board.dataset.kit);
-  const cutouts = new Map([...document.querySelector('template[data-cutouts]').content.children].map((img) => [img.dataset.name, img]));
+  const wrap = board.parentElement;
+  const cutouts = new Map([...wrap.querySelector('template[data-cutouts]').content.children].map((img) => [img.dataset.name, img]));
   const cutout = (name, cls, style) => Object.assign(cutouts.get(name).cloneNode(), { className: cls, style });
   const items = [...board.children];
-  const label = document.querySelector('.lift-label');
+  const label = wrap.querySelector('.lift-label');
   let laidAt = 0;
   const layout = () => {
     setDown(); // a lifted piece's offsets are from the old layout
@@ -239,7 +241,7 @@ if (board) {
     liftOut(pieceOf(e));
   });
   board.addEventListener('pointerout', (e) => {
-    if (e.pointerType === 'touch' || e.relatedTarget?.closest?.('[data-board] > li:not(.thing)')) return;
+    if (e.pointerType === 'touch' || board.contains(e.relatedTarget?.closest?.('[data-board] > li:not(.thing)') ?? null)) return;
     leaving = setTimeout(setDown, 60);
   });
   // only keyboard focus lifts: a tap or click focuses the link too, and opens it
@@ -257,7 +259,7 @@ if (board) {
   let resizing;
   addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (board.clientWidth !== laidAt) layout(); }, 150); });
   layout();
-}
+});
 
 // [data-gallery]: each tile links to its image; open it in the page's <dialog class="viewer"> instead,
 // with previous and next (buttons, arrow keys). Esc and the close button shut it.
