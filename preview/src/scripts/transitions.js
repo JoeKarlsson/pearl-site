@@ -115,7 +115,7 @@
     vt.ready.then(() => named.forEach((n) => {
       const kf = moves[Math.floor(Math.random() * moves.length)](n.big);
       document.documentElement.animate(kf, { duration: (kf.length - 1) * POSE, delay: n.at, fill: 'backwards', pseudoElement: `::view-transition-new(${n.name})` });
-    }));
+    }), () => {}); // a skipped change has nothing to paste; skipQuietly reports any real fault from the same `ready`
     vt.finished.then(() => named.forEach((n) => { n.el.style.viewTransitionClass = ''; }));
   };
 
