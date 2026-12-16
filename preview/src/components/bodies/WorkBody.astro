@@ -55,9 +55,10 @@ const firsts = all.filter((p) => p.i < 3);
   );
 })}
 <style>
-  .section-link { display: block; color: inherit; text-decoration: none; }
+  /* underlined at rest like every other link ("make sure everything looks like a link", Joe, 2026-12-14; tests/links.spec.mjs) */
+  .section-link { display: block; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .section-link::after { content: ""; position: absolute; inset: 0; }
-  .section-link:hover, .section-link:focus-visible { color: var(--red-ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .section-link:hover, .section-link:focus-visible { color: var(--red-ink); text-decoration-thickness: 3px; }
   .section-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .everything-peek > .page { padding: var(--pad-paper) var(--pad-paper) 28px; }
   /* room for a jewel poking over a top corner, so none lands on the heading */
