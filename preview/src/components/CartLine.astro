@@ -1,0 +1,12 @@
+---
+// One line of the cart, a template src/scripts/cart.js fills in: photo, title, printed or digital, how many, cost.
+// edit: the cart page's −, + and remove; the thank-you page lists the order without them.
+interface Props { edit?: boolean }
+const { edit = false } = Astro.props;
+---
+<li class="cart-line">
+  <img alt="" width="72" height="72" />
+  <span class="what"><strong data-title></strong> <span class="format" data-format></span>{edit && <button type="button" class="remove" data-remove>remove</button>}</span>
+  <span class="qty">{edit ? <button type="button" data-less>−</button> : '× '}<span data-qty></span>{edit && <button type="button" data-more>+</button>}</span>
+  <span class="cost" data-cost></span>
+</li>

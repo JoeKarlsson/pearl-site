@@ -122,7 +122,9 @@ export type Product = {
 // one price, Stripe's: scripts/stripe-prices.mjs reads each Payment Link's price before the build (Joe, 2026-12-16:
 // "pull that information from Stripe so it's consolidated so they can't drift"). A link pasted in the editor since the
 // last deploy isn't in the file yet, so its page says "price needed" until then.
-export const priceFromStripe = (url?: string) => (url ? (stripePrices as Record<string, string>)[url] : undefined);
+export type StripeLink = { label: string; price: string; cents: number | null; fields: number; shipping: string[] };
+export const stripeLinks: Record<string, StripeLink> = stripePrices;
+export const priceFromStripe = (url?: string) => (url ? stripeLinks[url]?.label : undefined);
 export const withStripePrices = <T extends Pick<Product, 'action' | 'checkout' | 'price'>>(list: T[]) =>
   list.map((p) => (p.action === 'buy' ? { ...p, price: priceFromStripe(p.checkout) } : p));
 export const products = withStripePrices(shopFile.products as Product[]);

@@ -1,9 +1,57 @@
 {
-  "https://buy.stripe.com/14A28sa420D235jehI4Rq00": "$5",
-  "https://buy.stripe.com/6oU28s4JI71qcFTddE4Rq05": "$5",
-  "https://buy.stripe.com/bJe8wQ0ts4TibBPddE4Rq01": "$10",
-  "https://buy.stripe.com/bJedRadge85ugW9a1s4Rq06": "$10",
-  "https://buy.stripe.com/7sY6oIcca3Pe9tH2z04Rq02": "$5",
-  "https://buy.stripe.com/bJe28s8ZYfxW8pD4H84Rq03": "$20",
-  "https://buy.stripe.com/00w3cw8ZYbhG7lz3D44Rq04": "from $25"
+  "https://buy.stripe.com/14A28sa420D235jehI4Rq00": {
+    "label": "$5",
+    "price": "price_1UnKs4KPF9me0sZP4gw2GZQx",
+    "cents": 500,
+    "fields": 0,
+    "shipping": [
+      "shr_1UnKs0KPF9me0sZPcuh4WF8C",
+      "shr_1UnKs1KPF9me0sZPVskNExAc"
+    ]
+  },
+  "https://buy.stripe.com/6oU28s4JI71qcFTddE4Rq05": {
+    "label": "$5",
+    "price": "price_1UnLaLKPF9me0sZP1V3tQRRW",
+    "cents": 500,
+    "fields": 0,
+    "shipping": []
+  },
+  "https://buy.stripe.com/bJe8wQ0ts4TibBPddE4Rq01": {
+    "label": "$10",
+    "price": "price_1UnKs8KPF9me0sZPUcAN5BQ3",
+    "cents": 1000,
+    "fields": 0,
+    "shipping": [
+      "shr_1UnKs0KPF9me0sZPcuh4WF8C",
+      "shr_1UnKs1KPF9me0sZPVskNExAc"
+    ]
+  },
+  "https://buy.stripe.com/bJedRadge85ugW9a1s4Rq06": {
+    "label": "$10",
+    "price": "price_1UnLaOKPF9me0sZP2XqZsy2X",
+    "cents": 1000,
+    "fields": 0,
+    "shipping": []
+  },
+  "https://buy.stripe.com/7sY6oIcca3Pe9tH2z04Rq02": {
+    "label": "$5",
+    "price": "price_1UnKsBKPF9me0sZPT33Ih1uq",
+    "cents": 500,
+    "fields": 0,
+    "shipping": []
+  },
+  "https://buy.stripe.com/bJe28s8ZYfxW8pD4H84Rq03": {
+    "label": "$20",
+    "price": "price_1UnKsGKPF9me0sZPzPzuiZFk",
+    "cents": 2000,
+    "fields": 1,
+    "shipping": []
+  },
+  "https://buy.stripe.com/00w3cw8ZYbhG7lz3D44Rq04": {
+    "label": "from $25",
+    "price": "price_1UnKsJKPF9me0sZP06OXGHuv",
+    "cents": null,
+    "fields": 1,
+    "shipping": []
+  }
 }

@@ -1,0 +1,44 @@
+---
+// The cart (Joe, 2026-12-16, DECISIONS.md), on the order-sheet clipboard like the rest of the shop. The lines are
+// kept in the buyer's browser, so src/scripts/cart.js draws them from what the cart can hold (src/lib/cart.js);
+// "check out" posts them to /api/checkout, which opens one Stripe checkout.
+import Layout from '../components/Layout.astro';
+import Sticker from '../components/Sticker.astro';
+import CartLine from '../components/CartLine.astro';
+import { cornerStickers } from '../data/collage';
+import { products, stripeLinks } from '../data/site';
+import { cartItems } from '../lib/cart.js';
+const items = cartItems(products, stripeLinks);
+const [cornerA, cornerB] = cornerStickers('cart', 2);
+---
+<Layout title="your cart" current="shop" description="Your cart in Pearl Monroe's shop." noindex>
+  <section class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <div class="sheet">
+      <Sticker name={cornerA} x="calc(100% - 60px)" y="-46px" size={cornerA === 'pearl' ? '72px' : '88px'} rotate={-10} />
+      <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / your cart</p>
+      <div class="cart" data-cart-page data-items={JSON.stringify(items)}>
+        <h1>your cart</h1>
+        <p class="needed" role="alert" data-cart-failed hidden>checkout didn’t open. try again, or <a href="/contact">write to me</a></p>
+        <div data-cart-full hidden>
+          <ul class="cart-lines" data-cart-lines></ul>
+          <template><CartLine edit /></template>
+          <p class="cart-total"><span>subtotal</span> <strong data-cart-total></strong></p>
+          <ul class="facts">
+            <li data-ships>shipping or local pickup and tax are added at checkout</li>
+            <li data-no-ship hidden>tax is added at checkout</li>
+          </ul>
+          <form class="checkout" method="post" action="/api/checkout">
+            <input type="hidden" name="cart" />
+            <div class="buttons"><button class="act buy" type="submit">check out</button></div>
+            <p class="by">secure checkout by Stripe · <a href="/shop">keep shopping</a></p>
+          </form>
+        </div>
+        <p data-cart-empty>your cart is empty. <a href="/shop">see what’s in the shop</a></p>
+        <div class="doodles" aria-hidden="true">
+          <Sticker name={cornerB} x="70%" y="10px" size={cornerB === 'pearl' ? '72px' : '64px'} rotate={12} />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

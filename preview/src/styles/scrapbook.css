@@ -18,6 +18,9 @@ a { color: inherit; text-underline-offset: 4px; }
 /* the open page's underline is its own bar, so it can slide to the next page's link on a page change (transitions.css) */
 .topnav a[aria-current="page"] { position: relative; color: var(--ink); }
 .topnav .mark { position: absolute; inset: auto 0 6px; height: 2px; background: currentColor; }
+/* the cart shows in the menu only once something is in it (Joe, 2026-12-16: "I just don't want to clutter the
+   header"); cart.js sets data-cart before the first paint */
+html:not([data-cart]) .cart-link { display: none; }
 
 /* pages and footer sit over the collage scattered down the edges (Scatter.astro) */
 main, .colophon { position: relative; z-index: 1; }
@@ -116,8 +119,10 @@ h1.on-red { color: #fff; }
 .product .price { font-size: clamp(2rem, 4vw, 3rem); }
 /* a price in words ("priced per piece") reads as a line, not a sum */
 .product .price.words { font-size: 1.25rem; }
-.product .act { font-size: 1.375rem; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
-.product .act:hover { background: var(--red-ink); color: #fff; }
+:is(.product, .cart) .act { font-size: 1.375rem; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
+/* the cart's check out is a real button: no browser border, at no specificity so high contrast mode's edge (base.css) still wins */
+:where(.cart button.act) { border: 0; font-family: inherit; cursor: pointer; }
+:is(.product, .cart) .act:hover { background: var(--red-ink); color: #fff; }
 /* the strip: her other pictures of a product as small frames under its photo, like a contact sheet */
 .product [data-strip-main][style*='--frame'] img.work { aspect-ratio: var(--frame); width: 100%; height: auto; }
 .strip-row { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
@@ -241,6 +246,26 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
 .good a.buy:hover { background: var(--red-ink); color: #fff; }
 .checkout .by { margin: 8px 0 0; font-size: 0.875rem; }
 .checkout .buttons { display: flex; flex-wrap: wrap; column-gap: 12px; }
+/* the cart (src/pages/cart.astro): a list of what's in it on the order sheet, photo, what, how many, cost */
+.cart { max-width: 720px; }
+.cart h1 { font-family: var(--type); font-weight: 400; font-size: clamp(1.75rem, 3.4vw, 2.625rem); margin: 0 0 24px; }
+.cart-lines { list-style: none; margin: 0 0 18px; padding: 0; }
+.cart-line { display: grid; grid-template-columns: 72px 1fr auto auto; gap: 8px 16px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--ink); }
+.cart-line img { grid-row: span 2; width: 72px; height: 72px; object-fit: cover; }
+.cart-line .what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.cart-line .format { font-size: .875rem; }
+.cart-line button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-width: 44px; min-height: 44px; }
+.cart-line button:disabled { opacity: .35; cursor: default; }
+.cart-line .remove { font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; min-width: 0; padding: 0; }
+.cart-line .qty { display: inline-flex; align-items: center; white-space: nowrap; }
+.cart-total { display: flex; justify-content: space-between; font-size: 1.375rem; margin: 0; }
+@media (max-width: 560px) {
+  /* the photo beside what it is, how many and the cost on a line of their own below */
+  .cart-line { grid-template-columns: 56px 1fr auto; }
+  .cart-line img { width: 56px; height: 56px; }
+  .cart-line .what { grid-column: 2 / -1; }
+  .cart-line .qty { grid-column: 2; }
+}
 @media (max-width: 600px) {
   .gallery-nav.top { display: none; }
 }

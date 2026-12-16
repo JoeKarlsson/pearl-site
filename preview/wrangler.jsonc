@@ -5,6 +5,9 @@
   "assets": {
     "directory": "./dist",
     // each site's own 404.html is the nearest one up the tree
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // a form's post is a page load, which the 404 page setting hands to the files first, and they answer 405:
+    // /api/checkout (the cart's "check out") goes to the Worker
+    "run_worker_first": ["/api/*"]
   }
 }

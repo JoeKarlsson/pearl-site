@@ -26,6 +26,10 @@ After paying, the buyer gets an email receipt from Stripe and, once the redirect
 
 A new product: she makes its Payment Link in the Stripe dashboard (Product catalog → Create payment link) and pastes it into the CMS.
 
+**The cart (2026-12-16).** A link with a fixed price that asks the buyer nothing (the zines, printed and digital, and the sweater kit) gets an "add to cart" button instead of "buy now"; the pet portrait (asks the pet's name) and the gift card (buyer picks the amount) keep their own buy now. Nothing to set in the CMS: `scripts/stripe-prices.mjs` records each link's price id, amount, shipping rates and questions, and `preview/src/lib/cart.js` decides from those. The cart is kept in the buyer's browser; the menu shows "cart (n)" only once something is in it. `/cart` lists it, and "check out" posts it to `/api/checkout` (`preview/src/pages/api/checkout.ts`), which checks every line against what the cart can hold and opens one Stripe Checkout Session: the same prices, tax and discount codes as her links, and when anything printed is in it a US address and the zines' shipping rates, charged once. Stripe sends the buyer to `/cart/thanks`, which lists the order with each product's "After they pay" note and empties the cart. Orders show in Stripe under Payments like any other.
+
+The route needs the Cloudflare secret `STRIPE_CHECKOUT_KEY`, a restricted key with Checkout Sessions: Write and nothing else, set once with `pbpaste | npx wrangler secret put STRIPE_CHECKOUT_KEY --name pearl-preview` (it stays across deploys; set it again on her own Worker at launch). Without it, "check out" brings the buyer back to the cart saying checkout didn't open, and the Worker logs `STRIPE_CHECKOUT_KEY is not set`. The add buttons are still the Payment Links underneath, so with JavaScript off a click buys that one thing.
+
 ## Earlier recommendation: Ko-fi as the one money hub
 
 One account covers everything she sells:

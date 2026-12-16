@@ -5,7 +5,8 @@ import StickerField from '../StickerField.astro';
 import { band, cornerStickers } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { listed, priceFromStripe, shows, shelfOf, site, type Product } from '../../data/site';
+import { listed, priceFromStripe, shows, shelfOf, site, stripeLinks, type Product } from '../../data/site';
+import { cartable } from '../../lib/cart.js';
 import CopyEmail from '../CopyEmail.astro';
 import { kitPath, sizeOf } from '../../data/imageSize';
 interface Props { products: Product[]; slug: string }
@@ -16,6 +17,11 @@ const p = products.find((x) => x.slug === slug)!;
 // a zine's digital copy, a second button with its own Stripe link (Joe, 2026-12-16: "Same as printed")
 const digital = p?.digital?.checkout ? p.digital : undefined;
 const digitalPrice = priceFromStripe(digital?.checkout);
+// a link the cart can hold is an add button (src/scripts/cart.js) that, without the script, still buys that one thing
+// from Stripe; the pet portrait and gift card ask the buyer something, so they stay buy now (src/lib/cart.js)
+const inCart = (url?: string) => (url && cartable(stripeLinks[url]) ? url : undefined);
+const buyLabel = (url: string | undefined, format: string) =>
+  inCart(url) ? `add ${format ? `${format} ` : ''}to cart` : `buy${format ? ` ${format}` : ' now'}`;
 const paragraphs = p?.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
 // the strip: the product photo first, then her other examples
 const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
@@ -72,9 +78,10 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
           : p.action === 'buy'
           ? <div class="checkout">
               <div class="buttons">
-                <a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">{digital ? 'buy printed' : 'buy now'}</a>
-                {digital && <a class="act buy" href={digital.checkout} target="_blank" rel="noopener noreferrer" data-tina-field={field(digital, 'checkout')}>buy digital{digitalPrice !== p.price && ` · ${digitalPrice ?? 'price needed'}`}</a>}
+                <a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(p.checkout)}>{buyLabel(p.checkout, digital ? 'printed' : '')}</a>
+                {digital && <a class="act buy" href={digital.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(digital.checkout)} data-tina-field={field(digital, 'checkout')}>{buyLabel(digital.checkout, 'digital')}{digitalPrice !== p.price && ` · ${digitalPrice ?? 'price needed'}`}</a>}
               </div>
+              <p class="by" aria-live="polite"><span data-cart-added hidden>✓ added. <a href="/cart">see your cart</a></span></p>
               <p class="by">secure checkout by Stripe</p>
             </div>
           : p.action === 'ask'

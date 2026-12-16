@@ -8,6 +8,7 @@ import placementUrl from '../scripts/placement.js?url&no-inline';
 import scrapbookUrl from '../scripts/scrapbook.js?url';
 // no-inline: small enough that Vite would inline it as a data: URL, which the CSP blocks
 import transitionsUrl from '../scripts/transitions.js?url&no-inline';
+import cartUrl from '../scripts/cart.js?url&no-inline';
 import { existsSync } from 'node:fs';
 import Island from './Island.astro';
 import SiteNavBody from './bodies/SiteNavBody.astro';
@@ -54,6 +55,8 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <script is:inline src={scrapbookUrl} defer {...{ blocking: 'render' }}></script>
   <!-- not deferred: its pagereveal listener must be in place before the page's first paint (transitions.js) -->
   <script is:inline src={transitionsUrl}></script>
+  <!-- not deferred: flags a full cart before the first paint, so the menu's "cart" doesn't pop in (cart.js) -->
+  <script is:inline src={cartUrl}></script>
   <!-- fetch a page while the pointer rests on its link, so it opens at once -->
   <script is:inline type="speculationrules" set:html={speculationRules}></script>
   <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->

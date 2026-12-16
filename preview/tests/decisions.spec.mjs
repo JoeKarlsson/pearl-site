@@ -5,6 +5,10 @@ import { join } from 'node:path';
 
 const dist = new URL('../dist/client/', import.meta.url).pathname;
 const builtFiles = readdirSync(dist, { recursive: true }).filter((f) => /\.(html|css)$/.test(f));
+const stripeLinks = JSON.parse(readFileSync(new URL('../src/data/stripe-prices.json', import.meta.url), 'utf8'));
+// a link the cart holds is an add button; one that asks the buyer something stays buy now (src/lib/cart.js)
+const cartable = (url) => stripeLinks[url]?.cents != null && !stripeLinks[url].fields;
+const buyText = (url, format) => (cartable(url) ? `add ${format ? `${format} ` : ''}to cart` : `buy${format ? ` ${format}` : ' now'}`);
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'reads files or checks layout once');
 
 test('retired names and placeholders never reach the built site', () => {
@@ -33,8 +37,8 @@ test('the shop: buy things check out through Stripe, shoots and commissions go t
   for (const path of products) {
     await page.goto(path);
     const buy = page.locator('a.act.buy').first();
-    const digital = all.find((p) => `/shop/${p.slug}` === path).digital?.checkout;
-    await expect(buy, path).toHaveText(digital ? 'buy printed' : 'buy now');
+    const product = all.find((p) => `/shop/${p.slug}` === path);
+    await expect(buy, path).toHaveText(buyText(product.checkout, product.digital?.checkout ? 'printed' : ''));
     await expect(page.getByText('secure checkout by Stripe'), path).toBeVisible();
     const href = await buy.getAttribute('href');
     if (href) expect(href, path).toMatch(/^https:\/\/buy\.stripe\.com\//);
@@ -82,15 +86,62 @@ test('every buy product has a thank-you page with her note on what happens next,
 // Joe, 2026-12-16: "pull that information from Stripe so it's consolidated so they can't drift"
 test('a buy now price is its Stripe link’s, and a zine’s digital copy has its own button and link', async ({ page }) => {
   desktopOnly();
-  const stripePrices = JSON.parse(readFileSync(new URL('../src/data/stripe-prices.json', import.meta.url), 'utf8'));
   for (const p of content('shop/shop').products.filter((x) => x.action === 'buy' && x.checkout)) {
     await page.goto(`/shop/${p.slug}`);
-    await expect(page.locator('.product .price')).toHaveText(stripePrices[p.checkout]);
+    await expect(page.locator('.product .price')).toHaveText(stripeLinks[p.checkout].label);
     const buttons = page.locator('.checkout a.buy');
     if (!p.digital?.checkout) { await expect(buttons).toHaveCount(1); continue; }
-    await expect(buttons).toHaveText(['buy printed', /^buy digital/]);
+    await expect(buttons).toHaveText([buyText(p.checkout, 'printed'), new RegExp(`^${buyText(p.digital.checkout, 'digital')}`)]);
     await expect(buttons.nth(1)).toHaveAttribute('href', p.digital.checkout);
   }
+});
+
+// Joe, 2026-12-16: the cart ("y"), and the menu shows it only once something is in it ("I just don't want to clutter
+// the header")
+test('the cart: added things check out together in one Stripe checkout, and the menu shows it only when full', async ({ page }) => {
+  desktopOnly();
+  const zine = content('shop/shop').products.find((p) => p.action === 'buy' && !p.soldOut && p.digital?.checkout && cartable(p.checkout) && cartable(p.digital.checkout));
+  test.skip(!zine, 'no zine with a printed and a digital copy the cart holds');
+  await page.goto(`/shop/${zine.slug}`);
+  await expect(page.locator('.cart-link')).toBeHidden();
+  await page.getByRole('link', { name: 'add printed to cart' }).click();
+  await page.getByRole('link', { name: 'add printed to cart' }).click();
+  await page.getByRole('link', { name: /^add digital to cart/ }).click();
+  await expect(page.getByText('✓ added.')).toBeVisible();
+  await expect(page.locator('.cart-link')).toHaveText('cart (3)');
+  expect(page.url(), 'an add button stays on the page').toContain(`/shop/${zine.slug}`);
+
+  await page.goto('/cart');
+  const lines = page.locator('[data-cart-lines] .cart-line');
+  await expect(lines).toHaveCount(2);
+  const printed = stripeLinks[zine.checkout].cents;
+  const digital = stripeLinks[zine.digital.checkout].cents;
+  const dollars = (cents) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+  await expect(page.locator('[data-cart-total]')).toHaveText(dollars(printed * 2 + digital));
+  await page.getByRole('button', { name: `one less: ${zine.title}, printed` }).click();
+  await page.getByRole('button', { name: `remove: ${zine.title}, digital` }).click();
+  await expect(lines).toHaveCount(1);
+  await expect(page.locator('[data-cart-total]')).toHaveText(dollars(printed));
+  await expect(page.locator('.cart-link')).toHaveText('cart (1)');
+
+  // the real route, which has no Stripe key in tests: the post reaches it (a page load the 404 page setting once sent
+  // to the static files, which answered 405) and it sends the buyer back to say checkout didn't open
+  await page.getByRole('button', { name: 'check out' }).click();
+  await page.waitForURL('**/cart?failed=stripe');
+  await expect(page.locator('[data-cart-failed]')).toBeVisible();
+
+  let sent;
+  await page.route('**/api/checkout', (route) => {
+    sent = new URLSearchParams(route.request().postData()).get('cart');
+    return route.fulfill({ status: 303, headers: { location: '/cart/thanks?paid=cs_test_1' } });
+  });
+  await page.getByRole('button', { name: 'check out' }).click();
+  await page.waitForURL('**/cart/thanks?paid=cs_test_1');
+  expect(JSON.parse(sent)).toEqual([{ link: zine.checkout, qty: 1 }]);
+  await expect(page.locator('.cart')).toContainText(zine.title);
+  if (zine.thanks) await expect(page.locator('[data-notes]')).toContainText(zine.thanks.split('\n')[0]);
+  await expect(page.locator('.cart-link'), 'paid for, so the cart is empty').toBeHidden();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
 test('the bibliography links every book', async ({ page }) => {

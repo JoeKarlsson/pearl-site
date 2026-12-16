@@ -1,0 +1,38 @@
+---
+// Where Stripe sends a buyer after paying for a cart: what they ordered and her notes on what happens next, one per
+// kind of thing (each product's "after they pay" note), drawn by src/scripts/cart.js from the cart it then empties.
+import Layout from '../../components/Layout.astro';
+import Sticker from '../../components/Sticker.astro';
+import CartLine from '../../components/CartLine.astro';
+import { cornerStickers } from '../../data/collage';
+import { products, stripeLinks } from '../../data/site';
+import { cartItems } from '../../lib/cart.js';
+const items = cartItems(products, stripeLinks);
+const [cornerA, cornerB] = cornerStickers('cart/thanks', 2);
+---
+<Layout title="thank you" current="shop" description="Thank you for your order from Pearl Monroe." noindex>
+  <section class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <div class="sheet">
+      <Sticker name={cornerA} x="calc(100% - 60px)" y="-46px" size={cornerA === 'pearl' ? '72px' : '88px'} rotate={-10} />
+      <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / paid</p>
+      <div class="cart" data-cart-thanks data-items={JSON.stringify(items)}>
+        <h1>thank you!</h1>
+        <div data-order hidden>
+          <p>your order:</p>
+          <ul class="cart-lines" data-cart-lines></ul>
+          <template><CartLine /></template>
+          <div data-notes></div>
+        </div>
+        <ul class="facts">
+          <li>your receipt is on its way from Stripe</li>
+          <li>questions? <a href="/contact">write to me</a></li>
+        </ul>
+        <a class="act" href="/shop">back to the shop</a>
+        <div class="doodles" aria-hidden="true">
+          <Sticker name={cornerB} x="70%" y="10px" size={cornerB === 'pearl' ? '72px' : '64px'} rotate={12} />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
