@@ -4,7 +4,7 @@ import BlackoutPoem from '../BlackoutPoem.astro';
 import Viewer from '../Viewer.astro';
 import { field } from '../../lib/tina';
 import RichText from '../RichText.astro';
-import { groups, altFor, pieceInfo, type Series } from '../../data/site';
+import { groups, altFor, pieceInfo, shopLink, type Series } from '../../data/site';
 interface Props { series: Series[]; slug: string }
 const { series, slug } = Astro.props;
 const at = series.findIndex((x) => x.slug === slug);
@@ -14,13 +14,14 @@ const next = series[(at + 1) % series.length];
 const wordsOf = new Map((s?.words ?? []).map((w) => [w.image, w.text]));
 // in the editor, a slug she has just edited matches nothing until she saves
 const group = s && groups.find((g) => g.id === s.group)!;
+const shop = s && shopLink(s.shop);
 ---
 {s ? (<>
 <p class="cap crumb"><a href="/work">my work</a> / {group.title}</p>
 <h1 class="page-title on-red" data-tina-field={field(s, 'title')}>{s.title}</h1>
 {s.note && <p class="lede" style="margin:-6px 0 28px" data-tina-field={field(s, 'note')}>{s.note}</p>}
 {s.statement && <div class="statement" data-tina-field={field(s, 'statement')}><RichText content={s.statement} /></div>}
-{s.shop?.href && s.shop?.label && <p class="shop-link" data-tina-field={field(s, 'shop')}><a href={s.shop.href}>{s.shop.label}</a></p>}
+{shop && <p class="shop-link" data-tina-field={field(s, 'shop')}><a href={shop.href}>{shop.label}</a></p>}
 
 {s.blackout && <BlackoutPoem text={s.blackout} />}
 
@@ -35,7 +36,7 @@ const group = s && groups.find((g) => g.id === s.group)!;
   ))}
 </ul>
 
-<Viewer label={s.title} shop={s.shop} />
+<Viewer label={s.title} shop={shop} />
 
 <nav class="gallery-nav" aria-label="series">
   <a href={`/work/${prev.slug}`}>previous: {prev.title}</a>

@@ -95,6 +95,10 @@ export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) =>
   'data-shop-label': shopLink(s.shop)?.label ?? 'commission one like it',
 });
 
+// search shows about 160 characters; a longer one of her paragraphs is cut at a word, not mid-word, so it can't
+// fail the build's description check
+export const searchDescription = (text: string) => (text.length <= 160 ? text : `${text.slice(0, 159).replace(/\s+\S*$/, '')}…`);
+
 export type Product = {
   slug: string;
   title: string;

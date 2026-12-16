@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { site, series, products, bibliography, notFound } from '../preview/src/data/site.ts';
+import { cardList } from './og-card-list.mjs';
 
 const pub = new URL('../preview/public/', import.meta.url);
 // her notebook pages (src/data/pages.ts reads the same folder); one whose share picture she picked needs no card
@@ -16,33 +17,9 @@ const notebook = readdirSync(pagesDir)
   .filter((f) => f.endsWith('.json') && !['bibliography.json', 'not-found.json'].includes(f))
   .map((f) => ({ slug: f.replace(/\.json$/, ''), ...JSON.parse(readFileSync(new URL(f, pagesDir), 'utf8')) }))
   .filter((p) => !p.seo?.image);
-// the first picture on the page, for the card of a page she added
-const firstPicture = (p) => p.sections?.find((s) => s.picture)?.picture ?? site.portrait;
-// the pages Joe drew cards for: their own picture and shape
-const drawn = {
-  about: [site.selfPortrait, 'blob-07'],
-  postcards: ['/kit/ref/postcard-back-1.webp', null],
-  contact: [site.selfPortrait, 'blob-37'],
-  privacy: ['/kit/ref/postcard-back-1.webp', null],
-};
 const out = new URL('og/', pub);
 mkdirSync(out, { recursive: true });
-
-// [file name, title on the slip, picture, blob shape]; the file name is the page path with / as -
-const shapes = ['blob-35', 'blob-07', 'blob-28', 'blob-25', 'blob-16', 'blob-37'];
-const cards = [
-  ['home', site.greeting, site.portrait, 'blob-35'],
-  // the first series, not one by name: she can delete any of them in the editor
-  ['work', 'my work', series[0].cover, 'blob-28'],
-  ...series.map((s, i) => [`work-${s.slug}`, s.title, s.cover, shapes[i % shapes.length]]),
-  ['work-everything', 'everything', series.at(-1).cover, 'blob-16'],
-  ['shop', 'shop', products[0].image, 'blob-25'],
-  ...products.map((p, i) => [`shop-${p.slug}`, p.title, p.image ?? site.portrait, shapes[(i + 2) % shapes.length]]),
-  ['bibliography', bibliography.title, site.selfPortrait, 'blob-16'],
-  // the 404 is a note in her typewriter (Joe: a share card for it too, 2026-12-11)
-  ['404', notFound.title, '/kit/ref/typewriter.webp', null],
-  ...notebook.map((p, i) => [p.slug, p.title, ...(drawn[p.slug] ?? [firstPicture(p), shapes[(i + 4) % shapes.length]])]),
-];
+const cards = cardList({ site, series, products, bibliography, notFound, notebook });
 
 const page = (title, img, shape) => `<!doctype html><html><head><base href="${pub.href}"><style>
 @font-face { font-family: Stamp; src: url(fonts/PearlStamp.woff2); }
