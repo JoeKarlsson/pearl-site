@@ -1,5 +1,5 @@
 // Buy now prices come from Stripe, so the site can't show one price while checkout charges another
-// (DECISIONS.md, 2026-12-16). Reads every active Payment Link in Pearl's Stripe account and writes each one's price,
+// (DECISIONS.md, 2026-12-16). Reads every Payment Link in Pearl's Stripe account and writes each one's price,
 // keyed by its URL, to preview/src/data/stripe-prices.json, which src/data/site.ts puts on the products.
 // CI runs it before every build; the committed file lets a Mac build without a key until a new link appears.
 //   STRIPE_READ_KEY=rk_live_... node scripts/stripe-prices.mjs   (or put the key in preview/.env.cloud)
@@ -14,26 +14,31 @@ export function priceLabel(price) {
   return dollars(price.unit_amount);
 }
 
-// every Stripe link the shop uses, so a link missing from Stripe stops the build
+// every Stripe link the shop uses; a product still for sale (not sold out or hidden) needs its links active
 export function shopLinks(shop) {
-  return shop.products.flatMap((p) => [p.checkout, p.digital?.checkout]).filter(Boolean);
+  return shop.products.flatMap((p) => [p.checkout, p.digital?.checkout].filter(Boolean).map((url) => ({ url, forSale: !p.soldOut && !p.hidden })));
 }
 
-async function activeLinkPrices(key) {
+// what stops the build: a link Stripe doesn't have, or a switched-off link on something still for sale
+export function linkProblems(links, prices) {
+  return links.flatMap(({ url, forSale }) =>
+    !prices[url] ? [`not a Payment Link in Stripe: ${url}`]
+    : prices[url].items.length !== 1 ? [`sells ${prices[url].items.length} items; the shop shows one price per link: ${url}`]
+    : forSale && !prices[url].active ? [`switched off in Stripe but still for sale: ${url}`] : []);
+}
+
+async function linkPrices(key) {
   const prices = {};
   for (let after; ;) {
     const url = new URL('https://api.stripe.com/v1/payment_links');
     url.searchParams.set('limit', '100');
-    url.searchParams.set('active', 'true');
     url.searchParams.append('expand[]', 'data.line_items');
     if (after) url.searchParams.set('starting_after', after);
     const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
     const body = await res.json();
     if (!res.ok) throw new Error(`Stripe: ${res.status} ${body.error?.message}`);
     for (const link of body.data) {
-      const items = link.line_items.data;
-      if (items.length !== 1) throw new Error(`Payment Link ${link.url} sells ${items.length} items; the shop shows one price per link`);
-      prices[link.url] = priceLabel(items[0].price);
+      prices[link.url] = { items: link.line_items.data, active: link.active };
     }
     if (!body.has_more) return prices;
     after = body.data.at(-1).id;
@@ -44,10 +49,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const key = process.env.STRIPE_READ_KEY;
   if (!key) throw new Error('STRIPE_READ_KEY is not set: a read-only Stripe key (docs/store-and-membership.md)');
   const shop = JSON.parse(readFileSync(new URL('../preview/src/content/shop/shop.json', import.meta.url), 'utf8'));
-  const prices = await activeLinkPrices(key);
-  const missing = shopLinks(shop).filter((url) => !prices[url]);
-  if (missing.length) throw new Error(`not an active Payment Link in Stripe: ${missing.join(', ')}`);
-  const used = Object.fromEntries(shopLinks(shop).map((url) => [url, prices[url]]));
+  const prices = await linkPrices(key);
+  const links = shopLinks(shop);
+  const problems = linkProblems(links, prices);
+  if (problems.length) throw new Error(problems.join('\n'));
+  const used = Object.fromEntries(links.map(({ url }) => [url, priceLabel(prices[url].items[0].price)]));
   writeFileSync(new URL('../preview/src/data/stripe-prices.json', import.meta.url), `${JSON.stringify(used, null, 2)}\n`);
   console.log(`${Object.keys(used).length} prices from Stripe`);
 }
