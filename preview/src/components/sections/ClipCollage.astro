@@ -1,0 +1,50 @@
+---
+// Beside her press clippings, the rest of the paper is a little collage (Joe, 2026-12-15: the "in the papers" section had
+// "a lot of white space to the right ... put some tchotchkis or like some of Pearl's art kind of mixed into the right"):
+// three of her pieces taped down at their own tilts, and a bow, two gems and a pearl from her kit over their corners.
+// Picked afresh each build from all her series (her words left out: a poem reads as text here), so it changes as she
+// adds work. For the eye only: hidden from screen readers.
+import Photo from '../Photo.astro';
+import Cutout from '../Cutout.astro';
+import Deco from '../Deco.astro';
+import { series } from '../../data/site';
+import { kinds } from '../../data/collage';
+
+const WORDS = new Set(['dirty-kiss', 'blackout-poems', 'sketchbook']);
+const shuffled = <T,>(list: readonly T[]) => [...list].map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+const pick = (lo: number, hi: number) => Math.round((lo + Math.random() * (hi - lo)) * 10) / 10;
+// one piece from each of three different series
+const art = shuffled(series.filter((s) => !WORDS.has(s.slug) && s.images.length)).slice(0, 3).map((s) => shuffled(s.images)[0]);
+// where each sits, in shares of the collage, nudged a little each build so it never looks stamped
+const spots = [
+  { x: pick(2, 8), y: pick(4, 12), w: pick(30, 34), r: pick(-6, -2) },
+  { x: pick(36, 42), y: pick(16, 26), w: pick(26, 30), r: pick(2, 6) },
+  { x: pick(68, 72), y: pick(0, 8), w: pick(24, 28), r: pick(-4, 3) },
+];
+const [bows, gems, pearls] = kinds.map(([names]) => shuffled(names));
+const tapes = shuffled(['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear']);
+const kit = [
+  { name: bows[0], x: `${pick(24, 30)}%`, y: `${pick(0, 4)}%`, w: '128px', r: pick(-20, 20) },
+  { name: gems[0], x: `${pick(60, 66)}%`, y: `${pick(56, 66)}%`, w: '64px', r: pick(-30, 30) },
+  { name: gems[1], x: `${pick(4, 10)}%`, y: `${pick(70, 80)}%`, w: '64px', r: pick(-30, 30) },
+  { name: pearls[0], x: `${pick(88, 92)}%`, y: `${pick(60, 72)}%`, w: '56px', r: pick(-20, 20) },
+];
+---
+<li class="clip-collage" aria-hidden="true">
+  {art.map((src, k) => (
+    <div class="taped piece" style={`left:${spots[k].x}%;top:${spots[k].y}%;width:${spots[k].w}%;--tilt:${spots[k].r}deg`}>
+      <Cutout class="t" src={`/kit/ref/${tapes[k]}.webp`} fallback="120px" />
+      <Photo src={src} sizes="(max-width: 600px) 30vw, 220px" />
+    </div>
+  ))}
+  {kit.map((d) => <Deco name={d.name} x={d.x} y={d.y} w={d.w} r={d.r} z={3} />)}
+</li>
+<style>
+  /* the rest of the clippings' row: from the last clipping to the paper's edge, as tall as the clippings */
+  .clip-collage { position: relative; flex: 1 1 420px; min-height: 340px; list-style: none; }
+  .clip-collage .piece { position: absolute; margin: 0; padding: 26px 8px 8px; rotate: var(--tilt); box-shadow: 0 2px 4px rgb(0 0 0 / .18); } /* design-ok: paper on paper */
+  .clip-collage .piece :global(img:not(.t)) { display: block; width: 100%; height: auto; }
+  .clip-collage .piece :global(.t) { position: absolute; top: -12px; left: 50%; width: 70%; translate: -50% 0; rotate: 3deg; z-index: 1; }
+  /* a phone: a short strip under the clippings */
+  @media (max-width: 600px) { .clip-collage { min-height: 220px; } }
+</style>
