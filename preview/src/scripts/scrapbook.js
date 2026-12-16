@@ -36,14 +36,22 @@ const dropClippedPieces = () => {
 // checked again whenever the page's height changes (a mood board laying itself out, a font arriving), not only on resize
 if (field) { dropClippedPieces(); new ResizeObserver(dropClippedPieces).observe(document.body); }
 
-// [data-settle]: stickers and tape press onto the page as they scroll in.
+// [data-settle]: stickers and tape press onto the page as they scroll in, on twos, each its own way: lifted a little
+// bigger, turned either way, then pressed down with a snap of its own.
 // Whatever is already on screen at load starts settled (nothing animates on first paint).
 const settlers = [...document.querySelectorAll('[data-settle]')];
+const pressOn = (el) => {
+  const n = Math.round(pick(3, 5)), grow = pick(.08, .22), turn = either() * pick(5, 14), up = pick(4, 14), c = pick(1.1, 1.9);
+  el.animate(Array.from({ length: n + 1 }, (_, i) => {
+    const e = back(i / n, c), j = i > 0 && i < n;
+    return { transform: `translate(${j ? jitter(1).toFixed(1) : 0}px, ${(-up * (1 - e)).toFixed(1)}px) rotate(${(turn * (1 - e)).toFixed(2)}deg) scale(${(1 + grow * (1 - e)).toFixed(3)})`, easing: 'steps(1, end)' };
+  }), { duration: (n + 1) * POSE, composite: 'add' });
+};
 if (still || !('IntersectionObserver' in window)) {
   settlers.forEach((el) => el.classList.add('in'));
 } else {
   const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); pressOn(e.target); io.unobserve(e.target); }
   });
   // every rect read before any class is written, so the loop lays the page out once, not once per sticker
   const inView = settlers.map((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
@@ -1131,27 +1139,74 @@ const kindOf = (el) => {
   if (/^scissors/.test(file)) return 'snip';
   return 'hop';
 };
+// Every play picks its own amounts, so no two pieces, and no piece twice, move alike (Joe, 2026-12-15: "They all look
+// like animate the same way ... I want them to feel a bit more random"; "Right now it's too prescriptive").
 const gestures = {
-  sway: (el) => play(el, 1.1, (t) => ({ r: 8 * Math.sin(t * Math.PI * 3) * (1 - t) })),
-  lift: (el) => play(el, 1, (t) => { const u = t < .45 ? out(t / .45) : 1 - back((t - .45) / .55); return { y: -5 * u, r: -5 * u, sx: 1 + .03 * u, sy: 1 + .03 * u }; }),
-  turn: (el) => {
-    const d = (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 25);
-    return play(el, .6, (t) => ({ r: d * back(t) }), () => commitTurn(el, d));
+  sway: (el) => {
+    const a = either() * pick(5, 11), swings = pick(2, 3.5);
+    return play(el, pick(.9, 1.4), (t) => ({ r: a * Math.sin(t * Math.PI * swings) * (1 - t), x: a * .3 * Math.sin(t * Math.PI * swings) * (1 - t) }));
   },
-  press: (el) => play(el, .9, (t) => { const u = t < .4 ? out(t / .4) : 1 - back((t - .4) / .6); return { y: -6 * u, r: -2 * u, sx: 1 + .05 * u, sy: 1 + .05 * u }; }),
-  snip: (el) => play(el, .7, (t) => ({ r: [0, -7, 4, -7, 4, 0][Math.min(5, Math.floor(t * 6))] })),
+  lift: (el) => {
+    const up = pick(3, 8), tip = either() * pick(3, 8), peak = pick(.35, .55), c = pick(1.1, 1.9);
+    return play(el, pick(.8, 1.2), (t) => { const u = t < peak ? out(t / peak) : 1 - back((t - peak) / (1 - peak), c); return { y: -up * u, r: tip * u, sx: 1 + .03 * u, sy: 1 + .03 * u }; });
+  },
+  turn: (el) => {
+    const d = either() * pick(15, 50), c = pick(1.1, 2);
+    return play(el, pick(.45, .8), (t) => ({ r: d * back(t, c) }), () => commitTurn(el, d));
+  },
+  press: (el) => {
+    const up = pick(4, 9), tip = either() * pick(1, 4), grow = pick(.03, .07), peak = pick(.3, .5), c = pick(1.1, 1.9);
+    return play(el, pick(.7, 1.1), (t) => { const u = t < peak ? out(t / peak) : 1 - back((t - peak) / (1 - peak), c); return { y: -up * u, r: tip * u, sx: 1 + grow * u, sy: 1 + grow * u }; });
+  },
+  snip: (el) => {
+    const a = pick(5, 9), b = pick(3, 6), cuts = Math.round(pick(2, 3));
+    const poses = [0, ...Array.from({ length: cuts }, () => [-a, b]).flat(), 0];
+    return play(el, pick(.55, .85), (t) => ({ r: poses[Math.min(poses.length - 1, Math.floor(t * poses.length))] }));
+  },
   // a hop, then a squash that keeps its volume
-  hop: (el) => play(el, .75, (t) => {
-    if (t < .55) return { y: -14 * Math.sin((t / .55) * Math.PI) };
-    const u = Math.sin(((t - .55) / .45) * Math.PI);
-    return { sx: 1 + .07 * u, sy: 1 - .1 * u };
-  }),
+  hop: (el) => {
+    const h = pick(8, 20), drift = jitter(6), air = pick(.45, .62), squash = pick(.05, .12);
+    return play(el, pick(.6, .9), (t) => {
+      if (t < air) return { y: -h * Math.sin((t / air) * Math.PI), x: drift * (t / air) };
+      const u = Math.sin(((t - air) / (1 - air)) * Math.PI);
+      return { x: drift * (1 - (t - air) / (1 - air)), sx: 1 + squash * .7 * u, sy: 1 - squash * u };
+    });
+  },
 };
 const gesture = (el) => gestures[kindOf(el)](el);
 
+// Four ways a piece comes onto the page, each with its own angle, distance, turn, snap and pose count, so a screenful
+// never clinks in alike (Joe, 2026-12-15: "they like all clink in the same way. I need it to feel more random and
+// different and kind of change"): slid in from somewhere off its side, dropped and pressed flat, slapped down from
+// above the page, or tipped up onto its corner and laid down.
+const entrances = [
+  (el, done) => {
+    const side = el.classList.contains('l') ? -1 : 1, angle = pick(-50, 50) * Math.PI / 180, dist = pick(90, 200);
+    const dx = side * dist * Math.cos(angle), dy = dist * Math.sin(angle), turn = either() * pick(8, 28), c = pick(1.1, 1.9);
+    return play(el, pick(.45, .75), (t) => { const e = back(t, c); return { x: dx * (1 - e), y: dy * (1 - e), r: turn * (1 - e) }; }, done);
+  },
+  (el, done) => {
+    const fall = pick(40, 110), turn = either() * pick(4, 16), squash = pick(.08, .16), land = pick(.55, .7);
+    return play(el, pick(.5, .75), (t) => {
+      if (t < land) { const u = (t / land) ** 2; return { y: -fall * (1 - u), r: turn * (1 - u) }; }
+      const u = Math.sin(((t - land) / (1 - land)) * Math.PI);
+      return { sx: 1 + squash * .7 * u, sy: 1 - squash * u };
+    }, done);
+  },
+  (el, done) => {
+    const big = pick(.25, .5), turn = either() * pick(10, 35), c = pick(1.2, 2);
+    return play(el, pick(.35, .55), (t) => { const e = back(t, c); return { sx: 1 + big * (1 - e), sy: 1 + big * (1 - e), r: turn * (1 - e), y: -12 * (1 - e) }; }, done);
+  },
+  (el, done) => {
+    const tip = either() * pick(25, 55), rise = pick(10, 30), c = pick(1.1, 1.7);
+    return play(el, pick(.5, .8), (t) => { const e = back(t, c); return { y: rise * (1 - e), r: tip * (1 - e), sx: .85 + .15 * e, sy: .85 + .15 * e }; }, done);
+  },
+];
+const entrance = (el, done) => entrances[Math.floor(Math.random() * entrances.length)](el, done);
+
 if (!still && 'IntersectionObserver' in window) {
-  // ---- Paste-up: each margin piece waits off its mark, then slides in from its screen edge and snaps
-  // down, top to bottom, one at a time at uneven gaps. The ones on screen at load come in right after it.
+  // ---- Paste-up: each margin piece waits off its mark, then comes onto the page its own way (`entrances`),
+  // top to bottom, one at a time at uneven gaps. The ones on screen at load come in right after it.
   // Pieces scrapbook.js stepped aside (beside the pinned notebook) stay out.
   const pieces = [...document.querySelectorAll('.scatter:not(.pinned) .piece')].filter((el) => el.style.visibility !== 'hidden');
   const queue = [];
@@ -1162,13 +1217,7 @@ if (!still && 'IntersectionObserver' in window) {
     if (movingCount() >= MAX_MOVING) return void setTimeout(pump, 150);
     const el = queue.shift();
     el.classList.remove('wait');
-    const fromLeft = el.classList.contains('l');
-    const dist = 120 + Math.random() * 60;
-    const turn = (fromLeft ? -1 : 1) * (10 + Math.random() * 10);
-    play(el, .42 + dist / 1200, (t) => {
-      const e = back(t);
-      return { x: (fromLeft ? -dist : dist) * (1 - e), y: 18 * (1 - out(t)), r: turn * (1 - e) };
-    }, pump);
+    entrance(el, pump);
     // a lead and the ones after it, never an even stagger
     setTimeout(pump, 90 + Math.random() * 220);
   };

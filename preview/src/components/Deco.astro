@@ -22,13 +22,4 @@ const w = snap(name, asked);
 <style is:global>
   .deco { position: absolute; height: auto; max-width: none; rotate: var(--r); }
   @media (max-width: 600px) { .deco { scale: .7; } }
-  /* settle: lifted a little and turned, then pressed down; paper motion keeps its own slower timing */
-  @media (prefers-reduced-motion: no-preference) {
-    [data-scrap-armed] .deco[data-settle]:not(.in) { scale: 1.12; rotate: calc(var(--r) - 9deg); }
-    [data-scrap-ready] .deco[data-settle] { transition: scale .42s var(--ease-paper), rotate .42s var(--ease-paper); }
-  }
-  @media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
-    [data-scrap-armed] .deco[data-settle]:not(.in) { scale: .8; }
-    [data-scrap-armed] .deco[data-settle].in { scale: .7; }
-  }
 </style>

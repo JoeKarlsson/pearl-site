@@ -154,3 +154,4 @@
 - 2026-12-15: One size scale for tchotchkes: pearl 40/56/72, jewel and star 48/64/88, bow 96/128/160, blob 48/100/160, tape 90/120/180, big object 160/240/360; phones 0.7 of each. Joe: "The Tchotchki sizes vary wildly across the site"; "Just go". Joe.
 - 2026-12-15: One inside padding for every paper sheet (`--pad-paper`, a wider `--pad-spine` on a notebook spine). Joe: "Margins and padding vary wildly across the site". Joe.
 - 2026-12-15: Size scale and one paper padding approved from the now/new page: "lgtm". Joe.
+- 2026-12-15: Motion varies per piece: four paste-up entrances with random amounts, a stepped press-on with its own lift and turn, idle gestures with new amounts each play. Joe: "Right now it's too prescriptive"; "Just go". Joe.

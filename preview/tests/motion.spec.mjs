@@ -636,3 +636,24 @@ test('the home notebook pins only where the whole of it fits on the screen', asy
     expect(nb.y + nb.height, `${width}x${height}: notebook bottom`).toBeLessThanOrEqual(height);
   }
 });
+
+// Joe, 2026-12-15: "they like all clink in the same way. I need it to feel more random and different": the margin
+// pieces pasting in on load each come in their own way, never two with the same poses
+test('margin pieces paste in each their own way', async ({ page }) => {
+  desktopOnly();
+  await page.addInitScript(() => {
+    window.pastes = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, ...rest) {
+      if (this.matches?.('.scatter:not(.pinned) .piece') && Array.isArray(frames)) window.pastes.push(frames.map((f) => f.transform).join('|'));
+      return animate.call(this, frames, ...rest);
+    };
+  });
+  await open(page, '/about');
+  await page.until(() => page.evaluate(() => window.pastes.length >= 4), 'four pieces pasted in');
+  const pastes = await page.evaluate(() => window.pastes);
+  expect(new Set(pastes).size, 'every paste-up its own poses').toBe(pastes.length);
+  // and not only by distance: they start from different heights and sizes, not all straight in from the side
+  const starts = pastes.map((p) => /translate\([-\d.]+px, ([-\d.]+)px\).*scale\(([\d.]+)/.exec(p.split('|')[0]).slice(1).join(' '));
+  expect(new Set(starts).size, starts.join(', ')).toBe(pastes.length);
+});

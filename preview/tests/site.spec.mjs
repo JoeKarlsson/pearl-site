@@ -115,13 +115,12 @@ for (const path of sitemap) {
     await page.goto(path, { waitUntil: 'networkidle' });
     const found = await page.evaluate(() => [...document.querySelectorAll('img.deco, img.sticker, .stuck-on, .stuck-layer img')]
       .filter((img) => !img.closest('.moodboard, .sticker-sheet') && img.offsetWidth)
-      // one still waiting to settle (below the screen) sits lifted, a little bigger, until it's scrolled to
-      .map((img) => ({ src: img.getAttribute('src'), w: img.offsetWidth, scale: img.matches('[data-settle]:not(.in)') ? 'settling' : getComputedStyle(img).scale })));
+      .map((img) => ({ src: img.getAttribute('src'), w: img.offsetWidth, scale: getComputedStyle(img).scale })));
     const off = found.filter(({ src, w, scale: sc }) => {
       const kind = kindOf(src);
       if (!kind) return false;
       const want = info.project.name === 'phone' ? String(PHONE) : 'none';
-      return !scale[kind].some((step) => Math.abs(step - w) <= 1) || (sc !== 'settling' && sc !== want && !(sc === '1' && want === 'none'));
+      return !scale[kind].some((step) => Math.abs(step - w) <= 1) || (sc !== want && !(sc === '1' && want === 'none'));
     }).map(({ src, w, scale: sc }) => `${src.split('/').pop()} ${w}px scale ${sc}`);
     expect(off).toEqual([]);
   });

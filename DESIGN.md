@@ -173,6 +173,8 @@ In Windows' high contrast mode (`forced-colors: active`) fills are dropped, so e
 
 ## Motion
 
+- **Variety:** every move picks its own amounts (Joe, 2026-12-15: "I need it to feel more random and different ... generally across the site"). A margin piece pastes in one of four ways (slid in at an angle, dropped and squashed, slapped down, tipped up and laid down), each with its own distance, turn, snap and length; a decoration presses on as it scrolls in, on twos, with its own lift, turn and snap (`pressOn`); the idle gestures at the edges (sway, lift, turn, press, snip, hop) pick new amounts every play. `motion.spec.mjs` checks that pieces don't paste in alike.
+
 The header's oyster is her drawing retraced as an SVG (`kit/oyster-mark.svg`, Joe's pick B, 2026-12-15): bolder ink, a die-cut white edge and the desk light, 88px.
 
 Tokens in `base.css`: `--ease-paper: cubic-bezier(.22, 1, .36, 1)` (a quick ease-out, no bounce) and `--dur-hover: .22s`. Hover and settle are CSS transitions. Everything else is `scrapbook.js`: scroll-linked styles, and Web Animations (`el.animate`) for the collage. There are no CSS `@keyframes`.
