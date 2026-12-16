@@ -93,12 +93,17 @@ test('each piece opened or stepped to in the viewer is counted', async ({ page }
   expect((await sent(page, 'Piece View')).map((p) => p.piece)).toEqual(['/work/collages#1', '/work/collages#2']);
 });
 
-test('a picture that fails to load is reported once a page', async ({ page }) => {
+test('a picture or script that fails to load is reported, once a page', async ({ page }) => {
   await page.route('**/kit/**', (route) => route.abort());
   await page.goto('/work/collages');
-  const failed = await sent(page, 'Image Failed');
+  const failed = await sent(page, 'Asset Failed');
   expect(failed).toHaveLength(1);
-  expect(failed[0].src).toContain('/kit/');
+  expect(failed[0]).toMatchObject({ kind: 'image', src: expect.stringContaining('/kit/') });
+
+  await page.unroute('**/kit/**');
+  await page.route('**/_astro/scrapbook*', (route) => route.fulfill({ status: 404 }));
+  await page.goto('/work/collages');
+  expect(await sent(page, 'Asset Failed')).toEqual([expect.objectContaining({ kind: 'script', src: expect.stringContaining('scrapbook') })]);
 });
 
 test('an error while the page sets itself up is reported', async ({ page }) => {

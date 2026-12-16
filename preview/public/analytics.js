@@ -21,10 +21,12 @@ const reportError = (message, source) => {
   message = String(message);
   if (!isFromExtension(message, source)) reportOnce('JS Error', { message: message.slice(0, 200), source });
 };
-// a picture that fails to load fires on the image, not the window, so it's caught on the way down
+// a picture, script or stylesheet that fails to load fires on its element, not the window, so it's caught on the way down
 addEventListener('error', (e) => {
-  if (e.target instanceof HTMLImageElement) reportOnce('Image Failed', { src: e.target.currentSrc || e.target.src });
-  else if (e.target === window) reportError(e.message, `${e.filename}:${e.lineno}`);
+  const el = e.target;
+  if (el === window) reportError(e.message, `${e.filename}:${e.lineno}`);
+  else if (el instanceof HTMLImageElement) reportOnce('Asset Failed', { kind: 'image', src: el.currentSrc || el.src });
+  else if (el instanceof HTMLScriptElement || el instanceof HTMLLinkElement) reportOnce('Asset Failed', { kind: el.localName, src: el.src || el.href });
 }, true);
 addEventListener('unhandledrejection', (e) => reportError(e.reason, 'promise'));
 // the strict CSP blocking something the site itself asked for (a script, a picture, a frame)
