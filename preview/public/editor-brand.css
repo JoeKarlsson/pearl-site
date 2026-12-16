@@ -1,0 +1,45 @@
+/* Pearl's look for the Tina editor (/admin), loaded by cmsCallback in tina/config.ts. Tina has no theme setting,
+   so this overrides its own variables and Tailwind classes; after a Tina upgrade, check /admin still looks right. */
+@font-face { font-family: "Pearl Typewriter"; src: url(/fonts/PearlTypewriter.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Lora"; src: url(/fonts/Lora-700-italic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+
+:root {
+  --pearl-red-ink: #c8070a;
+  --pearl-paper: #fbf8f2;
+  --pearl-ink: #141210;
+  --tina-color-primary-light: #e0262a;
+  --tina-color-primary: var(--pearl-red-ink);
+  --tina-color-primary-dark: #a00508;
+  --tina-color-grey-1: var(--pearl-paper);
+  --tina-color-grey-2: #f3eee4;
+}
+
+/* Tina's orange becomes her red ink; buttons are ink and turn red ink on hover, as on the site (DESIGN.md). */
+.text-tina-orange, .text-tina-orange-dark { color: var(--pearl-red-ink); }
+.fill-tina-orange { fill: var(--pearl-red-ink); }
+.bg-tina-orange, .hover\:bg-tina-orange:hover { background-color: var(--pearl-red-ink); }
+.bg-tina-orange-dark { background-color: var(--pearl-ink); }
+.bg-tina-orange-light { background-color: #fdeceb; }
+.bg-tina-orange\/10 { background-color: #c8070a1a; }
+.border-tina-orange, .border-l-tina-orange { border-color: var(--pearl-red-ink); }
+.border-tina-orange\/50 { border-color: #c8070a80; }
+.focus\:ring-tina-orange-dark:focus { --tw-ring-color: var(--pearl-ink); }
+
+/* Her oyster where Tina's llama was (the llama is the only 32x32 icon Tina draws in these colors). */
+svg[viewBox="0 0 32 32"]:is(.text-orange-500, .fill-tina-orange) {
+  background: url(/kit/oyster-176.webp) center / contain no-repeat;
+}
+svg[viewBox="0 0 32 32"]:is(.text-orange-500, .fill-tina-orange) > * { display: none; }
+
+.hover\:text-orange-500:hover { color: var(--pearl-red-ink); }
+
+/* The box she's typing in gets a red ink outline instead of Tina's blue. */
+.focus\:border-blue-500:focus, .focus-within\:border-blue-500:focus-within { border-color: var(--pearl-red-ink); }
+.focus\:ring-blue-500:focus { --tw-ring-color: var(--pearl-red-ink); }
+.focus\:shadow-outline:focus { --tw-shadow: 0 0 0 3px #c8070a40; } /* design-ok: Tina's focus ring, recolored, not a decorative shadow */
+
+/* Paper behind the editing panel, and her typewriter on the field names and breadcrumbs (Tina draws both as these
+   spans); what she types and the hints under each field stay in Tina's plain font so they read easily. */
+body.tina-tailwind, .bg-gray-50, .from-gray-50\/50, .to-gray-50 { --tw-gradient-from: var(--pearl-paper); --tw-gradient-to: var(--pearl-paper); background-color: var(--pearl-paper); }
+/* design-ok: her own typewriter face, the same stack as --type in base.css */
+label.font-semibold, span.mb-2 > div > span.font-semibold, button > span.truncate { font-family: "Pearl Typewriter", "Courier Prime", "Courier New", monospace; font-size: 15px; font-weight: 400; }

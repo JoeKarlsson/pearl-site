@@ -14,4 +14,12 @@ export default defineConfig({
   // from these formats: any other upload would stop the build.
   media: { tina: { mediaRoot: 'kit', publicFolder: 'public' }, accept: ['image/jpeg', 'image/png', 'image/webp'] },
   schema: { collections },
+  // Tina has no theme setting: dress the editor in Pearl's look (public/editor-brand.css), name and favicon.
+  cmsCallback: (cms) => {
+    document.title = "Pearl's editor";
+    // The last icon link wins, so this replaces Tina's llama in the tab.
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'icon', href: '/favicon-oyster.svg' }));
+    document.body.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/editor-brand.css' }));
+    return cms;
+  },
 });
