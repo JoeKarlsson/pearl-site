@@ -161,3 +161,4 @@
 - 2026-12-16: On my work, clicking a section title ("poetry", "photography"...) opens that section's landing page: "clicking on the section title takes you to that landing page". It goes to the series its big cover opens, since a section has no page of its own. Joe.
 - 2026-12-16: About's "in the papers" collage is hidden on phones (Joe asked to hide it on mobile). Phones should be "as concise as possible": "by default you've been like showing a little too much". Joe.
 - 2026-12-16: Page changes no longer swing the whole page in: "It feels like the whole page is like on a string swaying into place and I don't like it. It should feel more playful." Each section and title comes in its own way, at different angles ("I want the different sections to kind of like animate in in different angles"). Joe.
+- 2026-12-16: Joe approved pushing the paste-up page changes and the hidden phone collage to Pearl's preview ("y"). The five suggested phone cuts were not picked. Joe.
