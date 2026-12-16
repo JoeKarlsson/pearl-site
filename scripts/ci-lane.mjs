@@ -19,7 +19,7 @@ export function pickLane(paths) {
 
 // import.meta.url is the real path; compare the real path run, so a space or a symlink in it (macOS temp folders)
 // can't make the script print nothing
-if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const input = await new Response(process.stdin).text();
   const paths = input.split('\n').map((line) => line.trim()).filter(Boolean);
   process.stdout.write(`${pickLane(paths)}\n`);
