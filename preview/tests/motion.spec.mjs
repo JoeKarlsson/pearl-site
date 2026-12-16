@@ -417,7 +417,8 @@ test('a jewel peels off the sheet under the pointer: dragged, or carried after a
   await sheet.scrollIntoViewIfNeeded();
   await landed(page, sheet);
   const stuck = page.locator('.stuck-layer img:not(.poof-bit)');
-  const button = sheet.locator('button').nth(1);
+  // a bow, wider than it is tall: centred as a square, it was held and dropped off the pointer
+  const button = sheet.locator('button[data-name^="bow-"]').first();
   const b = await button.boundingBox();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();

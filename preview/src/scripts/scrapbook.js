@@ -763,6 +763,11 @@ if (sheets.length) {
   // each jewel at its kind's middle step on the site's size scale (src/data/scale.ts, StickerSheet's data-w), 0.7 on phones
   const phoneSize = matchMedia('(max-width: 600px)');
   const sizeOf = (name) => Number(sheets[0].querySelector(`[data-name="${name}"]`).dataset.w) * (phoneSize.matches ? 0.7 : 1);
+  // its height at that width: a bow is wider than it is tall, so centring it as a square held it off the pointer
+  const heightOf = (name) => {
+    const img = sheets[0].querySelector(`[data-name="${name}"] img`);
+    return sizeOf(name) * (img.naturalHeight / img.naturalWidth || 1);
+  };
   // what a screen reader hears as jewels go on and come off, and the sheet's "peel them all off" (shown while any are on)
   const stuckNow = new Set();
   const say = (text) => sheets.forEach((sheet) => { sheet.querySelector('[data-said]').textContent = text; });
@@ -862,13 +867,13 @@ if (sheets.length) {
     if (landing) land(img, origin);
   };
   const place = (name, clientX, clientY, onto, origin) => {
-    const SIZE = sizeOf(name);
+    const SIZE = sizeOf(name), HIGH = heightOf(name);
     const paper = onto?.closest(PAPER);
     if (paper) {
       const box = paper.getBoundingClientRect();
       // the whole jewel stays on the paper
-      const share = (v, size) => Math.round(Math.min(Math.max(v - SIZE / 2, 0), size - SIZE) / size * 1000) / 10;
-      const s = { name, on: papers.indexOf(paper), x: share(clientX - box.left, box.width), y: share(clientY - box.top, box.height), r: Math.round(Math.random() * 40 - 20) };
+      const share = (v, size, own) => Math.round(Math.min(Math.max(v - own / 2, 0), size - own) / size * 1000) / 10;
+      const s = { name, on: papers.indexOf(paper), x: share(clientX - box.left, box.width, SIZE), y: share(clientY - box.top, box.height, HIGH), r: Math.round(Math.random() * 40 - 20) };
       stick(s, true, origin);
       saved.push(s);
       say(`${labelOf(name)} stuck on the page`);
@@ -877,8 +882,8 @@ if (sheets.length) {
     const layer = layerAt(clientY);
     const box = layer.getBoundingClientRect();
     // on the pinned layer it lands on the screen where it's dropped: the stage may not be pinned yet, so keep it on it
-    const y = Math.round(clientY - box.top - SIZE / 2);
-    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: layer === pinLayer ? Math.min(Math.max(y, 0), Math.round(box.height) - SIZE) : y, r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
+    const y = Math.round(clientY - box.top - HIGH / 2);
+    const s = { name, x: Math.round(clientX - (box.left + box.width / 2) - SIZE / 2), y: layer === pinLayer ? Math.min(Math.max(y, 0), Math.round(box.height - HIGH)) : y, r: Math.round(Math.random() * 40 - 20), pin: layer === pinLayer };
     stick(s, true, origin);
     saved.push(s);
     say(`${labelOf(name)} stuck beside the page`);
@@ -944,12 +949,12 @@ if (sheets.length) {
   const lift = (button, x, y) => {
     const img = button.querySelector('img');
     const ghost = Object.assign(img.cloneNode(), { className: 'sticker-ghost' });
-    const SIZE = sizeOf(button.dataset.name);
+    const SIZE = sizeOf(button.dataset.name), HIGH = heightOf(button.dataset.name);
     ghost.style.width = `${SIZE}px`;
     ghost.removeAttribute('srcset');
     ghost.src = img.currentSrc || img.src;
     document.body.append(ghost);
-    const at = (px, py) => { ghost.style.translate = `${px - SIZE / 2}px ${py - SIZE / 2}px`; };
+    const at = (px, py) => { ghost.style.translate = `${px - SIZE / 2}px ${py - HIGH / 2}px`; };
     at(x, y);
     button.classList.add('peeled');
     if (!still) {
