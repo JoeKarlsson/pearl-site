@@ -4,6 +4,7 @@
 //   full     anything else: every browser and every spec
 // An empty list is "full", since a push whose files can't be listed is no proof that nothing changed.
 
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const isContent = (path) => path.startsWith('preview/src/content/');
@@ -16,7 +17,9 @@ export function pickLane(paths) {
   return 'full';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+// import.meta.url is the real path; compare the real path run, so a space or a symlink in it (macOS temp folders)
+// can't make the script print nothing
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const input = await new Response(process.stdin).text();
   const paths = input.split('\n').map((line) => line.trim()).filter(Boolean);
   process.stdout.write(`${pickLane(paths)}\n`);
