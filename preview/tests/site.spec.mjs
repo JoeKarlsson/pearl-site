@@ -20,6 +20,14 @@ test.describe('every built page', () => {
   // the menu underlines the page you're on and nothing else: its own section's link (/shop for a product, /cart for the
   // cart), none on a page the menu doesn't list. Joe, 2026-12-16: on the cart "the shop is still underlined like I'm on
   // that page". /cart/thanks is the shop's, like every product's thank-you page: the cart is empty and gone by then.
+  // a long address wraps after the @ on a phone, never mid-word (fixed 2026-12-12, ecc7fb6)
+  test('breaks the footer email after the @', () => {
+    for (const file of htmlFiles(dist)) {
+      const mail = readFileSync(file, 'utf8').match(/<footer[\s\S]*?<a href="mailto:[^"]*"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+      if (mail) expect(mail, pathOf(file)).toMatch(/@<wbr\s*\/?>/);
+    }
+  });
+
   test('underlines in the menu only the page you are on', () => {
     for (const file of htmlFiles(dist)) {
       const path = pathOf(file);

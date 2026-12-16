@@ -4,7 +4,7 @@ import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections, pageSlug } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
-import { socials } from '../src/data/site.ts';
+import { socials, shopLink, poBoxLines } from '../src/data/site.ts';
 import { kinds, thinned } from '../src/data/collage.ts';
 import { tchotchkeLabel } from '../src/data/tchotchkes.ts';
 
@@ -157,6 +157,29 @@ test('a blank social link is left out', () => {
     { key: 'instagram', href: 'https://i.example/' },
     { key: 'bluesky', href: 'https://b.example/' },
   ]);
+});
+
+// Every field of the 404 page is required in the editor, so emptying one can't break the page or drop the link to the
+// page it guessed (fixed 2026-12-10, cd33264)
+test('every field of the 404 page is required', () => {
+  const notFound = collections.find((c) => c.name === 'notFound');
+  const optional = (fields, at = '') => fields.flatMap((f) => (f.type === 'object' ? optional(f.fields, `${at}${f.name}.`) : f.required ? [] : [`${at}${f.name}`]));
+  expect(optional(notFound.fields)).toEqual([]);
+});
+
+// A series shop button she half fills (a link with no words, or words with no link) is no button at all, on the series
+// page and in the piece menu, instead of an empty button or one going nowhere (fixed 2026-12-16, 6e3551b).
+test('a half-filled series shop button counts as none', () => {
+  expect(shopLink({ href: '/shop/boudoir-portraits', label: 'book a shoot' })).toEqual({ href: '/shop/boudoir-portraits', label: 'book a shoot' });
+  for (const half of [{ href: '/shop/x', label: '' }, { href: '', label: 'book a shoot' }, { href: null, label: null }, null, undefined]) {
+    expect(shopLink(half), JSON.stringify(half)).toBeUndefined();
+  }
+});
+
+// A PO box she clears in Site details leaves no blank line on the postcard or contact page (fixed 2026-12-10, f97b174).
+test('a cleared PO box gives no address lines', () => {
+  expect(poBoxLines({ poBox: 'PO Box 1\n Saint Paul, MN 55101 ' })).toEqual(['PO Box 1', 'Saint Paul, MN 55101']);
+  for (const cleared of [{ poBox: '' }, { poBox: ' \n ' }, { poBox: null }, {}]) expect(poBoxLines(cleared), JSON.stringify(cleared)).toEqual([]);
 });
 
 // "make sure all art has image descriptions ... and all the poems are transcribed for screen readers" (Joe, 2026-12-14)

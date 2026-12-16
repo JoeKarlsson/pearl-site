@@ -68,3 +68,15 @@ test('a keyboard sticks a jewel, hears it, and peels them all off', async ({ pag
   expect(await page.evaluate(() => localStorage.getItem('stickers:/about'))).toBe('[]');
   await expect(peelAll).toBeHidden();
 });
+
+// "The red on red doesn't read very well" (Joe, 2026-12-15): a red bow a visitor sticks down keeps the white die-cut
+// edge too, not only the ones the page places (fixed 2026-12-11, 589ef37)
+test('a red bow stuck on the page keeps its white edge', async ({ page }) => {
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  const on = await page.evaluate(() => [...document.querySelectorAll('[data-book] .face, [data-book] .half.left, .spread .page')].findIndex((el) => el.matches('.bleed')));
+  await page.evaluate((on) => localStorage.setItem('stickers:/about', JSON.stringify([{ name: 'bow-velvet-red', on, x: 50, y: 50, r: 0 }])), on);
+  await page.reload({ waitUntil: 'networkidle' });
+  const bow = page.locator('img.stuck-on[src*="/bow-velvet-red"]');
+  await expect(bow).toHaveCount(1);
+  expect(await bow.evaluate((img) => getComputedStyle(img).filter)).toContain('rgb(255, 255, 255)');
+});

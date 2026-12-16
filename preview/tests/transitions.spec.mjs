@@ -79,3 +79,21 @@ test('hold still keeps the next page from moving, until it is pressed again', as
   await page.waitForURL('**/about');
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('vt'))).toBe('ran');
 });
+
+// a page change cut short (the browser skips it, or another script does) leaves its sections' paste-in waiting on a
+// promise that rejects; that once surfaced as an unhandled error on every such page (fixed 2026-12-16, 0532c69)
+test('a page change cut short raises no error', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.addInitScript(() => addEventListener('pagereveal', (e) => {
+    if (!e.viewTransition) return;
+    e.viewTransition.skipTransition();
+    sessionStorage.setItem('skipped', '1');
+  }));
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.click('.topnav a[href="/shop"]');
+  await page.waitForURL('**/shop');
+  await page.waitForLoadState('networkidle');
+  expect(await page.evaluate(() => sessionStorage.getItem('skipped')), 'the page change ran and was cut short').toBe('1');
+  expect(errors).toEqual([]);
+});
