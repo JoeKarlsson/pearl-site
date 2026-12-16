@@ -21,7 +21,7 @@ const islandRoute = {
 // /a/about directly (no 307 to /a/about/) and finds each a/404.html itself.
 // site: the preview's address, used for absolute share-card URLs; her domain replaces it at launch.
 export default defineConfig({
-  site: 'https://pearl-preview.joekarlsson1.workers.dev',
+  site: 'https://pearl-preview.pearlmonroe.workers.dev',
   build: { format: 'file' },
   // no sessions and no image service: the site has neither, so the Worker needs no KV store or Images binding
   adapter: editing ? node({ mode: 'standalone' }) : cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }),

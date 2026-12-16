@@ -1,6 +1,6 @@
 # Launch runbook
 
-The site passes the launch checklist on the preview (pearl-preview.joekarlsson1.workers.dev). It stays there, out of search, until Pearl has her domain (DECISIONS.md, 2026-12-10). This page is everything left, in order. `<domain>` is her domain once she picks it (pearlmonroe.com is registered to someone since 2016; check whether it's hers first, `docs/domain-and-hosting.md`).
+The site passes the launch checklist on the preview (pearl-preview.pearlmonroe.workers.dev). It stays there, out of search, until Pearl has her domain (DECISIONS.md, 2026-12-10). This page is everything left, in order. `<domain>` is her domain once she picks it (pearlmonroe.com is registered to someone since 2016; check whether it's hers first, `docs/domain-and-hosting.md`).
 
 ## 1. From Pearl, before launch
 
@@ -14,6 +14,8 @@ She can type most of these into the editor herself (TinaCMS, `npm run cms` in `p
 | Check the picture descriptions (My work → each series → "What the pictures show") and the sketchbook's hand-lettered spread under "Words in the pictures"; name the writers in the self/shelf portraits, and write out the vase blackout poem's kept words (self/shelf, 9 of 10: only "blossom" can be read from the photo) | the CMS | descriptions stay; portraits stay unnamed |
 
 ## 2. Domain and hosting (Cloudflare)
+
+The Worker runs in Pearl's Cloudflare account since 2026-12-16 (Joe is an Administrator there), and pearlmonroe.fyi is already active in it; it isn't pointed at the site until Joe says so (DECISIONS.md, 2026-12-16).
 
 Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowledge/site-launch-checklist.md`). For this site:
 

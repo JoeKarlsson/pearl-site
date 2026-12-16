@@ -13,7 +13,7 @@ Right now it holds the planning: the knowledge base in `docs/`, her logo and fav
 | `docs/` | Knowledge base: brief, inventory of both sites, stack, store and membership, domain and hosting, brand |
 | `brand/` | Oyster sticker, favicons, web manifest |
 | `scripts/pull-assets.mjs` | Crawls both old sites and saves every image and font to `assets/` (gitignored, ~190 MB) with `assets/manifest.json` |
-| `preview/` | The scrapbook site (Astro), live for review at https://pearl-preview.joekarlsson1.workers.dev. Rebuild the share cards with `node scripts/og-cards.mjs` after adding a page |
+| `preview/` | The scrapbook site (Astro), live for review at https://pearl-preview.pearlmonroe.workers.dev. Rebuild the share cards with `node scripts/og-cards.mjs` after adding a page |
 | `.mockups/` | Earlier design rounds and the editor bake-off (gitignored, local only) |
 | `DECISIONS.md` | Every verdict from Joe and Pearl, dated. Outranks everything else here |
 | `pearl-fonts/`, `pastel-font/` | Separate repos for the hand-made fonts (gitignored here) |

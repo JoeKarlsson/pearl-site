@@ -14,13 +14,13 @@ Researched 2026-12-09; CMS changed to TinaCMS on 2026-12-10 (see `DECISIONS.md`)
 
 Her content stays in her own git repo as plain JSON (`preview/src/content/`), so nothing is locked in a vendor's database: if Tina's free plan ends, the site and every word of it are still hers. Tina Cloud only signs her in and turns Save into a commit. Nothing runs on Joe's server.
 
-The accounts start as Joe's and move to Pearl's later; nothing tied to an account is in the code (`TINA_CLIENT_ID`, `TINA_TOKEN` and the Cloudflare login are settings):
+The accounts started as Joe's and move to Pearl's one at a time; nothing tied to an account is in the code (`TINA_CLIENT_ID`, `TINA_TOKEN` and the Cloudflare login are settings):
 
 | Piece | Moving it to Pearl |
 |---|---|
 | GitHub repo | Settings → Transfer ownership; history and Actions come along, the old URL redirects |
 | Tina Cloud | She makes a free account, connects the repo, and the two keys are swapped |
-| Cloudflare | CI deploys with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (GitHub secrets); she makes a Workers token in her account and the two secrets are swapped. Her domain is bought in her account from the start, since moving a registered domain between accounts is the slow part |
+| Cloudflare | Done 2026-12-16: CI deploys to her account with `CLOUDFLARE_API_TOKEN` (an account-owned Workers token made in her account) and `CLOUDFLARE_ACCOUNT_ID` (GitHub secrets), at pearl-preview.pearlmonroe.workers.dev. Her domain, pearlmonroe.fyi, is in her account too |
 
 ## Editing it
 
