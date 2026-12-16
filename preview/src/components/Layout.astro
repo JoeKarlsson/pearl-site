@@ -48,6 +48,9 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <meta name="darkreader-lock" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <!-- Plausible on Joe's server, counted under the site's own host: the first deferred script, so track() is there
+       for the ones after it and an error while they set the page up is caught (analytics.js) -->
+  <script is:inline src="/analytics.js" defer></script>
   <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
        placed and the notebook is set up, so nothing jumps on load -->
   <script is:inline src={placementUrl} defer {...{ blocking: 'render' }}></script>
@@ -58,8 +61,6 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <script is:inline src={cartUrl}></script>
   <!-- fetch a page while the pointer rests on its link, so it opens at once -->
   <script is:inline type="speculationrules" set:html={speculationRules}></script>
-  <!-- Plausible on Joe's server: cookieless page views, 404s and JS errors, counted under the site's own host -->
-  <script is:inline src="/analytics.js" defer></script>
   <!-- before Tina's island bootstrap (a module script, so it runs after deferred scripts in order) -->
   <script is:inline src="/editor-frame.js" defer></script>
   <script is:inline src="https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js" data-domain={siteUrl.host} defer></script>

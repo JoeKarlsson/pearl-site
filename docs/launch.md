@@ -39,7 +39,7 @@ Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowle
 
 1. Search Console: a Domain property for `<domain>` (TXT record added by hand in Cloudflare), then submit `https://<domain>/sitemap.xml`.
 2. Bing Webmaster Tools: Import from Google Search Console.
-3. Plausible: add the site `<domain>` with goals `404`, `JS Error` and `Outbound Link: Click`, and link Search Console. The tag is already on every page (`preview/public/analytics.js`, `Layout.astro`); events for a host with no Plausible site are dropped.
+3. Plausible (Joe's server): add the site `<domain>`, give Pearl's guest invite there, and link Search Console. Copy the preview site's goals (`pearl-preview.pearlmonroe.workers.dev`, Settings → Goals): store `Product Click`, `Buy Click`, `Add to Cart`, `Remove from Cart`, `Checkout Click`, `Checkout Abandoned`, `Purchase`, `Book a Shoot`, `Commission Email`; postcards `Postcards Click` and a scroll-depth goal on `/postcards`; her work `Series Click`, `Piece View`, `Piece Action`, `Oracle Draw`, `Blackout Poem`, `Sticker Placed`; contact `Email Click`, `Copy Email`; breakage `404`, `JS Error`, `Image Failed`, `CSP Violation`, `Checkout Failed`; and `Outbound Link: Click`. The events are already sent from every page (`preview/public/analytics.js`, `cart.js`, `scrapbook.js`, tested in `tests/analytics.spec.mjs`); events for a host with no Plausible site are dropped.
 4. An uptime check on `https://<domain>/`.
 
 ## 5. Check it live

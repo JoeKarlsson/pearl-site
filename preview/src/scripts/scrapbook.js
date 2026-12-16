@@ -314,7 +314,7 @@ if (gallery && viewer) {
   const links = [...gallery.querySelectorAll('a[data-piece]')];
   const img = viewer.querySelector('img');
   const count = viewer.querySelector('.count');
-  let at = 0;
+  let at = 0, counted = -1;
   const info = viewer.querySelector('.info');
   const showInfo = (d) => {
     info.querySelector('.group').textContent = d.group ?? '';
@@ -365,6 +365,9 @@ if (gallery && viewer) {
     place();
     if (history.state?.viewer) history.replaceState({ viewer: true }, '', `#${at + 1}`);
     count.textContent = `${at + 1} of ${links.length}`;
+    // show() runs again as the opening transition ends, so a piece is counted when it changes, not each time it's drawn
+    if (at !== counted) track('Piece View', { piece: links[at].dataset.piece });
+    counted = at;
     // fetch the neighbours now, so previous and next don't flash an empty frame
     for (const n of [at - 1, at + 1]) {
       const next = new Image();
@@ -414,7 +417,7 @@ if (gallery && viewer) {
   // Opening a piece adds a step to the browser's history, so Back closes it and leaves you where you were (Joe,
   // 2026-12-15: "I hit back, it wanted to take me to the back to the previous page I was on"); previous and next
   // rewrite that step's #n, so Back never walks through the pieces.
-  const closeNow = () => morph('tile', () => viewer.close());
+  const closeNow = () => { counted = -1; morph('tile', () => viewer.close()); };
   const close = () => (history.state?.viewer ? history.back() : closeNow());
   addEventListener('popstate', () => { if (viewer.open && !history.state?.viewer) closeNow(); });
   links.forEach((a, i) => a.addEventListener('click', (ev) => {
@@ -487,6 +490,7 @@ if (gallery && viewer) {
   menu.addEventListener('click', async (ev) => {
     const act = ev.target.closest('[data-act]')?.dataset.act;
     const piece = new URL(menuFor.dataset.piece, location.href).href;
+    if (act) track('Piece Action', { action: act, piece: menuFor.dataset.piece });
     if (act === 'send') {
       menu.hidePopover();
       const card = `mailto:?subject=${encodeURIComponent("a postcard from Pearl Monroe's site")}&body=${encodeURIComponent(piece)}`;
@@ -643,6 +647,7 @@ if (blackout) {
     // the kept words stay readable in place, but no longer toggle until "start over"
     for (const b of words) if (kept.includes(b)) b.setAttribute('aria-disabled', 'true'); else { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
     hint.textContent = `your poem: ${kept.map((b) => b.textContent).join(' ')}`;
+    track('Blackout Poem', { words: kept.length });
   });
   blackout.querySelector('[data-reset]').addEventListener('click', () => {
     text.classList.remove('out');
@@ -869,6 +874,7 @@ if (sheets.length) {
   const place = (name, clientX, clientY, onto, origin) => {
     const SIZE = sizeOf(name), HIGH = heightOf(name);
     const paper = onto?.closest(PAPER);
+    track('Sticker Placed', { sticker: name, on: paper ? 'page' : 'table' });
     if (paper) {
       const box = paper.getBoundingClientRect();
       // the whole jewel stays on the paper
@@ -1486,6 +1492,7 @@ if (oracleBox) {
   const draw = async ({ dealt = false } = {}) => {
     if (busy) return;
     busy = true;
+    if (!dealt) track('Oracle Draw');
     lastArt = another(art.length, lastArt);
     lastQuote = another(quotes.length, lastQuote);
     const card = document.createElement('div');

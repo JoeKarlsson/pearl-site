@@ -19,7 +19,7 @@ const paragraphs = note?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?
 const [cornerA, cornerB] = cornerStickers(`${p.slug}/thanks`, 2);
 ---
 <Layout title={`thank you: ${title}`} current="shop" description={`Thank you for buying ${title} from Pearl Monroe.`} noindex>
-  <section class="board">
+  <section class="board" data-purchase={p.slug} data-buy-format={Astro.params.format ?? (p.digital ? 'printed' : undefined)}>
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">
       <Sticker name={cornerA} x="calc(100% - 60px)" y="-46px" size={cornerA === 'pearl' ? '72px' : '88px'} rotate={-10} />

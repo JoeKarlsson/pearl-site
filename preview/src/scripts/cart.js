@@ -7,6 +7,9 @@
   const PAID = 'pearl-cart-paid';
   const MAX_QTY = 10;
   const dollars = (cents) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
+  const totalOf = (cart, items) => dollars(cart.reduce((sum, l) => sum + items[l.link].cents * l.qty, 0));
+  // what an analytics event says about a cart (analytics.js)
+  const sizeOf = (cart, items) => ({ items: cart.reduce((sum, l) => sum + l.qty, 0), total: totalOf(cart, items) });
   const read = (store = localStorage, key = KEY) => {
     try {
       const cart = JSON.parse(store.getItem(key) ?? '[]');
@@ -41,6 +44,7 @@
         if (line) line.qty = Math.min(line.qty + 1, MAX_QTY);
         else cart.push({ link: button.dataset.cartAdd, qty: 1 });
         write(cart);
+        track('Add to Cart', { product: location.pathname.split('/')[2], format: button.dataset.buyFormat });
         const added = button.closest('.checkout')?.querySelector('[data-cart-added]');
         if (added) added.hidden = false;
       });
@@ -66,7 +70,19 @@
     const template = page.querySelector('template');
     const list = page.querySelector('[data-cart-lines]');
     const form = page.querySelector('form');
-    if (new URLSearchParams(location.search).has('failed')) page.querySelector('[data-cart-failed]').hidden = false;
+    const query = new URLSearchParams(location.search);
+    const known = () => read().filter((l) => Object.hasOwn(items, l.link));
+    if (query.has('failed')) {
+      page.querySelector('[data-cart-failed]').hidden = false;
+      track('Checkout Failed', { why: query.get('failed') });
+    }
+    // back from Stripe's checkout without paying; the mark comes off so a reload doesn't count it again
+    if (query.has('returned')) {
+      track('Checkout Abandoned', sizeOf(known(), items));
+      query.delete('returned');
+      history.replaceState(history.state, '', `${location.pathname}${query.size ? `?${query}` : ''}`);
+    }
+    form.addEventListener('submit', () => track('Checkout Click', sizeOf(known(), items)));
     const render = () => {
       // a thing that sold out or left the shop since it went in the cart drops out
       const cart = read().filter((l) => Object.hasOwn(items, l.link));
@@ -77,6 +93,7 @@
         const item = items[line.link];
         const row = fill(template, line, item);
         const change = (by) => {
+          if (by === -line.qty) track('Remove from Cart', { product: item.title });
           const next = read().map((l) => (l.link === line.link ? { ...l, qty: l.qty + by } : l)).filter((l) => l.qty > 0);
           write(next);
           render();
@@ -93,7 +110,7 @@
         row.querySelector('[data-remove]').addEventListener('click', () => change(-line.qty));
         return row;
       }));
-      page.querySelector('[data-cart-total]').textContent = dollars(cart.reduce((sum, l) => sum + items[l.link].cents * l.qty, 0));
+      page.querySelector('[data-cart-total]').textContent = totalOf(cart, items);
       const ships = cart.some((l) => items[l.link].shipping.length);
       page.querySelector('[data-ships]').hidden = !ships;
       page.querySelector('[data-no-ship]').hidden = ships;
@@ -107,6 +124,8 @@
   const thanksPage = (page) => {
     const items = JSON.parse(page.dataset.items);
     if (new URLSearchParams(location.search).has('paid') && read().length) {
+      const cart = read().filter((l) => Object.hasOwn(items, l.link));
+      track('Purchase', { ...sizeOf(cart, items), products: cart.map((l) => items[l.link].title).join(', ').slice(0, 300), via: 'cart' });
       try { sessionStorage.setItem(PAID, JSON.stringify(read())); } catch (err) { console.warn('order not kept:', err); }
       write([]);
     }

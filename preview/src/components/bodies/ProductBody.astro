@@ -78,16 +78,16 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
           : p.action === 'buy'
           ? <div class="checkout">
               <div class="buttons">
-                <a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(p.checkout)}>{buyLabel(p.checkout, digital ? 'printed' : '')}</a>
-                {digital && <a class="act buy" href={digital.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(digital.checkout)} data-tina-field={field(digital, 'checkout')}>{buyLabel(digital.checkout, 'digital')}{digitalPrice !== p.price && ` · ${digitalPrice ?? 'price needed'}`}</a>}
+                <a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(p.checkout)} data-buy-format={digital ? 'printed' : undefined}>{buyLabel(p.checkout, digital ? 'printed' : '')}</a>
+                {digital && <a class="act buy" href={digital.checkout} target="_blank" rel="noopener noreferrer" data-cart-add={inCart(digital.checkout)} data-buy-format="digital" data-tina-field={field(digital, 'checkout')}>{buyLabel(digital.checkout, 'digital')}{digitalPrice !== p.price && ` · ${digitalPrice ?? 'price needed'}`}</a>}
               </div>
               <p class="by" aria-live="polite"><span data-cart-added hidden>✓ added. <a href="/cart">see your cart</a></span></p>
               <p class="by">secure checkout by Stripe</p>
             </div>
           : p.action === 'ask'
           // a commission starts as an email to her, already titled, so it lands in her inbox ready to answer (Joe, 2026-12-16)
-          ? <div class="checkout"><a class="act" href={`mailto:${site.email}?subject=${encodeURIComponent(p.title)}`}>email me</a><p class="by" data-tina-field={field(site, 'email')}>or write to {site.email} <CopyEmail site={site} /></p></div>
-          : <a class="act" href="/contact">Book a shoot</a>}
+          ? <div class="checkout"><a class="act" href={`mailto:${site.email}?subject=${encodeURIComponent(p.title)}`} data-track="Commission Email">email me</a><p class="by" data-tina-field={field(site, 'email')}>or write to {site.email} <CopyEmail site={site} /></p></div>
+          : <a class="act" href="/contact" data-track="Book a Shoot">Book a shoot</a>}
         {p.action === 'buy' && !p.soldOut && (
           <ul class="facts">
             <li data-tina-field={field(p, 'includes')}>{digital ? 'printed' : 'what you get'}: {p.includes ?? <span class="needed">needed</span>}</li>

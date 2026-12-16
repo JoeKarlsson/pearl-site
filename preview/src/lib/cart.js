@@ -50,7 +50,8 @@ export function checkoutForm(lines, items, origin) {
     'automatic_tax[enabled]': 'true',
     allow_promotion_codes: 'true',
     success_url: `${origin}/cart/thanks?paid={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/cart`,
+    // ?returned: back from Stripe without paying, counted as an abandoned checkout (cart.js)
+    cancel_url: `${origin}/cart?returned`,
   });
   lines.forEach(({ link, qty }, i) => {
     form.set(`line_items[${i}][price]`, items[link].price);
