@@ -58,7 +58,7 @@ test('right-clicking a piece opens her menu; its link opens that piece', async (
   const tile = page.locator('[data-board] a').nth(5);
   await tile.click({ button: 'right' });
   const menu = page.locator('[data-piece-menu]');
-  await expect(menu.locator('[data-act]:visible')).toHaveText(['send it as a postcard', 'see the whole series', 'ask about buying it', 'copy a link to it']);
+  await expect(menu.locator('[data-act]:visible')).toHaveText(['send it as a postcard', 'see the whole series', await tile.getAttribute('data-shop-label'), 'copy a link to it']);
   await expect(menu.locator('[data-act="series"]')).toHaveAttribute('href', await tile.getAttribute('data-series'));
   await menu.locator('[data-act="copy"]').click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -68,6 +68,19 @@ test('right-clicking a piece opens her menu; its link opens that piece', async (
   await page.goto(link, { waitUntil: 'networkidle' });
   await expect(page.locator('dialog.viewer')).toHaveJSProperty('open', true);
   await expect(page.locator('dialog.viewer .count')).toHaveText(new RegExp(`^${link.split('#')[1]} of `));
+});
+
+// "only the items that are listed in the shop can be bought" (Joe, 2026-12-16): no "buy" on a piece; the way to the shop
+// is the series' own (a shoot, a pet portrait), else the shop to commission one like it
+test('the piece menu sends a piece to its series\' shop link, or to the shop', async ({ page }) => {
+  const menu = page.locator('[data-piece-menu] [data-act="shop"]');
+  for (const [path, label, href] of [['/work/portraits', 'book a shoot', '/shop#shoots'], ['/work/collages', 'commission one like it', '/shop']]) {
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.locator('[data-gallery] a').first().click({ button: 'right' });
+    await expect(menu).toHaveText(label);
+    await expect(menu).toHaveAttribute('href', href);
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('"more" in the viewer opens the same menu inside it, where it can be used', async ({ page }) => {

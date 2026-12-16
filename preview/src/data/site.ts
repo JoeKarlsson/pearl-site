@@ -82,6 +82,9 @@ export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) =>
   'data-about': s.about?.find((a) => a.image === src)?.text,
   'data-words': s.words?.find((w) => w.image === src)?.text,
   'data-alt': altFor(s, src, { wordsBelow: true }),
+  // the piece menu's way to the shop: the series' own (a shoot, a pet portrait), else the shop to commission one like it
+  'data-shop': s.shop?.href ?? '/shop',
+  'data-shop-label': s.shop?.label ?? 'commission one like it',
 });
 
 export type Product = {

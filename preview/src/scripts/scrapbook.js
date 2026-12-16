@@ -454,8 +454,8 @@ if (gallery && viewer) {
     menuFrom = from;
     item('series').hidden = !a.dataset.series;
     if (a.dataset.series) item('series').href = a.dataset.series;
-    const piece = new URL(a.dataset.piece, location.href).href;
-    item('buy').href = `mailto:${menu.dataset.email}?subject=${encodeURIComponent(`about ${a.dataset.name}`)}&body=${encodeURIComponent(piece)}`;
+    item('shop').href = a.dataset.shop;
+    item('shop').textContent = a.dataset.shopLabel;
     item('copy').textContent = 'copy a link to it';
     menu.querySelector('.hint').hidden = from === more || !matchMedia('(hover: hover)').matches;
     // inside the open viewer, since a modal dialog leaves everything outside it inert
@@ -508,7 +508,7 @@ if (gallery && viewer) {
         item('copy').textContent = `not copied: ${piece}`;
       }
     }
-    if (act === 'series' || act === 'buy') menu.hidePopover();
+    if (act === 'series' || act === 'shop') menu.hidePopover();
   });
 
   // a link to one piece (/work/collages#3, from "copy a link to it") opens it

@@ -34,9 +34,10 @@ test.describe('every built page', () => {
       expect(existsSync(join(dist, image)), `${path} og:image ${image}`).toBe(true);
       const sameTab = [...html.matchAll(/<a\b[^>]*href="https?:[^>]*>/g)].map((m) => m[0]).filter((a) => !/target="_blank"/.test(a));
       expect(sameTab, `${path}: links to other sites open in a new tab`).toEqual([]);
-      // Joe: prices only on a product's own page, once
+      // Joe: prices on a product's own page, once, and on the shop page, one a product ("1y", 2026-12-16); nowhere else
       const prices = html.match(/>(from )?\$[\d,.]+</g) ?? [];
-      expect(prices.length, `${path}: prices shown`).toBe(path.startsWith('/shop/') ? 1 : 0);
+      const want = path.startsWith('/shop/') ? 1 : path === '/shop' ? (html.match(/class="good"/g) ?? []).length : 0;
+      expect(prices.length, `${path}: prices shown`).toBe(want);
     }
     for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');
     const titles = indexable.map((p) => p.html.match(/<title>([^<]+)/)[1]);

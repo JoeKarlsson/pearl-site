@@ -3,7 +3,6 @@
 // next, on a series page and on everything. "more" opens the piece menu (PieceMenu.astro), the same one a right-click
 // on a piece opens, for phones and keyboards.
 import PieceMenu from './PieceMenu.astro';
-import { site } from '../data/site';
 interface Props { label: string; shop?: { href?: string | null; label?: string | null } | null }
 const { label, shop } = Astro.props;
 ---
@@ -22,7 +21,7 @@ const { label, shop } = Astro.props;
   <button class="next" type="button" aria-label="next piece">next</button>
   <button class="more" type="button" hidden>more</button>
 </dialog>
-<PieceMenu email={site.email} />
+<PieceMenu />
 
 <style>
   .viewer { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; overflow: hidden; }

@@ -26,7 +26,7 @@ test('retired names and placeholders never reach the built site', () => {
 test('the shop: buy things check out through Stripe, shoots are booked through contact', async ({ page }) => {
   desktopOnly();
   await page.goto('/shop');
-  const products = await page.locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  const products = await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
   expect(products.length).toBeGreaterThan(0);
   for (const path of products) {
     await page.goto(path);
@@ -46,7 +46,7 @@ test('every buy button goes to its own Stripe Payment Link', async ({ page }) =>
   test.fixme(true, 'no Payment Links yet: github.com/JoeKarlsson/pearl-site/issues/1');
   desktopOnly();
   await page.goto('/shop');
-  const products = await page.locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  const products = await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
   const links = [];
   for (const path of products) {
     await page.goto(path);

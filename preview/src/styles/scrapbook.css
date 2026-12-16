@@ -100,6 +100,8 @@ h1.on-red { color: #fff; }
 .missing { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 2px dashed var(--ink); background: #fff; }
 .good h3 { font-family: var(--type); font-weight: 400; font-size: 1.1875rem; line-height: 1.35; margin: 0; }
 .good h3 a { padding: 10px 0; font-size: inherit; }
+/* on the shop page, its price under its name (Joe, 2026-12-16: "1y"); the home page and share cards still show none */
+.good .price { font-size: 1.125rem; margin: 0 0 6px; }
 .price { font-size: 1.625rem; margin: 2px 0 4px; }
 .good a, .act { display: inline-block; padding: 12px 0; font-size: 1.0625rem; }
 .good a:hover, .act:hover { color: var(--red-ink); }
