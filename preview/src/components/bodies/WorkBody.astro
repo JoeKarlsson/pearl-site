@@ -45,8 +45,8 @@ const firsts = all.filter((p) => p.i < 3);
             <Cutout class="t" src={`/kit/ref/${tapes[(gi + i) % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 45vw, 22vw" />
           </a>
         ))}
-        <Deco name={['blob-17', 'blob-38', 'blob-10', 'blob-26'][gi % 4]} x="6%" y="70%" w="18%" r={gi * 30} settle={false} drift={0.05} />
-        <Deco name="blob-13" x="24%" y="84%" w="5%" settle={false} />
+        <Deco name={['blob-17', 'blob-38', 'blob-10', 'blob-26'][gi % 4]} x="6%" y="70%" w="100px" r={gi * 30} settle={false} drift={0.05} />
+        <Deco name="blob-13" x="24%" y="84%" w="48px" settle={false} />
       </div>
     </section>
   );

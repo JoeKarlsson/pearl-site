@@ -84,7 +84,7 @@ globalThis.placement = {
   // px inside the board, `width` wide; a jewel's are inside its piece.
   //   pieces: [{ ratio: height / width, words }]; words marks a poem, blackout page or sketchbook page, which nothing covers
   //   things: [{ name, ratio }], her bigger things (typewriter, camera, rose...)
-  //   kinds:  [{ names: [{ name, ratio }], share, lo, hi }], the margin collage's bows, gems and pearls at its sizes (Scatter.astro)
+  //   kinds:  [{ names: [{ name, ratio }], share, steps }], the bows, gems and pearls at the size scale's widths (src/data/scale.ts)
   //   edge:   how far a jewel may hang past the board's sides (the sheet's padding)
   // Seeded, so a visit lays out the same board each time and the tests can count on it.
   moodBoard({ pieces, things, kinds, width, edge = 20, seed = 21, openRows = 2 }) {
@@ -183,7 +183,10 @@ globalThis.placement = {
       let roll = rand();
       const kind = kits.find((k) => (roll -= k.share) < 0) ?? kits[0];
       const jewel = kind.next(p.y, p.x);
-      const w = Math.min(between(kind.lo, kind.hi) * (phone ? 0.5 : 1), p.w * 0.5);
+      // a step of the size scale (src/data/scale.ts) at the phone's 0.7, the biggest no wider than half the picture
+      const fits = kind.steps.map((s) => s * (phone ? 0.7 : 1)).filter((s) => s <= p.w * 0.5);
+      if (!fits.length) return;
+      const w = fits[Math.floor(rand() * fits.length)];
       const h = w * jewel.ratio;
       const start = Math.floor(rand() * 4);
       const turn = between(-18, 18);

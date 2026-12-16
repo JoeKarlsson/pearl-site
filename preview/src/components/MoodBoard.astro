@@ -31,7 +31,7 @@ const cut = (path: string) => {
 };
 const kit = {
   things: boardThings.map(cut),
-  kinds: kinds.map(([names, share, lo, hi]) => ({ names: names.map((n) => cut(`ref/${n}`)), share, lo, hi })),
+  kinds: kinds.map(([names, share, steps]) => ({ names: names.map((n) => cut(`ref/${n}`)), share, steps: [...steps] })),
 };
 const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)].map((c) => c.name))];
 ---

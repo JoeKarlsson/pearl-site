@@ -10,15 +10,15 @@ import DeskNoteBody from './bodies/DeskNoteBody.astro';
 import DeskPiecesBody from './bodies/DeskPiecesBody.astro';
 import { site } from '../data/site';
 import { sizeOf } from '../data/imageSize';
-import { deskWidth } from '../data/desk';
 // a few jewels on the desk, never on a print; mostly gems, not bows ("We're also very bow heavy. I want more gems",
 // Joe, 2026-12-11).
+// Sizes from the site's one scale (src/data/scale.ts), like every other tchotchke, not the desk's share of the window.
 const jewels = [
-  { name: 'bow-velvet-wine', x: 16, y: 38, w: 5, r: -20 }, { name: 'pearl-blob', x: 37, y: 45, w: 2.6, r: 0 },
-  { name: 'gem-pink-oval', x: 60.5, y: 21, w: 2.4, r: -18 }, { name: 'star-gold-big', x: 11, y: 91, w: 3.4, r: 18 },
-  { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 2.4, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 3.5, r: 10 },
-  { name: 'flower-crystal', x: 12, y: 40, w: 2.6, r: 12 }, { name: 'gem-ruby', x: 88, y: 41, w: 2.2, r: -8 },
-  { name: 'sequin', x: 89, y: 86, w: 2, r: 0 }, { name: 'flower-crystal-pink', x: 12, y: 66, w: 2.6, r: -10 },
+  { name: 'bow-velvet-wine', x: 16, y: 38, w: 96, r: -20 }, { name: 'pearl-blob', x: 37, y: 45, w: 40, r: 0 },
+  { name: 'gem-pink-oval', x: 60.5, y: 21, w: 48, r: -18 }, { name: 'star-gold-big', x: 11, y: 91, w: 64, r: 18 },
+  { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 48, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 56, r: 10 },
+  { name: 'flower-crystal', x: 12, y: 40, w: 48, r: 12 }, { name: 'gem-ruby', x: 88, y: 41, w: 48, r: -8 },
+  { name: 'sequin', x: 89, y: 86, w: 48, r: 0 }, { name: 'flower-crystal-pink', x: 12, y: 66, w: 48, r: -10 },
 ];
 const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 ---
@@ -30,7 +30,7 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     <img class="typewriter" src="/kit/ref/typewriter.webp" width={typewriter.width} height={typewriter.height} fetchpriority="high" alt="" aria-hidden="true" />
   </div>
   <Island name="deskPieces"><DeskPiecesBody site={site} /></Island>
-  {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`max(calc(${j.y}% * var(--k, 1) + var(--dy, 0px)), 220px)`} w={deskWidth(j.w)} r={j.r} settle={false} z={1} />)}
+  {jewels.map((j) => <Deco name={j.name} x={`${j.x}%`} y={`max(calc(${j.y}% * var(--k, 1) + var(--dy, 0px)), 220px)`} w={`${j.w}px`} r={j.r} settle={false} z={1} />)}
 </section>
 <style is:global>
   /* wall to wall: out of the page's column to both edges of the window, and up under the header, so

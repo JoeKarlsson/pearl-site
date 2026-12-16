@@ -61,9 +61,9 @@ const WORDS = ['dirty-kiss', 'blackout-poems', 'sketchbook'];
 const boardPieces = work.series.flatMap((s) => s.images.map((src) => ({ ratio: shape(src), words: WORDS.includes(s.slug) })));
 const cut = (name) => ({ name, ratio: shape(`/kit/ref/${name}.webp`) });
 const boardThings = ['typewriter', 'camera-super8', 'scissors', 'rose', 'shell', 'bow-satin-black', 'notepad', 'postcard-back-1'].map(cut);
-const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), share: 0.15, lo: 110, hi: 170 },
-  { names: ['gem-ruby', 'heart-gem-yellow', 'flower-crystal'].map(cut), share: 0.55, lo: 50, hi: 90 },
-  { names: ['pearl-heart', 'star-pearl'].map(cut), share: 0.3, lo: 40, hi: 80 }];
+const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), share: 0.15, steps: [110, 140, 170] },
+  { names: ['gem-ruby', 'heart-gem-yellow', 'flower-crystal'].map(cut), share: 0.55, steps: [50, 70, 90] },
+  { names: ['pearl-heart', 'star-pearl'].map(cut), share: 0.3, steps: [40, 60, 80] }];
 const overlapOf = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
 for (const width of [1128, 820, 342]) {
@@ -138,7 +138,7 @@ test('a click in the viewer is on the picture only where the fitted picture is, 
 test('a short board can bring her things in from the start', () => {
   const pieces = Array.from({ length: 12 }, () => ({ ratio: 1.25, words: false }));
   const things = [{ name: 'ref/rose', ratio: 1.4 }];
-  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }];
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, steps: [30, 35, 40] }];
   // 1200 wide: 6 columns, so 12 pieces are exactly the two opening rows and leave no room for a thing among them
   const usual = moodBoard({ pieces, things, kinds, width: 1200 });
   const open = moodBoard({ pieces, things, kinds, width: 1200, openRows: 0 });
@@ -166,7 +166,7 @@ test('the detail view centres a picture and its card together, whatever the pict
 test('a collage beside the contents fills the list\'s height, or as much of its box as its columns allow', () => {
   const pieces = Array.from({ length: 11 }, (_, k) => ({ ratio: [1.25, 0.8, 1.5][k % 3], words: false }));
   const things = [{ name: 'ref/rose', ratio: 1.4 }];
-  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }];
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, steps: [30, 35, 40] }];
   const heightAt = (w) => moodBoard({ pieces, things, kinds, width: w, openRows: 0 }).height;
   const { layoutWidth, shrink } = fitBoard({ heightAt, width: 480, room: 860 });
   const shownH = heightAt(layoutWidth) * shrink, shownW = layoutWidth * shrink;
@@ -180,7 +180,7 @@ test('a collage beside the contents fills the list\'s height, or as much of its 
 test('moodBoard: a last piece ends the board, two columns wide in the lower right', () => {
   const pieces = [...Array.from({ length: 14 }, (_, k) => ({ ratio: [1.3, .8, 1][k % 3] })), { ratio: .62, words: true, last: true }];
   for (const width of [1100, 600]) {
-    const board = placement.moodBoard({ pieces, things: [], kinds: [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, lo: 30, hi: 40 }], width });
+    const board = placement.moodBoard({ pieces, things: [], kinds: [{ names: [{ name: 'ref/pearl', ratio: 1 }], share: 1, steps: [30, 35, 40] }], width });
     const card = board.pieces.at(-1);
     assert.ok(Math.abs(card.x + card.w - width) < 1, `flush right at ${width}`);
     assert.ok(board.pieces.slice(0, -1).every((p) => p.x + p.w <= card.x + 1 || p.y + p.h <= card.y + 1), `nothing below it at ${width}`);
@@ -205,7 +205,7 @@ test('no animation fades while it adds onto a piece (opacity clamps at 1 there)'
 });
 
 test('moodBoard: no two jewels land on each other, at any width', () => {
-  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }, { name: 'ref/gem', ratio: 1.2 }], share: 1, lo: 50, hi: 90 }];
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }, { name: 'ref/gem', ratio: 1.2 }], share: 1, steps: [50, 70, 90] }];
   const pieces = Array.from({ length: 60 }, (_, k) => ({ ratio: [1.3, .8, 1, 1.5][k % 4] }));
   for (const width of [360, 600, 1100, 1400]) {
     const board = placement.moodBoard({ pieces, things: [], kinds, width });
@@ -220,8 +220,8 @@ test('moodBoard: no jewel lands near its twin, even when a bag runs low', () => 
   const gems = (names) => names.map((name) => ({ name, ratio: 1 }));
   // the kit's counts (collage.ts): 3 bows, 8 gems, 5 pearls
   const names = (kind, n) => Array.from({ length: n }, (_, k) => `${kind}-${k}`);
-  const kinds = [{ names: gems(names('bow', 3)), share: 0.15, lo: 110, hi: 170 }, { names: gems(names('gem', 8)), share: 0.55, lo: 50, hi: 90 },
-    { names: gems(names('pearl', 5)), share: 0.3, lo: 40, hi: 80 }];
+  const kinds = [{ names: gems(names('bow', 3)), share: 0.15, steps: [110, 140, 170] }, { names: gems(names('gem', 8)), share: 0.55, steps: [50, 70, 90] },
+    { names: gems(names('pearl', 5)), share: 0.3, steps: [40, 60, 80] }];
   for (const width of [360, 900, 1300]) {
     const { pieces: placed, jewels } = moodBoard({ pieces, things: [], kinds, width, openRows: 0 });
     const at = jewels.map((j) => ({ name: j.name, x: placed[j.piece].x + j.x, y: placed[j.piece].y + j.y }));

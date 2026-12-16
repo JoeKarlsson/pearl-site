@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { coveredText, coveredWork, cutText } from './covered-text.mjs';
+import { scale, kindOf, PHONE } from '../src/data/scale.ts';
 
 const dist = new URL('../dist/client/', import.meta.url).pathname;
 // dist/admin is Tina's editor, not one of Pearl's pages
@@ -102,6 +103,27 @@ for (const path of sitemap) {
       .filter((img) => img.getBoundingClientRect().width && !getComputedStyle(img).filter.includes('rgb(255, 255, 255)'))
       .map((img) => `${img.getAttribute('src')} in ${img.parentElement.className || img.parentElement.tagName}`));
     expect(bare).toEqual([]);
+  });
+}
+
+// Joe, 2026-12-15: "The Tchotchki sizes vary wildly across the site": every bow, gem, pearl, blob and tape is one of its
+// kind's steps on the size scale (src/data/scale.ts), at 0.7 on a phone. The collage boards draw theirs from the same
+// steps but shrink as a whole (placement.unit.mjs covers them).
+for (const path of sitemap) {
+  test(`${path}: every tchotchke is on the size scale`, async ({ page }, info) => {
+    test.skip(!['desktop', 'phone'].includes(info.project.name), 'a wide and a narrow screen');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const found = await page.evaluate(() => [...document.querySelectorAll('img.deco, img.sticker, .stuck-on, .stuck-layer img')]
+      .filter((img) => !img.closest('.moodboard, .sticker-sheet') && img.offsetWidth)
+      // one still waiting to settle (below the screen) sits lifted, a little bigger, until it's scrolled to
+      .map((img) => ({ src: img.getAttribute('src'), w: img.offsetWidth, scale: img.matches('[data-settle]:not(.in)') ? 'settling' : getComputedStyle(img).scale })));
+    const off = found.filter(({ src, w, scale: sc }) => {
+      const kind = kindOf(src);
+      if (!kind) return false;
+      const want = info.project.name === 'phone' ? String(PHONE) : 'none';
+      return !scale[kind].some((step) => Math.abs(step - w) <= 1) || (sc !== 'settling' && sc !== want && !(sc === '1' && want === 'none'));
+    }).map(({ src, w, scale: sc }) => `${src.split('/').pop()} ${w}px scale ${sc}`);
+    expect(off).toEqual([]);
   });
 }
 

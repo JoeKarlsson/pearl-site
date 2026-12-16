@@ -21,13 +21,13 @@ const between = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo));
 const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math.ceil(rows / 2) }, (_, row) => {
   const slot = (row + (side === 'r' ? 1 : 0)) % 2 ? 'out' : 'in';
   let roll = rand();
-  const [list, , lo, hi] = kinds.find(([, share]) => (roll -= share) < 0) ?? kinds[0];
+  const [list, , steps] = kinds.find(([, share]) => (roll -= share) < 0) ?? kinds[0];
   return {
     side, slot,
     // percent of the margin, from the page's edge outward
     edge: slot === 'in' ? between(-4, 26) : between(42, 74),
     y: row * ROW * 2 + (side === 'r' ? ROW : 0) + between(-60, 60),
-    w: between(lo, hi),
+    w: pick(steps),
     r: between(-30, 30),
     drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
     list,
@@ -52,7 +52,7 @@ const HEAD = 200;
 <div class="scatter" aria-hidden="true">
   {shown.map((p) => (
     <div class:list={['piece', p.side, p.slot, { head: p.y - p.w / 2 < HEAD }]} style={`top:${p.y}px;--edge:${p.edge};--w:${p.w}px;width:${p.w}px`}>
-      <Deco name={p.name} w="100%" r={p.r} settle={false} drift={p.drift} z={0} />
+      <Deco name={p.name} w={`${p.w}px`} r={p.r} settle={false} drift={p.drift} z={0} />
     </div>
   ))}
 </div>
@@ -72,9 +72,6 @@ const HEAD = 200;
     .scatter .piece.r { left: auto; right: calc(min(var(--edge), 26) * 1.5px - 30px); }
     /* the header's links then reach the screen edges, and a jewel behind them hid their letters (WCAG 1.4.3) */
     .scatter .piece.head { display: none; }
-  }
-  @media (max-width: 760px) {
-    .scatter .piece { scale: .6; }
   }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }

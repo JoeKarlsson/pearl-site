@@ -3,8 +3,10 @@
 // settle: presses onto the page when it scrolls in. drift: moves against the scroll at that rate.
 // spin: turns with the scroll too, in degrees per pixel, on top of its own turn r.
 import Cutout from './Cutout.astro';
+import { snap } from '../data/scale';
 interface Props { name: string; x?: string; y?: string; w?: string; r?: number; settle?: boolean; drift?: number; spin?: number; z?: number; class?: string }
-const { name, x = '0', y = '0', w = '80px', r = 0, settle = true, drift, spin, z = 2, class: cls = '' } = Astro.props;
+const { name, x = '0', y = '0', w: asked = '80px', r = 0, settle = true, drift, spin, z = 2, class: cls = '' } = Astro.props;
+const w = snap(name, asked);
 ---
 <Cutout
   class={`deco ${cls}`}

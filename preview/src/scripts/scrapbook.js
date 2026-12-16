@@ -751,7 +751,9 @@ if (sheets.length) {
   const saved = read();
   // with storage blocked (some private modes) the collage still works, it just isn't kept
   const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { console.warn('stickers not kept:', err); } };
-  const SIZE = 80;
+  // each jewel at its kind's middle step on the site's size scale (src/data/scale.ts, StickerSheet's data-w), 0.7 on phones
+  const phoneSize = matchMedia('(max-width: 600px)');
+  const sizeOf = (name) => Number(sheets[0].querySelector(`[data-name="${name}"]`).dataset.w) * (phoneSize.matches ? 0.7 : 1);
   // what a screen reader hears as jewels go on and come off, and the sheet's "peel them all off" (shown while any are on)
   const stuckNow = new Set();
   const say = (text) => sheets.forEach((sheet) => { sheet.querySelector('[data-said]').textContent = text; });
@@ -818,7 +820,7 @@ if (sheets.length) {
     // the sheet's own copies, at a sticker's size
     const from = sheets[0].querySelector(`[data-name="${s.name}"] img`);
     img.srcset = from.getAttribute('srcset');
-    img.sizes = `${SIZE}px`;
+    img.sizes = `${sizeOf(s.name)}px`;
     img.src = from.getAttribute('src');
     img.alt = '';
     // peeled off with a poof, so a click never just blinks it out (Joe: "it's supposed to do a little animation, but
@@ -839,10 +841,10 @@ if (sheets.length) {
       const paper = papers[s.on];
       if (!paper) { console.warn('sticker page gone, dropping it:', s); saved.splice(saved.indexOf(s), 1); save(); return; }
       img.className = 'stuck-on';
-      img.style.cssText = `left:${s.x}%;top:${s.y}%;rotate:${s.r}deg`;
+      img.style.cssText = `left:${s.x}%;top:${s.y}%;rotate:${s.r}deg;width:${sizeOf(s.name)}px`;
       paper.append(img);
     } else {
-      img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg`;
+      img.style.cssText = `left:calc(50% + ${s.x}px);top:${s.y}px;rotate:${s.r}deg;width:${sizeOf(s.name)}px`;
       // a jewel pinned with the notebook goes back beside it, or onto the table where the notebook isn't pinned
       (s.pin && pinning() ? pinLayer : pageLayer).append(img);
     }
@@ -851,6 +853,7 @@ if (sheets.length) {
     if (landing) land(img, origin);
   };
   const place = (name, clientX, clientY, onto, origin) => {
+    const SIZE = sizeOf(name);
     const paper = onto?.closest(PAPER);
     if (paper) {
       const box = paper.getBoundingClientRect();
@@ -885,6 +888,7 @@ if (sheets.length) {
     sheet.querySelector('button[data-name]').focus();
   }));
   const placeInMargin = (name, origin) => {
+    const SIZE = sizeOf(name);
     const page = document.querySelector('main').getBoundingClientRect();
     // a spot no decoration lies over (the notebook's pinned collage sits above this layer), so the jewel is
     // seen landing and a click can peel it off. Sampled across the jewel, since one isn't square and its middle
@@ -915,7 +919,7 @@ if (sheets.length) {
     let moved = false;
     for (const s of saved) {
       if (s.on != null || s.pin || s.y < along || s.y > along + turning.offsetHeight) continue;
-      Object.assign(s, { pin: true, y: Math.min(Math.max(Math.round((s.y - along) % stage.offsetHeight), 0), stage.offsetHeight - SIZE) });
+      Object.assign(s, { pin: true, y: Math.min(Math.max(Math.round((s.y - along) % stage.offsetHeight), 0), stage.offsetHeight - sizeOf(s.name)) });
       moved = true;
     }
     if (moved) save();
@@ -931,6 +935,8 @@ if (sheets.length) {
   const lift = (button, x, y) => {
     const img = button.querySelector('img');
     const ghost = Object.assign(img.cloneNode(), { className: 'sticker-ghost' });
+    const SIZE = sizeOf(button.dataset.name);
+    ghost.style.width = `${SIZE}px`;
     ghost.removeAttribute('srcset');
     ghost.src = img.currentSrc || img.src;
     document.body.append(ghost);

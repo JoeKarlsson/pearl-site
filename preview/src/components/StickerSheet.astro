@@ -6,6 +6,7 @@
 // sticks behind the pages. The site keeps your collage in this browser; click a stuck jewel to peel it off
 // (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
 import Cutout from './Cutout.astro';
+import { kindOf, scale } from '../data/scale';
 const jewels = [
   ['bow-velvet-red', 'red velvet bow'], ['pearl-heart', 'pearl heart'], ['gem-ruby', 'ruby'],
   ['flower-crystal', 'crystal flower'], ['star-pearl', 'pearl star'], ['gem-pink-oval', 'pink gem'],
@@ -16,7 +17,7 @@ const jewels = [
   <p>peel one off</p>
   <div>
     {jewels.map(([name, label]) => (
-      <button type="button" data-name={name} data-label={label} aria-label={`stick a ${label} on the page`}>
+      <button type="button" data-name={name} data-w={scale[kindOf(name)!][1]} data-label={label} aria-label={`stick a ${label} on the page`}>
         <Cutout src={`/kit/ref/${name}.webp`} fallback="40px" draggable="false" />
       </button>
     ))}
@@ -30,7 +31,7 @@ const jewels = [
   /* behind the pages, over the red table: the page's full height, and one inside the pinned notebook's
      screen for jewels stuck beside it (both made by scrapbook.js) */
   .stuck-layer { position: absolute; inset: 0 calc(50% - 50vw); z-index: 0; pointer-events: none; overflow: clip; }
-  .stuck-layer img { position: absolute; width: 80px; height: auto; pointer-events: auto; cursor: pointer; }
+  .stuck-layer img { position: absolute; height: auto; pointer-events: auto; cursor: pointer; }
   .stage > .stuck-layer { display: none; }
   @media (min-width: 761px) { [data-book-live] .stage > .stuck-layer { display: block; } }
   .sticker-sheet { position: relative; z-index: 2; width: 150px; margin: 20px 0 0 -6px; background: #fff; padding: 8px 10px 10px; rotate: -5deg; }
@@ -47,8 +48,8 @@ const jewels = [
   .sticker-sheet, .stuck-layer img, .stuck-on { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .sticker-sheet img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
   /* stuck on a page: over the paper, and it turns with a notebook page */
-  .stuck-on { position: absolute; z-index: 5; width: 80px; height: auto; cursor: pointer; }
-  .sticker-ghost { position: fixed; left: 0; top: 0; width: 80px; height: auto; z-index: 50; pointer-events: none; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); } /* design-ok: held up off the page, under the one light */
+  .stuck-on { position: absolute; z-index: 5; height: auto; cursor: pointer; }
+  .sticker-ghost { position: fixed; left: 0; top: 0; height: auto; z-index: 50; pointer-events: none; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .3)); } /* design-ok: held up off the page, under the one light */
   /* the spot on the sheet it was peeled from, while it is held */
   .sticker-sheet button.peeled img { opacity: .25; }
   /* the open notebook: the sheet hangs off the about page's lower left corner, in space kept for it */

@@ -31,7 +31,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
     <div class="scatter pinned" aria-hidden="true">
       {pinned.map(([side, slot, edge, top, name, w, r]) => (
         <div class:list={['piece', side, slot]} style={`top:${top}%;--edge:${edge};--w:${w}px;width:${w}px`}>
-          <Deco name={name} w="100%" r={r} settle={false} z={0} />
+          <Deco name={name} w={`${w}px`} r={r} settle={false} z={0} />
         </div>
       ))}
     </div>
@@ -43,15 +43,15 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
             <div class="face front">
               {s === null ? (
                 <div class="title-page graph">
-                  <Deco name="bow-velvet-red" x="50%" y="8%" w="46%" r={-6} settle={false} class="mid" />
+                  <Deco name="bow-velvet-red" x="50%" y="8%" w="160px" r={-6} settle={false} class="mid" />
                   <h2>my work</h2>
                   <p>{shown.length} of my series, one page each</p>
-                  <Deco name="flower-crystal-pink" x="10%" y="70%" w="22%" r={14} settle={false} />
-                  <Deco name="gem-ruby" x="72%" y="74%" w="12%" r={-10} settle={false} />
+                  <Deco name="flower-crystal-pink" x="10%" y="70%" w="88px" r={14} settle={false} />
+                  <Deco name="gem-ruby" x="72%" y="74%" w="64px" r={-10} settle={false} />
                 </div>
               ) : (i - 1) % 2 === 0 ? (
                 <div class="cut-page graph">
-                  <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="44%" r={i * 23} settle={false} z={0} />
+                  <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="160px" r={i * 23} settle={false} z={0} />
                   <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={s.cover} /></a>
                 </div>
               ) : (

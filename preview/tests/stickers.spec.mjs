@@ -12,7 +12,8 @@ test('a jewel stuck on her about photo stays sticker sized', async ({ page }) =>
   await page.reload({ waitUntil: 'networkidle' });
   const jewel = page.locator('.page.bleed > .stuck-on');
   await expect(jewel).toHaveCount(1);
-  expect(await jewel.evaluate((el) => el.getBoundingClientRect().width)).toBe(80);
+  // a jewel's middle step on the size scale (src/data/scale.ts)
+  expect(await jewel.evaluate((el) => el.getBoundingClientRect().width)).toBe(64);
 });
 
 // "over lap element with the header - BAD BAD BAD" (Joe, 2026-12-14): a page's corner sticker stays clear of the nav
