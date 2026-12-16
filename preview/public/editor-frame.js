@@ -9,3 +9,8 @@ try {
   inEditor = false;
 }
 if (inEditor && window.trustedTypes) window.trustedTypes.createPolicy('default', { createHTML: (html) => html });
+// Pearl editing her pages isn't a visit: Plausible's own flag leaves this browser out of her analytics from now on,
+// her own browsing of the site included (analytics.js)
+if (inEditor) {
+  try { localStorage.setItem('plausible_ignore', 'true'); } catch (err) { console.warn('editor visits still counted:', err); }
+}

@@ -116,3 +116,17 @@ test('an error while the page sets itself up is reported', async ({ page }) => {
   const [error] = await sent(page, 'JS Error');
   expect(error.message).toContain('broken on load');
 });
+
+test('a page opened inside Pearl\'s editor leaves her browser out of the analytics', async ({ page }) => {
+  await page.goto('/admin/index.html');
+  // the editor frames her pages from the same site; a plain frame of one stands in for it
+  await page.evaluate(() => new Promise((done) => {
+    const frame = Object.assign(document.createElement('iframe'), { src: '/about' });
+    frame.addEventListener('load', done);
+    document.body.append(frame);
+  }));
+  expect(await page.evaluate(() => localStorage.getItem('plausible_ignore'))).toBe('true');
+  await page.evaluate(() => localStorage.removeItem('plausible_ignore'));
+  await page.goto('/about');
+  expect(await page.evaluate(() => localStorage.getItem('plausible_ignore'))).toBeNull();
+});
