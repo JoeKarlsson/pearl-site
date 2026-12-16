@@ -168,3 +168,4 @@
 - 2026-12-16: Pearl's things go in Pearl's own Cloudflare account, never Joe's: "don't put it on mine. Put it on pearls. This is pearl stuff." Joe has access, and they are migrating everything to her account. Her old domain ontheshelfstudio.com moves there now and stays for at least a year so it can redirect to the new domain. Joe.
 - 2026-12-16: Built "1b" and "3a" look good; push them. Pearl ships in the US and allows local pickup; the product pages get sample "what you get" and shipping lines from that and her own descriptions, for her to edit. Joe.
 - 2026-12-16: Move the site from Joe's Cloudflare account to Pearl's, everything except the domain: "I want you to do everything except move the domain." The site stays on a workers.dev address (now in her account) until Joe says to switch pearlmonroe.fyi over. Joe.
+- 2026-12-16: Pearl's PO box goes on the postcard pages and the contact page's postcard: "Pearl Monroe / PO box 8091 / Saint Paul, MN 55108". Joe.

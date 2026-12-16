@@ -13,6 +13,8 @@ import shopFile from '../content/shop/shop.json' with { type: 'json' };
 const { nav: navItems, notebook, tchotchkes, oracle: oracleLines, ...siteFields } = siteFile;
 
 export const site: typeof siteFields & { poBox?: string } = siteFields;
+// her PO box as the address lines under her name (Site details, one line each: the box, then the town and zip)
+export const poBoxLines = (s: { poBox?: string | null }) => s.poBox?.split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
 // her social links in the order they show; one she leaves blank in Site details is left out
 const socialFields = ['instagram', 'pinterest', 'threads', 'bluesky'] as const;
 export const socials = (s: Partial<Record<(typeof socialFields)[number], string>>) =>

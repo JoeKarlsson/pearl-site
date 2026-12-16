@@ -66,12 +66,14 @@ test('the bibliography links every book', async ({ page }) => {
 });
 
 // contact page round 1: "c", the back of a postcard in place of the plain wide box
-test('contact ends on the back of a postcard that holds all her words, with her name, town and email on its lines', async ({ page }) => {
+test('contact ends on the back of a postcard that holds all her words, with her name, PO box (or town) and email on its lines', async ({ page }) => {
   await page.goto('/contact');
   const card = page.locator('.postcard');
   await expect(card.locator('.pb-msg .writing')).not.toBeEmpty();
   const site = content('settings/site');
-  for (const line of [site.name, site.place, site.email]) await expect(card.locator('.pb-to')).toContainText(line);
+  // her PO box, a line each, in place of her town once it's set (Joe, 2026-12-16)
+  const box = site.poBox?.split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
+  for (const line of [site.name, ...(box.length ? box : [site.place]), site.email]) await expect(card.locator('.pb-to')).toContainText(line);
   await expect(card.locator('.pb-to a[href^="mailto:"]')).toHaveCount(1);
   // a longer message makes the card taller instead of running off it
   const spills = await card.evaluate((el) => {

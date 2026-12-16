@@ -311,7 +311,7 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
   link('pinterest', 'Pinterest link'),
   link('threads', 'Threads link'),
   link('bluesky', 'Bluesky link'),
-  text('poBox', 'PO box', { description: 'Where postcards go. Until it is filled in, the postcard pages say it is needed.' }),
+  paragraph('poBox', 'PO box', { description: 'Where postcards go, the lines under your name: the box, then the town and zip. Until it is filled in, the postcard pages say it is needed.' }),
   text('greeting', 'Greeting', { description: 'Typed on the paper in the typewriter on the home page.' }),
   richPage('homeAbout', 'Home page about note', 'The about page in the home page’s notebook. Its first paragraph is set large.'),
   text('postcardLabel', 'Postcard project name', { description: 'Over the prompt, beside the envelope on the postcards page and on the home page’s postcard.' }),

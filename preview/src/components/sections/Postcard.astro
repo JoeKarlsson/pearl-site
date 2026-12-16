@@ -9,7 +9,7 @@ import Photo from '../Photo.astro';
 import Deco from '../Deco.astro';
 import { field } from '../../lib/tina';
 import type { RichContent } from '../../lib/richText';
-import type { site as siteData } from '../../data/site';
+import { poBoxLines, type site as siteData } from '../../data/site';
 interface Props { content?: RichContent | null; field?: string; stamp?: string | null; stampField?: string; title?: string; titleField?: string; id?: string; site: typeof siteData }
 const { content, field: textField, stamp, stampField, title, titleField, id, site } = Astro.props;
 ---
@@ -30,9 +30,11 @@ const { content, field: textField, stamp, stampField, title, titleField, id, sit
     </div>
     <ul class="pb-to" aria-label="where to find Pearl">
       <li data-tina-field={field(site, 'name')}>{site.name}</li>
-      <li data-tina-field={field(site, 'place')}>{site.place}</li>
+      {poBoxLines(site).length
+        ? poBoxLines(site).map((l) => <li data-tina-field={field(site, 'poBox')}>{l}</li>)
+        : <li data-tina-field={field(site, 'place')}>{site.place}</li>}
       <li data-tina-field={field(site, 'email')}><a href={`mailto:${site.email}`}>{site.email}</a> <CopyEmail site={site} /></li>
-      <li aria-hidden="true"></li>
+      {poBoxLines(site).length < 2 && <li aria-hidden="true"></li>}
     </ul>
   </div>
 </section>
