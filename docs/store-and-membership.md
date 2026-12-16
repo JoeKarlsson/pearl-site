@@ -14,6 +14,8 @@ Each "buy now" product has its own product and Payment Link in Pearl's Stripe ac
 - **Gift card:** the buyer picks the amount, $25 or more, and can say who it's for; she emails the code.
 - **Tax:** Stripe Tax is on for every link (prices are before tax, each product has a tax code). It collects nothing until she adds her Minnesota registration in Stripe.
 
+**Account settings (dashboard only; Stripe's API can't change them on her own account):** public name "Pearl Monroe", support email hellopearlmonroe@gmail.com, support address her PO box, statement descriptor PEARL MONROE. Branding: the site's oyster icon (`preview/public/icon-512.png`), brand color red `#ff0b0b`, accent ink `#141210`. Receipt emails are on for payments and refunds.
+
 A new product: she makes its Payment Link in the Stripe dashboard (Product catalog → Create payment link) and pastes it into the CMS.
 
 ## Earlier recommendation: Ko-fi as the one money hub
