@@ -11,7 +11,7 @@ Each "buy now" product has its own product and Payment Link in Pearl's Stripe ac
 - **Zines:** quantity 1 to 10, a US address, and a choice of "US shipping" ($5 flat) or "Local pickup in Saint Paul" (free).
 - **Sweater kit:** no file is sent; the confirmation says she'll email it within a day, and Stripe emails her about each sale.
 - **Custom pet portrait:** asks for the pet's name; the confirmation asks the buyer to email her a photo, as her description says.
-- **Gift card:** the buyer picks the amount, $25 or more, and can say who it's for; she emails the code.
+- **Gift card:** the buyer picks the amount, $25 or more, and can say who it's for; she emails the code. To make one: Product catalog → Coupons → New, "Fixed amount discount" of the amount paid, "Once"; then add a promotion code (e.g. `GIFT-ANNA25`) limited to 1 redemption. Every other link has "Add promotion code" at checkout (Stripe allows none on the gift card's own pay-what-you-want price). A code is spent in one order; any leftover is lost, so she can say so when she sends it.
 - **Tax:** Stripe Tax is on for every link (prices are before tax, each product has a tax code). It collects nothing until she adds her Minnesota registration in Stripe.
 
 **Account settings (dashboard only; Stripe's API can't change them on her own account):** public name "Pearl Monroe", support email hellopearlmonroe@gmail.com, support address her PO box, statement descriptor PEARL MONROE. Branding: the site's oyster icon (`preview/public/icon-512.png`), brand color red `#ff0b0b`, accent ink `#141210`. Receipt emails are on for payments and refunds.

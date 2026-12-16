@@ -171,3 +171,4 @@
 - 2026-12-16: Pearl's PO box goes on the postcard pages and the contact page's postcard: "Pearl Monroe / PO box 8091 / Saint Paul, MN 55108". Joe.
 - 2026-12-16: Stripe checkout setup: zines ship in the US for a $5 flat rate or free local pickup; the sweater kit download is emailed by Pearl after the sale (no automatic download page); checkout collects sales tax with Stripe Tax. Joe picked these in answer to Claude's questions.
 - 2026-12-16: Add a "custom commission" product: "Can you add the custom commission product please?" It asks through the contact page (no Stripe link), uses her collage as its photo, and "commission one like it" in the piece menu goes to it. Price and description stay "needed" until Pearl writes them. Joe.
+- 2026-12-16: Keep Pearl's support phone on her Stripe account (it shows on card statements). Pearl adds her bank account and Minnesota tax registration herself; stop reminding Joe about them. Joe.
