@@ -1477,64 +1477,133 @@ if (!still && matchMedia('(hover: hover)').matches) {
 }
 })();
 
-// [data-oracle]: tap the deck and a card slides out and turns over to a piece of her art and a line from her
-// syllabus, each at random (never the same piece or line twice running). Faces come from the section's templates.
-// One already lies face up when the page loads, unmoving ("when you scroll down, there's already a card showing", Joe, 2026-12-14).
+// [data-oracle]: tap the deck and it fans out, one card rises, the rest fold back, and the picked card tumbles end over
+// end to its place, skids and knocks the last one off the table (Joe's E1 of the oracle mockups, 2026-12-16: "I like the
+// fan and pick, but I also like the flipping motion from the delt over the top"). It turns up a piece of her art and a
+// line from her syllabus, each at random (never the same piece or line twice running). Faces come from the section's
+// templates. The first card lies face down and turns over once all of it is on screen (S1: "when you scroll down ... you
+// can see the card flipping over").
 const oracleBox = document.querySelector('[data-oracle]');
 if (oracleBox) {
+  const table = oracleBox.querySelector('.table');
   const deck = oracleBox.querySelector('.deck');
   const spot = oracleBox.querySelector('.spot');
   const again = oracleBox.querySelector('.again');
   const art = [...oracleBox.querySelector('[data-art]').content.children];
   const quotes = [...oracleBox.querySelector('[data-quotes]').content.children];
-  const snap = (t) => 1 + 2.45 * (t - 1) ** 3 + 1.45 * (t - 1) ** 2;
-  const onTwos = (frames) => frames.map((f) => ({ ...f, easing: 'steps(1, end)' }));
+  const ease = (t) => 1 - (1 - t) ** 3;
+  const poses = (n, pose) => Array.from({ length: n + 1 }, (_, i) => ({ ...pose(i / n, i), easing: 'steps(1, end)' }));
+  const play = (el, n, pose, delay = 0) => el.animate(poses(n, pose), { duration: n * POSE, delay, fill: 'forwards' }).finished;
+  const settle = (...els) => els.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
   let lastArt = -1, lastQuote = -1, busy = false;
   const another = (n, last) => { let i; do { i = Math.floor(Math.random() * n); } while (n > 1 && i === last); return i; };
-  const draw = async ({ dealt = false } = {}) => {
-    if (busy) return;
-    busy = true;
-    if (!dealt) track('Oracle Draw');
+  // a card is its back and its face on the two sides of one leaf (.turn), which turns over end to end
+  const makeCard = () => {
     lastArt = another(art.length, lastArt);
     lastQuote = another(quotes.length, lastQuote);
     const card = document.createElement('div');
     card.className = 'drawn';
+    const turn = document.createElement('div');
+    turn.className = 'turn';
     const back = document.createElement('span');
     back.className = 'oback';
     const face = document.createElement('figure');
     face.className = 'oface';
-    face.style.visibility = 'hidden'; // takes its full height now, so turning it over moves nothing below
     face.append(art[lastArt].cloneNode(true), quotes[lastQuote].cloneNode(true));
-    card.append(back, face);
-    // the one dealt at load waits to load its picture until it's near the screen
-    if (dealt) face.querySelector('img').loading = 'lazy';
-    spot.replaceChildren(card);
-    const reveal = () => { back.hidden = true; face.style.visibility = ''; };
-    if (!dealt) await face.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
-    if (still || dealt) reveal();
-    else {
-      // slides off the deck to its place at 12 poses a second, settling with a small overshoot
-      const from = deck.getBoundingClientRect(), to = spot.getBoundingClientRect();
-      const dx = from.left - to.left, dy = from.top - to.top;
-      await card.animate(onTwos(Array.from({ length: 8 }, (_, i) => {
-        const t = i / 7, e = snap(t);
-        return { transform: `translate(${dx * (1 - e)}px, ${dy * (1 - e) - 18 * Math.sin(Math.PI * t)}px) rotate(${-6 * (1 - e)}deg)` };
-      })), { duration: 580 }).finished;
-      // turns over: the card narrows to its edge, then opens on its face
-      const half = (a, b) => card.animate(onTwos([0, 1 / 3, 2 / 3, 1].map((t) => ({ transform: `scaleX(${a + (b - a) * t})` }))), { duration: 250, fill: 'forwards' }).finished;
-      await half(1, .04);
-      reveal();
-      await half(.04, 1);
-      card.getAnimations().forEach((a) => a.cancel());
+    turn.append(back, face);
+    card.append(turn);
+    return card;
+  };
+  const decoded = (card) => card.querySelector('img').decode().catch(() => {}); // a slow or failed image still turns over
+  const faceUp = (card) => { card.classList.add('up'); card.classList.remove('lifted'); settle(card, card.querySelector('.turn')); };
+
+  // the first card: face down until all of it is on screen (as much as fits on a short one), then turned over in place:
+  // lifted in the desk light, over end to end with a little overshoot, set down with a squash
+  const first = makeCard();
+  first.querySelector('img').loading = 'lazy';
+  spot.append(first);
+  spot.setAttribute('aria-live', 'polite'); // the first card is part of the page; the draws after it are announced
+  let arrival;
+  if (still) first.classList.add('up');
+  else {
+    arrival = new IntersectionObserver(async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      arrival.disconnect();
+      await decoded(first);
+      if (!first.isConnected) return;
+      first.classList.add('lifted');
+      await play(first.querySelector('.turn'), 8, (t) => {
+        const up = Math.sin(Math.PI * t);
+        return { transform: `translateZ(${(26 * up).toFixed(1)}px) rotateX(${Math.min(180 * back(t), 196).toFixed(1)}deg) scale(${(1 + .05 * up).toFixed(3)})` };
+      });
+      faceUp(first);
+      await play(first, 2, (t, i) => ({ transform: i === 1 ? 'scale(1.03, .97)' : 'none' }));
+      settle(first);
+    }, { threshold: Math.min(.95, innerHeight * .8 / spot.getBoundingClientRect().height) });
+    arrival.observe(spot);
+  }
+
+  const draw = async () => {
+    if (busy) return;
+    busy = true;
+    arrival?.disconnect();
+    track('Oracle Draw');
+    const old = spot.querySelector('.drawn');
+    const card = makeCard();
+    card.style.visibility = 'hidden';
+    spot.append(card);
+    const ready = decoded(card);
+    if (still) {
+      await ready;
+      old?.remove();
+      card.classList.add('up');
+      card.style.visibility = '';
+    } else {
+      // the fan: seven backs from the deck's place, opened 6deg apart round a point under it, all in layout px
+      // (offsetLeft and friends, so the home page's zoom on big screens doesn't stretch the moves)
+      const N = 7, chosen = 1 + Math.floor(Math.random() * (N - 2)), angle = (k) => (k - (N - 1) / 2) * 6;
+      const fan = Array.from({ length: N }, () => {
+        const f = document.createElement('div');
+        f.className = 'fan';
+        f.append(Object.assign(document.createElement('span'), { className: 'oback' }));
+        f.style.cssText = `left:${deck.offsetLeft}px;top:${deck.offsetTop}px`;
+        table.append(f);
+        return f;
+      });
+      await Promise.all(fan.map((f, k) => play(f, 5, (t) => ({ transform: `rotate(${(angle(k) * back(t)).toFixed(2)}deg)` }))));
+      await ready;
+      // one rises, then the rest fold back into the deck while it flies
+      const picked = fan[chosen], a0 = angle(chosen), RISE = 34;
+      await play(picked, 3, (t) => ({ transform: `rotate(${a0}deg) translateY(${(-RISE * back(t)).toFixed(1)}px)` }));
+      const fold = Promise.all(fan.filter((f) => f !== picked).map((f) => play(f, 4, (t) => ({ transform: `rotate(${(angle(fan.indexOf(f)) * (1 - ease(t))).toFixed(2)}deg)` })).then(() => f.remove())));
+      // where the picked card's middle is: turned a0 round its pivot (20% of its height under it), then risen
+      const w = picked.offsetWidth, h = picked.offsetHeight, reach = .7 * h + RISE, rad = a0 * Math.PI / 180;
+      const dx = deck.offsetLeft + w / 2 + reach * Math.sin(rad) - (spot.offsetLeft + spot.offsetWidth / 2);
+      const dy = deck.offsetTop + 1.2 * h - reach * Math.cos(rad) - (spot.offsetTop + spot.offsetHeight / 2);
+      const sx = w / spot.offsetWidth, sy = h / spot.offsetHeight, spin = either() * pick(10, 18), n = 8;
+      picked.remove();
+      card.style.visibility = '';
+      card.classList.add('lifted');
+      const fly = play(card, n, (t) => {
+        const e = ease(t), arc = 60 * Math.sin(Math.PI * t);
+        return { transform: `translate(${(dx * (1 - e)).toFixed(1)}px, ${(dy * (1 - e) - arc).toFixed(1)}px) rotate(${((a0 + spin * Math.sin(Math.PI * t)) * (1 - e)).toFixed(2)}deg) scale(${(sx + (1 - sx) * e).toFixed(3)}, ${(sy + (1 - sy) * e).toFixed(3)})` };
+      });
+      const tumble = play(card.querySelector('.turn'), n, (t) => ({ transform: `rotateX(${(180 * t).toFixed(1)}deg)` }));
+      // the old card is knocked off the table as the new one lands, speeding up as it goes
+      const knocked = old && play(old, 5, (t) => ({ transform: `translate(${(160 * t * t).toFixed(1)}px, ${(30 * t).toFixed(1)}px) rotate(${(24 * t).toFixed(1)}deg)`, opacity: 1 - t * t }), (n - 1) * POSE).then(() => old.remove());
+      await Promise.all([fly, tumble, fold]);
+      faceUp(card);
+      // it skids a little and stops
+      await play(card, 3, (t, i) => ({ transform: i === 3 ? 'none' : `translateX(${[-10, 5, -2][i]}px) rotate(${[2, -1, .5][i]}deg)` }));
+      settle(card);
+      await knocked;
     }
     deck.querySelector('.b1').hidden = true;
     again.classList.remove('unseen');
     busy = false;
   };
-  // the card dealt at load is part of the page; only the ones drawn after it are announced
-  draw({ dealt: true }).then(() => spot.setAttribute('aria-live', 'polite'));
-  deck.addEventListener('click', () => draw());
-  again.addEventListener('click', () => draw());
+  deck.addEventListener('click', draw);
+  again.addEventListener('click', draw);
 }
 
 });

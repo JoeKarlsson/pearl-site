@@ -604,39 +604,42 @@ for (const path of sitemap) {
   });
 }
 
-// "yes, build the oracle and ship it": a card turns over to a piece of her art, whole, and a line from her syllabus
-test('the oracle draw turns a card over to a piece of her art and a quote, and draws again', async ({ page }) => {
+// "yes, build the oracle and ship it": a card turns over to a piece of her art, whole, and a line from her syllabus.
+// The first lies face down and turns over as you scroll to it, and the deck fans out and a picked card tumbles over,
+// knocking the last one off (Joe's E1 and S1, 2026-12-16)
+test('the oracle\'s first card turns over as you scroll to it, and a draw fans the deck and lands a new card', async ({ page }) => {
   await open(page, '/');
   const oracle = page.locator('[data-oracle]');
-  const drawn = oracle.locator('.drawn');
+  const card = oracle.locator('.drawn');
   // every card is the same size (Joe: "they kind of like shift the page around if it's a different size"), so
   // nothing below moves on the first draw or any after it
   const belowTop = () => page.locator('.open-page, [data-typed]').first().evaluate((el) => el.getBoundingClientRect().top + scrollY);
   const below = await belowTop();
-  // one already lies face up, unmoving, before any draw (Joe, 2026-12-14)
-  await oracle.scrollIntoViewIfNeeded();
-  await page.until(() => oracle.locator('.oface').isVisible(), 'dealt face up');
+  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await expect(card).toHaveCount(1);
+  if (!reduced) await expect(card, 'face down until it is on screen').not.toHaveClass(/\bup\b/);
+  await oracle.locator('.spot').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.until(async () => /\bup\b/.test(await card.getAttribute('class')), 'turned over on arrival');
+  await landed(page, card, 'set down');
   await expect.poll(() => oracle.locator('.oface img').evaluate((img) => img.naturalWidth), 'its picture loads').toBeGreaterThan(0);
-  expect(await animating(drawn), 'dealt face up, still').toBe(false);
-  await oracle.locator('.deck').click();
-  // WebKit lays out in 1/64 px steps and can re-round a line by a few of them: under half a pixel is no shift
+  // one card on the table, still, no fan left behind
+  const done = (message) => page.until(async () => (await card.count()) === 1 && (await oracle.locator('.fan').count()) === 0 && /\bup\b/.test(await card.getAttribute('class')) && !(await animating(card)), message);
   const face = oracle.locator('.oface');
-  await page.until(() => face.isVisible(), 'turned face up');
-  await landed(page, drawn, 'done turning');
+  const first = await face.textContent();
+  await oracle.locator('.deck').click();
+  if (!reduced) await page.until(async () => (await oracle.locator('.fan').count()) === 7, 'the deck fans out');
+  await done('drawn');
+  expect(await face.textContent(), 'a new card').not.toBe(first);
   expect(await belowTop(), 'drawing a card moves nothing below').toBeCloseTo(below, 0);
   // her collage is shown whole, fitted into the card, never cropped
   await expect(face.locator('img')).toHaveCSS('object-fit', 'contain');
   await expect(face.locator('q')).not.toBeEmpty();
   await expect(face.locator('.src a')).toHaveAttribute('href', '/bibliography');
-  const first = await face.textContent();
-  await oracle.locator('.again').click();
-  await page.until(async () => (await oracle.locator('.oface').textContent()) !== first, 'a new draw');
   for (let i = 0; i < 4; i++) {
-    await landed(page, drawn, 'done turning');
     await expect(oracle.locator('.again')).toBeEnabled();
     await oracle.locator('.again').click();
-    await landed(page, drawn, 'done turning');
-    expect(await belowTop(), `draw ${i + 3} moves nothing below`).toBeCloseTo(below, 0);
+    await done(`draw ${i + 2}`);
+    expect(await belowTop(), `draw ${i + 2} moves nothing below`).toBeCloseTo(below, 0);
   }
 });
 

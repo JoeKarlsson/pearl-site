@@ -1,7 +1,7 @@
 ---
-// The oracle draw: a deck of her cards (the oyster on the back) on the red table, one card already dealt face up
-// beside it (Joe, 2026-12-14). Tap the deck and a new card slides out and turns over to a random piece of her art, whole, with a random line from her syllabus
-// (src/scripts/scrapbook.js, [data-oracle]). She edits the lines under Site details. The faces wait in <template>s, so none of them loads until it's drawn.
+// The oracle draw: a deck of her cards (the oyster on the back) on the red table, one card dealt face down beside it
+// that turns over as you scroll to it. Tap the deck and it fans out, and a picked card tumbles over to a random piece of
+// her art, whole, with a random line from her syllabus (Joe's E1, 2026-12-16; src/scripts/scrapbook.js, [data-oracle]). She edits the lines under Site details. The faces wait in <template>s, so none of them loads until it's drawn.
 // Joe: "Can we have like a random quote with a random work of her art? ... as many drawings as we can get"
 // (2026-12-10). Since 2026-12-11 only her collages, and only the rectangular ones (Joe: "only shows the collage
 // rectangle collage photos ... rectangles and not blobs"): a piece cut out of its paper is left out.
@@ -35,7 +35,7 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
 
 <style is:global>
   .oracle { position: relative; z-index: 1; zoom: var(--big, 1); max-width: 760px; margin: 0 auto var(--gap-section); padding: 0 20px; text-align: center; }
-  .oracle .table { display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
+  .oracle .table { position: relative; display: flex; justify-content: center; align-items: flex-start; gap: 48px; }
   .oracle .deck { position: relative; width: 210px; height: 300px; padding: 0; border: 0; background: none; cursor: pointer; flex: none; }
   .oracle .oback { display: block; position: absolute; inset: 0; border-radius: 10px; background: var(--paper) url(/kit/oyster-mark.svg) center / 96px no-repeat; outline: 2px solid var(--red-ink); outline-offset: -12px; }
   .oracle .deck .b3 { transform: translate(6px, 6px) rotate(3deg); }
@@ -50,13 +50,20 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
      (Joe, 2026-12-11: "make sure that all of the oracle cards are the same size"); the picture fits whole in what
      the quote leaves */
   .oracle { --card-h: 500px; }
-  .oracle .spot { width: 300px; height: var(--card-h); flex: none; }
-  .oracle .drawn { position: relative; width: 300px; height: 100%; }
-  .oracle .oface { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+  .oracle .spot { position: relative; width: 300px; height: var(--card-h); flex: none; }
+  /* a card is one leaf with her oyster on one side and the draw on the other; it turns over end to end */
+  .oracle .drawn { position: absolute; inset: 0; perspective: 1400px; }
+  .oracle .turn { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .oracle .turn > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .oracle .turn > .oface { transform: rotateX(180deg); }
+  .oracle .drawn.up .turn { transform: rotateX(180deg); }
+  /* in the air it rises over the fan in the desk light */
+  /* design-ok: the site's one lift-off shadow (DESIGN.md, Lift-off) */
+  .oracle .drawn.lifted { z-index: 2; filter: drop-shadow(0 16px 12px rgb(0 0 0 / .32)); }
+  .oracle .fan { position: absolute; width: 210px; height: 300px; transform-origin: 50% 120%; }
+  .oracle .oface { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; }
   .oracle .oface > a { flex: 1 1 0; min-height: 120px; display: block; }
   .oracle .oface > a img { height: 100%; object-fit: contain; }
-  /* the back lies over the face until it turns, so the card is its full height from the start */
-  .oracle .drawn > .oback { z-index: 1; }
   .oracle .oface { margin: 0; background: var(--paper); border-radius: 10px; padding: 14px 14px 16px; text-align: left; }
   .oracle .oface img { display: block; width: 100%; height: auto; }
   .oracle .oface figcaption { font-family: var(--type); color: var(--ink); font-size: 1rem; line-height: 1.4; margin-top: 12px; }
@@ -72,6 +79,7 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
     .oracle .table { flex-direction: column; align-items: center; gap: 28px; }
     .oracle .deck { width: 150px; height: 214px; }
     .oracle .pull { bottom: 18px; font-size: .875rem; }
-    .oracle .spot, .oracle .drawn { width: min(300px, 86vw); }
+    .oracle .spot { width: min(300px, 86vw); }
+    .oracle .fan { width: 150px; height: 214px; }
   }
 </style>
