@@ -127,7 +127,7 @@ globalThis.placement = {
     const putThing = (thing, x, y, w) => spots.push({ name: thing.name, x, y, w, h: w * thing.ratio });
 
     let since = 0;
-    shuffled(pieces.map((p, i) => i).filter((i) => !pieces[i].last)).forEach((i, n) => {
+    shuffled(pieces.map((_, i) => i).filter((i) => !pieces[i].last)).forEach((i, n) => {
       // The board opens with two rows of her work (`openRows`; a small board of a dozen pieces opens with none). After that one of her things every 2-4 pieces (4-6 on a phone): a
       // count, not a coin flip, which would leave screens with none and then a pile. Never two down one column in a row,
       // and smaller than the art beside it.

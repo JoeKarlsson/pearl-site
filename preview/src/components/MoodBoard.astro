@@ -39,7 +39,7 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
      keyboard or a screen reader, so its pieces aren't Tab stops -->
 <div class:list={['board-wrap', { small }]} aria-hidden={small && !more ? 'true' : undefined}>
   <ul class="moodboard" data-board data-gallery={small === 'series' ? undefined : ''} data-kit={JSON.stringify(kit)} data-open-rows={openRows}>
-    {pieces.map(({ s, src, i, n }, at) => (
+    {pieces.map(({ s, src, i }, at) => (
       <li class:list={{ words: WORDS.has(s.slug), 'not-on-phone': phoneFirsts != null && i >= phoneFirsts }} aria-hidden={small && more ? 'true' : undefined}>
         <a href={hrefOf(s, src, i)} tabindex={small ? -1 : undefined} data-piece={`/work/${s.slug}#${i + 1}`} {...pieceInfo(s, src)} data-caption={s.title}
           data-name={`${s.title}, ${i + 1} of ${s.images.length}`} aria-label={`${altFor(s, src)}, open`}>
