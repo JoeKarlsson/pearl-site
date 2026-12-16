@@ -153,3 +153,4 @@
 - 2026-12-15: Joe approved pushing the local rounds (viewer, everything preview, contents collage, shop strip, stickers, die-cut bows, SVG oysters, in the papers collage, no twins) to Pearl's preview: "Yes, push it". Joe.
 - 2026-12-15: One size scale for tchotchkes: pearl 40/56/72, jewel and star 48/64/88, bow 96/128/160, blob 48/100/160, tape 90/120/180, big object 160/240/360; phones 0.7 of each. Joe: "The Tchotchki sizes vary wildly across the site"; "Just go". Joe.
 - 2026-12-15: One inside padding for every paper sheet (`--pad-paper`, a wider `--pad-spine` on a notebook spine). Joe: "Margins and padding vary wildly across the site". Joe.
+- 2026-12-15: Size scale and one paper padding approved from the now/new page: "lgtm". Joe.
