@@ -16,7 +16,7 @@ const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
       <a href={`/shop/${p.slug}`}>
         <span class="mat" data-tina-field={field(p, 'image')}><Cutout class="t" src={`/kit/ref/${tapes[i]}.webp`} fallback="200px" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
         <span class="name" data-tina-field={field(p, 'title')}>{p.title}</span>
-        <span class="verb">{p.action === 'book' ? 'book a shoot' : 'buy'}</span>
+        <span class="verb">take a look</span>
       </a>
     </li>
   ))}

@@ -50,7 +50,7 @@ Faces and their roles are in `docs/brand.md`. Font stacks in `base.css`: `--type
 | Intro (`.hi`) | Pearl Typewriter | clamp(1.375rem, 2.6vw, 1.875rem) | 400 | 1.45 | `scrapbook.css` |
 | Lede | Pearl Typewriter | clamp(1.25rem, 2.2vw, 1.625rem) | 400 | 1.45 | `scrapbook.css` |
 | Product title | Pearl Typewriter | clamp(1.75rem, 3.4vw, 2.625rem) | 400 | 1.2 | `.product h1`, `scrapbook.css` |
-| Price | Pearl Typewriter | 1.625rem; clamp(2rem, 4vw, 3rem) on a product page | 400 | inherited | `.price`, `scrapbook.css` |
+| Price | Pearl Typewriter | 1.625rem; 1.125rem under a name on the shop page; clamp(2rem, 4vw, 3rem) on a product page | 400 | inherited | `.price`, `scrapbook.css` |
 | Card title (covers, goods) | Pearl Typewriter | 1.1875rem | 400 | 1.35 | `.covers h3`, `.good h3`, `scrapbook.css` |
 | Contents group | Lora italic, red ink | 1.1875rem | 700 | inherited | `Contents.astro` |
 | Blackout poem controls | Lora italic, underlined | 1.125rem | 700 | inherited | `.bo-bar button`, `BlackoutPoem.astro` |
@@ -237,7 +237,7 @@ From `DECISIONS.md`:
 - Jewels beside the pinned notebook don't move while the page holds still ("looks fucking weird"); they pin with it and react only to page turns (2026-12-10).
 - Keep her typewriter typing her hello, titles rubber-stamped in, and the sticker sheet visitors collage with ("a,b,g", 2026-12-10).
 - The site works with the computer in dark or light mode by looking the same in both: light locked (2026-12-10).
-- Prices show only on a product's own page, never on share cards, the home page or the shop index (2026-12-10). Say "shop" plainly; "stamps for sale" read as something else (2026-12-10).
+- Prices show on a product's own page and on the shop page, never on share cards or the home page (2026-12-10; the shop page since 2026-12-16). Say "shop" plainly; "stamps for sale" read as something else (2026-12-10).
 - No placeholder links on the shop; each product gets its own Stripe "buy now" button (2026-12-10).
 - Links to other sites open in a new tab (2026-12-10).
 - Don't use Joe Pastel; it is Joe's handwriting (`CLAUDE.md`).
@@ -249,7 +249,7 @@ Patterns the code avoids on purpose: box shadows and gradient fills (the one gra
 ## Example prompts
 
 1. "Add a new section to the about page as a notebook spread: `<section class="spread">` with two `.page`s, the left one `.graph`. Heading in Pearl Stamp via `h2` (clamp(2.5rem, 5.6vw, 4.5rem)), body in Pearl Typewriter 1.0625rem. Tape her picture down with `.taped` and a tape cutout centred on the mat's top edge, never over the picture. At 760px and under it must become a top-bound notepad without new CSS. Check 320px for sideways scroll."
-2. "Add a product to the shop: a `.good` on the order sheet with its mat tilted by `--tilt`, the title in Pearl Typewriter 1.1875rem, its price under it (1.125rem; Joe, 2026-12-16), and a `.buy` ink button, "take a look", to its page (shoots too; the Stripe button is on that page) (white text, 4px radius, red ink `#c8070a` on hover) to its Stripe Payment Link. On its own page show the price at clamp(2rem, 4vw, 3rem)."
+2. "Add a product to the shop: a `.good` on the order sheet with its mat tilted by `--tilt`, the title in Pearl Typewriter 1.1875rem, its price under it (1.125rem; Joe, 2026-12-16), and a `.buy` ink button, "take a look", to its own page (shoots too; white text, 4px radius, red ink `#c8070a` on hover). On its own page the "buy now" button goes to its Stripe Payment Link, and the price shows at clamp(2rem, 4vw, 3rem)."
 3. "Add a sticker to a page with `<Deco name=... x y w r>` from `public/kit/ref`, positioned so it covers no text and no work. Let it settle (scale 1.12 to 1 over .42s, `--ease-paper`) only if it starts off screen; it must scale to .7 at 600px and under. Then update DESIGN.md."
 
 ## Known gaps
