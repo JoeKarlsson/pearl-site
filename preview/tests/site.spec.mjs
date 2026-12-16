@@ -34,6 +34,27 @@ test.describe('every built page', () => {
     }
   });
 
+  // Joe, 2026-12-16: "None of my Tina form fields appear on any pages on production", "We cannot have regression
+  // here ever". The editor finds a page's fields by posting to each /tina-island/ endpoint the page names, as
+  // @tinacms/bridge does; the Worker's static files answered every such post 405, so the editor found no forms.
+  // This build has no content server (tinacms build --local), so here Tina's route answering at all is the test
+  // (its fields, or its own "Island render failed"); scripts/editor-fields.mjs checks the fields on the live site
+  // after each deploy and every day.
+  test('sends the editor\'s form-field requests to Tina for every editable region', async ({ request }) => {
+    test.skip(test.info().project.name !== 'desktop', 'calls the Worker, once is enough');
+    const endpoints = new Set(htmlFiles(dist).flatMap((f) =>
+      [...readFileSync(f, 'utf8').matchAll(/data-tina-island="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'))));
+    expect(endpoints.size).toBeGreaterThan(10);
+    for (const endpoint of endpoints) {
+      const response = await request.post(endpoint, {
+        headers: { 'Content-Type': 'application/x-tina-preview+json', 'X-Tina-Prime': '1', 'Sec-Fetch-Mode': 'cors', 'Sec-Fetch-Site': 'same-origin' },
+        data: '{}',
+      });
+      expect(response.status(), endpoint).not.toBe(405);
+      expect(await response.text(), endpoint).toMatch(/data-tina-form=|Island render failed/);
+    }
+  });
+
   test('has its metadata, one h1, and is in the sitemap if indexable', () => {
     test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
     const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));

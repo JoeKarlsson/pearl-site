@@ -184,6 +184,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Pearl's editor gets every page's form fields from the live Worker and Tina Cloud; a failure here fails the
+      # run, which emails whoever pushed (and tell-joe opens an issue for Pearl's saves)
+      - if: steps.newest.outputs.deploy == 'true'
+        run: node ../scripts/editor-fields.mjs https://pearl-preview.pearlmonroe.workers.dev
 
   # GitHub emails a failed run only to whoever started it, and Pearl's saves are started by Tina's bot, so a save
   # that fails would sit unseen while the editor tells her it saved. An issue assigned to Joe emails him; a save
