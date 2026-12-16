@@ -381,18 +381,18 @@ test('the CSP allows every inline script on the pages', () => {
   }
 });
 
-test('every product page describes itself to search as a Product with its price', () => {
+test('every priced product page describes itself to search as a Product with its price', () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   for (const path of sitemap.filter((p) => p.startsWith('/shop/'))) {
     const html = readFileSync(join(dist, `${path}.html`), 'utf8');
     const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Product');
-    expect(ld, path).toBeTruthy();
-    // no amount on the page (a price in words, or none yet): no offer, rather than a wrong one
+    // no amount on the page (a price in words, or none yet): no Product, since Google rejects one without an offer
     const amount = html.match(/>(?:from )?\$([\d,.]+)</);
-    if (!amount) { expect(ld.offers, path).toBeUndefined(); continue; }
+    if (!amount) { expect(ld, path).toBeUndefined(); continue; }
     const shown = Number(amount[1].replaceAll(',', ''));
     expect(Number(ld.offers.price ?? ld.offers.lowPrice), `${path} price matches the page`).toBe(shown);
     expect(ld.offers.priceCurrency).toBe('USD');
+    expect(ld.offers.availability, path).toBe('https://schema.org/InStock');
   }
 });
 

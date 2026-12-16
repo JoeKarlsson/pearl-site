@@ -7,14 +7,16 @@ export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props;
-// schema.org Product, for search and AI answers; "from $25" is a lowest price, "$5" a price
-// a price she hasn't set yet ("price needed" on the page) gives no offer; one without a number is a typo
+// schema.org Product, for search and AI answers; "from $25" is a lowest price, "$5" a price.
+// Google rejects a Product with no offer, so a price in words ("priced per piece") or one she hasn't
+// set yet ("price needed" on the page) gives no Product at all; a buy price without a number is a typo
 const amount = p.price?.replaceAll(',', '').match(/\d+(\.\d+)?/)?.[0];
 if (p.action === 'buy' && p.price && !amount) throw new Error(`${p.slug}: no number in price "${p.price}"`);
 const url = new URL(`/shop/${p.slug}`, Astro.site).href;
 // her description keeps the paragraphs she typed (a blank line between them)
 const paragraphs = p.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
-const productLd = {
+const offerFields = { priceCurrency: 'USD', availability: 'https://schema.org/InStock', url };
+const productLd = amount && {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: p.title,
@@ -22,14 +24,12 @@ const productLd = {
   ...(p.image && { image: new URL(p.image, Astro.site).href }),
   ...(p.description && { description: p.description }),
   brand: { '@type': 'Brand', name: site.name },
-  ...(amount && {
-    offers: p.price!.startsWith('from')
-      ? { '@type': 'AggregateOffer', lowPrice: amount, priceCurrency: 'USD', url }
-      : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
-  }),
+  offers: p.price!.startsWith('from')
+    ? { '@type': 'AggregateOffer', lowPrice: amount, ...offerFields }
+    : { '@type': 'Offer', price: amount, ...offerFields },
 };
 ---
 <Layout title={p.title} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>
-  <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />
+  {productLd && <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />}
   <Island name="product" params={{ slug: p.slug }} primary><ProductBody products={products} slug={p.slug} /></Island>
 </Layout>
