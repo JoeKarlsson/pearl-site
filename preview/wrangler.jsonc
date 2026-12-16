@@ -9,5 +9,8 @@
     // a form's post is a page load, which the 404 page setting hands to the files first, and they answer 405:
     // /api/checkout (the cart's "check out") goes to the Worker
     "run_worker_first": ["/api/*"]
-  }
+  },
+  // keeps the Worker's logs (the checkout route's errors, e.g. a missing key or a refusal from Stripe) to read in
+  // the Cloudflare dashboard under Workers → pearl-preview → Logs
+  "observability": { "enabled": true }
 }
