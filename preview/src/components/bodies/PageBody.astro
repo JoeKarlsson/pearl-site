@@ -8,6 +8,7 @@ import WritingPage from '../sections/WritingPage.astro';
 import PicturePage from '../sections/PicturePage.astro';
 import Postcard from '../sections/Postcard.astro';
 import ClipCollage from '../sections/ClipCollage.astro';
+import { band } from '../../data/collage';
 import { field } from '../../lib/tina';
 import { sectionKind, type Page, type Card } from '../../data/pages';
 import type { site as siteData } from '../../data/site';
@@ -17,22 +18,6 @@ const sections = page.sections ?? [];
 // the title is stamped on the first section with writing in it; the sticker sheet starts there too
 const titled = sections.findIndex((s) => sectionKind(s) !== 'stickers');
 const at = (i: number) => ({ sheetRoom: !!page.stickerSheet, ...(i === titled ? { title: page.title, titleField: field(page, 'title'), sheet: !!page.stickerSheet } : {}) });
-const strips = {
-  confetti: [
-    { name: 'pearl', x: '8%', y: '40px', size: '96px' },
-    { name: 'starChrome', x: '26%', y: '20px', size: '120px', rotate: -10 },
-    { name: 'tapeVertical', x: '48%', y: '0px', size: '60px', rotate: 30 },
-    { name: 'starConfetti', x: '50%', y: '10px', size: '160px' },
-    { name: 'pearl', x: '78%', y: '70px', size: '60px' },
-  ],
-  tape: [
-    { name: 'pearl', x: '6%', y: '40px', size: '80px' },
-    { name: 'tape', x: '22%', y: '60px', size: '180px', rotate: -10 },
-    { name: 'starChrome', x: '48%', y: '10px', size: '120px', rotate: 10 },
-    { name: 'starPink', x: '68%', y: '30px', size: '96px', rotate: -6 },
-    { name: 'pearl', x: '78%', y: '70px', size: '50px' },
-  ],
-} as const;
 const out = (url = '') => (/^https?:/.test(url) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
 ---
@@ -74,7 +59,7 @@ const tilt = (i: number, set: number[]) => `--tilt:${set[i % set.length]}deg`;
     </section>
   );
   if (kind === 'stickers') return (
-    <div data-tina-field={field(page, 'sections', i)}><StickerField height={s.strip === 'tape' ? '160px' : '180px'} items={[...strips[s.strip === 'tape' ? 'tape' : 'confetti']]} /></div>
+    <div data-tina-field={field(page, 'sections', i)}><StickerField items={band(`${Astro.url.pathname}#${i}`, s.strip === 'tape' ? 'tape' : 'confetti')} /></div>
   );
   if (kind === 'writingPicture') {
     const writing = (

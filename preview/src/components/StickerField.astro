@@ -6,7 +6,7 @@ interface Props {
   items: Parameters<typeof Sticker>[0][];
   height?: string;
 }
-const { items, height = '220px' } = Astro.props;
+const { items, height = '160px' } = Astro.props;
 ---
 <div class="field" style={`height:${height}`} aria-hidden="true">
   {items.map((item) => <Sticker {...item} />)}

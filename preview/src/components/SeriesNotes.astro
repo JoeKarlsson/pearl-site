@@ -13,10 +13,12 @@ const { s, i, heading = 'h3' } = Astro.props;
 const H = heading;
 const [cutSrc, tapedSrc] = s.images.filter((src) => src !== s.cover);
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
-// three fabric blobs and a pearl, heaped where the two pictures meet
+// three fabric blobs and a pearl, heaped where the two pictures meet. Eighteen different blobs, none of them
+// FlipBook's page-backing blobs or the margin's, so no blob sits beside its twin (Joe, 2026-12-15: "repeats of
+// things right next to each other, which sucks").
 const heaps = [
-  ['blob-17', 'blob-26', 'blob-13'], ['blob-38', 'blob-21', 'blob-27'], ['blob-10', 'blob-44', 'blob-33'],
-  ['blob-07', 'blob-36', 'blob-15'], ['blob-22', 'blob-11', 'blob-30'], ['blob-42', 'blob-20', 'blob-13'],
+  ['blob-17', 'blob-26', 'blob-13'], ['blob-21', 'blob-27', 'blob-01'], ['blob-08', 'blob-33', 'blob-02'],
+  ['blob-07', 'blob-15', 'blob-03'], ['blob-30', 'blob-04', 'blob-12'], ['blob-42', 'blob-20', 'blob-06'],
 ];
 const heap = heaps[i % heaps.length];
 const flip = i % 2 === 1;

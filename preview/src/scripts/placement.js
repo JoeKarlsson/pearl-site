@@ -93,14 +93,18 @@ globalThis.placement = {
     const between = (lo, hi) => lo + rand() * (hi - lo);
     const shuffled = (list) => list.map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
     // each used once before any repeats, and never twice within about a screen (900px) of itself
-    const bagOf = (list) => {
+    // Draws names from shuffled bags, skipping any used within `apart` px of (x, y); x is left out where it isn't
+    // known yet (her things: never twice on one screen). Remembers every spot a name was used at, since callers don't go down the board in order. When the bag
+    // holds only close ones, takes the farthest name.
+    const bagOf = (list, apart = 900) => {
       let bag = [];
-      const lastAt = new Map();
-      return (y) => {
+      const usedAt = new Map(list.map((x) => [x.name, []]));
+      const gapTo = (item, x, y) => Math.min(Infinity, ...usedAt.get(item.name).map((u) => Math.hypot(x - u.x, y - u.y)));
+      return (y, x = 0) => {
         if (!bag.length) bag = shuffled(list);
-        const i = bag.findLastIndex((x) => !(Math.abs(y - (lastAt.get(x.name) ?? -1e9)) < 900));
-        const [picked] = bag.splice(i < 0 ? bag.length - 1 : i, 1);
-        lastAt.set(picked.name, y);
+        const i = bag.findLastIndex((item) => gapTo(item, x, y) >= apart);
+        const picked = i >= 0 ? bag.splice(i, 1)[0] : list.reduce((a, b) => (gapTo(b, x, y) > gapTo(a, x, y) ? b : a));
+        usedAt.get(picked.name).push({ x, y });
         return picked;
       };
     };
@@ -172,13 +176,13 @@ globalThis.placement = {
     const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     const middle = (p) => ({ x: p.x + p.w / 4, y: p.y + p.h / 4, w: p.w / 2, h: p.h / 2 });
     const clear = (own, box) => placed.every((p, j) => j === own || (pieces[j].words ? overlap(box, p) === 0 : overlap(box, middle(p)) <= p.w * p.h * 0.025));
-    const kits = kinds.map((k) => ({ ...k, next: bagOf(k.names) }));
+    const kits = kinds.map((k) => ({ ...k, next: bagOf(k.names, 600) }));
     const jewels = [];
     placed.forEach((p, i) => {
       if (pieces[i].words || rand() > 0.7) return;
       let roll = rand();
       const kind = kits.find((k) => (roll -= k.share) < 0) ?? kits[0];
-      const jewel = kind.next(p.y);
+      const jewel = kind.next(p.y, p.x);
       const w = Math.min(between(kind.lo, kind.hi) * (phone ? 0.5 : 1), p.w * 0.5);
       const h = w * jewel.ratio;
       const start = Math.floor(rand() * 4);
@@ -188,11 +192,13 @@ globalThis.placement = {
         const x = corner % 2 ? p.w - w * 0.35 : -w * 0.65;
         const y = corner > 1 ? p.h - h * 0.35 : -h * 0.65;
         const rest = { x: p.x + x, y: p.y + y, w, h };
-        if (rest.x < -edge + 4 || rest.x + w > width + edge - 4 || !clear(i, rest)) continue;
-        jewels.push({ piece: i, name: jewel.name, x, y, w, turn });
+        // nor on a jewel already down (neighbours' corners meet in the gutter), with a little air between
+        const onJewel = jewels.some((o) => overlap({ x: rest.x - 8, y: rest.y - 8, w: w + 16, h: h + 16 }, o.at) > 0);
+        if (rest.x < -edge + 4 || rest.x + w > width + edge - 4 || !clear(i, rest) || onJewel) continue;
+        jewels.push({ piece: i, name: jewel.name, x, y, w, turn, at: rest });
         break;
       }
     });
-    return { height: end, gap, cols, pieces: placed, things: spots, jewels };
+    return { height: end, gap, cols, pieces: placed, things: spots, jewels: jewels.map(({ at, ...j }) => j) };
   },
 };

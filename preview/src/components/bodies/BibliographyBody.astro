@@ -1,6 +1,7 @@
 ---
 import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
+import { band } from '../../data/collage';
 import { field } from '../../lib/tina';
 import type { bibliography as bibliographyData } from '../../data/site';
 interface Props { bibliography: typeof bibliographyData }
@@ -19,10 +20,4 @@ const half = Math.ceil(bibliography.books.length / 2);
     <ol start={half + 1}>{bibliography.books.slice(half).map((book: { title: string; author: string; link?: string }) => <li data-tina-field={field(book)}>{book.link ? <a href={book.link} target="_blank" rel="noopener noreferrer"><i>{book.title}</i></a> : <i>{book.title}</i>} by {book.author}</li>)}</ol>
   </div>
 </section>
-<StickerField height="170px" items={[
-  { name: 'starConfetti', x: '2%', y: '0px', size: '170px' },
-  { name: 'pearl', x: '30%', y: '50px', size: '90px' },
-  { name: 'starSilver', x: '50%', y: '20px', size: '110px', rotate: -12 },
-  { name: 'pearl', x: '72%', y: '80px', size: '54px' },
-  { name: 'starChrome', x: '67%', y: '10px', size: '100px', rotate: 10 },
-]} />
+<StickerField items={band('/bibliography')} />

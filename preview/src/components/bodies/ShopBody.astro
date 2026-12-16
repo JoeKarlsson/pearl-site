@@ -2,6 +2,7 @@
 import Cutout from '../Cutout.astro';
 import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
+import { band } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
 import { listed, type Product } from '../../data/site';
@@ -50,10 +51,4 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
     </div>
   </div>
 </section>
-<StickerField height="170px" items={[
-  { name: 'envelope', x: '4%', y: '20px', size: '190px', rotate: -8 },
-  { name: 'starConfetti', x: '30%', y: '0px', size: '160px', rotate: 6 },
-  { name: 'pearl', x: '52%', y: '60px', size: '80px' },
-  { name: 'starChrome', x: '64%', y: '20px', size: '110px', rotate: -12 },
-  { name: 'pearl', x: '78%', y: '30px', size: '56px' },
-]} />
+<StickerField items={band('/shop')} />

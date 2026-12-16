@@ -2,6 +2,7 @@
 import Cutout from '../Cutout.astro';
 import Sticker from '../Sticker.astro';
 import StickerField from '../StickerField.astro';
+import { band, cornerStickers } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
 import { listed, shows, type Product } from '../../data/site';
@@ -26,13 +27,15 @@ const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more s
 const withPhoto = (x: Product): x is Product & { image: string } => !!x.image && listed(x);
 const sameShelf = products.filter(withPhoto).filter((x) => x.slug !== slug && x.action === p?.action);
 const shelf = sameShelf.length ? p.action : p?.action === 'buy' ? 'book' : 'buy';
+// the clipboard's own three stickers, its own pick for each product
+const [cornerA, cornerB, cornerC] = cornerStickers(slug, 3);
 const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter((x) => x.action === shelf)).slice(0, 3);
 ---
 {p ? (<>
 <section class="board">
   <div class="clip" aria-hidden="true"></div>
   <div class="sheet">
-    <Sticker name="starPink" x="calc(100% - 60px)" y="-46px" size="96px" rotate={-10} />
+    <Sticker name={cornerA} x="calc(100% - 60px)" y="-46px" size={cornerA === 'pearl' ? '72px' : '88px'} rotate={-10} />
     <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / {p.kind}</p>
     <div class="product">
       <div>
@@ -65,19 +68,14 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
           ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
           : <a class="act" href="/contact">Book a shoot</a>}
         <div class="doodles" aria-hidden="true">
-          <Sticker name="pearl" x="10%" y="20px" size="84px" />
-          <Sticker name="starGold" x="45%" y="0px" size="100px" rotate={16} />
+          <Sticker name={cornerB} x="10%" y="20px" size={cornerB === 'pearl' ? '72px' : '64px'} />
+          <Sticker name={cornerC} x="45%" y="0px" size={cornerC === 'pearl' ? '72px' : '88px'} rotate={16} />
         </div>
       </div>
     </div>
   </div>
 </section>
-<StickerField height="140px" items={[
-  { name: 'tapeGingham', x: '6%', y: '50px', size: '180px', rotate: -6 },
-  { name: 'pushpin', x: '34%', y: '30px', size: '60px', rotate: 12 },
-  { name: 'starSilver', x: '50%', y: '10px', size: '110px', rotate: -8 },
-  { name: 'pearl', x: '76%', y: '40px', size: '70px' },
-]} />
+<StickerField items={band(`/shop/${slug}`, 'mixed', [cornerA, cornerB, cornerC])} />
 <section class="spread single">
   <div class="page graph">
     <h2>{shelfTitle[shelf]}</h2>

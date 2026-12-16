@@ -203,3 +203,29 @@ test('no animation fades while it adds onto a piece (opacity clamps at 1 there)'
   }
   assert.deepEqual(bad, [], `lines of scrapbook.js: ${bad.join(', ')}`);
 });
+
+test('moodBoard: no two jewels land on each other, at any width', () => {
+  const kinds = [{ names: [{ name: 'ref/pearl', ratio: 1 }, { name: 'ref/gem', ratio: 1.2 }], share: 1, lo: 50, hi: 90 }];
+  const pieces = Array.from({ length: 60 }, (_, k) => ({ ratio: [1.3, .8, 1, 1.5][k % 4] }));
+  for (const width of [360, 600, 1100, 1400]) {
+    const board = placement.moodBoard({ pieces, things: [], kinds, width });
+    const boxes = board.jewels.map((j) => { const p = board.pieces[j.piece]; return { x: p.x + j.x, y: p.y + j.y, w: j.w, h: j.w }; });
+    const touching = boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h));
+    assert.equal(touching.length, 0, `${touching.length} overlapping jewels at ${width}`);
+  }
+});
+
+test('moodBoard: no jewel lands near its twin, even when a bag runs low', () => {
+  const pieces = Array.from({ length: 97 }, (_, k) => ({ ratio: [0.7, 1, 1.4][k % 3] }));
+  const gems = (names) => names.map((name) => ({ name, ratio: 1 }));
+  // the kit's counts (collage.ts): 3 bows, 8 gems, 5 pearls
+  const names = (kind, n) => Array.from({ length: n }, (_, k) => `${kind}-${k}`);
+  const kinds = [{ names: gems(names('bow', 3)), share: 0.15, lo: 110, hi: 170 }, { names: gems(names('gem', 8)), share: 0.55, lo: 50, hi: 90 },
+    { names: gems(names('pearl', 5)), share: 0.3, lo: 40, hi: 80 }];
+  for (const width of [360, 900, 1300]) {
+    const { pieces: placed, jewels } = moodBoard({ pieces, things: [], kinds, width, openRows: 0 });
+    const at = jewels.map((j) => ({ name: j.name, x: placed[j.piece].x + j.x, y: placed[j.piece].y + j.y }));
+    const twins = at.filter((a, i) => at.some((b, k) => k > i && b.name === a.name && Math.hypot(a.x - b.x, a.y - b.y) < 300));
+    assert.deepEqual(twins, [], `width ${width}`);
+  }
+});

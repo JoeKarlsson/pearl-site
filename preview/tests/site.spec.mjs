@@ -105,6 +105,27 @@ for (const path of sitemap) {
   });
 }
 
+// Joe, 2026-12-15: "I'm seeing repeats of things right next to each other, which sucks": no tchotchke within 300px of its twin
+for (const path of sitemap) {
+  test(`${path}: no tchotchke sits near its twin`, async ({ page }, info) => {
+    test.skip(!['desktop', 'phone'].includes(info.project.name), 'a wide and a narrow screen');
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const twins = await page.evaluate(() => {
+      const file = (img) => (img.getAttribute('src') || '').split('/').pop();
+      const pieces = [...document.querySelectorAll('.scatter img, img.deco, img.sticker, .moodboard .thing img, .moodboard img.jewel')]
+        .filter((img) => !img.closest('.sticker-sheet, .past-end') && getComputedStyle(img).visibility !== 'hidden')
+        .map((img) => { const r = img.getBoundingClientRect(); return { name: file(img), x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width }; })
+        .filter((p) => p.w > 0);
+      const near = [];
+      pieces.forEach((a, i) => pieces.slice(i + 1).forEach((b) => {
+        if (a.name === b.name && Math.hypot(a.x - b.x, a.y - b.y) < 300) near.push(`${a.name} ${Math.round(Math.hypot(a.x - b.x, a.y - b.y))}px apart at y ${Math.round(a.y)}`);
+      }));
+      return near;
+    });
+    expect(twins).toEqual([]);
+  });
+}
+
 test('the header sits in the same place on every page', async ({ page }) => {
   const spots = new Set();
   for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/gift-card', '/contact', '/404']) {

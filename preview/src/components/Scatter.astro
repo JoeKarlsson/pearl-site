@@ -30,9 +30,18 @@ const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math
     w: between(lo, hi),
     r: between(-30, 30),
     drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
-    name: pick(list),
+    list,
+    name: '',
   };
 }));
+// never the same piece twice close together, on either side (Joe, 2026-12-15: "I'm seeing repeats of things right next to
+// each other, which sucks"): down the page, each takes a piece none of the last NEAR px has used, where its kind has one
+const NEAR = 800;
+for (const p of [...pieces].sort((a, b) => a.y - b.y)) {
+  const near = new Set(pieces.filter((q) => q.name && Math.abs(q.y - p.y) < NEAR).map((q) => q.name));
+  const fresh = p.list.filter((n) => !near.has(n));
+  p.name = pick(fresh.length ? fresh : p.list);
+}
 // the home page's first screen is her wall-to-wall desk (Desk.astro), which covers the margins: the
 // collage starts below it, so no piece sits half under the desk's edge
 const home = /^\/(index\.html)?$/.test(Astro.url.pathname);
