@@ -30,6 +30,8 @@ A new product: she makes its Payment Link in the Stripe dashboard (Product catal
 
 The route needs the Cloudflare secret `STRIPE_CHECKOUT_KEY`, a restricted key with Checkout Sessions: Write and nothing else, set once with `pbpaste | npx wrangler secret put STRIPE_CHECKOUT_KEY --name pearl-preview` (it stays across deploys; set it again on her own Worker at launch). Without it, "check out" brings the buyer back to the cart saying checkout didn't open, and the Worker logs `STRIPE_CHECKOUT_KEY is not set`. The add buttons are still the Payment Links underneath, so with JavaScript off a click buys that one thing.
 
+**Recovering abandoned carts (2026-12-16, waiting on Pearl).** Joe said yes to Stripe's recovery emails. Stripe doesn't send them: the cart's checkout asks for promotional consent (`consent_collection[promotions]=auto`) and turns on `after_expiration[recovery][enabled]`, then a webhook for `checkout.session.expired` emails the session's recovery link to buyers who opted in. Pearl must first accept the promotional-email terms at dashboard.stripe.com/settings/checkout: without that, Stripe refuses every checkout with those settings (400, "To set `consent_collection.promotions`, please visit ... to agree to the Terms of Service"), which broke the cart on the preview for about 20 minutes and was reverted. Re-apply commit 89d4e2e after she accepts, open a checkout on the preview to confirm, then build the webhook with a sender in her own name. Payment Links aren't covered; consent is US-only.
+
 ## Earlier recommendation: Ko-fi as the one money hub
 
 One account covers everything she sells:
