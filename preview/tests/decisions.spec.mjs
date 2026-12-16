@@ -114,6 +114,8 @@ test('the cart: added things check out together in one Stripe checkout, and the 
   await page.goto('/cart');
   // the cart is the page you're on, not the shop (Joe, 2026-12-16: "the shop is still underlined like I'm on that page")
   await expect(page.locator('.topnav [aria-current="page"]')).toHaveText('cart (3)');
+  await expect(page.locator('.topnav .cart-link .mark'), 'the underline is under cart').toBeVisible();
+  await expect(page.locator('.topnav .mark'), 'and nowhere else').toHaveCount(1);
   const lines = page.locator('[data-cart-lines] .cart-line');
   await expect(lines).toHaveCount(2);
   const printed = stripeLinks[zine.checkout].cents;

@@ -17,6 +17,23 @@ const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<l
 const meta = (html, attr, key) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
 
 test.describe('every built page', () => {
+  // the menu underlines the page you're on and nothing else: its own section's link (/shop for a product, /cart for the
+  // cart), none on a page the menu doesn't list. Joe, 2026-12-16: on the cart "the shop is still underlined like I'm on
+  // that page". /cart/thanks is the shop's, like every product's thank-you page: the cart is empty and gone by then.
+  test('underlines in the menu only the page you are on', () => {
+    for (const file of htmlFiles(dist)) {
+      const path = pathOf(file);
+      const nav = readFileSync(file, 'utf8').match(/<ul class="topnav">[\s\S]*?<\/ul>/)?.[0];
+      expect(nav, `${path} has the menu`).toBeTruthy();
+      const links = [...nav.matchAll(/<a href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)].map(([, href, attrs, inner]) =>
+        ({ href, current: /aria-current="page"/.test(attrs), mark: /class="mark"/.test(inner) }));
+      const section = path === '/cart/thanks' ? '/shop' : `/${path.split('/')[1]}`;
+      const expected = links.some((l) => l.href === section) ? section : null;
+      expect(links.filter((l) => l.current).map((l) => l.href), `${path}: marked current`).toEqual(expected ? [expected] : []);
+      expect(links.filter((l) => l.mark).map((l) => l.href), `${path}: underlined`).toEqual(expected ? [expected] : []);
+    }
+  });
+
   test('has its metadata, one h1, and is in the sitemap if indexable', () => {
     test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
     const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));
