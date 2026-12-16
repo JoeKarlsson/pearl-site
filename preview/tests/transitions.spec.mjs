@@ -16,11 +16,14 @@ test('page changes land the way you go, and the shop photo grows into its page',
   page.on('console', (m) => { if (m.text().startsWith('vt ')) reports.push(JSON.parse(m.text().slice(3))); });
   await page.addInitScript(() => addEventListener('pagereveal', (e) => {
     if (!e.viewTransition) return;
-    e.viewTransition.ready.then(() => {
-      const groups = document.getAnimations().map((a) => a.effect?.pseudoElement).filter((p) => p?.includes('group'));
+    e.viewTransition.ready.then(() => setTimeout(() => {
+      const moving = document.getAnimations().map((a) => a.effect?.pseudoElement);
+      const groups = moving.filter((p) => p?.includes('group'));
+      // sections each pasted on their own move, not the whole page swung in (Joe, 2026-12-16)
+      const pasted = new Set(moving.filter((p) => p?.startsWith('::view-transition-new(paste-'))).size;
       const types = [...e.viewTransition.types];
-      e.viewTransition.finished.then(() => console.log(`vt ${JSON.stringify({ types, groups })}`));
-    });
+      e.viewTransition.finished.then(() => console.log(`vt ${JSON.stringify({ types, groups, pasted })}`));
+    }));
   }));
   let read = 0;
   const seen = async () => {
@@ -31,6 +34,7 @@ test('page changes land the way you go, and the shop photo grows into its page',
   await page.click('.topnav a[href="/shop"]');
   let s = await seen();
   expect(s.types).toEqual(['forward']);
+  expect(s.pasted).toBeGreaterThan(1);
   expect(s.groups).toEqual(expect.arrayContaining(['::view-transition-group(site-head)', '::view-transition-group(nav-mark)']));
   await page.locator('a.img-link[data-morph]').first().click();
   s = await seen();

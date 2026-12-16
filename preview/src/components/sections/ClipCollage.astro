@@ -45,6 +45,7 @@ const kit = [
   .clip-collage .piece { position: absolute; margin: 0; padding: 26px 8px 8px; rotate: var(--tilt); box-shadow: 0 2px 4px rgb(0 0 0 / .18); } /* design-ok: paper on paper */
   .clip-collage .piece :global(img:not(.t)) { display: block; width: 100%; height: auto; }
   .clip-collage .piece :global(.t) { position: absolute; top: -12px; left: 50%; width: 70%; translate: -50% 0; rotate: 3deg; z-index: 1; }
-  /* a phone: a short strip under the clippings */
-  @media (max-width: 600px) { .clip-collage { min-height: 220px; } }
+  /* phones show the clippings alone: down there the collage is only more scrolling between her words (Joe asked to hide it on
+     phones, DECISIONS.md 2026-12-16) */
+  @media (max-width: 760px) { .clip-collage { display: none; } }
 </style>

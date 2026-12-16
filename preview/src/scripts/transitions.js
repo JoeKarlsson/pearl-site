@@ -54,6 +54,71 @@
     return at(to) >= 0 && at(from) >= 0 && at(to) < at(from);
   };
 
+  // ---- The new page is pasted up, not swung in whole (Joe, 2026-12-16: the whole page "on a string swaying into place"
+  // was jarring; "I want the different sections to kind of like animate in in different angles"). The empty desk is
+  // there at once, then each section on screen comes onto it its own way, at uneven gaps, top first, and its titles
+  // and taped pictures after it. Every move picks its kind and amounts fresh, on twos like the rest of the site.
+  const FPS = 12, POSE = 1000 / FPS;
+  const pick = (lo, hi) => lo + Math.random() * (hi - lo);
+  const either = () => (Math.random() < .5 ? -1 : 1);
+  const back = (t, c) => 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+  // a move is a pose at t from 0 to 1: {x, y, r, s, sy, o (origin)}; held a pose at a time, with no in-betweens
+  const poses = (n, at) => Array.from({ length: n + 1 }, (_, i) => {
+    const { x = 0, y = 0, r = 0, s = 1, sy = s, o = 'center' } = at(i / n);
+    return { transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)}, ${sy.toFixed(3)})`, transformOrigin: o, opacity: i ? 1 : 0, easing: 'steps(1, end)' };
+  });
+  const CORNERS = ['left top', 'right top', 'left bottom', 'right bottom'];
+  // big is 1 for a whole section and larger for a title or picture, which can travel and turn further
+  const moves = [
+    // slid on from anywhere around it, a turn that comes out with a snap
+    (big) => {
+      const a = pick(0, 2 * Math.PI), d = pick(50, 110) * big, r = either() * pick(2, 6) * big, c = pick(1.2, 2);
+      return poses(5, (t) => { const e = back(t, c); return { x: Math.cos(a) * d * (1 - e), y: Math.sin(a) * d * (1 - e), r: r * (1 - e) }; });
+    },
+    // dropped from above and pressed flat
+    (big) => {
+      const fall = pick(40, 90) * big, r = either() * pick(1.5, 5) * big, sq = pick(.03, .07);
+      return poses(5, (t) => (t < .6 ? { y: -fall * (1 - (t / .6) ** 2), r: r * (1 - (t / .6) ** 2) } : { s: 1 + sq * .7 * Math.sin((t - .6) / .4 * Math.PI), sy: 1 - sq * Math.sin((t - .6) / .4 * Math.PI), o: 'center bottom' }));
+    },
+    // slapped down: a little big and turned, pressed flat
+    (big) => {
+      const g = pick(.06, .14) * big, r = either() * pick(3, 7) * big, c = pick(1.3, 2);
+      return poses(4, (t) => { const e = back(t, c); return { s: 1 + g * (1 - e), r: r * (1 - e) }; });
+    },
+    // tipped up on a corner and laid down
+    (big) => {
+      const o = CORNERS[Math.floor(Math.random() * 4)], r = (o.startsWith('left') ? -1 : 1) * pick(6, 14) * big, c = pick(1.1, 1.7);
+      return poses(5, (t) => { const e = back(t, c); return { r: r * (1 - e), y: 14 * big * (1 - e), o }; });
+    },
+  ];
+  // what's on the page is main's blocks, through wrappers that draw nothing (`display: contents`)
+  const blocks = (el) => [...el.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? blocks(c) : [c]));
+  const pasteUp = (vt, morph) => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const seen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
+    // a section holding the picture that grows into its page stays put around it
+    const sections = blocks(main).filter((el) => seen(el) && !(morph && el.contains(morph)));
+    const named = [];
+    let wait = 0;
+    sections.forEach((sec) => {
+      named.push({ el: sec, big: 1, at: wait });
+      let after = wait + pick(3, 5) * POSE;
+      sec.querySelectorAll('h1, h2, .taped').forEach((bit) => {
+        if (!seen(bit) || bit.closest('[aria-hidden="true"]')) return;
+        named.push({ el: bit, big: 1.8, at: after });
+        after += pick(1, 3) * POSE;
+      });
+      wait += pick(1, 3.5) * POSE;
+    });
+    named.forEach((n, i) => { n.name = `paste-${i}`; n.el.style.viewTransitionName = n.name; n.el.style.viewTransitionClass = 'paste'; });
+    vt.ready.then(() => named.forEach((n) => {
+      const kf = moves[Math.floor(Math.random() * moves.length)](n.big);
+      document.documentElement.animate(kf, { duration: (kf.length - 1) * POSE, delay: n.at, fill: 'backwards', pseudoElement: `::view-transition-new(${n.name})` });
+    }));
+    vt.finished.then(() => named.forEach((n) => { n.el.style.viewTransitionClass = ''; }));
+  };
+
   // Safari's pageswap carries no destination, so remember the link that was followed (not one the page handled
   // itself, like a series tile opening the viewer)
   let clicked = null;
@@ -92,19 +157,12 @@
     sessionStorage.removeItem(KEY);
     const from = old?.to === to ? old.from : null;
     ev.viewTransition.types.add(from && isBack(from, to, old.idx) ? 'back' : 'forward');
-    // every sheet lands its own way: the side still says forward or back, but how far, how high and how turned changes
-    // each time (Joe, 2026-12-15: pages that "all clink in the same way" looked bad)
-    const pick = (lo, hi) => lo + Math.random() * (hi - lo);
-    const root = document.documentElement.style;
-    root.setProperty('--sheet-x', `${pick(12, 30).toFixed(1)}px`);
-    root.setProperty('--sheet-y', `${pick(-14, 18).toFixed(1)}px`);
-    root.setProperty('--sheet-r', `${(pick(.3, 1.6) * (Math.random() < .5 ? -1 : 1)).toFixed(2)}deg`);
-    root.setProperty('--sheet-o', `${pick(1, 4.5).toFixed(1)}px`);
-    headerAtRest();
-    ev.viewTransition.finished.then(unname);
     let el = null;
     if (from && old.morph === 'into') el = target();
     else if (from && old.morph === 'out') el = source(from);
     if (el) el.style.viewTransitionName = PHOTO;
+    pasteUp(ev.viewTransition, el);
+    headerAtRest();
+    ev.viewTransition.finished.then(unname);
   });
 })();

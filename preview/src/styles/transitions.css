@@ -1,28 +1,25 @@
-/* Page changes: her header holds still and the page under it is swapped like a sheet laid on the desk, landing
-   from the right going forward and from the left going back (types from transitions.js). Pictures that are the
-   same piece on both pages (a shop photo and its product page, a series tile and the viewer) grow into place.
+/* Page changes: her header holds still, the new page is there at once, and its sections on screen are pasted onto it
+   one by one, each its own way (transitions.js). Pictures that are the same piece on both pages (a shop photo and its product page, a series tile and the viewer) grow into place.
    Chromium and Safari 18.2+; elsewhere, and with reduced motion, the page simply changes. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 
   /* page changes only (types from transitions.js); the series viewer's own transition keeps the browser's crossfade */
   :active-view-transition-type(forward, back) {
-    --way: 1;
     & .site-head { view-transition-name: site-head; }
     & .topnav .mark { view-transition-name: nav-mark; }
   }
-  :active-view-transition-type(back) { --way: -1; }
   ::view-transition-group(site-head) { animation-duration: .2s; }
   /* a header that was scrolled out of sight on one of the two pages doesn't fly in: it's simply there (transitions.js) */
   ::view-transition-old(site-head):only-child { animation: none; opacity: 0; }
   ::view-transition-new(site-head):only-child { animation: none; }
-  /* a move between two places on screen, ending with the sheet */
+  /* a move between two places on screen */
   ::view-transition-group(nav-mark) { animation-duration: .25s; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
 
-  /* the new sheet lands on top of the old one, which holds still underneath until it's covered */
-  :active-view-transition-type(forward, back)::view-transition-old(root) { animation: none; }
-  /* it lands in three poses, on twos like the collage, and ends as it lands (the page takes no clicks while it moves) */
-  :active-view-transition-type(forward, back)::view-transition-new(root) { animation: .25s steps(1, end) both sheet-on; }
+  /* the new page cuts in under its sections, which transitions.js pastes on (the page takes no clicks while they move) */
+  :active-view-transition-type(forward, back)::view-transition-old(root),
+  :active-view-transition-type(forward, back)::view-transition-new(root) { animation: none; }
+  ::view-transition-new(*.paste) { animation: none; }
 
   ::view-transition-group(work-photo) { animation-duration: .34s; animation-timing-function: var(--ease-paper); }
   /* shrinking back out of the viewer is quicker, and the dark backdrop clears with it */
@@ -34,13 +31,6 @@
   ::view-transition-new(work-photo):only-child { animation: .24s .06s both fade-on; }
 }
 
-/* how far, how high and how turned are picked per page change (transitions.js); these are the fallbacks */
-@keyframes sheet-on {
-  0% { translate: calc(var(--way) * var(--sheet-x, 22px)) var(--sheet-y, 10px); rotate: var(--sheet-r, .9deg); }
-  33.33% { translate: calc(var(--way) * -1 * var(--sheet-o, 3px)) calc(var(--sheet-y, 10px) * -.1); rotate: calc(var(--sheet-r, .9deg) * -.4); }
-  66.67% { translate: calc(var(--way) * .5 * var(--sheet-o, 3px)) calc(var(--sheet-y, 10px) * .05); rotate: calc(var(--sheet-r, .9deg) * .17); }
-  100% { translate: 0 0; rotate: 0deg; }
-}
 /* design-ok: these fade a picture's snapshot during a page change, not a translucent colour */
 @keyframes fade-off { to { opacity: 0; } }
 @keyframes fade-on { from { opacity: .001; } }
