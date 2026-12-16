@@ -65,6 +65,13 @@ for (const [name, path, selector, follow] of [
         const price = product.querySelector('.price');
         price.textContent = '$5';
         price.after(Object.assign(document.createElement('p'), { textContent: 'A tiny zine reflecting on the inspiration of flowers in the face of hardship.' }));
+        // her "what you get" and shipping lines change as she edits them: fixed words here, like the description's
+        const facts = product.querySelector('.facts');
+        if (facts) {
+          const ask = facts.lastElementChild;
+          const line = (text) => Object.assign(document.createElement('li'), { textContent: text });
+          facts.replaceChildren(line('what you get: a printed zine'), line('shipping: ships anywhere in the US'), ask);
+        }
       }
       const tiles = document.querySelector('.tiles');
       if (tiles) {
