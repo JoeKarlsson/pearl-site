@@ -150,3 +150,4 @@
 - 2026-12-15: The contents sections get optional words under their titles, which Pearl edits. Joe.
 - 2026-12-15: Tchotchke sizes, margins and padding follow one scale site-wide; all red bows carry the die-cut edge; no repeats of the same piece side by side: "The Tchotchki sizes vary wildly across the site. Margins and padding vary wildly across the site." Joe.
 - 2026-12-15: About's "in the papers" fills the paper beside the clippings with a collage of three of her pieces taped down and a bow, gems and a pearl, picked afresh each build ("put some tchotchkis or like some of Pearl's art kind of mixed into the right"); Joe: "LGTM". Joe.
+- 2026-12-15: Joe approved pushing the local rounds (viewer, everything preview, contents collage, shop strip, stickers, die-cut bows, SVG oysters, in the papers collage, no twins) to Pearl's preview: "Yes, push it". Joe.
