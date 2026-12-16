@@ -1,0 +1,46 @@
+---
+// Where Stripe sends a buyer after paying (each Payment Link's "after payment" redirect, docs/store-and-membership.md):
+// the product's clipboard with her note on what happens next (Joe, 2026-12-16: "6", back to her site after checkout).
+import Layout from '../../../components/Layout.astro';
+import Sticker from '../../../components/Sticker.astro';
+import Cutout from '../../../components/Cutout.astro';
+import Photo from '../../../components/Photo.astro';
+import { cornerStickers } from '../../../data/collage';
+import { products, type Product } from '../../../data/site';
+export function getStaticPaths() {
+  return products.filter((p) => p.action === 'buy').map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const paragraphs = p.thanks?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
+const [cornerA, cornerB] = cornerStickers(`${p.slug}/thanks`, 2);
+---
+<Layout title={`thank you: ${p.title}`} current="shop" description={`Thank you for buying ${p.title} from Pearl Monroe.`} noindex>
+  <section class="board">
+    <div class="clip" aria-hidden="true"></div>
+    <div class="sheet">
+      <Sticker name={cornerA} x="calc(100% - 60px)" y="-46px" size={cornerA === 'pearl' ? '72px' : '88px'} rotate={-10} />
+      <p class="cap" style="margin:0 0 24px"><a href="/shop">order sheet</a> / paid</p>
+      <div class="product">
+        <div>
+          <div class="taped">
+            <Cutout class="tape" src="/kit/tape-strip.webp" fallback="200px" aria-hidden="true" />
+            {p.image ? <Photo class="work" src={p.image} alt={p.imageAlt ?? p.title} sizes="(max-width: 760px) 90vw, 50vw" priority /> : <div class="missing">photo needed</div>}
+          </div>
+        </div>
+        <div>
+          <h1>thank you!</h1>
+          <p>your order: <strong>{p.title}</strong></p>
+          {paragraphs.length ? paragraphs.map((t) => <p>{t}</p>) : <p class="needed">what happens next: needed</p>}
+          <ul class="facts">
+            <li>your receipt is on its way from Stripe</li>
+            <li>questions? <a href="/contact">write to me</a></li>
+          </ul>
+          <a class="act" href="/shop">back to the shop</a>
+          <div class="doodles" aria-hidden="true">
+            <Sticker name={cornerB} x="30%" y="10px" size={cornerB === 'pearl' ? '72px' : '64px'} rotate={12} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

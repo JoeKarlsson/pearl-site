@@ -38,7 +38,7 @@ test.describe('every built page', () => {
       const prices = html.match(/>(from )?\$[\d,.]+</g) ?? [];
       // a price in words ("priced per piece") or not set yet ("price needed") isn't an amount (the custom commission, 2026-12-16)
       const unpriced = (html.match(/class="price[^"]*"[^>]*>(?!(from )?\$)/g) ?? []).length;
-      const want = path.startsWith('/shop/') ? 1 - unpriced : path === '/shop' ? (html.match(/class="good"/g) ?? []).length - unpriced : 0;
+      const want = /^\/shop\/[^/]+$/.test(path) ? 1 - unpriced : path === '/shop' ? (html.match(/class="good"/g) ?? []).length - unpriced : 0;
       expect(prices.length, `${path}: prices shown`).toBe(want);
     }
     for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');

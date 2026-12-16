@@ -103,6 +103,8 @@ export type Product = {
   // under "buy now" (Joe, 2026-12-16, "3a"): what the buyer gets, and for a zine (she posts it herself) the shipping
   includes?: string;
   shipping?: string;
+  // on its thank-you page, where Stripe sends a buyer after paying: what happens next
+  thanks?: string;
   // buy: Stripe; book: a shoot, by the contact page; ask: a commission priced per piece, by the contact page
   action: 'buy' | 'book' | 'ask';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere

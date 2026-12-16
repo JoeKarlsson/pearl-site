@@ -16,6 +16,8 @@ Each "buy now" product has its own product and Payment Link in Pearl's Stripe ac
 
 **Account settings (dashboard only; Stripe's API can't change them on her own account):** public name "Pearl Monroe", support email hellopearlmonroe@gmail.com, support address her PO box, statement descriptor PEARL MONROE. Branding: the site's oyster icon (`preview/public/icon-512.png`), brand color red `#ff0b0b`, accent ink `#141210`. Receipt emails are on for payments and refunds.
 
+After paying, the buyer gets an email receipt from Stripe and, once the redirects are switched on, lands on the product's thank-you page on her site (`/shop/<slug>/thanks`), which shows her "After they pay" note from the CMS.
+
 A new product: she makes its Payment Link in the Stripe dashboard (Product catalog → Create payment link) and pastes it into the CMS.
 
 ## Earlier recommendation: Ko-fi as the one money hub

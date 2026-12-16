@@ -61,6 +61,19 @@ test('every buy button goes to its own Stripe Payment Link', async ({ page }) =>
   expect(new Set(links).size, 'each product its own link').toBe(links.length);
 });
 
+// Joe, 2026-12-16: "6", Stripe sends buyers back to a thank-you page on her site
+test('every buy product has a thank-you page with her note on what happens next, kept out of search', async ({ page }) => {
+  desktopOnly();
+  const shop = content('shop/shop');
+  for (const p of shop.products.filter((x) => x.action === 'buy')) {
+    await page.goto(`/shop/${p.slug}/thanks`);
+    await expect(page.locator('h1')).toHaveText('thank you!');
+    await expect(page.locator('.sheet')).toContainText(p.title);
+    await expect(page.locator('.sheet .needed'), `${p.slug} needs its "After they pay" note`).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  }
+});
+
 test('the bibliography links every book', async ({ page }) => {
   desktopOnly();
   await page.goto('/bibliography');

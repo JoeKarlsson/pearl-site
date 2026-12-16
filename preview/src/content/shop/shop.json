@@ -11,7 +11,8 @@
       "includes": "a printed zine, packed and sent by me",
       "shipping": "ships anywhere in the US, or pick it up locally",
       "action": "buy",
-      "checkout": "https://buy.stripe.com/14A28sa420D235jehI4Rq00"
+      "checkout": "https://buy.stripe.com/14A28sa420D235jehI4Rq00",
+      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup."
     },
     {
       "title": "moon mixologies zine, color version",
@@ -24,7 +25,8 @@
       "description": "A zine that matches each full moon to a seasonal cocktail and mocktail. Witchy, delicious, and connected to the changing seasons.",
       "includes": "a printed zine in full color, packed and sent by me",
       "shipping": "ships anywhere in the US, or pick it up locally",
-      "checkout": "https://buy.stripe.com/bJe8wQ0ts4TibBPddE4Rq01"
+      "checkout": "https://buy.stripe.com/bJe8wQ0ts4TibBPddE4Rq01",
+      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup."
     },
     {
       "title": "sweater kit / digital download only",
@@ -36,7 +38,8 @@
       "action": "buy",
       "description": "Want to make your own cross stitched sweater? I’ve written out the instructions-step by step- and provided my tips that I’ve learned from trial and error.\n\nYou’ll also get access to some of my patterns- including my ‘brat’ pattern- and ample inspiration for your own project.",
       "includes": "a digital download: my step-by-step instructions, tips and some of my patterns, including ‘brat’",
-      "checkout": "https://buy.stripe.com/7sY6oIcca3Pe9tH2z04Rq02"
+      "checkout": "https://buy.stripe.com/7sY6oIcca3Pe9tH2z04Rq02",
+      "thanks": "I'll email your sweater kit to you within a day."
     },
     {
       "title": "custom pet portrait",
@@ -60,7 +63,8 @@
       "action": "buy",
       "description": "I love drawing people’s pets for them! My style is gestural and black and white.\n\nUpon purchase, you can email me a photo to work from.\n\nYou’ll receive your illustration as a high quality digital file through email that you can use however you would like.",
       "includes": "a black and white illustration of your pet, as a high quality digital file by email",
-      "checkout": "https://buy.stripe.com/bJe28s8ZYfxW8pD4H84Rq03"
+      "checkout": "https://buy.stripe.com/bJe28s8ZYfxW8pD4H84Rq03",
+      "thanks": "Email me a photo of your pet to work from at hellopearlmonroe@gmail.com."
     },
     {
       "title": "custom commission",
@@ -121,7 +125,8 @@
       "action": "buy",
       "description": "Gift something fun to someone that you love.",
       "includes": "a gift card to spend in my shop",
-      "checkout": "https://buy.stripe.com/00w3cw8ZYbhG7lz3D44Rq04"
+      "checkout": "https://buy.stripe.com/00w3cw8ZYbhG7lz3D44Rq04",
+      "thanks": "I'll email you the gift card code within a day."
     }
   ]
 }
