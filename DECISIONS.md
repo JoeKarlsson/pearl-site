@@ -155,3 +155,4 @@
 - 2026-12-15: One inside padding for every paper sheet (`--pad-paper`, a wider `--pad-spine` on a notebook spine). Joe: "Margins and padding vary wildly across the site". Joe.
 - 2026-12-15: Size scale and one paper padding approved from the now/new page: "lgtm". Joe.
 - 2026-12-15: Motion varies per piece: four paste-up entrances with random amounts, a stepped press-on with its own lift and turn, idle gestures with new amounts each play. Joe: "Right now it's too prescriptive"; "Just go". Joe.
+- 2026-12-15: Motion variety approved from the now/new videos: "push". Joe.
