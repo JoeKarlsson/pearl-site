@@ -5,7 +5,7 @@ import StickerField from '../StickerField.astro';
 import { band, cornerStickers } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { listed, shows, type Product } from '../../data/site';
+import { listed, shows, shelfOf, type Product } from '../../data/site';
 import { kitPath, sizeOf } from '../../data/imageSize';
 interface Props { products: Product[]; slug: string }
 const { products, slug } = Astro.props;
@@ -25,11 +25,12 @@ const altOf = (src: string, i: number) => (i === 0 ? p.imageAlt : shows(src)) ??
 // the row below: the product's own shelf, as the shop sorts them (buy things, shoots); the other shelf if it's alone there
 const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
 const withPhoto = (x: Product): x is Product & { image: string } => !!x.image && listed(x);
-const sameShelf = products.filter(withPhoto).filter((x) => x.slug !== slug && x.action === p?.action);
-const shelf = sameShelf.length ? p.action : p?.action === 'buy' ? 'book' : 'buy';
+const ownShelf = p ? shelfOf(p) : 'buy';
+const sameShelf = products.filter(withPhoto).filter((x) => x.slug !== slug && shelfOf(x) === ownShelf);
+const shelf = sameShelf.length ? ownShelf : ownShelf === 'buy' ? 'book' : 'buy';
 // the clipboard's own three stickers, its own pick for each product
 const [cornerA, cornerB, cornerC] = cornerStickers(slug, 3);
-const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter((x) => x.action === shelf)).slice(0, 3);
+const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter((x) => shelfOf(x) === shelf)).slice(0, 3);
 ---
 {p ? (<>
 <section class="board">
@@ -60,12 +61,14 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
       </div>
       <div>
         <h1 data-tina-field={field(p, 'title')}>{p.title}</h1>
-        <p class="price" data-tina-field={field(p, 'price')}>{p.price}</p>
+        <p class="price" data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
         {paragraphs.length ? paragraphs.map((t) => <p data-tina-field={field(p, 'description')}>{t}</p>) : <p class="needed" data-tina-field={field(p, 'description')}>description needed</p>}
         {p.soldOut
           ? <div class="checkout sold"><p class="sold-stamp" data-tina-field={field(p, 'soldOut')}>sold out</p><p class="by"><a href="/shop">see what’s in the shop</a></p></div>
           : p.action === 'buy'
           ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
+          : p.action === 'ask'
+          ? <a class="act" href="/contact">ask about a commission</a>
           : <a class="act" href="/contact">Book a shoot</a>}
         {p.action === 'buy' && !p.soldOut && (
           <ul class="facts">

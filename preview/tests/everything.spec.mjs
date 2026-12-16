@@ -71,10 +71,10 @@ test('right-clicking a piece opens her menu; its link opens that piece', async (
 });
 
 // "only the items that are listed in the shop can be bought" (Joe, 2026-12-16): no "buy" on a piece; the way to the shop
-// is the series' own (a shoot, a pet portrait), else the shop to commission one like it
+// is the series' own (a shoot, a pet portrait), else her custom commission (Joe, 2026-12-16)
 test('the piece menu sends a piece to its series\' shop link, or to the shop', async ({ page }) => {
   const menu = page.locator('[data-piece-menu] [data-act="shop"]');
-  for (const [path, label, href] of [['/work/portraits', 'book a shoot', '/shop#shoots'], ['/work/collages', 'commission one like it', '/shop']]) {
+  for (const [path, label, href] of [['/work/portraits', 'book a shoot', '/shop#shoots'], ['/work/collages', 'commission one like it', '/shop/custom-commission']]) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.locator('[data-gallery] a').first().click({ button: 'right' });
     await expect(menu).toHaveText(label);

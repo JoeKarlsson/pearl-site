@@ -539,7 +539,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
     fields: [
       text('title', 'Name', { required: true }),
       slugField,
-      text('price', 'Price', { required: true, description: 'As buyers see it, e.g. $5 or from $25.' }),
+      text('price', 'Price', { description: 'As buyers see it, e.g. $5 or from $25. Until it is filled in, the page says it is needed.' }),
       text('kind', 'Kind', { required: true, options: ['zine', 'download', 'commission', 'shoot', 'gift card'] }),
       { type: 'image', name: 'image', label: 'Photo' },
       text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.' }),
@@ -552,6 +552,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
         options: [
           { value: 'buy', label: 'Buy now (Stripe)' },
           { value: 'book', label: 'Book a shoot (contact page)' },
+          { value: 'ask', label: 'Ask about a commission (contact page)' },
         ],
       }),
       link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),

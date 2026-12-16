@@ -86,7 +86,7 @@ export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) =>
   'data-alt': altFor(s, src, { wordsBelow: true }),
   // the piece menu's way to the shop: the series' own (a shoot, a pet portrait), else the shop to commission one like it
   // (a link half filled in the editor counts as none, as on the series page)
-  'data-shop': s.shop?.href && s.shop.label ? s.shop.href : '/shop',
+  'data-shop': s.shop?.href && s.shop.label ? s.shop.href : commissionHref(),
   'data-shop-label': s.shop?.href && s.shop.label ? s.shop.label : 'commission one like it',
 });
 
@@ -103,7 +103,8 @@ export type Product = {
   // under "buy now" (Joe, 2026-12-16, "3a"): what the buyer gets, and for a zine (she posts it herself) the shipping
   includes?: string;
   shipping?: string;
-  action: 'buy' | 'book';
+  // buy: Stripe; book: a shoot, by the contact page; ask: a commission priced per piece, by the contact page
+  action: 'buy' | 'book' | 'ask';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere
   checkout?: string;
   // off the shop and the home page; the page stays, saying sold out instead of the buy button
@@ -115,6 +116,10 @@ export type Product = {
 export const products = shopFile.products as Product[];
 // what the shop, the home page's shelf and a product page's "more" row show
 export const listed = (p: Product) => !p.soldOut && !p.hidden;
+// the shop's two shelves: things (to buy, or to ask about) and shoots
+// "commission one like it" (the piece menu): her custom commission's page while it's in the shop, else the shop
+const commissionHref = () => (products.some((p) => p.slug === 'custom-commission' && listed(p)) ? '/shop/custom-commission' : '/shop');
+export const shelfOf = (p: Product) => (p.action === 'book' ? 'book' : 'buy');
 // her pick for the home notebook's "New in the shop" page (Site details): none when unset, sold out, hidden or without a photo
 export const notebookProduct = () => products.find((p) => p.slug === (site as { notebookShop?: string }).notebookShop && listed(p) && p.image);
 // what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it

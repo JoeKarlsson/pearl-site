@@ -23,10 +23,12 @@ test('retired names and placeholders never reach the built site', () => {
   }
 });
 
-test('the shop: buy things check out through Stripe, shoots are booked through contact', async ({ page }) => {
+test('the shop: buy things check out through Stripe, shoots and commissions go through contact', async ({ page }) => {
   desktopOnly();
   await page.goto('/shop');
-  const products = await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  const all = content('shop/shop').products;
+  const products = (await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname)))
+    .filter((path) => all.find((p) => `/shop/${p.slug}` === path).action === 'buy');
   expect(products.length).toBeGreaterThan(0);
   for (const path of products) {
     await page.goto(path);
@@ -36,16 +38,19 @@ test('the shop: buy things check out through Stripe, shoots are booked through c
     const href = await buy.getAttribute('href');
     if (href) expect(href, path).toMatch(/^https:\/\/buy\.stripe\.com\//);
   }
-  for (const { slug } of content('shop/shop').products.filter((p) => p.action === 'book')) {
+  for (const { slug, action } of all.filter((p) => p.action !== 'buy')) {
     await page.goto(`/shop/${slug}`);
-    await expect(page.getByRole('link', { name: 'Book a shoot' }), slug).toHaveAttribute('href', '/contact');
+    await expect(page.getByRole('link', { name: action === 'book' ? 'Book a shoot' : 'ask about a commission' }), slug).toHaveAttribute('href', '/contact');
   }
 });
 
 test('every buy button goes to its own Stripe Payment Link', async ({ page }) => {
   desktopOnly();
   await page.goto('/shop');
-  const products = await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+  const buyable = content('shop/shop').products.filter((p) => p.action === 'buy').map((p) => `/shop/${p.slug}`);
+  const products = (await page.locator('.goods').first().locator('a.buy').evaluateAll((as) => as.map((a) => new URL(a.href).pathname)))
+    .filter((path) => buyable.includes(path));
+  expect(products.length).toBeGreaterThan(0);
   const links = [];
   for (const path of products) {
     await page.goto(path);
@@ -211,8 +216,10 @@ test('every product shows its description', async ({ page }) => {
   for (const paragraph of description.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)) {
     await expect(page.getByText(paragraph, { exact: true })).toBeVisible();
   }
-  for (const html of builtFiles.filter((f) => /^shop\/.+\.html$/.test(f))) {
-    expect(readFileSync(join(dist, html), 'utf8'), html).not.toContain('description needed');
+  // one she hasn't written yet says so, and only that one (a new product, like the custom commission, 2026-12-16)
+  for (const p of content('shop/shop').products) {
+    const html = readFileSync(join(dist, `shop/${p.slug}.html`), 'utf8');
+    expect(html.includes('description needed'), p.slug).toBe(!p.description);
   }
 });
 
@@ -287,15 +294,16 @@ test('the digital garden is the last spread on /about', async ({ page, request }
   expect(r.headers().location).toMatch(/\/about#garden$/);
 });
 
-// a product's shelf: up to 3 other products with a photo and the same action (buy or book), in her order,
-// or the other action's if it has none
+// a product's shelf: up to 3 other products with a photo on the same shelf (things to buy or ask about, or shoots), in
+// her order, or the other shelf's if it has none
 const shelfTitle = { buy: 'more zines, downloads and commissions', book: 'more shoots' };
 const shelfOf = (slug) => {
   const all = content('shop/shop').products;
-  const { action } = all.find((x) => x.slug === slug);
+  const sh = (x) => (x.action === 'book' ? 'book' : 'buy');
+  const own = sh(all.find((x) => x.slug === slug));
   const others = all.filter((x) => x.image && x.slug !== slug);
-  const shelf = others.some((x) => x.action === action) ? action : action === 'buy' ? 'book' : 'buy';
-  return { title: shelfTitle[shelf], links: others.filter((x) => x.action === shelf).slice(0, 3).map((x) => `/shop/${x.slug}`) };
+  const shelf = others.some((x) => sh(x) === own) ? own : own === 'buy' ? 'book' : 'buy';
+  return { title: shelfTitle[shelf], links: others.filter((x) => sh(x) === shelf).slice(0, 3).map((x) => `/shop/${x.slug}`) };
 };
 // "1a, 2d": more of her pictures as small frames under a product's photo that swap into it, and the row below
 // shows the product's own shelf, photos whole ("Show the photos whole, yes")

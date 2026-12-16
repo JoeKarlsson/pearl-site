@@ -8,8 +8,9 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props;
 // schema.org Product, for search and AI answers; "from $25" is a lowest price, "$5" a price
-const amount = p.price.replaceAll(',', '').match(/\d+(\.\d+)?/)?.[0];
-if (!amount) throw new Error(`${p.slug}: no number in price "${p.price}"`);
+// a price she hasn't set yet ("price needed" on the page) gives no offer; one without a number is a typo
+const amount = p.price?.replaceAll(',', '').match(/\d+(\.\d+)?/)?.[0];
+if (p.price && !amount) throw new Error(`${p.slug}: no number in price "${p.price}"`);
 const url = new URL(`/shop/${p.slug}`, Astro.site).href;
 // her description keeps the paragraphs she typed (a blank line between them)
 const paragraphs = p.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
@@ -21,9 +22,11 @@ const productLd = {
   ...(p.image && { image: new URL(p.image, Astro.site).href }),
   ...(p.description && { description: p.description }),
   brand: { '@type': 'Brand', name: site.name },
-  offers: p.price.startsWith('from')
-    ? { '@type': 'AggregateOffer', lowPrice: amount, priceCurrency: 'USD', url }
-    : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
+  ...(amount && {
+    offers: p.price.startsWith('from')
+      ? { '@type': 'AggregateOffer', lowPrice: amount, priceCurrency: 'USD', url }
+      : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
+  }),
 };
 ---
 <Layout title={p.title} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>

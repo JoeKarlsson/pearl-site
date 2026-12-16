@@ -63,6 +63,15 @@
       "checkout": "https://buy.stripe.com/bJe28s8ZYfxW8pD4H84Rq03"
     },
     {
+      "title": "custom commission",
+      "slug": "custom-commission",
+      "price": "",
+      "kind": "commission",
+      "image": "/kit/collages-1.jpg",
+      "imageAlt": "A paper collage on pale pink: a red cut-paper flower with a white center on a thin dark stem, with two dark red petals falling beside it and a small gem below.",
+      "action": "ask"
+    },
+    {
       "title": "dreamy headshots",
       "slug": "dreamy-headshots",
       "price": "$100",

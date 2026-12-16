@@ -5,10 +5,10 @@ import StickerField from '../StickerField.astro';
 import { band } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { listed, type Product } from '../../data/site';
+import { listed, shelfOf, type Product } from '../../data/site';
 interface Props { products: Product[] }
 const { products } = Astro.props;
-const things = products.filter(listed).filter((p) => p.action === 'buy');
+const things = products.filter(listed).filter((p) => shelfOf(p) === 'buy');
 const shoots = products.filter(listed).filter((p) => p.action === 'book');
 const tilts = [-2, 1.5, -1, 2.5, -1.5, 1];
 const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
@@ -30,7 +30,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             </div>
           </a>
           <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-          <p class="price" data-tina-field={field(p, 'price')}>{p.price}</p>
+          <p class="price" data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
           <a class="buy" href={`/shop/${p.slug}`}>take a look</a>
         </div>
       ))}
@@ -46,7 +46,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             </div>
           </a>
           <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-          <p class="price" data-tina-field={field(p, 'price')}>{p.price}</p>
+          <p class="price" data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
           <a class="buy" href={`/shop/${p.slug}`}>take a look</a>
         </div>
       ))}
