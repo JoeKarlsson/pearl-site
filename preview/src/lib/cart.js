@@ -52,10 +52,6 @@ export function checkoutForm(lines, items, origin) {
     success_url: `${origin}/cart/thanks?paid={CHECKOUT_SESSION_ID}`,
     // ?returned: back from Stripe without paying, counted as an abandoned checkout (cart.js)
     cancel_url: `${origin}/cart?returned`,
-    // a buyer who ticks Stripe's "keep me updated" box can be sent a link back to a checkout left unpaid (Joe,
-    // 2026-12-16, "y" to recovering abandoned carts); Stripe shows the box to US buyers only
-    'consent_collection[promotions]': 'auto',
-    'after_expiration[recovery][enabled]': 'true',
   });
   lines.forEach(({ link, qty }, i) => {
     form.set(`line_items[${i}][price]`, items[link].price);

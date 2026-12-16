@@ -44,8 +44,6 @@ test('one checkout for the whole cart, shipping asked only when something printe
   assert.equal(both.get('allow_promotion_codes'), 'true');
   assert.equal(both.get('success_url'), 'https://shop.test/cart/thanks?paid={CHECKOUT_SESSION_ID}');
   assert.equal(both.get('cancel_url'), 'https://shop.test/cart?returned');
-  assert.equal(both.get('consent_collection[promotions]'), 'auto');
-  assert.equal(both.get('after_expiration[recovery][enabled]'), 'true');
   assert.equal(both.get('shipping_address_collection[allowed_countries][0]'), 'US');
   assert.deepEqual([both.get('shipping_options[0][shipping_rate]'), both.get('shipping_options[1][shipping_rate]')], ['shr_mail', 'shr_pickup']);
   const digital = checkoutForm([{ link: 'pdf', qty: 1 }], items, 'https://shop.test');
