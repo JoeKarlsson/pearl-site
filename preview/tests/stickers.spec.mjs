@@ -3,6 +3,21 @@ import { test, expect } from './fixtures.mjs';
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Chromium on the desktop, once'));
 
+// a collage saved in a form the page can't read (an older version of the site, a hand-edited entry) starts fresh and
+// says so in the console, instead of being dropped without a word (fixed 2026-12-11, a8feb51)
+test('a saved collage the page can\'t read starts fresh with a warning', async ({ page }) => {
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.evaluate(() => localStorage.setItem('stickers:/about', '{not a collage'));
+  const warnings = [];
+  page.on('console', (m) => { if (m.type() === 'warning') warnings.push(m.text()); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.reload({ waitUntil: 'networkidle' });
+  expect(warnings.some((w) => /stickers not read/.test(w)), warnings.join('\n')).toBe(true);
+  expect(errors).toEqual([]);
+  await expect(page.locator('.stuck-on')).toHaveCount(0);
+});
+
 // Joe 2026-12-14, "putting a sticker on an image makes it huge!": the photo page's fill-the-page rule caught it
 test('a jewel stuck on her about photo stays sticker sized', async ({ page }) => {
   await page.goto('/about', { waitUntil: 'networkidle' });

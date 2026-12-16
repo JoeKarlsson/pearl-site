@@ -28,6 +28,55 @@ test('everything shows every piece, lifts out the one pointed at, and opens it i
   await expect(page.locator('dialog.viewer .count')).toHaveText(`21 of ${count}`);
 });
 
+// a lifted piece keeps the offsets of the layout it was lifted in, so when the window changes width and the board is
+// laid out again it is set down, not left floating where it used to be (fixed 2026-12-15, e4e8bbc)
+test('a lifted piece is set down when the board is laid out again', async ({ page }) => {
+  await useVirtualTime(page);
+  await page.goto('/work/everything', { waitUntil: 'networkidle' });
+  await page.until(async () => (await page.locator('[data-board].laid').count()) > 0, 'the board laid out');
+  const tile = page.locator('[data-board] > li:not(.thing, .words, .more) a').nth(3);
+  await tile.scrollIntoViewIfNeeded();
+  await page.advance(100);
+  // a point on the picture that no jewel lying over it covers
+  const pointer = await tile.evaluate((a) => {
+    const r = a.getBoundingClientRect();
+    for (let fy = .2; fy < .9; fy += .1) for (let fx = .2; fx < .9; fx += .1) {
+      const x = r.left + r.width * fx, y = r.top + r.height * fy;
+      if (a.contains(document.elementFromPoint(x, y))) return { x, y };
+    }
+    return null;
+  });
+  expect(pointer, 'an uncovered point on the picture').not.toBeNull();
+  await page.mouse.move(pointer.x, pointer.y);
+  await expect(tile.locator('..')).toHaveClass(/lifted/);
+  await page.setViewportSize({ width: 1180, height: 800 });
+  await page.advance(500);
+  // the browser may lift whatever now lies under the resting pointer; nothing else stays lifted
+  const strays = await page.evaluate(({ x, y }) => [...document.querySelectorAll('[data-board] > li.lifted')]
+    .filter((li) => !li.contains(document.elementFromPoint(x, y))).length, pointer);
+  expect(strays, 'pieces left lifted away from the pointer').toBe(0);
+});
+
+// a tile whose picture hasn't loaded has nothing to grow the viewer from: it just opens, instead of growing out of
+// an empty box (fixed 2026-12-13, 8c8956a)
+test('a series tile clicked before its picture loads opens the viewer without growing from it', async ({ page }) => {
+  await useVirtualTime(page);
+  await page.addInitScript(() => {
+    window.grows = 0;
+    const start = document.startViewTransition?.bind(document);
+    if (start) document.startViewTransition = (...args) => { window.grows++; return start(...args); };
+  });
+  await page.route('**/kit/w/**', () => {}); // her pictures never arrive
+  const { series } = JSON.parse(readFileSync(new URL('../src/content/work/work.json', import.meta.url)));
+  await page.goto(`/work/${series[0].slug}`, { waitUntil: 'domcontentloaded' });
+  await page.until(() => page.evaluate(() => document.documentElement.hasAttribute('data-scrap-ready')), 'scrapbook.js set up');
+  const tile = page.locator('[data-gallery] a').first();
+  expect(await tile.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0), 'the tile is still loading').toBe(false);
+  await tile.click();
+  await page.until(() => page.locator('dialog.viewer').evaluate((d) => d.open), 'the viewer opened');
+  expect(await page.evaluate(() => window.grows), 'view transitions started').toBe(0);
+});
+
 // Pearl: the pop-outs were distracting; scrolling moves nothing, and pointing lifts only the picture, with the site's lift
 test('scrolling leaves the board still, and a pointed-at piece lifts a little without its jewel', async ({ page }) => {
   await useVirtualTime(page);

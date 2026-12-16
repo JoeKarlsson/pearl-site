@@ -109,6 +109,73 @@ test('poking a margin piece sticks it back down at a new angle', async ({ page }
   await page.until(async () => (await angleOf(piece)) !== before, 'turned');
 });
 
+// the margin pieces drawn and at rest (not mid-move, not waiting to paste in): each one's own box
+const restingPieces = (page) => page.evaluate(() => [...document.querySelectorAll('.scatter:not(.pinned) .piece:not(.wait)')]
+  .filter((el) => el.checkVisibility() && !el.getAnimations({ subtree: true }).length && !el.querySelector('[data-moving]'))
+  .map((el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }));
+
+// "it's just kind of shuffling the same jewel over and over" (Joe, 2026-12-11): on a 1512px laptop the outer half
+// of the margin pieces sat off the screen. Where the margin is wider than a piece every piece is on screen (narrower,
+// they peek out from under the pages on purpose, so nothing below 1512) (fixed 2026-12-11, 69162dd)
+test('on a laptop every margin piece at rest is on screen', async ({ page }) => {
+  desktopOnly();
+  for (const width of [1512, 1680]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, '/about');
+    // scrolled through, so every piece has pasted in (x doesn't change with scrolling)
+    for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 600) {
+      await page.evaluate((y) => scrollTo(0, y), y);
+      await page.advance(800);
+    }
+    await page.advance(2000);
+    const all = await restingPieces(page);
+    expect(all.length, `${width}: margin pieces at rest`).toBeGreaterThan(10);
+    expect(all.filter((p) => p.left < -1 || p.right > width + 1), `${width}: off the screen`).toEqual([]);
+  }
+});
+
+// "some elements are still being cut off" (Joe, 2026-12-12): a piece that would be cut off at the page's end is
+// hidden, and stays hidden when the window is resized, rather than coming back cut off (fixed 2026-12-12, 6e80c3d)
+test('a margin piece hidden at the page\'s end stays hidden across resizes', async ({ page }) => {
+  desktopOnly();
+  await page.setViewportSize({ width: 1512, height: 800 });
+  await open(page, '/about');
+  // a piece whose top is above the end and whose corner reaches past it: hidden, it measures 0 wide, and judging it by
+  // that width brought it back cut off on the next check
+  const piece = page.locator('.scatter:not(.pinned) .piece:not(:has([data-drift]))').first();
+  await piece.evaluate((el) => {
+    const field = el.closest('.scatter');
+    const colophon = document.querySelector('.colophon');
+    const end = Math.min(field.clientHeight, colophon ? colophon.getBoundingClientRect().top - field.getBoundingClientRect().top : Infinity);
+    el.style.top = `${end - parseFloat(el.style.width) * .3}px`;
+  });
+  for (const width of [1508, 1516, 1512]) {
+    await page.setViewportSize({ width, height: 800 });
+    // the page checks again from a ResizeObserver on the browser's own rendering step, not the fake clock; one observed
+    // after it reports in that same step after it, so by then the check has run
+    await page.evaluate(() => new Promise((done) => {
+      const seen = new ResizeObserver(() => { seen.disconnect(); done(); });
+      seen.observe(document.body);
+    }));
+    expect(await piece.getAttribute('class'), `hidden at ${width}px`).toMatch(/\bpast-end\b/);
+  }
+});
+
+// A move that ends while the pointer still rests on the piece (its hover pose still playing) once left the piece
+// flagged as moving for good, and with 3 such pieces the margin stood still (fixed 2026-12-10, b758804)
+test('a piece that ends a move while pointed at stops counting as moving', async ({ page }) => {
+  desktopOnly();
+  await open(page, '/about');
+  const piece = await pokeablePiece(page);
+  // the move starts first (a poke cancels any hover pose already playing), then the pointer comes to rest on the
+  // piece mid-move, so its hover pose is still holding when the move ends
+  await piece.evaluate((el) => el.click());
+  await page.until(() => piece.evaluate((el) => el.dataset.moving !== undefined), 'the move started');
+  const r = await piece.boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+  await page.until(() => piece.evaluate((el) => el.dataset.moving === undefined), 'the piece let go of its moving flag', 3000);
+});
+
 // "I want all the Tchotchkis to be clickable so that they kind of rotate and move like the ones on the margins do"
 test('poking a sticker on the page turns it, like a margin piece', async ({ page }) => {
   desktopOnly();
