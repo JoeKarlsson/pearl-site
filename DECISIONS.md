@@ -157,3 +157,4 @@
 - 2026-12-15: Motion varies per piece: four paste-up entrances with random amounts, a stepped press-on with its own lift and turn, idle gestures with new amounts each play. Joe: "Right now it's too prescriptive"; "Just go". Joe.
 - 2026-12-15: Motion variety approved from the now/new videos: "push". Joe.
 - 2026-12-16: Build Pearl's design settings in the editor: margin collage per page, home notebook series, which bows/gems/pearls, oracle lines, header name from Site details ("build the Tina design settings for Pearl"). Colors and heading font wait for Joe's sign-off. Joe.
+- 2026-12-16: No margin jewels on phones ("They're kind of like distracting ... just mobile we can get rid of them"); tablet and desktop keep them. Joe.

@@ -147,6 +147,16 @@ for (const path of sitemap) {
   });
 }
 
+// "just mobile we can get rid of them" (Joe, 2026-12-16; DECISIONS.md): margin jewels on tablet and desktop only
+test('the margin collage shows on a tablet, not on a phone', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'sets its own sizes');
+  for (const [width, shown] of [[390, false], [768, true]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/about');
+    expect(await page.locator('.scatter:not(.pinned)').isVisible(), `${width}px`).toBe(shown);
+  }
+});
+
 test('the header sits in the same place on every page', async ({ page }) => {
   const spots = new Set();
   for (const path of ['/', '/about', '/work', '/work/portraits', '/shop', '/shop/gift-card', '/contact', '/404']) {

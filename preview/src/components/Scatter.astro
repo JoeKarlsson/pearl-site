@@ -77,6 +77,11 @@ const HEAD = 200;
     /* the header's links then reach the screen edges, and a jewel behind them hid their letters (WCAG 1.4.3) */
     .scatter .piece.head { display: none; }
   }
+  /* none on a phone: "they're kind of like distracting" (Joe, 2026-12-16; DECISIONS.md). Hidden pieces never
+     intersect, so scrapbook.js never pastes or moves them */
+  @media (max-width: 760px) {
+    .scatter { display: none; }
+  }
   /* waiting to be pasted in (scrapbook.js) */
   .scatter .piece.wait { visibility: hidden; }
   /* would be cut off at the page's end (scrapbook.js) */
