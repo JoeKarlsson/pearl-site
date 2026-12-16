@@ -2,6 +2,7 @@
 // tests can read it without loading the editor (tests/content.spec.mjs).
 import type { Collection, TinaField } from 'tinacms';
 import workFile from '../src/content/work/work.json' with { type: 'json' };
+import shopFile from '../src/content/shop/shop.json' with { type: 'json' };
 import { tchotchkes } from '../src/data/tchotchkes';
 
 const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
@@ -364,6 +365,10 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
     options: workFile.series.map((s) => ({ value: s.slug, label: s.title })),
     ui: { validate: (v?: string[]) => (!v?.filter(Boolean).length ? 'Pick at least one series' : undefined) },
   } as TinaField,
+  text('notebookShop', 'New in the shop', {
+    description: 'One thing from your shop on the last page of the home notebook, with its photo. Leave it empty for none; a sold out or hidden one is left out.',
+    options: shopFile.products.map((p) => ({ value: p.slug, label: p.title })),
+  }),
   {
     type: 'string',
     name: 'tchotchkes',
@@ -540,6 +545,8 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.' }),
       { type: 'image', name: 'examples', label: 'More pictures', list: true, description: 'Optional: more examples, shown as small frames under the photo. Clicking one shows it big.' },
       paragraph('description', 'Description'),
+      text('includes', 'What you get', { description: 'Under "Buy now", e.g. a printed zine, 24 pages, A6. Until it is filled in, the page says it is needed.' }),
+      text('shipping', 'Shipping', { description: 'Under "Buy now", for things you post: the cost, and how soon you send it. Until it is filled in, a zine’s page says it is needed.' }),
       text('action', 'Button', {
         required: true,
         options: [

@@ -1,0 +1,39 @@
+---
+// The home notebook's last left-hand page: the one thing she picked for "New in the shop" (Site details), its first
+// line of her description and the ways into the shop, with two more things from the shop pasted in below, each a link
+// to its own page. The right-hand page is its photo (FlipBook). Joe, 2026-12-16 ("1b"): the shop on the home page,
+// as a page of the notebook rather than the first thing you see.
+import Cutout from './Cutout.astro';
+import Photo from './Photo.astro';
+import Deco from './Deco.astro';
+import Snapshot from './Snapshot.astro';
+import { products, listed, type Product } from '../data/site';
+interface Props { p: Product; heading?: 'h2' | 'h3' }
+const { p, heading = 'h3' } = Astro.props;
+const H = heading;
+const line = p.description?.split(/\n\s*\n/)[0]?.trim();
+const [cut, print] = products.filter((o) => listed(o) && o.slug !== p.slug && o.image);
+---
+<div class="notes shop-notes">
+  <p class="kicker">new in the shop</p>
+  <H class="notes-title">{p.title}</H>
+  {line && <p class="notes-note">{line}</p>}
+  <a class="more" href={`/shop/${p.slug}`}>take a look</a>
+  <a class="more" href="/shop">everything in the shop</a>
+  <div class="mini" aria-hidden="true">
+    {cut && <a class="mini-cut" href={`/shop/${cut.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={cut.image!} sizes="(max-width: 760px) 45vw, 22vw" /></a>}
+    {print && (
+      <a class="mini-print" href={`/shop/${print.slug}`} tabindex="-1" aria-hidden="true">
+        <Cutout class="t" src="/kit/ref/tape-clear.webp" fallback="200px" />
+        <Photo src={print.image!} sizes="(max-width: 760px) 45vw, 22vw" />
+      </a>
+    )}
+    <Deco name="blob-09" x="34%" y="52%" w="100px" r={40} settle={false} z={1} />
+    <Deco name="blob-24" x="46%" y="78%" w="48px" r={-20} settle={false} z={1} />
+  </div>
+</div>
+
+<style is:global>
+  /* a product's name runs longer than a series title: a size smaller, so the pasted pictures keep their room */
+  .shop-notes .notes-title { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+</style>

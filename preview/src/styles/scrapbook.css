@@ -132,6 +132,10 @@ h1.on-red { color: #fff; }
 .strip a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .strip-count { margin: 4px 0 0; font-size: .875rem; }
 .needed { color: #6b6862; }
+/* a product's facts under "buy now", plain lines in her typewriter (Joe, 2026-12-16, "3a") */
+.facts { list-style: none; margin: 18px 0 0; padding: 0; font-size: .9375rem; line-height: 1.5; }
+.facts li { margin: 0 0 6px; }
+.facts a { display: inline-block; padding: 12px 0; }
 
 .hi, .lead > p:first-child { font-size: clamp(1.375rem, 2.6vw, 1.875rem); line-height: 1.45; }
 .biblio ol { padding: 0 0 0 2.4em; margin: 0; }

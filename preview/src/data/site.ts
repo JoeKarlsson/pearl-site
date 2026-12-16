@@ -98,6 +98,9 @@ export type Product = {
   imageAlt?: string;
   examples?: string[];
   description?: string; // her own words; missing = description needed
+  // under "buy now" (Joe, 2026-12-16, "3a"): what the buyer gets, and for a zine (she posts it herself) the shipping
+  includes?: string;
+  shipping?: string;
   action: 'buy' | 'book';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere
   checkout?: string;
@@ -110,6 +113,8 @@ export type Product = {
 export const products = shopFile.products as Product[];
 // what the shop, the home page's shelf and a product page's "more" row show
 export const listed = (p: Product) => !p.soldOut && !p.hidden;
+// her pick for the home notebook's "New in the shop" page (Site details): none when unset, sold out, hidden or without a photo
+export const notebookProduct = () => products.find((p) => p.slug === (site as { notebookShop?: string }).notebookShop && listed(p) && p.image);
 // what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it
 export const shows = (src: string): string | undefined => series.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
 

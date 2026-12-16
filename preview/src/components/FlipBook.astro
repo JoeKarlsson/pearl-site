@@ -9,13 +9,17 @@ import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Snapshot from './Snapshot.astro';
 import SeriesNotes from './SeriesNotes.astro';
+import ShopNotes from './ShopNotes.astro';
 import Island from './Island.astro';
-import { notebookSeries, pickedTchotchkes } from '../data/site';
+import { notebookSeries, notebookProduct, pickedTchotchkes } from '../data/site';
 import '../styles/book.css';
 // the series she picked for it, in her order (Site details)
 const shown = notebookSeries();
-// leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
-const leaves = [null, ...shown];
+// her pick for "New in the shop" (Site details), unless it's sold out or hidden: one more spread at the end
+const product = notebookProduct();
+// leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i;
+// with a product, the last series leaf's back is its notes and one more leaf's front its photo
+const leaves = [null, ...shown, ...(product ? ['product' as const] : [])];
 const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
 // the notebook's own margin jewels: pinned with it, so that screen holds still while you scroll; they move
 // only when a page turns (scrapbook.js). Joe: margins moving "while the rest of the page doesn't move ... looks weird".
@@ -26,7 +30,7 @@ const pinned = ([
 ] as const).filter(([, , , , name]) => pickedTchotchkes.includes(name)); // less any she unticked under Site details
 const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
 ---
-<section class="book" data-book style={`--turns:${shown.length}`}>
+<section class="book" data-book style={`--turns:${leaves.length - 1}`}>
   <div class="stage">
     <div class="scatter pinned" aria-hidden="true">
       {pinned.map(([side, slot, edge, top, name, w, r]) => (
@@ -41,7 +45,11 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
         {leaves.map((s, i) => (
           <div class="leaf" style={`z-index:${10 + leaves.length - i}`}>
             <div class="face front">
-              {s === null ? (
+              {s === 'product' ? (
+                <div class="taped-page graph">
+                  <a class="taped cover-link" href={`/shop/${product!.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product!.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a>
+                </div>
+              ) : s === null ? (
                 <div class="title-page graph">
                   <Deco name="bow-velvet-red" x="50%" y="8%" w="160px" r={-6} settle={false} class="mid" />
                   <h2>my work</h2>
@@ -61,6 +69,7 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
               )}
             </div>
             {i < shown.length && <div class="face back"><Island name="seriesNotes" params={{ slug: shown[i].slug, i: String(i) }}><SeriesNotes s={shown[i]} i={i} /></Island></div>}
+            {i === shown.length && product && <div class="face back"><ShopNotes p={product} /></div>}
           </div>
         ))}
       </div>
@@ -79,4 +88,10 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
       )}
     </section>
   ))}
+  {product && (
+    <section class="spread">
+      <div class="page"><ShopNotes p={product} heading="h2" /></div>
+      <div class="page graph taped-page"><a class="taped cover-link" href={`/shop/${product.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
+    </section>
+  )}
 </div>

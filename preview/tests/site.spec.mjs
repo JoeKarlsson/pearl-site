@@ -471,13 +471,29 @@ test('a press clipping on /about says it features Pearl and credits her quote to
 });
 
 // Pearl's design settings under Site details (2026-12-16): the header spells her name as she types it, and the home
-// notebook turns through the series she picked, in her order
+// notebook turns through the series she picked, in her order, then her "New in the shop" pick ("1b", Joe, 2026-12-16)
 test('the header and the home notebook follow her Site details', async ({ page }) => {
   const site = content('settings/site');
   await page.goto('/');
   await expect(page.locator('.site-head .name')).toHaveText(site.name.toUpperCase());
   const hrefs = await page.locator('.book a.cover-link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
-  expect([...new Set(hrefs)]).toEqual(site.notebook.map((slug) => `/work/${slug}`));
+  const shop = site.notebookShop ? [`/shop/${site.notebookShop}`] : [];
+  expect([...new Set(hrefs)]).toEqual([...site.notebook.map((slug) => `/work/${slug}`), ...shop]);
+  await expect(page.locator('.book .notes .kicker', { hasText: 'new in the shop' })).toHaveCount(shop.length);
+});
+
+// "3a" (Joe, 2026-12-16): under "buy now", what you get, the shipping for a zine she posts, and a way to ask; a fact she
+// hasn't filled in says it's needed
+test('a product page says what you get and, for a zine, the shipping', async ({ page }) => {
+  const { products } = content('shop/shop');
+  for (const kind of ['zine', 'download']) {
+    const p = products.find((x) => x.kind === kind && x.action === 'buy' && !x.soldOut);
+    await page.goto(`/shop/${p.slug}`);
+    const facts = page.locator('.facts li');
+    await expect(facts.first()).toHaveText(`what you get: ${p.includes ?? 'needed'}`);
+    await expect(facts.filter({ hasText: 'shipping:' })).toHaveCount(kind === 'zine' || p.shipping ? 1 : 0);
+    await expect(facts.last().getByRole('link', { name: 'write to me' })).toHaveAttribute('href', '/contact');
+  }
 });
 
 // Joe, 2026-12-16: "clicking on the section title takes you to that landing page", the series its big cover opens;

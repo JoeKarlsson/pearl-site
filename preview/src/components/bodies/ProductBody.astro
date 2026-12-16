@@ -67,6 +67,13 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
           : p.action === 'buy'
           ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
           : <a class="act" href="/contact">Book a shoot</a>}
+        {p.action === 'buy' && !p.soldOut && (
+          <ul class="facts">
+            <li data-tina-field={field(p, 'includes')}>what you get: {p.includes ?? <span class="needed">needed</span>}</li>
+            {(p.shipping || p.kind === 'zine') && <li data-tina-field={field(p, 'shipping')}>shipping: {p.shipping ?? <span class="needed">needed</span>}</li>}
+            <li>questions? <a href="/contact">write to me</a></li>
+          </ul>
+        )}
         <div class="doodles" aria-hidden="true">
           <Sticker name={cornerB} x="10%" y="20px" size={cornerB === 'pearl' ? '72px' : '64px'} />
           <Sticker name={cornerC} x="45%" y="0px" size={cornerC === 'pearl' ? '72px' : '88px'} rotate={16} />
