@@ -28,6 +28,16 @@ test.describe('every built page', () => {
     }
   });
 
+  // the desk's tools are the home page's first screen and the camera its largest picture, so they load right away;
+  // lazy, they held back the first full paint (fixed 2026-12-10, 0beeccc)
+  test('loads the home desk\'s tools right away', () => {
+    const desk = readFileSync(join(dist, 'index.html'), 'utf8').match(/<section class="desk"[\s\S]*?<\/section>/)?.[0];
+    expect(desk, 'the home page has the desk').toBeTruthy();
+    const tools = [...desk.matchAll(/<a class="obj[^"]*"[^>]*>\s*(<img[^>]*>)/g)].map(([, img]) => img);
+    expect(tools.length, 'tools on the desk').toBeGreaterThan(0);
+    expect(tools.filter((img) => !/loading="eager"/.test(img))).toEqual([]);
+  });
+
   test('underlines in the menu only the page you are on', () => {
     for (const file of htmlFiles(dist)) {
       const path = pathOf(file);

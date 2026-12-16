@@ -19,6 +19,19 @@ test('copy puts her email on the clipboard, says so, and stamps the postmark', a
   await expect(postmark).toBeVisible();
 });
 
+// the postmark lands on the button and takes no space: stamped into the line, it pushed every line below it down
+// (fixed 2026-12-13, 34d53fb)
+test('copying her email moves nothing on the page', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/contact', { waitUntil: 'networkidle' });
+  const wrap = page.locator('main .copy-mail').first();
+  const tops = () => page.locator('main :is(p, h1, h2, h3, li, address, .reach)').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top + scrollY)));
+  const before = await tops();
+  await wrap.getByRole('button', { name: 'copy' }).click();
+  await expect(wrap.locator('.postmark')).toBeVisible();
+  expect(await tops()).toEqual(before);
+});
+
 test('when the browser refuses to copy, it says so and stamps nothing', async ({ page }) => {
   await page.addInitScript(() => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError')); });
   await page.goto('/contact', { waitUntil: 'networkidle' });
