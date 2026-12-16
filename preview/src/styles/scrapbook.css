@@ -46,9 +46,9 @@ h1.on-red { color: #fff; }
 .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 var(--gap-section); }
 /* design-ok: the one shadow on the page; the binder lifts off the table */
 .spread { filter: drop-shadow(0 10px 14px rgb(0 0 0 / .28)); }
-.page { background: var(--paper) var(--grain); padding: clamp(22px, 3.4vw, 48px); position: relative; min-width: 0; }
-.page:first-child { border-radius: 14px 3px 3px 14px; padding-right: clamp(34px, 4vw, 60px); }
-.page:nth-child(2) { border-radius: 3px 14px 14px 3px; padding-left: clamp(34px, 4vw, 60px); }
+.page { background: var(--paper) var(--grain); padding: var(--pad-paper); position: relative; min-width: 0; }
+.page:first-child { border-radius: 14px 3px 3px 14px; padding-right: var(--pad-spine); }
+.page:nth-child(2) { border-radius: 3px 14px 14px 3px; padding-left: var(--pad-spine); }
 .page.bleed { padding: 0; overflow: hidden; }
 .page.bleed > img:not(.deco, .stuck-on) { width: 100%; height: 100%; object-fit: cover; min-height: 420px; }
 .page.bleed > img.whole { background: #fff; }
@@ -91,7 +91,7 @@ h1.on-red { color: #fff; }
 .board { --clipw: min(300px, 55vw); position: relative; background: #b39b7b; border-radius: 26px; padding: calc(var(--clipw) * .592 - 20px) clamp(14px, 3vw, 40px) clamp(20px, 3vw, 40px); margin: 30px 0 var(--gap-section); }
 .clip { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: var(--clipw); aspect-ratio: 490 / 290;
   background: url(/kit/clipboard-clip.webp) no-repeat center / 100% 100%; filter: drop-shadow(0 4px 4px rgb(0 0 0 / .3)); }
-.sheet { position: relative; background: #fff; padding: clamp(24px, 4vw, 56px); border-radius: 3px; }
+.sheet { position: relative; background: #fff; padding: var(--pad-paper); border-radius: 3px; }
 .sheet h1, .sheet h2 { margin-bottom: 36px; }
 .goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 48px 32px; }
 .good .taped { margin: 0 0 14px; rotate: var(--tilt, 0deg); }
@@ -199,8 +199,8 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
   .spread { grid-template-columns: 1fr; margin-top: 30px; }
   .spread::after { top: -24px; bottom: auto; left: 0; right: 0; width: auto; height: 48px; transform: none;
     background: url(/kit/ref/spiral-h.png) center / auto 48px repeat-x; }
-  .page:first-child { border-radius: 14px 14px 3px 3px; padding-right: clamp(22px, 3.4vw, 48px); }
-  .page:nth-child(2) { border-radius: 3px 3px 14px 14px; padding-left: clamp(22px, 3.4vw, 48px); }
+  .page:first-child { border-radius: 14px 14px 3px 3px; padding-right: var(--pad-paper); }
+  .page:nth-child(2) { border-radius: 3px 3px 14px 14px; padding-left: var(--pad-paper); }
   .page:only-child { border-radius: 14px; }
   .page.bleed { padding: 0; }
   /* reserve a 4:5 box until the photo loads, then take its own shape */
@@ -213,7 +213,7 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
 /* a single page lying open on the table: no rings */
 .spread.single { grid-template-columns: 1fr; }
 .spread.single::after { display: none; }
-.spread.single > .page { border-radius: 14px; padding-right: clamp(22px, 3.4vw, 48px); }
+.spread.single > .page { border-radius: 14px; padding-right: var(--pad-paper); }
 .spread.single > .page.bleed { padding: 0; }
 .spread.single > .page.bleed > img:not(.deco, .stuck-on) { height: auto; min-height: 0; max-height: 900px; object-fit: contain; background: var(--paper); }
 .sheet h2.group { font-size: 2.125rem; margin: 56px 0 24px; }

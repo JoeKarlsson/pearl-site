@@ -10,9 +10,9 @@
   background: url(/kit/ref/spiral-v.png) center top / 80px 120px repeat-y; pointer-events: none; }
 .half { position: relative; min-width: 0; isolation: isolate; }
 .half.right { z-index: 1; }
-.half.left { background: var(--paper) var(--grain); border-radius: 14px 3px 3px 14px; padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
+.half.left { background: var(--paper) var(--grain); border-radius: 14px 3px 3px 14px; padding: var(--pad-paper) var(--pad-spine) var(--pad-paper) var(--pad-paper); }
 .face { background: var(--paper) var(--grain); border-radius: 3px 14px 14px 3px; overflow: hidden; position: relative; }
-.face.back { padding: clamp(22px, 3vw, 44px) clamp(34px, 4vw, 60px) clamp(22px, 3vw, 44px) clamp(22px, 3vw, 44px); }
+.face.back { padding: var(--pad-paper) var(--pad-spine) var(--pad-paper) var(--pad-paper); }
 .title-page { position: relative; height: 100%; min-height: 420px; display: grid; place-content: center; text-align: center; padding: 30px; }
 .title-page h2 { margin: 30% 0 8px; }
 .deco.mid { translate: -50% 0; }

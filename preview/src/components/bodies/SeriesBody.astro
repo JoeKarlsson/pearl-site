@@ -43,7 +43,7 @@ const group = s && groups.find((g) => g.id === s.group)!;
 </nav>
 </>) : <p class="cap" data-renamed>This page’s web address changed. Save, then open the page again from the menu.</p>}
 <style>
-  .tiles { list-style: none; margin: 0 0 40px; padding: clamp(14px, 2vw, 28px); background: var(--paper); border-radius: 4px;
+  .tiles { list-style: none; margin: 0 0 40px; padding: var(--pad-paper); background: var(--paper); border-radius: 4px;
     display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 28px); }
   /* each piece whole on the page's paper, no white box round it ("remove boarders", Joe, 2026-12-12) */
   .tiles a { display: block; aspect-ratio: 1; }
@@ -55,7 +55,7 @@ const group = s && groups.find((g) => g.id === s.group)!;
   .shop-link a:hover, a.shop-link:hover { background: var(--red-ink); }
   p.shop-link { margin: 0 0 24px; }
   /* her statement, on the same paper as the tiles under it (small text never sits on the red) */
-  .statement { max-width: 62ch; margin: 0 0 24px; padding: clamp(16px, 2vw, 24px) clamp(18px, 2.4vw, 30px); background: var(--paper); color: var(--ink); border-radius: 4px; font-size: 1.125rem; }
+  .statement { max-width: 62ch; margin: 0 0 24px; padding: var(--pad-paper); background: var(--paper); color: var(--ink); border-radius: 4px; font-size: 1.125rem; }
   .statement > :global(:first-child) { margin-top: 0; }
   .statement > :global(:last-child) { margin-bottom: 0; }
   .words { margin-top: 8px; font-size: 1rem; }

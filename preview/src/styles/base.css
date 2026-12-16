@@ -24,6 +24,10 @@
   color-scheme: only light;
   /* the one space between sections and above the footer, on every page (Joe, 2026-12-14: "internal consistency") */
   --gap-section: clamp(40px, 6vw, 80px);
+  /* inside every paper sheet: one padding, and a wider one on a notebook page's spine side (Joe, 2026-12-15: "Margins
+     and padding vary wildly across the site") */
+  --pad-paper: clamp(22px, 3.4vw, 48px);
+  --pad-spine: clamp(34px, 4vw, 60px);
   --red: #ff0b0b;        /* sampled from her Canva site */
   --red-ink: #c8070a;    /* red text on paper: 5.7:1, passes AA */
   --paper: #fbf8f2;
