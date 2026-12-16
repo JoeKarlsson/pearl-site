@@ -1,5 +1,5 @@
 // Her sticker sheet ("peel one off"): a jewel dropped on a page keeps a sticker's size.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, useVirtualTime } from './fixtures.mjs';
 
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'Chromium on the desktop, once'));
 
@@ -94,4 +94,35 @@ test('a red bow stuck on the page keeps its white edge', async ({ page }) => {
   const bow = page.locator('img.stuck-on[src*="/bow-velvet-red"]');
   await expect(bow).toHaveCount(1);
   expect(await bow.evaluate((img) => getComputedStyle(img).filter)).toContain('rgb(255, 255, 255)');
+});
+
+// Joe 2026-12-16, "the stickers ... don't show up at all in the footer": the footer painted its red over the layer
+// jewels stick to, so one put down on the footer, or on the red beside it, vanished under it
+test('a jewel put down on the footer, or beside it, shows and peels off', async ({ page }) => {
+  await useVirtualTime(page);
+  await page.goto('/about', { waitUntil: 'networkidle' });
+  await page.until(() => page.evaluate(() => document.documentElement.hasAttribute('data-scrap-ready')), 'scrapbook.js set up');
+  const button = page.locator('[data-stickers] button[data-name]').first();
+  await button.scrollIntoViewIfNeeded();
+  const foot = page.locator('footer.colophon');
+  for (const where of ['on', 'beside']) {
+    await button.click();
+    await expect(page.locator('.sticker-ghost'), 'carried').toHaveCount(1);
+    await foot.scrollIntoViewIfNeeded();
+    const f = await foot.boundingBox();
+    const [x, y] = where === 'on' ? [f.x + f.width / 2, f.y + f.height - 30] : [30, f.y + f.height / 2];
+    await page.mouse.click(x, y);
+    await expect(page.locator('.sticker-ghost')).toHaveCount(0);
+    // the jewel itself is under the pointer there, so a click peels it, and it is painted: the spot looks different without it
+    const jewel = page.locator(where === 'on' ? '.colophon .stuck-on' : '.stuck-layer img:not(.poof-bit)');
+    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.matches('.stuck-on, .stuck-layer img'), [x, y]), where).toBe(true);
+    await page.mouse.move(700, 5);
+    await page.until(() => jewel.evaluate((el) => !el.getAnimations().length));
+    const clip = await jewel.boundingBox();
+    const shown = await page.screenshot({ clip });
+    await jewel.evaluate((el) => { el.style.visibility = 'hidden'; });
+    expect(shown.equals(await page.screenshot({ clip })), `${where}: seen`).toBe(false);
+    await jewel.evaluate((el) => { el.style.visibility = ''; });
+    await button.scrollIntoViewIfNeeded();
+  }
 });

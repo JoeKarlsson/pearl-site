@@ -23,7 +23,7 @@ const fade = (el, from, to, ms, delay = 0) => el.animate([{ opacity: from }, { o
 // A margin piece the collage layer would clip at the page's end stays out: whole or not at all ("some elements are still
 // being cut off", Joe, 2026-12-12). A piece is a square centred on its top, turned up to 30deg: its corner reaches .7 of its width below (its own inline width: a hidden one measures 0),
 // and a drifting one (below) slides down by up to its rate times half the screen while it's on screen.
-// The footer paints its red edge to edge over the layer, so the collage ends at the footer's top, not the layer's.
+// The collage ends at the footer's top, not the layer's: no piece lies behind her name and links.
 const field = document.querySelector('.scatter:not(.pinned)');
 const colophon = document.querySelector('.colophon');
 const dropClippedPieces = () => {
@@ -749,8 +749,10 @@ if (sheets.length) {
     const r = turning.getBoundingClientRect();
     return y >= r.top && y <= r.bottom ? pinLayer : pageLayer;
   };
-  // paper a jewel can stick to: a notebook page (front or back of a leaf, or the left page) or a spread's page
-  const PAPER = '[data-book] .face, [data-book] .half.left, .spread .page';
+  // paper a jewel can stick to: a notebook page (front or back of a leaf, or the left page), a spread's page, or the
+  // footer, whose box lies over the table's layer and would take the click that peels it (last in the page, so
+  // collages kept from before keep their indexes)
+  const PAPER = '[data-book] .face, [data-book] .half.left, .spread .page, .colophon';
   const papers = [...document.querySelectorAll(PAPER)];
   const key = `stickers:${location.pathname.replace(/(index)?\.html$/, '')}`; // each page keeps its own collage
   const read = () => {
