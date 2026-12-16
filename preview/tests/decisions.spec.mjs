@@ -148,6 +148,25 @@ test('the cart: added things check out together in one Stripe checkout, and the 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
 });
 
+// only a paid checkout empties the cart: Stripe's return carries ?paid=, so someone who opens /cart/thanks from
+// history or a shared link keeps what they'd added
+test('the cart thank-you page empties the cart only after paying', async ({ page }) => {
+  desktopOnly();
+  const kit = content('shop/shop').products.find((p) => p.action === 'buy' && !p.soldOut && cartable(p.checkout));
+  test.skip(!kit, 'nothing the cart holds');
+  await page.goto(`/shop/${kit.slug}`);
+  await page.locator(`a[data-cart-add="${kit.checkout}"]`).click();
+  await expect(page.locator('.cart-link')).toBeVisible();
+  await page.goto('/cart/thanks');
+  await expect(page.locator('[data-order]')).toBeHidden();
+  await expect(page.locator('.cart-link'), 'not paid, so the cart stays').toBeVisible();
+  await page.goto('/cart/thanks?paid=cs_test_1');
+  await expect(page.locator('[data-order]')).toContainText(kit.title);
+  await expect(page.locator('.cart-link')).toBeHidden();
+  await page.reload();
+  await expect(page.locator('[data-order]'), 'a reload still shows the order').toContainText(kit.title);
+});
+
 test('the bibliography links every book', async ({ page }) => {
   desktopOnly();
   await page.goto('/bibliography');
