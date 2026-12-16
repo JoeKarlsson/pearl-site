@@ -40,7 +40,8 @@ test('the shop: buy things check out through Stripe, shoots and commissions go t
   }
   for (const { slug, action } of all.filter((p) => p.action !== 'buy')) {
     await page.goto(`/shop/${slug}`);
-    await expect(page.getByRole('link', { name: action === 'book' ? 'Book a shoot' : 'ask about a commission' }), slug).toHaveAttribute('href', '/contact');
+    if (action === 'book') await expect(page.getByRole('link', { name: 'Book a shoot' }), slug).toHaveAttribute('href', '/contact');
+    else await expect(page.getByRole('link', { name: 'email me', exact: true }), slug).toHaveAttribute('href', /^mailto:.+@.+\?subject=/);
   }
 });
 

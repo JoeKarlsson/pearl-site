@@ -36,8 +36,8 @@ test.describe('every built page', () => {
       expect(sameTab, `${path}: links to other sites open in a new tab`).toEqual([]);
       // Joe: prices on a product's own page, once, and on the shop page, one a product ("1y", 2026-12-16); nowhere else
       const prices = html.match(/>(from )?\$[\d,.]+</g) ?? [];
-      // a product without a price yet says "price needed" instead (the custom commission, 2026-12-16)
-      const unpriced = (html.match(/price needed/g) ?? []).length;
+      // a price in words ("priced per piece") or not set yet ("price needed") isn't an amount (the custom commission, 2026-12-16)
+      const unpriced = (html.match(/class="price[^"]*"[^>]*>(?!(from )?\$)/g) ?? []).length;
       const want = path.startsWith('/shop/') ? 1 - unpriced : path === '/shop' ? (html.match(/class="good"/g) ?? []).length - unpriced : 0;
       expect(prices.length, `${path}: prices shown`).toBe(want);
     }
@@ -331,9 +331,10 @@ test('every product page describes itself to search as a Product with its price'
     const html = readFileSync(join(dist, `${path}.html`), 'utf8');
     const ld = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d['@type'] === 'Product');
     expect(ld, path).toBeTruthy();
-    // no price set yet: no offer, rather than a wrong one
-    if (html.includes('price needed')) { expect(ld.offers, path).toBeUndefined(); continue; }
-    const shown = Number(html.match(/>(?:from )?\$([\d,.]+)</)[1].replaceAll(',', ''));
+    // no amount on the page (a price in words, or none yet): no offer, rather than a wrong one
+    const amount = html.match(/>(?:from )?\$([\d,.]+)</);
+    if (!amount) { expect(ld.offers, path).toBeUndefined(); continue; }
+    const shown = Number(amount[1].replaceAll(',', ''));
     expect(Number(ld.offers.price ?? ld.offers.lowPrice), `${path} price matches the page`).toBe(shown);
     expect(ld.offers.priceCurrency).toBe('USD');
   }

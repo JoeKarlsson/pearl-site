@@ -114,6 +114,8 @@ h1.on-red { color: #fff; }
 .product .missing { min-height: 420px; aspect-ratio: auto; } /* with the 4/5 ratio, the min-height forced 336px of width at 320 */
 .product h1 { font-family: var(--type); font-weight: 400; font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.2; margin: 0 0 12px; }
 .product .price { font-size: clamp(2rem, 4vw, 3rem); }
+/* a price in words ("priced per piece") reads as a line, not a sum */
+.product .price.words { font-size: 1.25rem; }
 .product .act { font-size: 1.375rem; padding: 12px 22px; margin-top: 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
 .product .act:hover { background: var(--red-ink); color: #fff; }
 /* the strip: her other pictures of a product as small frames under its photo, like a contact sheet */

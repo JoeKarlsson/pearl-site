@@ -65,11 +65,12 @@
     {
       "title": "custom commission",
       "slug": "custom-commission",
-      "price": "",
+      "price": "priced per piece",
       "kind": "commission",
       "image": "/kit/collages-1.jpg",
       "imageAlt": "A paper collage on pale pink: a red cut-paper flower with a white center on a thin dark stem, with two dark red petals falling beside it and a small gem below.",
-      "action": "ask"
+      "action": "ask",
+      "description": "Want something made just for you? I take custom commissions: a collage, an illustration, a portrait, or something we dream up together.\n\nEmail me what you have in mind, who it’s for and when you need it, and we’ll work out the details and the price together."
     },
     {
       "title": "dreamy headshots",
