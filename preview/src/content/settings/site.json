@@ -94,5 +94,188 @@
       "label": "shop",
       "href": "shop"
     }
+  ],
+  "notebook": [
+    "collages",
+    "blackout-poems",
+    "portraits",
+    "sketchbook",
+    "digital-illustrations",
+    "upcycled"
+  ],
+  "tchotchkes": [
+    "bow-velvet-red",
+    "bow-velvet-wine",
+    "bow-orange",
+    "gem-ruby",
+    "gem-pink-oval",
+    "heart-gem-yellow",
+    "flower-crystal",
+    "flower-crystal-pink",
+    "sequin",
+    "star-gold-big",
+    "star-chrome-small",
+    "pearl-blob",
+    "pearl-heart",
+    "star-pearl",
+    "star-pearl-small",
+    "stars-pearl-pair"
+  ],
+  "oracle": [
+    {
+      "quote": "Trust thyself: every heart vibrates to that iron string.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "Nothing is at last sacred but the integrity of your own mind.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "Insist on yourself; never imitate.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "To be great is to be misunderstood.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "I celebrate myself, and sing myself,\nAnd what I assume you shall assume,",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "Do I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "I loafe and invite my soul,\nI lean and loafe at my ease observing a spear of summer grass.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "I am the poet of the Body and I am the poet of the Soul,",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "I sound my barbaric yawp over the roofs of the world.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "…she was becoming herself and daily casting aside that fictitious self which we assume like a garment with which to appear before the world.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "The voice of the sea is seductive; never ceasing, whispering, clamoring, murmuring, inviting the soul to wander for a spell in abysses of solitude; to lose itself in mazes of inward contemplation.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "The brave soul. The soul that dares and defies.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "I would give up the unessential; I would give my money, I would give my life for my children; but I wouldn’t give myself.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "One cannot think well, love well, sleep well, if one has not dined well.",
+      "author": "Virginia Woolf",
+      "book": "A Room of One's Own"
+    },
+    {
+      "quote": "So long as you write what you wish to write, that is all that matters; and whether it matters for ages or only for hours, nobody can say.",
+      "author": "Virginia Woolf",
+      "book": "A Room of One's Own"
+    },
+    {
+      "quote": "Intellectual freedom depends upon material things.",
+      "author": "Virginia Woolf",
+      "book": "A Room of One's Own"
+    },
+    {
+      "quote": "For we think back through our mothers if we are women.",
+      "author": "Virginia Woolf",
+      "book": "A Room of One's Own"
+    },
+    {
+      "quote": "Nothing can bring you peace but yourself.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "What I must do is all that concerns me, not what the people think.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "I must be myself. I cannot break myself any longer for you, or you.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "We but half express ourselves, and are ashamed of that divine idea which each of us represents.",
+      "author": "Ralph Waldo Emerson",
+      "book": "Self-Reliance"
+    },
+    {
+      "quote": "I exist as I am, that is enough,\nIf no other in the world be aware I sit content,\nAnd if each and all be aware I sit content.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "I am larger, better than I thought,\nI did not know I held so much goodness.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "Afoot and light-hearted I take to the open road,\nHealthy, free, the world before me,\nThe long brown path before me leading wherever I choose.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "If any thing is sacred the human body is sacred,",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "Now I see the secret of the making of the best persons,\nIt is to grow in the open air and to eat and sleep with the earth.",
+      "author": "Walt Whitman",
+      "book": "Leaves of Grass"
+    },
+    {
+      "quote": "As she swam she seemed to be reaching out for the unlimited in which to lose herself.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "The voice of the sea speaks to the soul. The touch of the sea is sensuous, enfolding the body in its soft, close embrace.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "She wanted to swim far out, where no woman had swum before.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "She began to do as she liked and to feel as she liked.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    },
+    {
+      "quote": "The bird that would soar above the level plain of tradition and prejudice must have strong wings.",
+      "author": "Kate Chopin",
+      "book": "The Awakening"
+    }
   ]
 }

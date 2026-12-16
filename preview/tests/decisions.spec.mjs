@@ -189,13 +189,14 @@ test('every poem picture has its words on the page', async ({ page }) => {
 });
 
 // "a random quote with a random work of her art ... like 25 quotes", and (2026-12-11) "only shows the collage
-// rectangle collage photos ... rectangles and not blobs"
-test('the oracle draws from 25+ quotes and only her rectangular collages', async ({ page }) => {
+// rectangle collage photos ... rectangles and not blobs". The lines are hers to edit (Site details), so the deck holds
+// every one of them, however many she keeps.
+test('the oracle draws from all her lines and only her rectangular collages', async ({ page }) => {
   desktopOnly();
   await page.goto('/');
   const art = await page.locator('[data-oracle] template[data-art]').evaluate((t) => [...t.content.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.querySelector('img').getAttribute('src')]));
   const quotes = await page.locator('[data-oracle] template[data-quotes]').evaluate((t) => t.content.querySelectorAll('figcaption').length);
-  expect(quotes).toBeGreaterThanOrEqual(25);
+  expect(quotes).toBe(content('settings/site').oracle.length);
   expect(art.length).toBeGreaterThanOrEqual(10);
   expect(new Set(art.map(([href]) => href)), 'series it draws from').toEqual(new Set(['/work/collages']));
   expect(art.map(([, src]) => src), 'the flower cut out of its paper').not.toContain('/kit/collage-flower-bw.webp');

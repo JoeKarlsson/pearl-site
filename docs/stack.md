@@ -40,9 +40,16 @@ Now: every word, link, price, photo and list on the site (site details and menu,
 
 How: each page's editable part is a body component (`src/components/bodies/`) inside `<Island>` (Tina's `<TinaIsland>`). The built site renders it from the JSON; in the editor, `/tina-island/[name]` (`src/lib/islands.ts`) re-renders it from Tina's copy of the data, which carries the field paths. That one route runs on request: on Cloudflare in the published site (`@astrojs/cloudflare`, every other page prerendered), on Node in `npm run cms` (`TINA_EDIT=1`, `astro.config.mjs`). Cloudflare has no disk, so photo sizes come from `src/data/kit-sizes.json`, written by `scripts/photo-variants.mjs`; a photo she has just uploaded shows from Tina's CDN, unsized, until the next deploy. Each page carries TinaIsland's one-line inline script, allowed by its hash in `public/_headers` (a test fails if that hash goes stale), and `public/editor-frame.js` lets Tina's bridge write HTML past the site's Trusted Types rule, only inside the site's own `/admin` frame.
 
-Planned, per the editing model in `DECISIONS.md`: a few **theme settings** (background color from pairs that pass contrast, heading font, which stickers decorate pages), and sections for the home page, the shop and her work.
+Design settings (Joe, 2026-12-16), each defaulting to the site as Joe designed it:
+- **Margin collage** on every page (Pages, Site details for home, My work, Shop, Bibliography): usual, light (every other row down each side) or none (`Scatter.astro`, `thinned` in `src/data/collage.ts`).
+- **Home notebook** in Site details: which series the home notebook turns through, in her order (`notebookSeries` in `src/data/site.ts`). A series she deletes drops out of it.
+- **Bows, gems and pearls** in Site details: checkboxes over her kit (`src/data/tchotchkes.ts`). The margins, the notebook's pinned jewels, the everything board, the in-the-papers collage and the sticker sheet use only the ticked ones; a kind she unticks entirely gives its share to the others. Hand-placed pieces (the desk, the shelf, the postcard, the notebook's centre bow) stay Joe's design.
+- **Oracle cards** in Site details: the lines on the home page's oracle draw, each with who said it and an optional book.
+- The header spells her **Name** from Site details.
 
-What she can't do: break the layout grid or pick unreadable color pairs. Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`), and a series, product or page she adds gets its share card there too (`scripts/og-cards.mjs --missing`), unless she picked a share picture for it. An existing card isn't redrawn when she renames what it shows; run `node scripts/og-cards.mjs` for that.
+Planned, per the editing model in `DECISIONS.md`: a background color from pairs that pass contrast and a heading font, and sections for the home page, the shop and her work.
+
+What she can't do: break the layout grid, pick unreadable color pairs, or untick every jewel or every notebook series (the editor refuses to save). Uploaded photos get their sized copies at build time (`scripts/photo-variants.mjs`), and a series, product or page she adds gets its share card there too (`scripts/og-cards.mjs --missing`), unless she picked a share picture for it. An existing card isn't redrawn when she renames what it shows; run `node scripts/og-cards.mjs` for that.
 
 ## Runner-up and ruled out
 

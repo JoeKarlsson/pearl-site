@@ -13,13 +13,13 @@ import ShopShelf from '../components/ShopShelf.astro';
 import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
 import Oracle from '../components/Oracle.astro';
-import { site, seo } from '../data/site';
+import { site, seo, collage } from '../data/site';
 ---
-<Layout seo={seo.home} title={site.name} collageRows={67}>
+<Layout seo={seo.home} title={site.name} collageRows={67} collage={collage.home}>
   <PersonLd />
   <Desk />
 
-  <FlipBook slugs={['collages', 'blackout-poems', 'portraits', 'sketchbook', 'digital-illustrations', 'upcycled']}>
+  <FlipBook>
     <div class="home-about">
       <Island name="home" primary><HomeAboutBody site={site} /></Island>
     </div>

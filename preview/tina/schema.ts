@@ -1,6 +1,8 @@
 // The fields Pearl edits, one collection per content file in src/content. Kept apart from config.ts so the
 // tests can read it without loading the editor (tests/content.spec.mjs).
 import type { Collection, TinaField } from 'tinacms';
+import workFile from '../src/content/work/work.json' with { type: 'json' };
+import { tchotchkes } from '../src/data/tchotchkes';
 
 const text = (name: string, label: string, extra: Partial<TinaField> = {}) =>
   ({ type: 'string', name, label, ...extra }) as TinaField;
@@ -61,6 +63,16 @@ const link = (name: string, label: string, { prefix = 'https://', sitePath = fal
           : `Start with ${prefix}${sitePath ? ' or / for a page on this site' : ''}`,
     },
   } as Partial<TinaField>);
+
+// On every page: how busy the collage down its margins is (Scatter.astro); empty is usual.
+const collage = text('collage', 'Margin collage', {
+  description: 'How many bows, gems and pearls run down this page’s margins. Empty means usual.',
+  options: [
+    { value: 'usual', label: 'usual' },
+    { value: 'light', label: 'light: half as many' },
+    { value: 'none', label: 'none' },
+  ],
+});
 
 // Optional on every page: how it shows in search results and link previews, like Squarespace's SEO tab.
 // Layout.astro falls back to the page's own title, first paragraph and drawn share card.
@@ -271,6 +283,7 @@ const pages: Collection = {
     text('title', 'Page title', { required: true, isTitle: true, description: 'Stamped at the top of the page, and in the browser tab.' }),
     { type: 'boolean', name: 'stickerSheet', label: 'Sticker sheet', description: 'A sheet of jewels visitors can peel off and stick on the page.' },
     sections,
+    collage,
     seo,
   ],
 };
@@ -342,6 +355,38 @@ const site = page('site', 'Site details', 'src/content/settings', 'site', '/', [
       } as Partial<TinaField>),
     ],
   },
+  {
+    type: 'string',
+    name: 'notebook',
+    label: 'Home notebook',
+    list: true,
+    description: 'The series the notebook on the home page turns through, a page each. Drag to change the order.',
+    options: workFile.series.map((s) => ({ value: s.slug, label: s.title })),
+    ui: { validate: (v?: string[]) => (!v?.filter(Boolean).length ? 'Pick at least one series' : undefined) },
+  } as TinaField,
+  {
+    type: 'string',
+    name: 'tchotchkes',
+    label: 'Bows, gems and pearls',
+    list: true,
+    description: 'Which ones the collage uses: down the margins, on the everything board, in the papers and on the sticker sheet.',
+    options: Object.values(tchotchkes).flat().map(([value, label]) => ({ value, label })),
+    ui: { component: 'checkbox-group', validate: (v?: string[]) => (!v?.length ? 'Tick at least one' : undefined) },
+  } as TinaField,
+  {
+    type: 'object',
+    name: 'oracle',
+    label: 'Oracle cards',
+    list: true,
+    description: 'The lines on the oracle cards on the home page; each draw shows one, at random, with a piece of your art.',
+    ui: { itemProps: (item: { quote?: string; author?: string }) => ({ label: `${(item?.quote ?? '').slice(0, 40)}… ${item?.author ?? ''}` }) },
+    fields: [
+      paragraph('quote', 'Line', { required: true, description: 'A new line starts a new line of verse.' }),
+      text('author', 'Who said it', { required: true }),
+      text('book', 'From', { description: 'Optional: the book. It links to your bibliography.' }),
+    ],
+  },
+  collage,
   seo,
 ]);
 
@@ -360,6 +405,7 @@ const bibliography = page('bibliography', 'Bibliography', 'src/content/pages', '
       link('link', 'Link', {}, { description: 'Optional. Where to read or buy it, such as its Open Library page.' }),
     ],
   },
+  collage,
   seo,
 ]);
 
@@ -473,6 +519,7 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
       paragraph('blackout', 'Blackout poem text', { description: 'Optional: text visitors black out to make their own poem.' }),
     ],
   },
+  collage,
   seo,
 ]);
 
@@ -505,6 +552,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       { type: 'boolean', name: 'hidden', label: 'Hide from the shop', description: 'Takes it off the shop and the home page. Its page stays up as it is, so links to it still work. Untick to bring it back.' },
     ],
   },
+  collage,
   seo,
 ]);
 

@@ -3,6 +3,8 @@
 import { series, products } from './site';
 import type { RichContent } from '../lib/richText';
 
+// how busy a page's margin collage is (Scatter.astro): usual, light (every other piece) or none
+export type Density = 'usual' | 'light' | 'none';
 export type Seo = { title?: string | null; description?: string | null; image?: string | null } | null | undefined;
 export type CornerStickerName = 'gold-star' | 'big-gold-star' | 'pink-star' | 'oyster' | 'pearl' | 'pushpin' | 'bow';
 export type Card = { text: string; label?: string | null; link?: string | null };
@@ -22,7 +24,7 @@ type Section = Tagged &
     | { text: RichContent; stamp?: Maybe<string> }
     | { strip: 'confetti' | 'tape' }
   );
-export type Page = { slug: string; title: string; stickerSheet?: Maybe<boolean>; sections?: Maybe<Section[]>; seo?: Seo };
+export type Page = { slug: string; title: string; stickerSheet?: Maybe<boolean>; collage?: Maybe<Density>; sections?: Maybe<Section[]>; seo?: Seo };
 
 const kinds = ['writingPicture', 'twoPages', 'onePage', 'postcard', 'envelope', 'cards', 'clippings', 'stickers'] as const;
 export type SectionKind = (typeof kinds)[number];

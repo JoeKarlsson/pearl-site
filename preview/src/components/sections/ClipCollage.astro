@@ -8,7 +8,7 @@ import Photo from '../Photo.astro';
 import Cutout from '../Cutout.astro';
 import Deco from '../Deco.astro';
 import { series } from '../../data/site';
-import { kinds } from '../../data/collage';
+import { ticked } from '../../data/collage';
 
 const WORDS = new Set(['dirty-kiss', 'blackout-poems', 'sketchbook']);
 const shuffled = <T,>(list: readonly T[]) => [...list].map((v) => [Math.random(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
@@ -21,14 +21,14 @@ const spots = [
   { x: pick(36, 42), y: pick(16, 26), w: pick(26, 30), r: pick(2, 6) },
   { x: pick(68, 72), y: pick(0, 8), w: pick(24, 28), r: pick(-4, 3) },
 ];
-const [bows, gems, pearls] = kinds.map(([names]) => shuffled(names));
+const [bows, gems, pearls] = [ticked.bow, ticked.jewel, ticked.pearl].map((names) => shuffled(names));
 const tapes = shuffled(['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear']);
 const kit = [
   { name: bows[0], x: `${pick(24, 30)}%`, y: `${pick(0, 4)}%`, w: '128px', r: pick(-20, 20) },
   { name: gems[0], x: `${pick(60, 66)}%`, y: `${pick(56, 66)}%`, w: '64px', r: pick(-30, 30) },
   { name: gems[1], x: `${pick(4, 10)}%`, y: `${pick(70, 80)}%`, w: '64px', r: pick(-30, 30) },
   { name: pearls[0], x: `${pick(88, 92)}%`, y: `${pick(60, 72)}%`, w: '56px', r: pick(-20, 20) },
-];
+].filter((d) => d.name); // a kind she unticked under Site details leaves its spot empty
 ---
 <li class="clip-collage" aria-hidden="true">
   {art.map((src, k) => (

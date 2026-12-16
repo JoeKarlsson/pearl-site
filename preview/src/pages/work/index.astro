@@ -4,10 +4,10 @@
 import Layout from '../../components/Layout.astro';
 import WorkBody from '../../components/bodies/WorkBody.astro';
 import Island from '../../components/Island.astro';
-import { series, seo } from '../../data/site';
+import { series, seo, collage } from '../../data/site';
 import '../../styles/book.css';
 ---
-<Layout seo={seo.work} title="my work" current="work" description="Poetry, photography, collage, drawing, illustration and upcycled clothing by Pearl Monroe.">
+<Layout seo={seo.work} collage={collage.work} title="my work" current="work" description="Poetry, photography, collage, drawing, illustration and upcycled clothing by Pearl Monroe.">
   <Island name="work" primary><WorkBody series={series} /></Island>
 </Layout>
 

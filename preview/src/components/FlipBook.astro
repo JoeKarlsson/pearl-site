@@ -10,20 +10,20 @@ import Deco from './Deco.astro';
 import Snapshot from './Snapshot.astro';
 import SeriesNotes from './SeriesNotes.astro';
 import Island from './Island.astro';
-import { series } from '../data/site';
+import { notebookSeries, pickedTchotchkes } from '../data/site';
 import '../styles/book.css';
-interface Props { slugs: string[] }
-const shown = Astro.props.slugs.map((s) => series.find((x) => x.slug === s)!);
+// the series she picked for it, in her order (Site details)
+const shown = notebookSeries();
 // leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i
 const leaves = [null, ...shown];
 const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
 // the notebook's own margin jewels: pinned with it, so that screen holds still while you scroll; they move
 // only when a page turns (scrapbook.js). Joe: margins moving "while the rest of the page doesn't move ... looks weird".
 // side, slot, edge, top %, name, width, turn
-const pinned = [
+const pinned = ([
   ['l', 'out', 60, 16, 'bow-velvet-red', 130, -12], ['l', 'in', 14, 46, 'pearl-heart', 58, 8], ['l', 'out', 52, 78, 'gem-pink-oval', 56, -20],
   ['r', 'in', 10, 22, 'flower-crystal', 76, 14], ['r', 'out', 58, 52, 'bow-velvet-wine', 120, 16], ['r', 'in', 20, 84, 'star-pearl', 60, -6],
-] as const;
+] as const).filter(([, , , , name]) => pickedTchotchkes.includes(name)); // less any she unticked under Site details
 const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
 ---
 <section class="book" data-book style={`--turns:${shown.length}`}>

@@ -1,12 +1,22 @@
 import { scale, kindOf } from './scale';
+import { tchotchkes } from './tchotchkes';
+import { pickedTchotchkes } from './site';
+import type { Density } from './pages';
 // The collage's small pieces: the bows, gems and pearls down every page's margins (Scatter.astro), and on the corners of
 // her pictures on the everything board (EverythingBody.astro), at the same sizes, so the board's jewels match the rest of
 // the site ("why are the Tchotchkis so much bigger on this page than any other pages?", Joe, 2026-12-15).
-const bows = ['bow-velvet-red', 'bow-velvet-wine', 'bow-orange'];
-const gems = ['gem-ruby', 'gem-pink-oval', 'heart-gem-yellow', 'flower-crystal', 'flower-crystal-pink', 'sequin', 'star-gold-big', 'star-chrome-small'];
-const pearls = ['pearl-blob', 'pearl-heart', 'star-pearl', 'star-pearl-small', 'stars-pearl-pair'];
-// kind: [names, share, widths from the size scale]. Mostly gems: "We're also very bow heavy. I want more gems" (Joe, 2026-12-11)
-export const kinds = [[bows, 0.15, scale.bow], [gems, 0.55, scale.jewel], [pearls, 0.3, scale.pearl]] as const;
+// Only the ones she ticked under Site details.
+export const ticked = Object.fromEntries(Object.entries(tchotchkes).map(([kind, list]) => [kind, list.map(([name]) => name).filter((name) => pickedTchotchkes.includes(name))])) as Record<keyof typeof tchotchkes, string[]>;
+// kind: [names, share, widths from the size scale]. Mostly gems: "We're also very bow heavy. I want more gems" (Joe, 2026-12-11).
+// A kind she unticked altogether is left out, and the others share its place.
+const shares = [[ticked.bow, 0.15, scale.bow], [ticked.jewel, 0.55, scale.jewel], [ticked.pearl, 0.3, scale.pearl]] as const;
+const total = shares.reduce((sum, [names, share]) => sum + (names.length ? share : 0), 0);
+export const kinds = shares.filter(([names]) => names.length).map(([names, share, steps]) => [names, share / total, steps] as const);
+
+// The margin pieces a page shows at the density she set for it: light keeps every other row down each side, none (or
+// no tchotchke ticked at all) shows none.
+export const thinned = <T extends { row: number }>(pieces: T[], density?: Density | null): T[] =>
+  density === 'none' || !kinds.length ? [] : density === 'light' ? pieces.filter((p) => p.row % 2 === 0) : pieces;
 
 // Her bigger things, which get a spot of their own on the everything board, as the typewriter, scissors and camera do on
 // her vision board. Paths under public/kit. The rose, black satin bow and red tape are cut from her board (licensed, Joe, 2026-12-15).

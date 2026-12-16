@@ -458,3 +458,13 @@ test('a press clipping on /about says it features Pearl and credits her quote to
     if (c.quote) await expect(clip.locator('blockquote')).toHaveText(`${c.quote}— ${name}`);
   }
 });
+
+// Pearl's design settings under Site details (2026-12-16): the header spells her name as she types it, and the home
+// notebook turns through the series she picked, in her order
+test('the header and the home notebook follow her Site details', async ({ page }) => {
+  const site = content('settings/site');
+  await page.goto('/');
+  await expect(page.locator('.site-head .name')).toHaveText(site.name.toUpperCase());
+  const hrefs = await page.locator('.book a.cover-link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  expect([...new Set(hrefs)]).toEqual(site.notebook.map((slug) => `/work/${slug}`));
+});

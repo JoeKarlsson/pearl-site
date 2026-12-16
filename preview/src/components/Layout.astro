@@ -13,11 +13,11 @@ import Island from './Island.astro';
 import SiteNavBody from './bodies/SiteNavBody.astro';
 import ColophonBody from './bodies/ColophonBody.astro';
 import { site, nav } from '../data/site';
-import type { Seo } from '../data/pages';
-// collageRows: how far down the margin collage runs (Scatter), for pages longer than most.
+import type { Seo, Density } from '../data/pages';
+// collageRows: how far down the margin collage runs (Scatter), for pages longer than most. collage: how busy she wants it.
 // seo: the page's "Search & sharing" fields from the editor, each one in place of what the page would say itself.
-interface Props { title: string; current?: string; description?: string; noindex?: boolean; collageRows?: number; seo?: Seo }
-const { title, current, description: pageDescription, noindex = false, collageRows, seo } = Astro.props;
+interface Props { title: string; current?: string; description?: string; noindex?: boolean; collageRows?: number; collage?: Density | null; seo?: Seo }
+const { title, current, description: pageDescription, noindex = false, collageRows, collage, seo } = Astro.props;
 const fullDescription = seo?.description || pageDescription || site.tagline;
 // search shows about 160 characters; a longer one of her paragraphs is cut at a word, not mid-word
 const description = fullDescription.length <= 160 ? fullDescription : `${fullDescription.slice(0, 159).replace(/\s+\S*$/, '')}…`;
@@ -92,10 +92,10 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
 <body>
   <a class="skip" href="#main">skip to the page</a>
   <div class="wrap">
-    <Scatter rows={collageRows} />
+    <Scatter rows={collageRows} density={collage} />
     <header class="site-head">
       <a class="bar" href="/" aria-label={`${site.name}, home`}>
-        <span class="name">PEARL MONROE</span>
+        <span class="name">{site.name.toUpperCase()}</span>
         <span class="slashes">///</span>
         <img class="mark" src="/kit/oyster-mark.svg" width="196" height="196" alt="" />
       </a>

@@ -7,9 +7,11 @@
 // pieces beside the notebook while it's pinned, so that screen holds still.
 // src/scripts/scrapbook.js pastes them in and keeps them moving at the edges; a click re-sticks one.
 import Deco from './Deco.astro';
-import { kinds } from '../data/collage';
-interface Props { rows?: number }
-const { rows = 40 } = Astro.props;
+import { kinds, thinned } from '../data/collage';
+import type { Density } from '../data/pages';
+// density: how busy she wants this page's margins (each page's "Margin collage" in the editor)
+interface Props { rows?: number; density?: Density | null }
+const { rows = 40, density } = Astro.props;
 const ROW = 195; // px between pieces, alternating sides; the layer clips at the page's end. A quarter closer than at first ("a couple more gems", Joe, 2026-12-11)
 
 
@@ -18,7 +20,8 @@ const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 const pick = <T,>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
 const between = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo));
 
-const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math.ceil(rows / 2) }, (_, row) => {
+// none at all when she has unticked every bow, gem and pearl under Site details
+const pieces = (kinds.length ? ['l', 'r'] as const : []).flatMap((side) => Array.from({ length: Math.ceil(rows / 2) }, (_, row) => {
   const slot = (row + (side === 'r' ? 1 : 0)) % 2 ? 'out' : 'in';
   let roll = rand();
   const [list, , steps] = kinds.find(([, share]) => (roll -= share) < 0) ?? kinds[0];
@@ -31,6 +34,7 @@ const pieces = (['l', 'r'] as const).flatMap((side) => Array.from({ length: Math
     r: between(-30, 30),
     drift: rand() < 0.35 ? +(rand() * 0.12 - 0.06).toFixed(2) : undefined,
     list,
+    row,
     name: '',
   };
 }));
@@ -45,7 +49,7 @@ for (const p of [...pieces].sort((a, b) => a.y - b.y)) {
 // the home page's first screen is her wall-to-wall desk (Desk.astro), which covers the margins: the
 // collage starts below it, so no piece sits half under the desk's edge
 const home = /^\/(index\.html)?$/.test(Astro.url.pathname);
-const shown = home ? pieces.filter((p) => p.y > 1100) : pieces;
+const shown = thinned(home ? pieces.filter((p) => p.y > 1100) : pieces, density);
 // the header's links end about 182px down (less on a phone); a piece (centred on its y) reaching above 200px sits by them
 const HEAD = 200;
 ---

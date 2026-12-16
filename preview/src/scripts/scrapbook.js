@@ -756,7 +756,8 @@ if (sheets.length) {
       return [];
     }
   };
-  const saved = read();
+  // one she has since taken off the sheet (unticked under Site details) stays off the page
+  const saved = read().filter((s) => sheets[0].querySelector(`[data-name="${s.name}"]`));
   // with storage blocked (some private modes) the collage still works, it just isn't kept
   const save = () => { try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) { console.warn('stickers not kept:', err); } };
   // each jewel at its kind's middle step on the site's size scale (src/data/scale.ts, StickerSheet's data-w), 0.7 on phones

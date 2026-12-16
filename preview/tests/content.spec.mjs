@@ -5,6 +5,8 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections, pageSlug } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
 import { socials } from '../src/data/site.ts';
+import { kinds, thinned } from '../src/data/collage.ts';
+import { tchotchkeLabel } from '../src/data/tchotchkes.ts';
 
 // A collection is one file, or (Pages) every file in its folder but the ones it leaves to other collections.
 const filesOf = (c) =>
@@ -175,4 +177,23 @@ test('every piece of art and product photo has its words or a description, and a
   await page.goto('/work/everything');
   const shown = series.find((x) => x.descriptions?.length).descriptions[0];
   await expect(page.locator(`a[href="${shown.image}"] img`).first()).toHaveAttribute('alt', new RegExp(`^${shown.text.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+});
+
+// Pearl's design settings (Site details and each page's "Margin collage"), 2026-12-16
+test('a light margin collage keeps every other row down each side, and none keeps none', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure logic, once');
+  const pieces = ['l', 'r'].flatMap((side) => [0, 1, 2, 3].map((row) => ({ side, row })));
+  expect(thinned(pieces, 'usual')).toEqual(pieces);
+  expect(thinned(pieces, null)).toEqual(pieces);
+  expect(thinned(pieces, 'light').map(({ side, row }) => side + row)).toEqual(['l0', 'l2', 'r0', 'r2']);
+  expect(thinned(pieces, 'none')).toEqual([]);
+});
+
+test('the collage uses only the bows, gems and pearls she ticked, and every kind she kept', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure logic, once');
+  const picked = new Set(JSON.parse(readFileSync('src/content/settings/site.json', 'utf8')).tchotchkes);
+  const used = kinds.flatMap(([names]) => names);
+  expect(used.filter((name) => !picked.has(name))).toEqual([]);
+  expect(new Set(used)).toEqual(new Set([...picked].filter((name) => tchotchkeLabel[name])));
+  expect(kinds.reduce((sum, [, share]) => sum + share, 0)).toBeCloseTo(1);
 });

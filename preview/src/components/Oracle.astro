@@ -1,7 +1,7 @@
 ---
 // The oracle draw: a deck of her cards (the oyster on the back) on the red table, one card already dealt face up
 // beside it (Joe, 2026-12-14). Tap the deck and a new card slides out and turns over to a random piece of her art, whole, with a random line from her syllabus
-// (src/scripts/scrapbook.js, [data-oracle]). The faces wait in <template>s, so none of them loads until it's drawn.
+// (src/scripts/scrapbook.js, [data-oracle]). She edits the lines under Site details. The faces wait in <template>s, so none of them loads until it's drawn.
 // Joe: "Can we have like a random quote with a random work of her art? ... as many drawings as we can get"
 // (2026-12-10). Since 2026-12-11 only her collages, and only the rectangular ones (Joe: "only shows the collage
 // rectangle collage photos ... rectangles and not blobs"): a piece cut out of its paper is left out.
@@ -27,8 +27,8 @@ if (!art.length) throw new Error('The oracle has no rectangular collages to draw
     {art.map(({ src, href, alt }) => <a href={href}><Photo src={src} alt={alt} sizes="300px" eager /></a>)}
   </template>
   <template data-quotes>
-    {oracle.quotes.map(([quote, author, book]) => (
-      <figcaption><q set:html={quote.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')} /><span class="src">{author}, <a href="/bibliography"><i>{book}</i></a></span></figcaption>
+    {oracle.map(({ quote, author, book }) => (
+      <figcaption><q set:html={quote.split('\n').map((l) => l.replace(/&/g, '&amp;').replace(/</g, '&lt;')).join('<br>')} /><span class="src">{author}{book && <>, <a href="/bibliography"><i>{book}</i></a></>}</span></figcaption>
     ))}
   </template>
 </section>

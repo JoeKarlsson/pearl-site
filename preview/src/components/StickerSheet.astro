@@ -7,12 +7,13 @@
 // (src/scripts/scrapbook.js, [data-stickers]). Joe picked it from the 20-idea mockups ("a,b,g", 2026-12-10).
 import Cutout from './Cutout.astro';
 import { kindOf, scale } from '../data/scale';
-const jewels = [
-  ['bow-velvet-red', 'red velvet bow'], ['pearl-heart', 'pearl heart'], ['gem-ruby', 'ruby'],
-  ['flower-crystal', 'crystal flower'], ['star-pearl', 'pearl star'], ['gem-pink-oval', 'pink gem'],
-  ['bow-velvet-wine', 'wine velvet bow'], ['heart-gem-yellow', 'yellow heart gem'], ['sequin', 'sequin'],
-];
+import { tchotchkeLabel } from '../data/tchotchkes';
+import { pickedTchotchkes } from '../data/site';
+// the nine on the sheet, less any she unticked under Site details
+const jewels = ['bow-velvet-red', 'pearl-heart', 'gem-ruby', 'flower-crystal', 'star-pearl', 'gem-pink-oval', 'bow-velvet-wine', 'heart-gem-yellow', 'sequin']
+  .filter((name) => pickedTchotchkes.includes(name)).map((name) => [name, tchotchkeLabel[name]]);
 ---
+{jewels.length > 0 && (
 <aside class="sticker-sheet" aria-label="sticker sheet" data-stickers>
   <p>peel one off</p>
   <div>
@@ -25,6 +26,7 @@ const jewels = [
   <button class="peel-all" type="button" data-peel-all hidden>peel them all off</button>
   <p class="sr-only" role="status" data-said></p>
 </aside>
+)}
 
 
 <style is:global>
