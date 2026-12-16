@@ -4,6 +4,18 @@ Researched 2026-12-09. Pearl ships physical items herself, sells digital downloa
 
 **Decided 2026-12-10 (Joe): Stripe, with one Stripe Payment Link per product behind its "buy now" button.** The Ko-fi research below is kept for the record.
 
+## How the Payment Links are set up (2026-12-16)
+
+Each "buy now" product has its own product and Payment Link in Pearl's Stripe account (tagged `metadata.slug` with the shop slug), pasted into the CMS as the product's "Stripe Payment Link". A Stripe sandbox in her account holds the same five links for testing.
+
+- **Zines:** quantity 1 to 10, a US address, and a choice of "US shipping" ($5 flat) or "Local pickup in Saint Paul" (free).
+- **Sweater kit:** no file is sent; the confirmation says she'll email it within a day, and Stripe emails her about each sale.
+- **Custom pet portrait:** asks for the pet's name; the confirmation asks the buyer to email her a photo, as her description says.
+- **Gift card:** the buyer picks the amount, $25 or more, and can say who it's for; she emails the code.
+- **Tax:** Stripe Tax is on for every link (prices are before tax, each product has a tax code). It collects nothing until she adds her Minnesota registration in Stripe.
+
+A new product: she makes its Payment Link in the Stripe dashboard (Product catalog → Create payment link) and pastes it into the CMS.
+
 ## Earlier recommendation: Ko-fi as the one money hub
 
 One account covers everything she sells:
