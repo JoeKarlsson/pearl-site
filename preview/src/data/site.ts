@@ -78,6 +78,11 @@ export const altFor = (s: Series, src: string, { wordsBelow = false } = {}): str
 
 // What the detail view shows beside a piece: its kind of work and series, her words about it, and a poem's words.
 // On its own series page the series isn't a link (`linkSeries: false`), and the piece menu has no "see the series".
+// a series' shop button (a shoot, a pet portrait), or none: a link she half fills in the editor counts as none, on
+// the series page and in the piece menu alike
+export const shopLink = (shop?: { href?: string | null; label?: string | null } | null) =>
+  shop?.href && shop.label ? { href: shop.href, label: shop.label } : undefined;
+
 export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) => ({
   'data-group': groups.find((g) => g.id === s.group)?.title,
   'data-series': linkSeries ? `/work/${s.slug}` : undefined,
@@ -85,10 +90,9 @@ export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) =>
   'data-about': s.about?.find((a) => a.image === src)?.text,
   'data-words': s.words?.find((w) => w.image === src)?.text,
   'data-alt': altFor(s, src, { wordsBelow: true }),
-  // the piece menu's way to the shop: the series' own (a shoot, a pet portrait), else the shop to commission one like it
-  // (a link half filled in the editor counts as none, as on the series page)
-  'data-shop': s.shop?.href && s.shop.label ? s.shop.href : commissionHref(),
-  'data-shop-label': s.shop?.href && s.shop.label ? s.shop.label : 'commission one like it',
+  // the piece menu's way to the shop: the series' own, else the shop to commission one like it
+  'data-shop': shopLink(s.shop)?.href ?? commissionHref(),
+  'data-shop-label': shopLink(s.shop)?.label ?? 'commission one like it',
 });
 
 export type Product = {

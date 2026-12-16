@@ -3,8 +3,10 @@
 // next, on a series page and on everything. "more" opens the piece menu (PieceMenu.astro), the same one a right-click
 // on a piece opens, for phones and keyboards.
 import PieceMenu from './PieceMenu.astro';
+import { shopLink } from '../data/site';
 interface Props { label: string; shop?: { href?: string | null; label?: string | null } | null }
-const { label, shop } = Astro.props;
+const { label } = Astro.props;
+const shop = shopLink(Astro.props.shop);
 ---
 <dialog class="viewer" aria-label={label}>
   <img sizes="100vw" alt="" />
@@ -13,7 +15,7 @@ const { label, shop } = Astro.props;
     <p class="cap where"><span class="group"></span> / <a class="series"></a></p>
     <p class="about"></p>
     <p class="poem"></p>
-    {shop?.href && shop?.label && <a class="shop-link" href={shop.href}>{shop.label}</a>}
+    {shop && <a class="shop-link" href={shop.href}>{shop.label}</a>}
   </div>
   <p class="count" aria-live="polite"></p>
   <form method="dialog"><button class="close" aria-label="close">close</button></form>
