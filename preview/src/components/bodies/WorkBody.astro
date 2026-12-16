@@ -36,7 +36,10 @@ const firsts = all.filter((p) => p.i < 3);
     <section class="spread work-spread">
       <div class="page">
         <Deco name={marks[gi % marks.length]} x="calc(100% - 120px)" y="-40px" w="120px" r={gi % 2 ? 14 : -12} />
-        <h2>{g.title}</h2>
+        <!-- the section's name opens the series its big cover opens (Joe, 2026-12-16: "clicking on the section title
+             takes you to that landing page"); its hit area is the whole left page. The link wraps the heading, not the
+             other way round: a stamped title's ink mask (scrapbook.css, .stamped) would clip the hit area to the word -->
+        <a class="section-link" href={`/work/${first.slug}`}><h2>{g.title}</h2></a>
       </div>
       <div class:list={['page', 'graph', 'pasted', `n${items.length}`]}>
         <a class="cover-link big" href={`/work/${first.slug}`} aria-label={first.title} data-tina-field={field(first, 'cover')}><Snapshot src={first.cover} sizes="(max-width: 760px) 50vw, 30vw" /></a>
@@ -52,6 +55,10 @@ const firsts = all.filter((p) => p.i < 3);
   );
 })}
 <style>
+  .section-link { display: block; color: inherit; text-decoration: none; }
+  .section-link::after { content: ""; position: absolute; inset: 0; }
+  .section-link:hover, .section-link:focus-visible { color: var(--red-ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .section-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .everything-peek > .page { padding: var(--pad-paper) var(--pad-paper) 28px; }
   /* room for a jewel poking over a top corner, so none lands on the heading */
   .everything-peek h2 { margin: 0 0 36px; }

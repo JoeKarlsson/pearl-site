@@ -478,3 +478,18 @@ test('the header and the home notebook follow her Site details', async ({ page }
   const hrefs = await page.locator('.book a.cover-link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   expect([...new Set(hrefs)]).toEqual(site.notebook.map((slug) => `/work/${slug}`));
 });
+
+// Joe, 2026-12-16: "clicking on the section title takes you to that landing page", the series its big cover opens;
+// anywhere on the title's page counts, which a stamped title's ink mask once clipped back to the word
+test('a section title on my work opens the series its big cover opens', async ({ page }) => {
+  await page.goto('/work');
+  const spread = page.locator('.work-spread').filter({ has: page.getByRole('heading', { name: 'poetry', exact: true }) });
+  const cover = await spread.locator('a.cover-link.big').getAttribute('href');
+  await expect(spread.getByRole('link', { name: 'poetry', exact: true })).toHaveAttribute('href', cover);
+  const titlePage = spread.locator('> .page').first();
+  await titlePage.scrollIntoViewIfNeeded();
+  await expect(spread.locator('h2')).toHaveClass(/(^|\s)stamped/);
+  const box = await titlePage.boundingBox();
+  await page.mouse.click(box.x + box.width * 0.15, box.y + box.height * 0.85);
+  await expect(page).toHaveURL(cover);
+});

@@ -158,3 +158,4 @@
 - 2026-12-15: Motion variety approved from the now/new videos: "push". Joe.
 - 2026-12-16: Build Pearl's design settings in the editor: margin collage per page, home notebook series, which bows/gems/pearls, oracle lines, header name from Site details ("build the Tina design settings for Pearl"). Colors and heading font wait for Joe's sign-off. Joe.
 - 2026-12-16: No margin jewels on phones ("They're kind of like distracting ... just mobile we can get rid of them"); tablet and desktop keep them. Joe.
+- 2026-12-16: On my work, clicking a section title ("poetry", "photography"...) opens that section's landing page: "clicking on the section title takes you to that landing page". It goes to the series its big cover opens, since a section has no page of its own. Joe.
