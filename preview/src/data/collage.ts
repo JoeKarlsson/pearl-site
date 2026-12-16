@@ -1,4 +1,4 @@
-import { scale } from './scale';
+import { scale, kindOf } from './scale';
 // The collage's small pieces: the bows, gems and pearls down every page's margins (Scatter.astro), and on the corners of
 // her pictures on the everything board (EverythingBody.astro), at the same sizes, so the board's jewels match the rest of
 // the site ("why are the Tchotchkis so much bigger on this page than any other pages?", Joe, 2026-12-15).
@@ -25,10 +25,10 @@ const seeded = (seed: string) => {
   return () => ((h = (h * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 };
 const STARS: StickerName[] = ['starGold', 'starChrome', 'starPink', 'starSilver'];
-// the scale's steps for a sticker: stars are jewels (64/88), the pearl a pearl (56/72), tape and the big things their own
+// a sticker's width: its kind's steps on the site's one scale; the confetti star and envelope are bigger things
 const sizeOf = (name: StickerName, rand: () => number) => {
-  const steps: Record<string, number[]> = { pearl: [56, 72], pushpin: [56], tapeVertical: [64], tape: [120, 180], tapeGingham: [120, 180], starConfetti: [140, 160], envelope: [160, 200] };
-  const list = steps[name] ?? [64, 88];
+  const kind = kindOf(name);
+  const list: readonly number[] = kind ? scale[kind] : name === 'envelope' ? [160, 200] : [140, 160];
   return list[Math.floor(rand() * list.length)];
 };
 // avoid: stickers already close by (a clipboard's corner ones), so the band doesn't repeat them
