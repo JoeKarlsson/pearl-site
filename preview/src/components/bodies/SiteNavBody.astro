@@ -10,5 +10,5 @@ const { nav, current } = Astro.props;
     <li><a href={`/${item.href}`} aria-current={current === item.href ? 'page' : undefined} data-tina-field={field(item, 'label')}>{item.label}{current === item.href && <span class="mark" aria-hidden="true" />}</a></li>
   ))}
   <!-- the cart, once something is in it (src/scripts/cart.js); not hers to edit, so not in the menu's list -->
-  <li class="cart-link"><a href="/cart" data-cart-count>cart</a></li>
+  <li class="cart-link"><a href="/cart" aria-current={current === 'cart' ? 'page' : undefined}><span data-cart-count>cart</span>{current === 'cart' && <span class="mark" aria-hidden="true" />}</a></li>
 </ul>
