@@ -8,7 +8,7 @@ test('a deleted product forwards to the shop; current ones and ones already redi
     currentSlugs: ['zine'],
     redirects: '# moved\n/shop/renamed /shop/new-name 301\n',
   });
-  assert.deepEqual(lines, ['/shop/old-print /shop 301', '/shop/old-print/thanks /shop 301']);
+  assert.deepEqual(lines, ['/shop/old-print /shop 301', '/shop/old-print/thanks /shop 301', '/shop/old-print/thanks/digital /shop 301']);
 });
 
 test('nothing deleted, nothing added', () => {

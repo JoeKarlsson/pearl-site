@@ -240,6 +240,7 @@ html[data-still] *, html[data-still] ::before, html[data-still] ::after { transi
 .good a.buy { padding: 10px 18px; margin-top: 4px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
 .good a.buy:hover { background: var(--red-ink); color: #fff; }
 .checkout .by { margin: 8px 0 0; font-size: 0.875rem; }
+.checkout .buttons { display: flex; flex-wrap: wrap; column-gap: 12px; }
 @media (max-width: 600px) {
   .gallery-nav.top { display: none; }
 }

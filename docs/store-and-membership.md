@@ -18,6 +18,12 @@ Each "buy now" product has its own product and Payment Link in Pearl's Stripe ac
 
 After paying, the buyer gets an email receipt from Stripe and, once the redirects are switched on, lands on the product's thank-you page on her site (`/shop/<slug>/thanks`), which shows her "After they pay" note from the CMS.
 
+**Prices come from Stripe (2026-12-16).** A "buy now" price isn't typed in the CMS: `scripts/stripe-prices.mjs` reads each Payment Link's price from Stripe into `preview/src/data/stripe-prices.json`, and the site shows that. CI reads them fresh on every push (GitHub secret `STRIPE_READ_KEY`, a restricted key with Payment Links: Read); the committed copy is for builds on a Mac and pull requests. A link that isn't an active Payment Link stops the deploy. Stripe can't change an existing link's price, so a new price is a new link: she makes it in Stripe and pastes it into the CMS, and the next deploy shows its price. To refresh the file on a Mac, put `STRIPE_READ_KEY=...` in `preview/.env.cloud` and run `node --env-file=preview/.env.cloud scripts/stripe-prices.mjs`.
+
+**Digital zines.** Each zine has a "Digital copy" in the CMS: its own Payment Link (same price as printed, no shipping, taxed as a digital book), a "what you get" line and its thank-you note at `/shop/<slug>/thanks/digital`. She emails the PDF.
+
+**Shoots and the custom commission** are in Stripe's product catalog too (photo, description, price when it's a number), with no Payment Link: she picks them when she sends an invoice. Invoice defaults: a thank-you memo with her email, due in 7 days, a reminder 7 days after it's overdue. Payouts are automatic, daily.
+
 A new product: she makes its Payment Link in the Stripe dashboard (Product catalog → Create payment link) and pastes it into the CMS.
 
 ## Earlier recommendation: Ko-fi as the one money hub

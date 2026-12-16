@@ -495,7 +495,7 @@ test('a product page says what you get and, for a zine, the shipping', async ({ 
     const p = products.find((x) => x.kind === kind && x.action === 'buy' && !x.soldOut);
     await page.goto(`/shop/${p.slug}`);
     const facts = page.locator('.facts li');
-    await expect(facts.first()).toHaveText(`what you get: ${p.includes ?? 'needed'}`);
+    await expect(facts.first()).toHaveText(`${p.digital?.checkout ? 'printed' : 'what you get'}: ${p.includes ?? 'needed'}`);
     await expect(facts.filter({ hasText: 'shipping:' })).toHaveCount(kind === 'zine' || p.shipping ? 1 : 0);
     await expect(facts.last().getByRole('link', { name: 'write to me' })).toHaveAttribute('href', '/contact');
   }

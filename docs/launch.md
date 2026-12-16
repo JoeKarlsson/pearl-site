@@ -26,6 +26,8 @@ Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowle
 5. Email: Email Routing catch-all to hellopearlmonroe@gmail.com, SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`, DMARC `v=DMARC1; p=reject; adkim=s; aspf=s` (she sends from Gmail, not from the domain).
 6. ontheshelfstudio.com: move it to Cloudflare (`docs/domain-and-hosting.md`), then a Redirect Rule, all requests, 301, Dynamic `concat("https://<domain>", http.request.uri.path)`. `preview/public/_redirects` already sends every old Squarespace URL to its new page.
 
+7. Stripe: every Payment Link's "after payment" redirect points at pearl-preview.pearlmonroe.workers.dev/shop/<slug>/thanks (and `/thanks/digital`). Switch each to `https://<domain>/...` (Stripe → Payment Links → each link → After payment), and the business website under Settings → Business details.
+
 ## 3. The launch commit
 
 - `preview/astro.config.mjs`: `site: 'https://<domain>'`. Canonicals, share cards, the sitemap, robots.txt, security.txt, JSON-LD and the Plausible domain all follow it.

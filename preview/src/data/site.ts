@@ -9,6 +9,7 @@ import bibliographyFile from '../content/pages/bibliography.json' with { type: '
 import notFoundFile from '../content/pages/not-found.json' with { type: 'json' };
 import workFile from '../content/work/work.json' with { type: 'json' };
 import shopFile from '../content/shop/shop.json' with { type: 'json' };
+import stripePrices from './stripe-prices.json' with { type: 'json' };
 
 const { nav: navItems, notebook, tchotchkes, oracle: oracleLines, ...siteFields } = siteFile;
 
@@ -93,7 +94,8 @@ export const pieceInfo = (s: Series, src: string, { linkSeries = true } = {}) =>
 export type Product = {
   slug: string;
   title: string;
-  price: string;
+  // a shoot's or commission's, as she types it; a buy now product's comes from its Stripe link (withStripePrices)
+  price?: string;
   kind: 'zine' | 'download' | 'commission' | 'shoot' | 'gift card';
   image?: string; // missing = photo needed
   // more of her pictures for this product, shown as small frames under the photo that swap into it
@@ -109,13 +111,21 @@ export type Product = {
   action: 'buy' | 'book' | 'ask';
   // the product's Stripe Payment Link; until it's set, the buy button shows but goes nowhere
   checkout?: string;
+  // a zine's digital copy: its own Stripe link, what the buyer gets, and its thank-you note
+  digital?: { checkout?: string; includes?: string; thanks?: string };
   // off the shop and the home page; the page stays, saying sold out instead of the buy button
   soldOut?: boolean;
   // off the shop and the home page; the page stays as it is
   hidden?: boolean;
 };
 
-export const products = shopFile.products as Product[];
+// one price, Stripe's: scripts/stripe-prices.mjs reads each Payment Link's price before the build (Joe, 2026-12-16:
+// "pull that information from Stripe so it's consolidated so they can't drift"). A link pasted in the editor since the
+// last deploy isn't in the file yet, so its page says "price needed" until then.
+export const priceFromStripe = (url?: string) => (url ? (stripePrices as Record<string, string>)[url] : undefined);
+export const withStripePrices = <T extends Pick<Product, 'action' | 'checkout' | 'price'>>(list: T[]) =>
+  list.map((p) => (p.action === 'buy' ? { ...p, price: priceFromStripe(p.checkout) } : p));
+export const products = withStripePrices(shopFile.products as Product[]);
 // what the shop, the home page's shelf and a product page's "more" row show
 export const listed = (p: Product) => !p.soldOut && !p.hidden;
 // the shop's two shelves: things (to buy, or to ask about) and shoots

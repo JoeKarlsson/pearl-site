@@ -1,20 +1,24 @@
 ---
 // Where Stripe sends a buyer after paying (each Payment Link's "after payment" redirect, docs/store-and-membership.md):
 // the product's clipboard with her note on what happens next (Joe, 2026-12-16: "6", back to her site after checkout).
-import Layout from '../../../components/Layout.astro';
-import Sticker from '../../../components/Sticker.astro';
-import Cutout from '../../../components/Cutout.astro';
-import Photo from '../../../components/Photo.astro';
-import { cornerStickers } from '../../../data/collage';
-import { products, type Product } from '../../../data/site';
+// /thanks after the product's own link, /thanks/digital after a zine's digital copy.
+import Layout from '../../../../components/Layout.astro';
+import Sticker from '../../../../components/Sticker.astro';
+import Cutout from '../../../../components/Cutout.astro';
+import Photo from '../../../../components/Photo.astro';
+import { cornerStickers } from '../../../../data/collage';
+import { products, type Product } from '../../../../data/site';
 export function getStaticPaths() {
-  return products.filter((p) => p.action === 'buy').map((p) => ({ params: { slug: p.slug }, props: { p } }));
+  return products.filter((p) => p.action === 'buy').flatMap((p) => [
+    { params: { slug: p.slug, format: undefined }, props: { p, note: p.thanks, title: p.title } },
+    ...(p.digital?.checkout ? [{ params: { slug: p.slug, format: 'digital' }, props: { p, note: p.digital.thanks, title: `${p.title} (digital)` } }] : []),
+  ]);
 }
-const { p } = Astro.props as { p: Product };
-const paragraphs = p.thanks?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
+const { p, note, title } = Astro.props as { p: Product; note?: string; title: string };
+const paragraphs = note?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
 const [cornerA, cornerB] = cornerStickers(`${p.slug}/thanks`, 2);
 ---
-<Layout title={`thank you: ${p.title}`} current="shop" description={`Thank you for buying ${p.title} from Pearl Monroe.`} noindex>
+<Layout title={`thank you: ${title}`} current="shop" description={`Thank you for buying ${title} from Pearl Monroe.`} noindex>
   <section class="board">
     <div class="clip" aria-hidden="true"></div>
     <div class="sheet">
@@ -29,7 +33,7 @@ const [cornerA, cornerB] = cornerStickers(`${p.slug}/thanks`, 2);
         </div>
         <div>
           <h1>thank you!</h1>
-          <p>your order: <strong>{p.title}</strong></p>
+          <p>your order: <strong>{title}</strong></p>
           {paragraphs.length ? paragraphs.map((t) => <p>{t}</p>) : <p class="needed">what happens next: needed</p>}
           <ul class="facts">
             <li>your receipt is on its way from Stripe</li>

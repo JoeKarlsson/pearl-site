@@ -3,7 +3,6 @@
     {
       "title": "\"and still, we bloom\" zine",
       "slug": "and-still-we-bloom-zine",
-      "price": "$5",
       "kind": "zine",
       "image": "/kit/product-zine-and-still-we-bloom.jpg",
       "imageAlt": "The cover of the zine and still, we bloom: its title in black over a small drawn bouquet of grey flowers, on white.",
@@ -12,12 +11,16 @@
       "shipping": "ships anywhere in the US, or pick it up locally",
       "action": "buy",
       "checkout": "https://buy.stripe.com/14A28sa420D235jehI4Rq00",
-      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup."
+      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup.",
+      "digital": {
+        "checkout": "https://buy.stripe.com/6oU28s4JI71qcFTddE4Rq05",
+        "includes": "a PDF of the zine, emailed by me",
+        "thanks": "I'll email your digital copy to you within a day."
+      }
     },
     {
       "title": "moon mixologies zine, color version",
       "slug": "moon-mixologies-zine",
-      "price": "$10",
       "kind": "zine",
       "image": "/kit/product-zine-moon-mixologies.jpg",
       "imageAlt": "The cover of the zine moon mixologies: two hands clinking glasses of pink drinks with mint and berries, the title in big black letters below.",
@@ -26,12 +29,16 @@
       "includes": "a printed zine in full color, packed and sent by me",
       "shipping": "ships anywhere in the US, or pick it up locally",
       "checkout": "https://buy.stripe.com/bJe8wQ0ts4TibBPddE4Rq01",
-      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup."
+      "thanks": "I'll email you when your zine is on its way, or to set a time if you picked local pickup.",
+      "digital": {
+        "checkout": "https://buy.stripe.com/bJedRadge85ugW9a1s4Rq06",
+        "includes": "a PDF of the zine, emailed by me",
+        "thanks": "I'll email your digital copy to you within a day."
+      }
     },
     {
       "title": "sweater kit / digital download only",
       "slug": "sweater-kit",
-      "price": "$5",
       "kind": "download",
       "image": "/kit/product-sweater-kit.jpg",
       "imageAlt": "The words cross stitch sweater kit in big black letters over a chartreuse sweater on a hanger with brat knitted across the front.",
@@ -44,7 +51,6 @@
     {
       "title": "custom pet portrait",
       "slug": "custom-pet-portrait",
-      "price": "$20",
       "kind": "commission",
       "image": "/kit/product-pet-portrait.jpg",
       "imageAlt": "A black-ink drawing of a cat's face, with wild scratchy fur and long whiskers.",
@@ -118,7 +124,6 @@
     {
       "title": "gift card",
       "slug": "gift-card",
-      "price": "from $25",
       "kind": "gift card",
       "image": "/kit/product-gift-card.jpg",
       "imageAlt": "A Pearl Monroe gift card on red, with lines for the amount, who it's to and who it's from, and a pearl heart, silver stars and a velvet bow around it.",

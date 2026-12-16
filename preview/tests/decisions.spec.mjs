@@ -32,8 +32,9 @@ test('the shop: buy things check out through Stripe, shoots and commissions go t
   expect(products.length).toBeGreaterThan(0);
   for (const path of products) {
     await page.goto(path);
-    const buy = page.locator('a.act.buy');
-    await expect(buy, path).toHaveText('buy now');
+    const buy = page.locator('a.act.buy').first();
+    const digital = all.find((p) => `/shop/${p.slug}` === path).digital?.checkout;
+    await expect(buy, path).toHaveText(digital ? 'buy printed' : 'buy now');
     await expect(page.getByText('secure checkout by Stripe'), path).toBeVisible();
     const href = await buy.getAttribute('href');
     if (href) expect(href, path).toMatch(/^https:\/\/buy\.stripe\.com\//);
@@ -55,7 +56,7 @@ test('every buy button goes to its own Stripe Payment Link', async ({ page }) =>
   const links = [];
   for (const path of products) {
     await page.goto(path);
-    links.push(await page.locator('a.act.buy').getAttribute('href'));
+    links.push(await page.locator('a.act.buy').first().getAttribute('href'));
   }
   for (const href of links) expect(href).toMatch(/^https:\/\/buy\.stripe\.com\//);
   expect(new Set(links).size, 'each product its own link').toBe(links.length);
@@ -71,6 +72,24 @@ test('every buy product has a thank-you page with her note on what happens next,
     await expect(page.locator('.sheet')).toContainText(p.title);
     await expect(page.locator('.sheet .needed'), `${p.slug} needs its "After they pay" note`).toHaveCount(0);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    if (!p.digital?.checkout) continue;
+    await page.goto(`/shop/${p.slug}/thanks/digital`);
+    await expect(page.locator('.sheet')).toContainText(`${p.title} (digital)`);
+    await expect(page.locator('.sheet .needed'), `${p.slug} needs its digital "After they pay" note`).toHaveCount(0);
+  }
+});
+
+// Joe, 2026-12-16: "pull that information from Stripe so it's consolidated so they can't drift"
+test('a buy now price is its Stripe link’s, and a zine’s digital copy has its own button and link', async ({ page }) => {
+  desktopOnly();
+  const stripePrices = JSON.parse(readFileSync(new URL('../src/data/stripe-prices.json', import.meta.url), 'utf8'));
+  for (const p of content('shop/shop').products.filter((x) => x.action === 'buy' && x.checkout)) {
+    await page.goto(`/shop/${p.slug}`);
+    await expect(page.locator('.product .price')).toHaveText(stripePrices[p.checkout]);
+    const buttons = page.locator('.checkout a.buy');
+    if (!p.digital?.checkout) { await expect(buttons).toHaveCount(1); continue; }
+    await expect(buttons).toHaveText(['buy printed', /^buy digital/]);
+    await expect(buttons.nth(1)).toHaveAttribute('href', p.digital.checkout);
   }
 });
 

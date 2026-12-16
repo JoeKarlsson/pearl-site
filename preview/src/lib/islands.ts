@@ -20,6 +20,7 @@ import WishNoteBody from '../components/bodies/WishNoteBody.astro';
 import WorkBody from '../components/bodies/WorkBody.astro';
 import SeriesNotes from '../components/SeriesNotes.astro';
 import { islandWrapper } from './tina';
+import { withStripePrices } from '../data/site';
 
 type Docs = { data: Record<string, any> }[];
 // requestWithMetadata types each document's data as unknown; each body reads its own shape from it.
@@ -50,11 +51,11 @@ export const islands: IslandRegistry = {
   bibliography: island(() => load(q.bibliography({ relativePath: 'bibliography.json' })), BibliographyBody,
     ([b]) => ({ bibliography: b.data.bibliography })),
   notFound: island(() => load(q.notFound({ relativePath: 'not-found.json' }), site(), shop()), NotFoundBody,
-    ([n, s, sh]) => ({ notFound: n.data.notFound, site: s.data.site, products: sh.data.shop.products })),
+    ([n, s, sh]) => ({ notFound: n.data.notFound, site: s.data.site, products: withStripePrices(sh.data.shop.products) })),
   work: island(() => load(work()), WorkBody, ([w]) => ({ series: w.data.work.series })),
   series: island(() => load(work()), SeriesBody, ([w], params) => ({ series: w.data.work.series, slug: params.get('slug') })),
-  shop: island(() => load(shop()), ShopBody, ([s]) => ({ products: s.data.shop.products })),
-  product: island(() => load(shop()), ProductBody, ([s], params) => ({ products: s.data.shop.products, slug: params.get('slug') })),
+  shop: island(() => load(shop()), ShopBody, ([s]) => ({ products: withStripePrices(s.data.shop.products) })),
+  product: island(() => load(shop()), ProductBody, ([s], params) => ({ products: withStripePrices(s.data.shop.products), slug: params.get('slug') })),
   // on every page: the header's menu and the footer
   nav: island(() => loadBeside(site()), SiteNavBody, ([s], params) => ({ nav: s.data.site.nav, current: params.get('current') ?? undefined })),
   colophon: island(() => loadBeside(site()), ColophonBody, ([s]) => ({ site: s.data.site, nav: s.data.site.nav })),
@@ -62,7 +63,7 @@ export const islands: IslandRegistry = {
   desk: island(() => loadBeside(site()), DeskNoteBody, ([s]) => ({ site: s.data.site })),
   deskPieces: island(() => loadBeside(site()), DeskPiecesBody, ([s]) => ({ site: s.data.site })),
   belief: island(() => loadBeside(site()), BeliefBody, ([s]) => ({ site: s.data.site })),
-  shelf: island(() => loadBeside(shop()), ShelfBody, ([s]) => ({ products: s.data.shop.products })),
+  shelf: island(() => loadBeside(shop()), ShelfBody, ([s]) => ({ products: withStripePrices(s.data.shop.products) })),
   wish: island(() => loadBeside(site()), WishNoteBody, ([s]) => ({ site: s.data.site })),
   seriesNotes: island(() => loadBeside(work()), SeriesNotes, ([w], params) => ({
     s: w.data.work.series.find((x: { slug: string }) => x.slug === params.get('slug')),

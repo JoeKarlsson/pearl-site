@@ -30,7 +30,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             </div>
           </a>
           <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-          <p class="price" data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
+          <p class="price" data-tina-field={field(p, p.action === 'buy' ? 'checkout' : 'price')}>{p.price || <span class="needed">price needed</span>}</p>
           <a class="buy" href={`/shop/${p.slug}`}>take a look</a>
         </div>
       ))}
@@ -46,7 +46,7 @@ const isPaper = (p: (typeof products)[number]) => p.kind !== 'shoot';
             </div>
           </a>
           <h3 data-tina-field={field(p, 'title')}><a href={`/shop/${p.slug}`}>{p.title}</a></h3>
-          <p class="price" data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
+          <p class="price" data-tina-field={field(p, p.action === 'buy' ? 'checkout' : 'price')}>{p.price || <span class="needed">price needed</span>}</p>
           <a class="buy" href={`/shop/${p.slug}`}>take a look</a>
         </div>
       ))}

@@ -539,7 +539,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
     fields: [
       text('title', 'Name', { required: true }),
       slugField,
-      text('price', 'Price', { description: 'As buyers see it, e.g. $5 or from $25. Until it is filled in, the page says it is needed.' }),
+      text('price', 'Price', { description: 'For shoots and commissions, as buyers see it, e.g. $100 or priced per piece. A "Buy now" price comes from its Stripe Payment Link: to change it, make a new link in Stripe and paste it below.' }),
       text('kind', 'Kind', { required: true, options: ['zine', 'download', 'commission', 'shoot', 'gift card'] }),
       { type: 'image', name: 'image', label: 'Photo' },
       text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.' }),
@@ -557,6 +557,17 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       }),
       paragraph('thanks', 'After they pay', { description: 'For "Buy now": shown on the thank-you page buyers land on after paying, e.g. when you send it or what to email you.' }),
       link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
+      {
+        type: 'object',
+        name: 'digital',
+        label: 'Digital copy',
+        description: 'Optional, for a zine: a second "Buy digital" button. Its price comes from its own Stripe Payment Link.',
+        fields: [
+          link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'The digital copy’s Payment Link from Stripe.' }),
+          text('includes', 'What you get', { description: 'Under "Buy digital", e.g. a PDF of the zine, emailed by me.' }),
+          paragraph('thanks', 'After they pay', { description: 'Shown on the digital copy’s thank-you page.' }),
+        ],
+      },
       { type: 'boolean', name: 'soldOut', label: 'Sold out', description: 'Takes it off the shop and the home page. Its page stays up and says sold out, so links to it still work.' },
       { type: 'boolean', name: 'hidden', label: 'Hide from the shop', description: 'Takes it off the shop and the home page. Its page stays up as it is, so links to it still work. Untick to bring it back.' },
     ],

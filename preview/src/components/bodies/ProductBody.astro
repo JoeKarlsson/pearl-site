@@ -5,7 +5,7 @@ import StickerField from '../StickerField.astro';
 import { band, cornerStickers } from '../../data/collage';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { listed, shows, shelfOf, site, type Product } from '../../data/site';
+import { listed, priceFromStripe, shows, shelfOf, site, type Product } from '../../data/site';
 import CopyEmail from '../CopyEmail.astro';
 import { kitPath, sizeOf } from '../../data/imageSize';
 interface Props { products: Product[]; slug: string }
@@ -13,6 +13,9 @@ const { products, slug } = Astro.props;
 // in the editor, a slug she has just edited matches nothing until she saves
 const p = products.find((x) => x.slug === slug)!;
 // her description keeps the paragraphs she typed (a blank line between them)
+// a zine's digital copy, a second button with its own Stripe link (Joe, 2026-12-16: "Same as printed")
+const digital = p?.digital?.checkout ? p.digital : undefined;
+const digitalPrice = priceFromStripe(digital?.checkout);
 const paragraphs = p?.description?.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean) ?? [];
 // the strip: the product photo first, then her other examples
 const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
@@ -62,20 +65,27 @@ const others = (sameShelf.length ? sameShelf : products.filter(withPhoto).filter
       </div>
       <div>
         <h1 data-tina-field={field(p, 'title')}>{p.title}</h1>
-        <p class:list={["price", { words: p.price && !/\d/.test(p.price) }]} data-tina-field={field(p, 'price')}>{p.price || <span class="needed">price needed</span>}</p>
+        <p class:list={["price", { words: p.price && !/\d/.test(p.price) }]} data-tina-field={field(p, p.action === 'buy' ? 'checkout' : 'price')}>{p.price || <span class="needed">price needed</span>}</p>
         {paragraphs.length ? paragraphs.map((t) => <p data-tina-field={field(p, 'description')}>{t}</p>) : <p class="needed" data-tina-field={field(p, 'description')}>description needed</p>}
         {p.soldOut
           ? <div class="checkout sold"><p class="sold-stamp" data-tina-field={field(p, 'soldOut')}>sold out</p><p class="by"><a href="/shop">see what’s in the shop</a></p></div>
           : p.action === 'buy'
-          ? <div class="checkout"><a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">buy now</a><p class="by">secure checkout by Stripe</p></div>
+          ? <div class="checkout">
+              <div class="buttons">
+                <a class="act buy" href={p.checkout} target="_blank" rel="noopener noreferrer">{digital ? 'buy printed' : 'buy now'}</a>
+                {digital && <a class="act buy" href={digital.checkout} target="_blank" rel="noopener noreferrer" data-tina-field={field(digital, 'checkout')}>buy digital{digitalPrice !== p.price && ` · ${digitalPrice ?? 'price needed'}`}</a>}
+              </div>
+              <p class="by">secure checkout by Stripe</p>
+            </div>
           : p.action === 'ask'
           // a commission starts as an email to her, already titled, so it lands in her inbox ready to answer (Joe, 2026-12-16)
           ? <div class="checkout"><a class="act" href={`mailto:${site.email}?subject=${encodeURIComponent(p.title)}`}>email me</a><p class="by" data-tina-field={field(site, 'email')}>or write to {site.email} <CopyEmail site={site} /></p></div>
           : <a class="act" href="/contact">Book a shoot</a>}
         {p.action === 'buy' && !p.soldOut && (
           <ul class="facts">
-            <li data-tina-field={field(p, 'includes')}>what you get: {p.includes ?? <span class="needed">needed</span>}</li>
-            {(p.shipping || p.kind === 'zine') && <li data-tina-field={field(p, 'shipping')}>shipping: {p.shipping ?? <span class="needed">needed</span>}</li>}
+            <li data-tina-field={field(p, 'includes')}>{digital ? 'printed' : 'what you get'}: {p.includes ?? <span class="needed">needed</span>}</li>
+            {digital && <li data-tina-field={field(digital, 'includes')}>digital: {digital.includes ?? <span class="needed">needed</span>}</li>}
+            {(p.shipping || p.kind === 'zine') && <li data-tina-field={field(p, 'shipping')}>{digital ? 'printed shipping' : 'shipping'}: {p.shipping ?? <span class="needed">needed</span>}</li>}
             <li>questions? <a href="/contact">write to me</a></li>
           </ul>
         )}

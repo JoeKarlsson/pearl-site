@@ -17,7 +17,7 @@ export function goneProductRedirects({ everSlugs, currentSlugs, redirects }) {
     .filter((slug) => !current.has(slug) && !handled.has(`/shop/${slug}`))
     .sort()
     // an old Stripe link still sends buyers to the thank-you page after they pay
-    .flatMap((slug) => [`/shop/${slug} /shop 301`, `/shop/${slug}/thanks /shop 301`]);
+    .flatMap((slug) => [`/shop/${slug} /shop 301`, `/shop/${slug}/thanks /shop 301`, `/shop/${slug}/thanks/digital /shop 301`]);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs scripts/pull-retry.test.mjs
+      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs scripts/stripe-prices.test.mjs scripts/pull-retry.test.mjs
       - id: pick
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -102,6 +102,13 @@ jobs:
       # client); one machine is enough, the one that finishes first
       - if: matrix.project == 'iphone'
         run: npm run check
+      # buy now prices come from Stripe (scripts/stripe-prices.mjs); a push, which deploys, reads them fresh and stops if
+      # a shop link isn't an active Payment Link; a pull request has no key and builds with the committed copy
+      - name: Prices from Stripe
+        if: github.event_name == 'push'
+        env:
+          STRIPE_READ_KEY: ${{ secrets.STRIPE_READ_KEY }}
+        run: node ../scripts/stripe-prices.mjs
       - run: npm test -- --project ${{ matrix.project }} --shard ${{ matrix.shard }}/${{ matrix.of }}
       - if: github.event_name == 'push' && matrix.project == 'desktop' && matrix.shard == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -23,7 +23,7 @@ const productLd = {
   ...(p.description && { description: p.description }),
   brand: { '@type': 'Brand', name: site.name },
   ...(amount && {
-    offers: p.price.startsWith('from')
+    offers: p.price!.startsWith('from')
       ? { '@type': 'AggregateOffer', lowPrice: amount, priceCurrency: 'USD', url }
       : { '@type': 'Offer', price: amount, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url },
   }),
