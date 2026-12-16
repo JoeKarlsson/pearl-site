@@ -5,7 +5,6 @@ import Cutout from '../Cutout.astro';
 import { socials, stickers, type nav as navData, type site as siteData } from '../../data/site';
 interface Props { site: typeof siteData; nav: typeof navData }
 const { site, nav } = Astro.props;
-// the kit pieces her name's o's are drawn from (scrapbook.js picks a pair each visit)
 ---
 <p class="name" data-tina-field={field(site, 'name')}><span class="sr-only said">{site.name}</span><span aria-hidden="true">{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><span class="o-letter">o</span><Cutout src={stickers.pearl} fallback="120px" /></span>}{part}</>)}</span></>)}</span></p>
 <div class="foot-cols">
