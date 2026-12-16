@@ -91,7 +91,7 @@ test('the postcards page shows the how-to example, front and back', async ({ pag
 test('series pages are clean tiles that show each piece whole, and link to where to buy', async ({ page }) => {
   desktopOnly();
   await page.goto('/work');
-  const seriesPaths = await page.locator('a[href^="/work/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
+  const seriesPaths = await page.locator('a[href^="/work/"]:not([href*="#"]):not([href="/work/everything"])').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))]);
   expect(seriesPaths.length).toBeGreaterThan(0);
   for (const path of seriesPaths) {
     await page.goto(path);

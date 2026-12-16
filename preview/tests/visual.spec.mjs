@@ -16,7 +16,8 @@ for (const [name, path, selector, follow] of [
   ['header', '/about', '.site-head'],
   ['footer', '/about', '.colophon'],
   ['product', '/shop', '.product', '.goods a.buy'],
-  ['tiles', '/work', '.tiles', 'main a[href^="/work/"]'],
+  // series links only: /work opens with the everything collage, whose pieces link to /work/<series>#n and whose card to /work/everything
+  ['tiles', '/work', '.tiles', 'main a[href^="/work/"]:not([href*="#"]):not([href="/work/everything"])'],
 ]) {
   test(`${name} looks the same`, async ({ page }) => {
     await page.goto(path, { waitUntil: 'networkidle' });
