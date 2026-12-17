@@ -122,10 +122,12 @@ test('on a laptop every margin piece at rest is on screen', async ({ page }) => 
   for (const width of [1512, 1680]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, '/about');
-    // scrolled through, so every piece has pasted in (x doesn't change with scrolling)
+    // scrolled through, each screen's pieces pasted in before the next (x doesn't change with scrolling). They paste in
+    // one at a time at random gaps and wait while 3 things move, so a fixed pause per screen left a random number
+    // still waiting, once few enough to fail the count on CI (2026-12-17)
     for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 600) {
       await page.evaluate((y) => scrollTo(0, y), y);
-      await page.advance(800);
+      await page.until(async () => !(await onScreenWaiting(page)), `the pieces at ${y}px paste in`);
     }
     await page.advance(2000);
     const all = await restingPieces(page);
