@@ -7,7 +7,7 @@
 // the test moves them, so a check never races the machine's speed ("they're so fucking flaky just because the
 // computer slowed", Joe, 2026-12-14). Wait with page.until or page.advance, never with expect.poll or
 // waitForTimeout: the page's time stands still while the test waits in real time.
-import { test, expect, useVirtualTime, renderingStep } from './fixtures.mjs';
+import { test, expect, useVirtualTime } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -122,27 +122,12 @@ test('on a laptop every margin piece at rest is on screen', async ({ page }) => 
   for (const width of [1512, 1680]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, '/about');
-<<<<<<< Updated upstream
     // scrolled through, each screen's pieces pasted in before the next (x doesn't change with scrolling). They paste in
     // one at a time at random gaps and wait while 3 things move, so a fixed pause per screen left a random number
     // still waiting, once few enough to fail the count on CI (2026-12-17)
-||||||| Stash base
-    // scrolled through, so every piece has pasted in (x doesn't change with scrolling)
-=======
-    // scrolled through, so every piece has pasted in (x doesn't change with scrolling). A piece joins the paste-in
-    // queue from an IntersectionObserver, which reports on the browser's real rendering steps, not the fake clock:
-    // without one before the next scroll, a screen (or pieces first observed during the advance) went unseen
->>>>>>> Stashed changes
     for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 600) {
       await page.evaluate((y) => scrollTo(0, y), y);
-<<<<<<< Updated upstream
       await page.until(async () => !(await onScreenWaiting(page)), `the pieces at ${y}px paste in`);
-||||||| Stash base
-      await page.advance(800);
-=======
-      await page.advance(800);
-      await renderingStep(page);
->>>>>>> Stashed changes
     }
     await page.advance(2000);
     const all = await restingPieces(page);
