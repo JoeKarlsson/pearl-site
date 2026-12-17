@@ -3,11 +3,35 @@
 // editor told her it saved (fix commit d0c3150); and her editor lost its fields with nobody told (2026-12-16).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, chmodSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
 
 const workflow = (name) => parse(readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8'));
 const testRun = workflow('test.yml');
+// the label a tell-joe job files its issue under, through scripts/tell-joe.sh
+const tellsJoeUnder = (job) => job.steps.map((s) => s.run ?? '').join('\n').match(/scripts\/tell-joe\.sh (\S+)/)?.[1];
+
+// scripts/tell-joe.sh with a stand-in gh that logs its arguments and finds an open issue only when told to
+const runTellJoe = (openIssue) => {
+  const bin = mkdtempSync(`${tmpdir()}/gh-`);
+  writeFileSync(`${bin}/gh`, `#!/bin/sh\necho "$*" >> ${bin}/log\n[ "$1 $2" = "issue list" ] && echo "${openIssue}"\nexit 0\n`);
+  chmodSync(`${bin}/gh`, 0o755);
+  execFileSync(new URL('../../../scripts/tell-joe.sh', import.meta.url).pathname, ['some-label', 'what it means', 'A title', 'the body'], {
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, OWNER: 'JoeKarlsson' },
+  });
+  return readFileSync(`${bin}/log`, 'utf8');
+};
+
+test('tell-joe.sh opens an issue assigned to Joe, or comments on the one already open', () => {
+  const opened = runTellJoe('');
+  assert.match(opened, /issue create --title A title --label some-label --assignee JoeKarlsson --body the body/);
+  assert.doesNotMatch(opened, /issue comment/);
+  const commented = runTellJoe('9');
+  assert.match(commented, /issue comment 9 --body the body/);
+  assert.doesNotMatch(commented, /issue create/);
+});
 
 test('a push by someone else that fails its tests or its deploy opens an issue assigned to Joe', () => {
   const job = testRun.jobs['tell-joe'];
@@ -17,9 +41,7 @@ test('a push by someone else that fails its tests or its deploy opens an issue a
   assert.match(job.if, /github\.event_name == 'push'/);
   assert.match(job.if, /github\.triggering_actor != github\.repository_owner/);
   assert.equal(job.permissions?.issues, 'write');
-  const script = job.steps.map((s) => s.run ?? '').join('\n');
-  assert.match(script, /gh issue create [^\n]*--assignee "\$OWNER"/);
-  assert.match(script, /gh issue comment/, 'a second failure while one is open should comment, not open another');
+  assert.equal(tellsJoeUnder(job), 'save-failed');
 });
 
 test('every deploy checks the live editor gets its form fields, and so does a daily run', () => {
@@ -42,9 +64,17 @@ test('every night the full test run checks main and a failure opens an issue ass
   const job = nightly.jobs['tell-joe'];
   assert.deepEqual([job.needs].flat(), ['test']);
   assert.match(job.if, /failure\(\)/);
-  const script = job.steps.map((s) => s.run ?? '').join('\n');
-  assert.match(script, /gh issue create [^\n]*--assignee "\$OWNER"/);
-  assert.match(script, /gh issue comment/);
+  assert.equal(tellsJoeUnder(job), 'nightly-failed');
   // the nightly run of the commit a push is still testing must not cancel that push's run
   assert.match(testRun.concurrency.group, /github\.event_name \}\}-/);
+});
+
+// a test that fails even once in the weekly stress run is a broken test (Joe, 2026-12-17)
+test('every week every test runs over and over in every browser, and one failure opens an issue', () => {
+  const flakes = workflow('flakes.yml');
+  assert.ok(flakes.on.schedule?.length, 'flakes.yml runs on a schedule');
+  assert.match(flakes.jobs.stress.strategy.matrix.project, /desktop-safari.*desktop-firefox|desktop-firefox.*desktop-safari/);
+  assert.ok(flakes.jobs.stress.steps.some((s) => /--repeat-each/.test(s.run ?? '')));
+  assert.match(flakes.jobs['tell-joe'].if, /failure\(\)/);
+  assert.equal(tellsJoeUnder(flakes.jobs['tell-joe']), 'flaky-test');
 });

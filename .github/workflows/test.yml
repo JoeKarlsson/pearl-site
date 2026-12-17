@@ -213,13 +213,8 @@ jobs:
       ACTOR: ${{ github.triggering_actor }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: |
-          set -euo pipefail
-          gh label create save-failed --color B60205 --description "A push by someone else failed CI and didn't go live" --force
-          body="A push to main by $ACTOR ($GITHUB_SHA) failed CI and didn't go live: $RUN_URL"
-          open=$(gh issue list --label save-failed --state open --json number --jq ".[0].number // empty")
-          if [ -n "$open" ]; then
-            gh issue comment "$open" --body "$body"
-          else
-            gh issue create --title "A save didn't go live: CI failed" --label save-failed --assignee "$OWNER" --body "$body"
-          fi
+          scripts/tell-joe.sh save-failed "A push by someone else failed CI and didn't go live" "A save didn't go live: CI failed" "A push to main by $ACTOR ($GITHUB_SHA) failed CI and didn't go live: $RUN_URL"

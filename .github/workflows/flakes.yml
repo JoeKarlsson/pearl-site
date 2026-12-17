@@ -1,25 +1,36 @@
 name: flakes
 
-# A test that passes most runs and fails some holds back the deploy of whatever push it fails on, often one of
-# Pearl's saves (the typewriter test did twice on 2026-12-11). The motion tests run on virtual time
-# (tests/fixtures.mjs), so they shouldn't depend on a machine's speed; this runs them five times over in every
-# browser each week to prove it, so one that still does fails here first and emails Joe.
+# A test that passes most runs and fails some is a broken test, and with a thousand of them even a rare one fails a
+# run most days (Joe, 2026-12-17: "absolutely cannot have this ever be an issue ever again"). This runs every test
+# many times over in every browser, each week and on demand, and a test that fails even once opens an issue for
+# Joe, to be fixed at its cause or deleted. `gate` runs only the tests Pearl's saves wait for
+# (playwright.config.mjs), many more times. Every failure is in the results-* artifacts as results.json.
 on:
   schedule:
     - cron: "29 6 * * 1"
   workflow_dispatch:
+    inputs:
+      gate:
+        description: Only the @gate tests that Pearl's saves wait for, in desktop and phone Chrome
+        type: boolean
+        default: false
+      repeat:
+        description: Times each test runs on each machine
+        type: number
+        default: 5
 
 permissions:
   contents: read
 
 jobs:
-  motion:
+  stress:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop, phone, iphone, desktop-safari]
+        project: ${{ fromJSON(inputs.gate && '["desktop","phone"]' || '["desktop","phone","iphone","desktop-safari","desktop-firefox"]') }}
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     # the same browsers and fonts as the test workflow
     container:
       image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
@@ -28,6 +39,10 @@ jobs:
         working-directory: preview
     env:
       WRANGLER_SEND_METRICS: 'false'
+      # read by playwright.config.mjs: only the @gate tests
+      CONTENT_ONLY: ${{ inputs.gate && '1' || '' }}
+      REPEAT: ${{ inputs.repeat || 5 }}
+      PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,10 +59,36 @@ jobs:
         env:
           NODE_OPTIONS: --dns-result-order=ipv4first
         run: npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry
-      - run: npm test -- tests/motion.spec.mjs --project ${{ matrix.project }} --repeat-each 5
-      - if: failure()
+      # Firefox won't run as root with a $HOME another user owns (the container's /github/home is pwuser's)
+      - run: npm test -- --project "$PROJECT" --shard "$SHARD/8" --repeat-each "$REPEAT" --reporter=dot,json
+        env:
+          HOME: /root
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+      - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: flakes-${{ matrix.project }}
-          path: preview/test-results
-          retention-days: 7
+          name: results-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            preview/results.json
+            preview/test-results
+          retention-days: 14
+
+  tell-joe:
+    needs: stress
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          scripts/tell-joe.sh flaky-test "A test failed in the repeated stress run" "A test failed in the stress run" "Running every test over and over on main ($GITHUB_SHA), at least one failed; each failure is in that run's results artifacts. Fix it at its cause or delete it: $RUN_URL"

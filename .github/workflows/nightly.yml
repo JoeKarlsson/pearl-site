@@ -34,13 +34,8 @@ jobs:
       OWNER: ${{ github.repository_owner }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: |
-          set -euo pipefail
-          gh label create nightly-failed --color D93F0B --description "The nightly full test run on main failed" --force
-          body="The nightly run of every test on main ($GITHUB_SHA) failed. Pearl's saves still go live; this is for a look: $RUN_URL"
-          open=$(gh issue list --label nightly-failed --state open --json number --jq ".[0].number // empty")
-          if [ -n "$open" ]; then
-            gh issue comment "$open" --body "$body"
-          else
-            gh issue create --title "The nightly test run failed" --label nightly-failed --assignee "$OWNER" --body "$body"
-          fi
+          scripts/tell-joe.sh nightly-failed "The nightly full test run on main failed" "The nightly test run failed" "The nightly run of every test on main ($GITHUB_SHA) failed. Pearl's saves still go live; this is for a look: $RUN_URL"
