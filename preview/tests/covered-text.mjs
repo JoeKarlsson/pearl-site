@@ -62,8 +62,9 @@ async function covered(page, mode) {
       scrollTo(0, y);
       await new Promise(requestAnimationFrame);
       // a title stamped in as it scrolled into view starts big and turned (scrapbook.js), so a slow machine that
-      // reaches its next screen mid-stamp saw "shop" over the tape below it: measure where things come to rest
-      await Promise.all(document.getAnimations().map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
+      // reaches its next screen mid-stamp saw "shop" over the tape below it: measure where things come to rest.
+      // Jumped to their ends, not awaited: a wait lets the next stamp's timer start one mid-measure, and hung on CI.
+      document.getAnimations().forEach((a) => a.finish());
       document.documentElement.classList.add('probe-under');
       const visible = (mode === 'text' ? textPoints() : workPoints()).filter(({ owner, x, y }) => {
         const hit = document.elementFromPoint(x, y);
