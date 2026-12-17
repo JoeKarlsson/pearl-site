@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs scripts/stripe-prices.test.mjs scripts/pull-retry.test.mjs
+      - run: node --test scripts/ci-lane.test.mjs scripts/shop-redirects.test.mjs scripts/stripe-prices.test.mjs scripts/pull-retry.test.mjs scripts/tina-lock.test.mjs
       - id: pick
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
@@ -77,7 +77,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       # Tina Cloud reads the schema from tina-lock.json, which only `npm run cms` rewrites; a schema change
       # committed without it makes the hosted editor's build fail. Either build below rewrites the lock from
-      # tina/schema.ts, so the diff after it catches one committed out of step.
+      # tina/schema.ts, so the check after it (scripts/tina-lock.mjs) catches one committed out of step.
       - run: cp tina/tina-lock.json "$RUNNER_TEMP/tina-lock.json"
       # a pull request has no Tina keys, so it builds the editor against the local datalayer
       - name: Build the local editor
@@ -97,7 +97,7 @@ jobs:
           TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
         run: npm run admin -- --skip-cloud-checks --skip-search-index --noTelemetry
       - name: tina-lock.json matches tina/schema.ts
-        run: diff "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
+        run: node ../scripts/tina-lock.mjs "$RUNNER_TEMP/tina-lock.json" tina/tina-lock.json
       # types, and files, exports and dependencies nothing uses (after an editor build, which writes Tina's typed
       # client); one machine is enough, the one that finishes first
       - if: matrix.project == 'iphone'
