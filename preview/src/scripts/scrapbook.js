@@ -306,16 +306,22 @@ document.querySelectorAll('[data-board]').forEach((board) => {
   }).observe(wrap);
 });
 
-// [data-gallery]: each tile links to its image; open it in the page's <dialog class="viewer"> instead,
-// with previous and next (buttons, arrow keys). Esc and the close button shut it.
+// [data-gallery]: each tile links to its image; open it in the page's <dialog class="viewer"> instead (Viewer.astro):
+// the plate and its facing page, the series as a contact sheet under them, previous and next (buttons, arrow keys,
+// the sheet's frames). Esc, the close button and a click on the red table round the spread shut it.
 const gallery = document.querySelector('[data-gallery]');
 const viewer = document.querySelector('dialog.viewer');
 if (gallery && viewer) {
   const links = [...gallery.querySelectorAll('a[data-piece]')];
-  const img = viewer.querySelector('img');
-  const count = viewer.querySelector('.count');
-  let at = 0, counted = -1;
+  const img = viewer.querySelector('.plate img');
+  const plate = viewer.querySelector('.plate');
+  const spread = viewer.querySelector('.opening');
   const info = viewer.querySelector('.info');
+  const loop = viewer.querySelector('.loop');
+  const frames = viewer.querySelector('.frames');
+  const steps = [...viewer.querySelectorAll('.step')];
+  let at = 0, counted = -1;
+  const ratioOf = (a) => { const t = a.querySelector('img'); return t.naturalWidth ? t.naturalWidth / t.naturalHeight : t.getAttribute('width') / t.getAttribute('height'); };
   const showInfo = (d) => {
     info.querySelector('.group').textContent = d.group ?? '';
     // on the series page its name is plain; on everything it links to the series
@@ -328,31 +334,54 @@ if (gallery && viewer) {
       p.textContent = text ?? '';
       p.hidden = !text;
     }
+    const shop = info.querySelector('[data-act="shop"]');
+    shop.href = d.shop;
+    shop.textContent = d.shopLabel;
+    info.querySelector('[data-act="copy"]').textContent = 'copy a link to it';
+    // a poem sets the page's height, so it reads in full (Viewer.astro)
+    viewer.classList.toggle('long', !!d.words);
   };
-  // on a phone the picture takes the room above the card, so a one-line card leaves it as big as it can be. Measured
-  // when the card is laid out (a closed dialog has no size), and again as its words change.
-  const resizeWatch = new ResizeObserver(() => {
-    const tall = info.scrollHeight;
-    if (tall) viewer.style.setProperty('--info-h', `${Math.min(tall, innerHeight * 0.34, 260)}px`);
-  });
-  info.querySelectorAll(':scope > *').forEach((part) => resizeWatch.observe(part));
-  // On a wide screen: the picture's box is the picture's own width at the height there is, and it and its card are
-  // centred together (Joe: a picture pushed to one side "looks fucking terrible"). The 140px sides keep clear of
-  // previous and next.
-  const wide = matchMedia('(min-width: 761px)');
-  const place = () => {
-    // the picture's own shape (a series tile is a square box with the picture fitted in it)
-    const tile = links[at].querySelector('img');
-    const ratio = tile.naturalWidth ? tile.naturalWidth / tile.naturalHeight : tile.getAttribute('width') / tile.getAttribute('height');
-    if (!wide.matches || !(ratio > 0)) { for (const v of ['--pic-left', '--pic-w', '--info-left', '--info-top']) viewer.style.removeProperty(v); return; }
-    const side = 140, gap = 24, infoW = info.offsetWidth, room = innerHeight - 128;
-    const { left, width, top } = placement.besideCard({ screen: innerWidth, room, ratio, side, gap, card: infoW });
-    viewer.style.setProperty('--pic-left', `${left}px`);
-    viewer.style.setProperty('--pic-w', `${width}px`);
-    viewer.style.setProperty('--info-left', `${left + width + gap}px`);
-    viewer.style.setProperty('--info-top', `${64 + top}px`);
+  // The contact sheet: every piece on the page as a small frame, built when the viewer first opens. The arrows at its
+  // ends show only when it runs over, and grey out (aria-disabled, so a focused arrow keeps focus) at either end.
+  const sheetUpdate = () => {
+    const over = frames.scrollWidth > frames.clientWidth + 1;
+    steps.forEach((b) => { b.hidden = !over; });
+    steps[0].setAttribute('aria-disabled', frames.scrollLeft < 2);
+    steps[1].setAttribute('aria-disabled', frames.scrollLeft > frames.scrollWidth - frames.clientWidth - 2);
   };
-  addEventListener('resize', () => { if (viewer.open) place(); });
+  const buildSheet = () => {
+    if (frames.childElementCount) return;
+    frames.append(...links.map((a, i) => {
+      const t = a.querySelector('img');
+      const f = Object.assign(document.createElement('a'), { href: a.href });
+      f.setAttribute('aria-label', a.dataset.alt ?? t.alt);
+      const thumb = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async', sizes: '120px', srcset: t.srcset, src: t.currentSrc || t.src });
+      thumb.width = Number(t.getAttribute('width')) || 56;
+      thumb.height = Number(t.getAttribute('height')) || 56;
+      f.append(thumb);
+      f.addEventListener('click', (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return; // let new-tab clicks through
+        ev.preventDefault();
+        show(i);
+      });
+      return f;
+    }));
+    new ResizeObserver(sheetUpdate).observe(frames);
+  };
+  frames.addEventListener('scroll', sheetUpdate, { passive: true });
+  steps.forEach((b) => b.addEventListener('click', () => {
+    if (b.getAttribute('aria-disabled') !== 'true') frames.scrollBy({ left: Number(b.dataset.step) * frames.clientWidth * 0.8 });
+  }));
+  const showFrame = () => {
+    buildSheet();
+    const f = frames.children[at];
+    for (const a of frames.children) if (a !== f) a.removeAttribute('aria-current');
+    f.setAttribute('aria-current', 'true');
+    f.append(loop);
+    // centred, at once: the sheet doesn't sweep across on each turn of the page
+    frames.scrollTo({ left: f.offsetLeft - frames.clientWidth / 2 + f.offsetWidth / 2, behavior: 'instant' });
+    sheetUpdate();
+  };
   const show = (i) => {
     at = (i + links.length) % links.length;
     // the tile's WebP srcset, not the link's original JPEG (kept for no-JS and open-in-new-tab)
@@ -361,20 +390,23 @@ if (gallery && viewer) {
     img.src = links[at].href;
     // a poem's tile points to its words below it; the open picture, alone in the viewer, carries them itself
     img.alt = links[at].dataset.alt ?? tile.alt;
+    const ratio = ratioOf(links[at]);
+    plate.style.setProperty('--r', ratio > 0 ? ratio.toFixed(3) : 1);
+    spread.classList.toggle('wide', ratio > 1);
     showInfo(links[at].dataset);
-    place();
+    if (viewer.open) showFrame();
     if (history.state?.viewer) history.replaceState({ viewer: true }, '', `#${at + 1}`);
-    count.textContent = `${at + 1} of ${links.length}`;
     // show() runs again as the opening transition ends, so a piece is counted when it changes, not each time it's drawn
     if (at !== counted) track('Piece View', { piece: links[at].dataset.piece });
     counted = at;
     // fetch the neighbours now, so previous and next don't flash an empty frame
     for (const n of [at - 1, at + 1]) {
       const next = new Image();
-      next.sizes = '100vw';
+      next.sizes = img.sizes;
       next.srcset = links[(n + links.length) % links.length].querySelector('img').srcset;
     }
   };
+  const open = () => { viewer.showModal(); viewer.scrollTop = 0; showFrame(); };
   // the tile grows into the viewer and shrinks back into the tile last shown (transitions.css), when it's on screen.
   // It opens on the copy the tile already loaded, so it never waits on a download, then takes the full picture.
   let running = null;
@@ -425,7 +457,7 @@ if (gallery && viewer) {
     ev.preventDefault();
     at = i;
     history.pushState({ viewer: true }, '', `#${i + 1}`);
-    morph('viewer', () => { show(i); viewer.showModal(); place(); });
+    morph('viewer', () => { show(i); open(); });
   }));
   viewer.querySelector('.close').addEventListener('click', (ev) => { ev.preventDefault(); close(); });
   viewer.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
@@ -437,19 +469,47 @@ if (gallery && viewer) {
     if (ev.key === 'ArrowLeft') show(at - 1);
     if (ev.key === 'ArrowRight') show(at + 1);
   });
-  // a click on the dark backdrop (the dialog itself, not its picture, its info or buttons) closes it
-  // (the <img> fills a box with the picture fitted inside it, so a click on the box's empty band closes it too)
+  // a click on the red table round the spread closes it, and so does one on the empty band of the plate's box
+  // (the <img> fills a box with the picture fitted inside it)
   viewer.addEventListener('click', (ev) => {
     const onPicture = ev.target === img && placement.insideContained(img.getBoundingClientRect(), img.naturalWidth, img.naturalHeight, ev.clientX, ev.clientY);
-    if (ev.target === viewer || (ev.target === img && !onPicture)) close();
+    if (ev.target === viewer || ev.target.matches('.table') || (ev.target === img && !onPicture)) close();
   });
   // back on the page, focus returns to the tile last shown
   viewer.addEventListener('close', () => links[at].focus());
 
-  // Her piece menu (PieceMenu.astro): right-click a piece, on the page or in the viewer, or press "more" in the
-  // viewer, for phones and keyboards. Shift + right-click keeps the browser's own menu.
-  const more = viewer.querySelector('.more');
-  const item = (act) => menu.querySelector(`[data-act="${act}"]`);
+  // What can be done with a piece, from the facing page or her piece menu (PieceMenu.astro): right-click a piece, on
+  // the page or in the viewer. Shift + right-click keeps the browser's own menu.
+  const act = async (name, a, el) => {
+    const piece = new URL(a.dataset.piece, location.href).href;
+    track('Piece Action', { action: name, piece: a.dataset.piece });
+    if (name === 'send') {
+      if (menu.matches(':popover-open')) menu.hidePopover();
+      const card = `mailto:?subject=${encodeURIComponent("a postcard from Pearl Monroe's site")}&body=${encodeURIComponent(piece)}`;
+      if (!navigator.share) { location.href = card; return; }
+      try {
+        await navigator.share({ title: 'a piece by Pearl Monroe', url: piece });
+      } catch (err) {
+        if (err.name === 'AbortError') return; // they closed the share sheet
+        console.warn('share failed, sending it by email:', err);
+        location.href = card;
+      }
+    }
+    if (name === 'copy') {
+      try {
+        await navigator.clipboard.writeText(piece);
+        el.textContent = 'link copied';
+      } catch (err) {
+        console.warn('link not copied:', err);
+        el.textContent = `not copied: ${piece}`;
+      }
+    }
+  };
+  info.querySelector('.acts').addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-act]');
+    if (el) act(el.dataset.act, links[at], el);
+  });
+  const item = (name) => menu.querySelector(`[data-act="${name}"]`);
   let menuFor = null;
   let menuFrom = null;
   const openMenu = (a, x, y, from) => {
@@ -460,7 +520,7 @@ if (gallery && viewer) {
     item('shop').href = a.dataset.shop;
     item('shop').textContent = a.dataset.shopLabel;
     item('copy').textContent = 'copy a link to it';
-    menu.querySelector('.hint').hidden = from === more || !matchMedia('(hover: hover)').matches;
+    menu.querySelector('.hint').hidden = !matchMedia('(hover: hover)').matches;
     // inside the open viewer, since a modal dialog leaves everything outside it inert
     const host = viewer.open ? viewer : document.body;
     if (menu.parentElement !== host) host.append(menu);
@@ -482,37 +542,11 @@ if (gallery && viewer) {
     if (a) rightClick(ev, a, a);
   });
   img.addEventListener('contextmenu', (ev) => rightClick(ev, links[at], viewer.querySelector('.close')));
-  more.hidden = false;
-  more.addEventListener('click', () => {
-    const r = more.getBoundingClientRect();
-    openMenu(links[at], r.left, r.bottom + 6, more);
-  });
-  menu.addEventListener('click', async (ev) => {
-    const act = ev.target.closest('[data-act]')?.dataset.act;
-    const piece = new URL(menuFor.dataset.piece, location.href).href;
-    if (act) track('Piece Action', { action: act, piece: menuFor.dataset.piece });
-    if (act === 'send') {
-      menu.hidePopover();
-      const card = `mailto:?subject=${encodeURIComponent("a postcard from Pearl Monroe's site")}&body=${encodeURIComponent(piece)}`;
-      if (!navigator.share) { location.href = card; return; }
-      try {
-        await navigator.share({ title: 'a piece by Pearl Monroe', url: piece });
-      } catch (err) {
-        if (err.name === 'AbortError') return; // they closed the share sheet
-        console.warn('share failed, sending it by email:', err);
-        location.href = card;
-      }
-    }
-    if (act === 'copy') {
-      try {
-        await navigator.clipboard.writeText(piece);
-        item('copy').textContent = 'link copied';
-      } catch (err) {
-        console.warn('link not copied:', err);
-        item('copy').textContent = `not copied: ${piece}`;
-      }
-    }
-    if (act === 'series' || act === 'shop') menu.hidePopover();
+  menu.addEventListener('click', (ev) => {
+    const el = ev.target.closest('[data-act]');
+    if (!el) return;
+    act(el.dataset.act, menuFor, el);
+    if (el.dataset.act === 'series' || el.dataset.act === 'shop') menu.hidePopover();
   });
 
   // a link to one piece (/work/collages#3, from "copy a link to it") opens it
@@ -520,8 +554,7 @@ if (gallery && viewer) {
   if (linked && links[linked[1] - 1]) {
     at = linked[1] - 1;
     show(at);
-    viewer.showModal();
-    place();
+    open();
   }
 }
 

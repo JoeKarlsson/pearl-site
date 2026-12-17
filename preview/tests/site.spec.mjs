@@ -232,12 +232,16 @@ test('a series opens a piece in the detail view and steps through', async ({ pag
   await page.locator('.tiles a').nth(2).click();
   const viewer = page.locator('dialog.viewer');
   await expect(viewer).toBeVisible();
-  await expect(viewer.locator('.count')).toHaveText(`3 of ${pieces}`);
+  // the contact sheet holds the whole series and circles the piece shown
+  const frames = viewer.locator('.frames a');
+  await expect(frames).toHaveCount(pieces);
+  await expect(frames.nth(2)).toHaveAttribute('aria-current', 'true');
   await page.keyboard.press('ArrowRight');
-  await expect(viewer.locator('.count')).toHaveText(`4 of ${pieces}`);
-  await expect(viewer.locator('img')).toHaveJSProperty('complete', true);
+  await expect(frames.nth(3)).toHaveAttribute('aria-current', 'true');
+  await expect(viewer.locator('.frames [aria-current]')).toHaveCount(1);
+  await expect(viewer.locator('.plate img')).toHaveJSProperty('complete', true);
   const fourth = content('work/work').series.find((s) => s.slug === 'portraits').images[3].replace(/^.*\/|\.\w+$/g, '');
-  expect(await viewer.locator('img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(new RegExp(`/${fourth}-\\d+\\.webp$`));
+  expect(await viewer.locator('.plate img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(new RegExp(`/${fourth}-\\d+\\.webp$`));
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
   await expect(page.locator('.tiles a').nth(3)).toBeFocused();

@@ -69,7 +69,8 @@ export const sectionNotes: Partial<Record<(typeof groups)[number]['id'], string 
 // What a screen reader hears for a piece: what it shows (or, for a poem, its words), then where it sits in its series.
 // On the series page a poem's words follow its picture as text, so there it says so instead of reading them twice.
 export const altFor = (s: Series, src: string, { wordsBelow = false } = {}): string => {
-  const where = `${s.title}, ${s.images.indexOf(src) + 1} of ${s.images.length}`;
+  // no "3 of 11": "no one really gives a fuck about that" (Joe, DECISIONS.md 2026-12-17)
+  const where = s.title;
   const words = s.words?.find((w) => w.image === src)?.text;
   if (words) return wordsBelow ? `${where}, a poem; its words follow` : `${where}, a poem: ${words.replace(/\s+/g, ' ').trim()}`;
   const shows = s.descriptions?.find((d) => d.image === src)?.text;

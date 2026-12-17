@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/scripts/placement.js';
 
-const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard, insideContained, besideCard, fitBoard } = globalThis.placement;
+const { notebookFit, marginSpot, samplePoints, closestPath, moodBoard, insideContained, fitBoard } = globalThis.placement;
 
 test('the notebook fits as it is, shrinks a little, or lies flat when it would be under 85%', () => {
   assert.equal(notebookFit(800, 740), '', 'room to spare: no shrink');
@@ -145,22 +145,6 @@ test('a short board can bring her things in from the start', () => {
   const among = (b) => b.things.filter((t) => t.y < Math.max(...b.pieces.map((p) => p.y))).length;
   assert.equal(among(usual), 0);
   assert.ok(among(open) > 0, 'things among the pieces');
-});
-
-test('the detail view centres a picture and its card together, whatever the picture\'s shape', () => {
-  const base = { screen: 1512, room: 672, side: 140, gap: 24, card: 360 };
-  // a tall picture: as tall as the room, and the pair in the middle
-  const tall = besideCard({ ...base, ratio: 0.75 });
-  assert.equal(tall.width, 504);
-  assert.equal(tall.left, (1512 - 504 - 24 - 360) / 2);
-  assert.equal(tall.top, 0);
-  // a wide one: as wide as there's room for, centred in the room's height
-  const wide = besideCard({ ...base, ratio: 2 });
-  assert.equal(wide.width, 1512 - 280 - 24 - 360);
-  assert.equal(wide.left, 140);
-  assert.equal(wide.top, (672 - wide.width / 2) / 2);
-  // the space left of the picture equals the space right of the card
-  assert.equal(tall.left, 1512 - (tall.left + tall.width + 24 + 360));
 });
 
 test('a collage beside the contents fills the list\'s height, or as much of its box as its columns allow', () => {

@@ -195,7 +195,7 @@ test('every piece of art and product photo has its words or a description, and a
   const first = poem.text.split('\n').find(Boolean).trim();
   await page.locator(`[data-gallery] a[href="${poem.image}"]`).click();
   // the open poem's words are printed beside it (Pearl: "Show details like ... poem text"), so its picture says they follow
-  await expect(page.locator('dialog.viewer img')).toHaveAttribute('alt', /a poem; its words follow$/);
+  await expect(page.locator('dialog.viewer .plate img')).toHaveAttribute('alt', /a poem; its words follow$/);
   await expect(page.locator('dialog.viewer .info .poem')).toContainText(first);
   await page.goto('/work/everything');
   const shown = series.find((x) => x.descriptions?.length).descriptions[0];

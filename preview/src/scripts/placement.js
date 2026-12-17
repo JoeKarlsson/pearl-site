@@ -33,15 +33,6 @@ globalThis.placement = {
     return x >= left && x <= left + w && y >= top && y <= top + h;
   },
 
-  // The detail view on a wide screen: a picture of `ratio` (width / height), as big as fits in `room` px of height and
-  // the screen's width less its `side` margins, `gap` and the `card` beside it; the two centred together. Gives the
-  // picture's left and width, and `top`: how far below the room's top the picture starts (it's centred in the room).
-  besideCard({ screen, room, ratio, side, gap, card }) {
-    const width = Math.max(0, Math.min(screen - 2 * side - gap - card, room * ratio));
-    const left = (screen - width - gap - card) / 2;
-    return { left, width, top: (room - width / ratio) / 2 };
-  },
-
   // How to draw a board so it fills `room` px of height in a box `width` wide: the width to lay it out at and how far to
   // shrink it. `heightAt(layoutWidth)` is its laid-out height. Its height comes in steps, a column more or fewer at a
   // time, so one fit leaves the room short at the bottom and the next is too tall; the taller one is shrunk to the room's
