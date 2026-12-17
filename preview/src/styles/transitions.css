@@ -22,7 +22,7 @@
   ::view-transition-new(*.paste) { animation: none; }
 
   ::view-transition-group(work-photo) { animation-duration: .34s; animation-timing-function: var(--ease-paper); }
-  /* shrinking back out of the viewer is quicker, and the dark backdrop clears with it */
+  /* shrinking back out of the viewer is quicker, and the red table clears with it */
   :active-view-transition-type(shrink)::view-transition-group(work-photo) { animation-duration: .27s; }
   :active-view-transition-type(shrink)::view-transition-old(root), :active-view-transition-type(shrink)::view-transition-new(root) { animation-duration: .27s; }
   /* whole pieces both ends, so the picture keeps its shape while its box grows */

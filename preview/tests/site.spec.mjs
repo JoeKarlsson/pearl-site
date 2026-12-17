@@ -239,6 +239,14 @@ test('a series opens a piece in the detail view and steps through', async ({ pag
   await page.keyboard.press('ArrowRight');
   await expect(frames.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(viewer.locator('.frames [aria-current]')).toHaveCount(1);
+  // a frame on the sheet opens its piece, in the viewer
+  await frames.nth(0).click();
+  await expect(frames.nth(0)).toHaveAttribute('aria-current', 'true');
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(frames.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(viewer.locator('.plate img')).toHaveJSProperty('complete', true);
   const fourth = content('work/work').series.find((s) => s.slug === 'portraits').images[3].replace(/^.*\/|\.\w+$/g, '');
   expect(await viewer.locator('.plate img').evaluate((img) => img.currentSrc), 'the WebP copy, not the original JPEG').toMatch(new RegExp(`/${fourth}-\\d+\\.webp$`));
