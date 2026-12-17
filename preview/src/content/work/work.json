@@ -1,15 +1,15 @@
 {
   "series": [
     {
-      "slug": "dirty-kiss",
       "title": "dirty kiss",
+      "slug": "dirty-kiss",
       "group": "poetry",
       "note": "collected poems",
-      "cover": "/kit/dirty-kiss-1.jpg",
+      "statement": "",
+      "cover": "/kit/dirty-kiss-3.jpg",
       "images": [
         "/kit/dirty-kiss-1.jpg",
         "/kit/dirty-kiss-2.jpg",
-        "/kit/dirty-kiss-3.jpg",
         "/kit/dirty-kiss-4.jpg",
         "/kit/dirty-kiss-5.jpg",
         "/kit/dirty-kiss-6.jpg",
@@ -47,11 +47,11 @@
       ]
     },
     {
-      "slug": "blackout-poems",
       "title": "blackout poems",
+      "slug": "blackout-poems",
       "group": "poetry",
+      "statement": "",
       "cover": "/kit/self-shelf-8.jpg",
-      "blackout": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning.",
       "images": [
         "/kit/blackout-poems-1.jpg",
         "/kit/blackout-poems-2.jpg",
@@ -120,12 +120,14 @@
           "image": "/kit/self-shelf-8.jpg",
           "text": "One clear star\nwatched\nme\n\nI grow up,\nnaturally good\nothers say I'm full of original\nsin.\n\ntrying so hard\nto try very hard to know"
         }
-      ]
+      ],
+      "blackout": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning."
     },
     {
-      "slug": "portraits",
       "title": "portraits",
+      "slug": "portraits",
       "group": "photography",
+      "statement": "",
       "cover": "/kit/portraits-5.jpg",
       "images": [
         "/kit/portraits-1.jpg",
@@ -139,6 +141,10 @@
         "/kit/portraits-9.jpg",
         "/kit/portraits-10.jpg"
       ],
+      "shop": {
+        "label": "book a shoot",
+        "href": "/shop#shoots"
+      },
       "descriptions": [
         {
           "image": "/kit/portraits-1.jpg",
@@ -180,16 +186,13 @@
           "image": "/kit/portraits-10.jpg",
           "text": "A black-and-white photo: a person in a white shirt laughs with their head tipped back, one arm swinging, beside a panelled white wall."
         }
-      ],
-      "shop": {
-        "href": "/shop#shoots",
-        "label": "book a shoot"
-      }
+      ]
     },
     {
-      "slug": "film-photos",
       "title": "black and white film photos from 2019-2022",
+      "slug": "film-photos",
       "group": "photography",
+      "statement": "",
       "cover": "/kit/film-photos-4.jpg",
       "images": [
         "/kit/film-photos-1.jpg",
@@ -203,6 +206,10 @@
         "/kit/film-photos-9.jpg",
         "/kit/film-photos-10.jpg"
       ],
+      "shop": {
+        "label": "book a shoot",
+        "href": "/shop#shoots"
+      },
       "descriptions": [
         {
           "image": "/kit/film-photos-1.jpg",
@@ -244,16 +251,13 @@
           "image": "/kit/film-photos-10.jpg",
           "text": "A black-and-white film photo of an empty school stairwell: wide wooden steps, a handrail along the wall and rows of lockers above."
         }
-      ],
-      "shop": {
-        "href": "/shop#shoots",
-        "label": "book a shoot"
-      }
+      ]
     },
     {
-      "slug": "color-film",
       "title": "color film",
+      "slug": "color-film",
       "group": "photography",
+      "statement": "",
       "cover": "/kit/film-ferris-wheel.jpg",
       "images": [
         "/kit/film-ferris-wheel.jpg",
@@ -261,6 +265,10 @@
         "/kit/film-crop-art-show.jpg",
         "/kit/film-state-fair.jpg"
       ],
+      "shop": {
+        "label": "book a shoot",
+        "href": "/shop#shoots"
+      },
       "descriptions": [
         {
           "image": "/kit/film-ferris-wheel.jpg",
@@ -278,16 +286,13 @@
           "image": "/kit/film-state-fair.jpg",
           "text": "A black-and-white film photo: an arm holds up a Minnesota State Fair cup against a concrete wall striped with two white posts."
         }
-      ],
-      "shop": {
-        "href": "/shop#shoots",
-        "label": "book a shoot"
-      }
+      ]
     },
     {
-      "slug": "collages",
       "title": "collages",
+      "slug": "collages",
       "group": "art",
+      "statement": "",
       "cover": "/kit/collages-1.jpg",
       "images": [
         "/kit/collages-1.jpg",
@@ -350,9 +355,10 @@
       ]
     },
     {
-      "slug": "digital-illustrations",
       "title": "digital illustrations",
+      "slug": "digital-illustrations",
       "group": "art",
+      "statement": "",
       "cover": "/kit/digital-illustrations-3.jpg",
       "images": [
         "/kit/digital-illustrations-1.jpg",
@@ -367,6 +373,10 @@
         "/kit/digital-illustrations-10.jpg",
         "/kit/illustration-pug.jpg"
       ],
+      "shop": {
+        "label": "order a custom pet portrait",
+        "href": "/shop/custom-pet-portrait"
+      },
       "descriptions": [
         {
           "image": "/kit/digital-illustrations-1.jpg",
@@ -412,16 +422,13 @@
           "image": "/kit/illustration-pug.jpg",
           "text": "A black-ink digital drawing of a pug lying down with its paws in front, looking straight ahead."
         }
-      ],
-      "shop": {
-        "href": "/shop/custom-pet-portrait",
-        "label": "order a custom pet portrait"
-      }
+      ]
     },
     {
-      "slug": "sketchbook",
       "title": "sketchbook",
+      "slug": "sketchbook",
       "group": "art",
+      "statement": "",
       "cover": "/kit/sketchbook-red-figure.jpg",
       "images": [
         "/kit/sketchbook-red-figure.jpg",
@@ -486,9 +493,10 @@
       ]
     },
     {
-      "slug": "self-shelf",
       "title": "self/shelf exhibit",
+      "slug": "self-shelf",
       "group": "art",
+      "statement": "",
       "cover": "/kit/self-shelf-1.jpg",
       "images": [
         "/kit/self-shelf-1.jpg",
@@ -531,9 +539,10 @@
       ]
     },
     {
-      "slug": "large-works",
       "title": "larger pieces",
+      "slug": "large-works",
       "group": "art",
+      "statement": "",
       "cover": "/kit/large-works-2.jpg",
       "images": [
         "/kit/large-works-1.jpg",
@@ -551,9 +560,10 @@
       ]
     },
     {
-      "slug": "upcycled",
       "title": "upcycled clothing",
+      "slug": "upcycled",
       "group": "clothing",
+      "statement": "",
       "cover": "/kit/upcycled-bow-jacket.jpg",
       "images": [
         "/kit/upcycled-bow-jacket.jpg",
