@@ -58,7 +58,7 @@ test.describe('every built page', () => {
   // This build has no content server (tinacms build --local), so here Tina's route answering at all is the test
   // (its fields, or its own "Island render failed"); scripts/editor-fields.mjs checks the fields on the live site
   // after each deploy and every day.
-  test('sends the editor\'s form-field requests to Tina for every editable region', async ({ request }) => {
+  test('sends the editor\'s form-field requests to Tina for every editable region', { tag: '@gate' }, async ({ request }) => {
     test.skip(test.info().project.name !== 'desktop', 'calls the Worker, once is enough');
     const endpoints = new Set(htmlFiles(dist).flatMap((f) =>
       [...readFileSync(f, 'utf8').matchAll(/data-tina-island="([^"]+)"/g)].map((m) => m[1].replaceAll('&amp;', '&'))));
@@ -73,7 +73,7 @@ test.describe('every built page', () => {
     }
   });
 
-  test('has its metadata, one h1, and is in the sitemap if indexable', () => {
+  test('has its metadata, one h1, and is in the sitemap if indexable', { tag: '@gate' }, () => {
     test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
     const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));
     const indexable = pages.filter((p) => !p.html.includes('name="robots" content="noindex"'));
@@ -104,7 +104,7 @@ test.describe('every built page', () => {
 });
 
 for (const path of sitemap) {
-  test(`${path} loads clean, fits the screen and passes axe`, async ({ page }, info) => {
+  test(`${path} loads clean, fits the screen and passes axe`, { tag: '@gate' }, async ({ page }, info) => {
     const problems = [];
     page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
     // an uncaught exception is not a console message, so the line above never sees a script crashing
@@ -279,7 +279,7 @@ test('the footer says what Pearl is probably doing, one of her lines', async ({ 
   expect(lines).toContain((await line.textContent()).trim());
 });
 
-test('old direction links land on the page in one hop', async ({ request }) => {
+test('old direction links land on the page in one hop', { tag: '@gate' }, async ({ request }) => {
   for (const [from, to] of [['/b/about', '/about'], ['/b', '/'], ['/a/work/portraits', '/work/portraits'], ['/f/shop', '/shop'],
     // her old Squarespace URLs
     ['/dirty-kiss', '/work/dirty-kiss'], ['/diggarden', '/about'], ['/store', '/shop'], ['/store/p/boudoir-phography', '/shop/boudoir-portraits']]) {
@@ -289,7 +289,7 @@ test('old direction links land on the page in one hop', async ({ request }) => {
   }
 });
 
-test('the 404 offers the closest page for a typo, and nothing for nonsense', async ({ page }) => {
+test('the 404 offers the closest page for a typo, and nothing for nonsense', { tag: '@gate' }, async ({ page }) => {
   await page.goto('/abuot');
   await expect(page.locator('[data-closest] a')).toHaveAttribute('href', '/about');
   await expect(page.locator('[data-asked]')).toHaveText('/abuot');
@@ -351,7 +351,7 @@ test.describe('speed', () => {
   }
 });
 
-test('security.txt is served and a month from lapsing at the latest', async ({ request }) => {
+test('security.txt is served and a month from lapsing at the latest', { tag: '@gate' }, async ({ request }) => {
   const r = await request.get('/.well-known/security.txt');
   expect(r.status()).toBe(200);
   const text = await r.text();
@@ -362,7 +362,7 @@ test('security.txt is served and a month from lapsing at the latest', async ({ r
 
 // _headers is only a file until the Worker serves it: a page the Worker renders itself, or a rule whose path stops
 // matching, goes out with none of these
-test('every page and the 404 go out with the security headers', async ({ request }) => {
+test('every page and the 404 go out with the security headers', { tag: '@gate' }, async ({ request }) => {
   test.skip(test.info().project.name !== 'desktop', 'reads headers, once is enough');
   for (const path of [...sitemap, '/no-such-page']) {
     const headers = (await request.get(path, { maxRedirects: 0 })).headers();
@@ -373,7 +373,7 @@ test('every page and the 404 go out with the security headers', async ({ request
   }
 });
 
-test('links to other sites open safely', () => {
+test('links to other sites open safely', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   for (const file of htmlFiles(dist)) {
     const unsafe = [...readFileSync(file, 'utf8').matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]).filter((a) => !/rel="noopener noreferrer"/.test(a));
@@ -383,7 +383,7 @@ test('links to other sites open safely', () => {
 
 // an inline script the CSP doesn't list by hash is blocked in the browser; Tina's island bootstrap is one, and its
 // hash changes whenever a Tina update changes the script
-test('the CSP allows every inline script on the pages', () => {
+test('the CSP allows every inline script on the pages', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   const csp = readFileSync(join(dist, '_headers'), 'utf8').match(/^\/\*\n(?:  .*\n)*?  Content-Security-Policy: (.*)$/m)[1];
   for (const file of htmlFiles(dist)) {
@@ -393,7 +393,7 @@ test('the CSP allows every inline script on the pages', () => {
   }
 });
 
-test('every priced product page describes itself to search as a Product with its price', () => {
+test('every priced product page describes itself to search as a Product with its price', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   for (const path of sitemap.filter((p) => p.startsWith('/shop/'))) {
     const html = readFileSync(join(dist, `${path}.html`), 'utf8');
@@ -415,7 +415,7 @@ test('visits are counted under the site\'s own host, and the 404 reports itself'
   expect(await page.evaluate(() => window.plausible.q?.map((a) => a[0]))).toEqual(['404']);
 });
 
-test('robots.txt keeps AI training crawlers out and lets search crawlers in', () => {
+test('robots.txt keeps AI training crawlers out and lets search crawlers in', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads a file, once is enough');
   // RFC 9309: a crawler obeys only the group naming it, else the * group
   const groups = readFileSync(join(dist, 'robots.txt'), 'utf8').split(/\n\s*\n/).map((block) => ({
@@ -427,7 +427,7 @@ test('robots.txt keeps AI training crawlers out and lets search crawlers in', ()
   for (const bot of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Applebot']) expect(blocked(bot), bot).toBe(false);
 });
 
-test('every page reads with JavaScript off', async ({ browser }, info) => {
+test('every page reads with JavaScript off', { tag: '@gate' }, async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'once is enough');
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -462,7 +462,7 @@ test('at 2560 wide every page stays in the centered column', async ({ page }, in
   }
 });
 
-test('every redirect lands on a real page', () => {
+test('every redirect lands on a real page', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
   const targets = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/)[1]);
   expect(targets.map((t) => t.split('#')[0]).filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
@@ -545,7 +545,7 @@ test('a press clipping on /about says it features Pearl and credits her quote to
 
 // Pearl's design settings under Site details (2026-12-16): the header spells her name as she types it, and the home
 // notebook turns through the series she picked, in her order, then her "New in the shop" pick ("1b", Joe, 2026-12-16)
-test('the header and the home notebook follow her Site details', async ({ page }) => {
+test('the header and the home notebook follow her Site details', { tag: '@gate' }, async ({ page }) => {
   const site = content('settings/site');
   await page.goto('/');
   await expect(page.locator('.site-head .name')).toHaveText(site.name.toUpperCase());

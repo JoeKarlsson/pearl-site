@@ -54,11 +54,12 @@ test('the 404 suggests the nearest page only when it looks like a typo or an old
 });
 
 // The everything board (DECISIONS.md 2026-12-15): her pieces at their real shapes, her things, and the margin's jewels.
-const work = JSON.parse((await import('node:fs')).readFileSync(new URL('../../src/content/work/work.json', import.meta.url)));
-const kitSizes = JSON.parse((await import('node:fs')).readFileSync(new URL('../../src/data/kit-sizes.json', import.meta.url)));
+// The pieces are a fixed copy of her work on 2026-12-17 (each picture's height over width, and whether it's words), so a
+// picture she adds or takes out in the editor can't fail these; the everything page itself is tested on her current work.
+const { readFileSync } = await import('node:fs');
+const boardPieces = JSON.parse(readFileSync(new URL('./board-pieces.json', import.meta.url)));
+const kitSizes = JSON.parse(readFileSync(new URL('../../src/data/kit-sizes.json', import.meta.url)));
 const shape = (src) => kitSizes[src].height / kitSizes[src].width;
-const WORDS = ['dirty-kiss', 'blackout-poems', 'sketchbook'];
-const boardPieces = work.series.flatMap((s) => s.images.map((src) => ({ ratio: shape(src), words: WORDS.includes(s.slug) })));
 const cut = (name) => ({ name, ratio: shape(`/kit/ref/${name}.webp`) });
 const boardThings = ['typewriter', 'camera-super8', 'scissors', 'rose', 'shell', 'bow-satin-black', 'notepad', 'postcard-back-1'].map(cut);
 const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), share: 0.15, steps: [110, 140, 170] },
@@ -195,7 +196,6 @@ test('moodBoard: a last piece ends the board, two columns wide in the lower righ
 // The stickers' fades never played (Joe, 2026-12-15: "it just vaporizes instantly"): an opacity keyframe on an animation
 // added onto a piece's own place (composite 'add') adds to 1 and clamps there. Fades run as their own track (fade()).
 test('no animation fades while it adds onto a piece (opacity clamps at 1 there)', async () => {
-  const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../../src/scripts/scrapbook.js', import.meta.url), 'utf8');
   const bad = [];
   for (let at = source.indexOf('.animate('); at !== -1; at = source.indexOf('.animate(', at + 1)) {

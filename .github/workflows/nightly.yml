@@ -1,0 +1,46 @@
+name: nightly
+
+# Pearl's saves wait only for the @gate tests (playwright.config.mjs), so the design and motion tests run on her
+# saved content here every night: the full run a code push gets, in every browser. A failure opens an issue
+# assigned to Joe, or comments on the one already open, and his daily health check lists the failed run
+# (Joe, DECISIONS.md 2026-12-17).
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: $/.github/workflows/test.yml
+    # a called workflow can't ask for more than its caller gives, and its tell-joe job asks for issues (that job runs
+    # only on pushes, so never here)
+    permissions:
+      contents: read
+      issues: write
+
+  tell-joe:
+    needs: test
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: |
+          set -euo pipefail
+          gh label create nightly-failed --color D93F0B --description "The nightly full test run on main failed" --force
+          body="The nightly run of every test on main ($GITHUB_SHA) failed. Pearl's saves still go live; this is for a look: $RUN_URL"
+          open=$(gh issue list --label nightly-failed --state open --json number --jq ".[0].number // empty")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "The nightly test run failed" --label nightly-failed --assignee "$OWNER" --body "$body"
+          fi

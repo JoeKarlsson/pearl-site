@@ -31,3 +31,20 @@ test('every deploy checks the live editor gets its form fields, and so does a da
   assert.ok(daily.on.schedule?.some((s) => /^\d+ \d+ \* \* \*$/.test(s.cron)), 'editor.yml runs every day');
   assert.ok(Object.values(daily.jobs).some((j) => j.steps.some((s) => s.run?.includes('scripts/editor-fields.mjs'))));
 });
+
+// Pearl's saves run only the @gate tests, so the rest run on main every night and a failure tells Joe
+// (DECISIONS.md 2026-12-17)
+test('every night the full test run checks main and a failure opens an issue assigned to Joe', () => {
+  const nightly = workflow('nightly.yml');
+  assert.ok(nightly.on.schedule?.some((s) => /^\d+ \d+ \* \* \*$/.test(s.cron)), 'nightly.yml runs every day');
+  assert.ok('workflow_call' in testRun.on, 'test.yml can be called');
+  assert.equal(nightly.jobs.test.uses, '$/.github/workflows/test.yml');
+  const job = nightly.jobs['tell-joe'];
+  assert.deepEqual([job.needs].flat(), ['test']);
+  assert.match(job.if, /failure\(\)/);
+  const script = job.steps.map((s) => s.run ?? '').join('\n');
+  assert.match(script, /gh issue create [^\n]*--assignee "\$OWNER"/);
+  assert.match(script, /gh issue comment/);
+  // the nightly run of the commit a push is still testing must not cancel that push's run
+  assert.match(testRun.concurrency.group, /github\.event_name \}\}-/);
+});

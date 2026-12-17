@@ -36,20 +36,20 @@ function* entries(value, fields, at) {
 const keysMissingFromSchema = (value, fields, at) => [...entries(value, fields, at)].filter(([, field]) => !field).map(([where]) => where);
 const contentFiles = () => collections.flatMap((c) => filesOf(c).map((file) => ({ c, file, data: JSON.parse(readFileSync(file, 'utf8')) })));
 
-test('every field in her content files is one the editor keeps', () => {
+test('every field in her content files is one the editor keeps', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   for (const c of collections) expect(filesOf(c).filter((file) => existsSync(file)).length, c.name).toBeGreaterThan(0);
   for (const { c, file, data } of contentFiles()) expect(keysMissingFromSchema(data, c.fields, file)).toEqual([]);
 });
 
-test('every value in her content files passes the editor’s checks', () => {
+test('every value in her content files passes the editor’s checks', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const failing = contentFiles().flatMap(({ c, file, data }) =>
     [...entries(data, c.fields, file)].map(([where, field, v]) => typeof v === 'string' && field?.ui?.validate?.(v) && `${where}: ${field.ui.validate(v)}`));
   expect(failing.filter(Boolean)).toEqual([]);
 });
 
-test('link fields refuse anything but a web address or, where allowed, a page on this site', () => {
+test('link fields refuse anything but a web address or, where allowed, a page on this site', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure check');
   const field = (collection, ...path) =>
     path.reduce((parent, name) => parent.fields.find((f) => f.name === name), collections.find((c) => c.name === collection));
@@ -67,7 +67,7 @@ test('link fields refuse anything but a web address or, where allowed, a page on
   expect(check(checkout, 'https://stripe.evil.example/abc')).not.toBe('ok');
 });
 
-test('the editor never drops a field: an unknown key is reported', () => {
+test('the editor never drops a field: an unknown key is reported', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure check');
   const fields = [{ name: 'books', type: 'object', fields: [{ name: 'title', type: 'string' }] }];
   expect(keysMissingFromSchema({ books: [{ title: 'x', year: 1 }], extra: 1 }, fields, 'f')).toEqual(['f.books[0].year', 'f.extra']);
@@ -75,7 +75,7 @@ test('the editor never drops a field: an unknown key is reported', () => {
 
 // A replaced photo (same name, new picture) gets new size copies: scripts/photo-variants.mjs remakes them when the
 // source's hash changes. A stale entry here means copies of an older picture are still being served.
-test('every picture in kit has size copies made from its current file', async () => {
+test('every picture in kit has size copies made from its current file', { tag: '@gate' }, async () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const { createHash } = await import('node:crypto');
   const kit = new URL('../public/kit/', import.meta.url).pathname;
@@ -87,7 +87,7 @@ test('every picture in kit has size copies made from its current file', async ()
 });
 
 // An <Island name> (in a page or a component) with no entry in src/lib/islands.ts gets no fields in the editor.
-test('every click-to-edit region a page uses is one the editor can render', () => {
+test('every click-to-edit region a page uses is one the editor can render', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const registered = [...readFileSync('src/lib/islands.ts', 'utf8').matchAll(/^ {2}(\w+): island\(/gm)].map((m) => m[1]);
   const files = readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.astro'));
@@ -96,7 +96,7 @@ test('every click-to-edit region a page uses is one the editor can render', () =
   expect(used.filter((u) => !registered.includes(u.split(': ')[1]))).toEqual([]);
 });
 
-test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload stays on the CDN', () => {
+test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload stays on the CDN', { tag: '@gate' }, () => {
   const cdn = 'https://assets.tina.io/fcde9966-99cf-4f37-a6d0-32f7f9d4d841/';
   expect(kitPath(`${cdn}ref/typewriter.webp`)).toBe('/kit/ref/typewriter.webp');
   expect(kitPath(`${cdn}just-uploaded.jpg`)).toBe(`${cdn}just-uploaded.jpg`);
@@ -105,7 +105,7 @@ test('a photo on Tina\'s CDN maps back to the site\'s copy, and a new upload sta
 
 // A page she writes in one box is Markdown in the file; the site parses it with Tina's parser. Anything it can't
 // read, an embed the site doesn't know, or a link to somewhere unsafe would stop the build after she saves.
-test('every page box parses, and its links and inserts are ones the site shows', async () => {
+test('every page box parses, and its links and inserts are ones the site shows', { tag: '@gate' }, async () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const { toTree, safeHref } = await import('../src/lib/richText.ts');
   const walk = (nodes) => nodes.flatMap((n) => [n, ...walk(n.children ?? [])]);
@@ -135,7 +135,7 @@ test('every page box parses, and its links and inserts are ones the site shows',
 });
 
 // A page she adds gets its address from its title; one named like a page the site already has would collide with it.
-test('a new page’s address comes from its title and never takes an existing page’s', () => {
+test('a new page’s address comes from its title and never takes an existing page’s', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure check');
   expect(pageSlug('Zine Club!')).toBe('zine-club');
   expect(pageSlug('Work')).toBe('work-page');
@@ -143,7 +143,7 @@ test('a new page’s address comes from its title and never takes an existing pa
 });
 
 // Each menu item goes to a page the site builds (a notebook page she deleted would leave a link to nowhere).
-test('every menu item goes to a page that exists', async () => {
+test('every menu item goes to a page that exists', { tag: '@gate' }, async () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files once');
   const { nav } = JSON.parse(readFileSync('src/content/settings/site.json', 'utf8'));
   const pages = filesOf(collections.find((c) => c.name === 'pages')).map((f) => f.replace(/^.*\/|\.json$/g, ''));
@@ -152,7 +152,7 @@ test('every menu item goes to a page that exists', async () => {
 });
 
 // A social link she clears in Site details drops out of the footer, the contact links and the Person data.
-test('a blank social link is left out', () => {
+test('a blank social link is left out', { tag: '@gate' }, () => {
   expect(socials({ instagram: 'https://i.example/', pinterest: '', bluesky: 'https://b.example/' })).toEqual([
     { key: 'instagram', href: 'https://i.example/' },
     { key: 'bluesky', href: 'https://b.example/' },
@@ -161,7 +161,7 @@ test('a blank social link is left out', () => {
 
 // Every field of the 404 page is required in the editor, so emptying one can't break the page or drop the link to the
 // page it guessed (fixed 2026-12-10, cd33264)
-test('every field of the 404 page is required', () => {
+test('every field of the 404 page is required', { tag: '@gate' }, () => {
   const notFound = collections.find((c) => c.name === 'notFound');
   const optional = (fields, at = '') => fields.flatMap((f) => (f.type === 'object' ? optional(f.fields, `${at}${f.name}.`) : f.required ? [] : [`${at}${f.name}`]));
   expect(optional(notFound.fields)).toEqual([]);
@@ -169,7 +169,7 @@ test('every field of the 404 page is required', () => {
 
 // A series shop button she half fills (a link with no words, or words with no link) is no button at all, on the series
 // page and in the piece menu, instead of an empty button or one going nowhere (fixed 2026-12-16, 6e3551b).
-test('a half-filled series shop button counts as none', () => {
+test('a half-filled series shop button counts as none', { tag: '@gate' }, () => {
   expect(shopLink({ href: '/shop/boudoir-portraits', label: 'book a shoot' })).toEqual({ href: '/shop/boudoir-portraits', label: 'book a shoot' });
   for (const half of [{ href: '/shop/x', label: '' }, { href: '', label: 'book a shoot' }, { href: null, label: null }, null, undefined]) {
     expect(shopLink(half), JSON.stringify(half)).toBeUndefined();
@@ -177,7 +177,7 @@ test('a half-filled series shop button counts as none', () => {
 });
 
 // A PO box she clears in Site details leaves no blank line on the postcard or contact page (fixed 2026-12-10, f97b174).
-test('a cleared PO box gives no address lines', () => {
+test('a cleared PO box gives no address lines', { tag: '@gate' }, () => {
   expect(poBoxLines({ poBox: 'PO Box 1\n Saint Paul, MN 55101 ' })).toEqual(['PO Box 1', 'Saint Paul, MN 55101']);
   for (const cleared of [{ poBox: '' }, { poBox: ' \n ' }, { poBox: null }, {}]) expect(poBoxLines(cleared), JSON.stringify(cleared)).toEqual([]);
 });
@@ -205,7 +205,7 @@ test('every piece of art and product photo has its words or a description, and a
 // The editor won't save a picture with neither its words nor a description, or a product missing what its page and
 // thank-you page show (Joe, DECISIONS.md 2026-12-17). Tina runs each field's check with the whole form and the field's
 // name in it, like here.
-test('the editor holds Save until each picture is told and each product has its notes', () => {
+test('the editor holds Save until each picture is told and each product has its notes', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure check');
   const field = (collection, ...path) =>
     path.reduce((parent, name) => parent.fields.find((f) => f.name === name), collections.find((c) => c.name === collection));
@@ -227,7 +227,7 @@ test('the editor holds Save until each picture is told and each product has its 
 });
 
 // Pearl's design settings (Site details and each page's "Margin collage"), 2026-12-16
-test('a light margin collage keeps every other row down each side, and none keeps none', () => {
+test('a light margin collage keeps every other row down each side, and none keeps none', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure logic, once');
   const pieces = ['l', 'r'].flatMap((side) => [0, 1, 2, 3].map((row) => ({ side, row })));
   expect(thinned(pieces, 'usual')).toEqual(pieces);
@@ -236,7 +236,7 @@ test('a light margin collage keeps every other row down each side, and none keep
   expect(thinned(pieces, 'none')).toEqual([]);
 });
 
-test('the collage uses only the bows, gems and pearls she ticked, and every kind she kept', () => {
+test('the collage uses only the bows, gems and pearls she ticked, and every kind she kept', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'pure logic, once');
   const picked = new Set(JSON.parse(readFileSync('src/content/settings/site.json', 'utf8')).tchotchkes);
   const used = kinds.flatMap(([names]) => names);

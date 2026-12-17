@@ -11,7 +11,7 @@ const cartable = (url) => stripeLinks[url]?.cents != null && !stripeLinks[url].f
 const buyText = (url, format) => (cartable(url) ? `add ${format ? `${format} ` : ''}to cart` : `buy${format ? ` ${format}` : ' now'}`);
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'reads files or checks layout once');
 
-test('retired names and placeholders never reach the built site', () => {
+test('retired names and placeholders never reach the built site', { tag: '@gate' }, () => {
   desktopOnly();
   for (const file of builtFiles) {
     const text = readFileSync(join(dist, file), 'utf8');
@@ -27,7 +27,7 @@ test('retired names and placeholders never reach the built site', () => {
   }
 });
 
-test('the shop: buy things check out through Stripe, shoots and commissions go through contact', async ({ page }) => {
+test('the shop: buy things check out through Stripe, shoots and commissions go through contact', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   await page.goto('/shop');
   const all = content('shop/shop').products;
@@ -50,7 +50,7 @@ test('the shop: buy things check out through Stripe, shoots and commissions go t
   }
 });
 
-test('every buy button goes to its own Stripe Payment Link', async ({ page }) => {
+test('every buy button goes to its own Stripe Payment Link', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   await page.goto('/shop');
   const buyable = content('shop/shop').products.filter((p) => p.action === 'buy').map((p) => `/shop/${p.slug}`);
@@ -67,7 +67,7 @@ test('every buy button goes to its own Stripe Payment Link', async ({ page }) =>
 });
 
 // Joe, 2026-12-16: "6", Stripe sends buyers back to a thank-you page on her site
-test('every buy product has a thank-you page with her note on what happens next, kept out of search', async ({ page }) => {
+test('every buy product has a thank-you page with her note on what happens next, kept out of search', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   const shop = content('shop/shop');
   for (const p of shop.products.filter((x) => x.action === 'buy')) {
@@ -84,7 +84,7 @@ test('every buy product has a thank-you page with her note on what happens next,
 });
 
 // Joe, 2026-12-16: "pull that information from Stripe so it's consolidated so they can't drift"
-test('a buy now price is its Stripe link’s, and a zine’s digital copy has its own button and link', async ({ page }) => {
+test('a buy now price is its Stripe link’s, and a zine’s digital copy has its own button and link', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   for (const p of content('shop/shop').products.filter((x) => x.action === 'buy' && x.checkout)) {
     await page.goto(`/shop/${p.slug}`);
@@ -98,7 +98,7 @@ test('a buy now price is its Stripe link’s, and a zine’s digital copy has it
 
 // Joe, 2026-12-16: the cart ("y"), and the menu shows it only once something is in it ("I just don't want to clutter
 // the header")
-test('the cart: added things check out together in one Stripe checkout, and the menu shows it only when full', async ({ page }) => {
+test('the cart: added things check out together in one Stripe checkout, and the menu shows it only when full', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   const zine = content('shop/shop').products.find((p) => p.action === 'buy' && !p.soldOut && p.digital?.checkout && cartable(p.checkout) && cartable(p.digital.checkout));
   test.skip(!zine, 'no zine with a printed and a digital copy the cart holds');
@@ -150,7 +150,7 @@ test('the cart: added things check out together in one Stripe checkout, and the 
 
 // only a paid checkout empties the cart: Stripe's return carries ?paid=, so someone who opens /cart/thanks from
 // history or a shared link keeps what they'd added
-test('the cart thank-you page empties the cart only after paying', async ({ page }) => {
+test('the cart thank-you page empties the cart only after paying', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   const kit = content('shop/shop').products.find((p) => p.action === 'buy' && !p.soldOut && cartable(p.checkout));
   test.skip(!kit, 'nothing the cart holds');
@@ -167,7 +167,7 @@ test('the cart thank-you page empties the cart only after paying', async ({ page
   await expect(page.locator('[data-order]'), 'a reload still shows the order').toContainText(kit.title);
 });
 
-test('the bibliography links every book', async ({ page }) => {
+test('the bibliography links every book', { tag: '@gate' }, async ({ page }) => {
   desktopOnly();
   await page.goto('/bibliography');
   const books = page.locator('.biblio li');
@@ -459,7 +459,7 @@ test('a product page shows its other pictures and its own shelf', async ({ page 
 });
 
 // the desk's links are typed into Desk.astro, not the CMS: if a series is renamed or removed, its desk link must not 404
-test('every desk link opens a page', async ({ page, request }) => {
+test('every desk link opens a page', { tag: '@gate' }, async ({ page, request }) => {
   desktopOnly();
   await page.goto('/');
   for (const href of await page.locator('.desk .obj').evaluateAll((els) => els.map((a) => a.getAttribute('href'))))

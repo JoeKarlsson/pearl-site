@@ -4,18 +4,22 @@ on:
   push:
     branches: [main]
   pull_request:
+  # nightly.yml: the full run on main every night
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  # a PR's newer push replaces its older run; every push to main gets its own run, so a failure names its commit
-  group: test-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  # a PR's newer push replaces its older run; every push to main gets its own run, so a failure names its commit; the
+  # event is in the name so the nightly run of the commit main is on never cancels that commit's push run
+  group: test-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
   # how much of the run this push needs, from the files it changed (scripts/ci-lane.mjs): docs only runs
-  # nothing, Pearl's words and lists only (a Tina save) skip the iPhone and Safari machines and the screenshots
+  # nothing, Pearl's words and lists only (a Tina save) run the @gate tests in desktop and phone Chrome
+  # (playwright.config.mjs); a nightly run has no files to compare, so it's full
   lane:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -54,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.lane.outputs.lane == 'content' && '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1}]' || '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1},{"project":"iphone","shard":1,"of":1},{"project":"desktop-safari","shard":1,"of":1},{"project":"desktop-firefox","shard":1,"of":1}]') }}
+        include: ${{ fromJSON(needs.lane.outputs.lane == 'content' && '[{"project":"desktop","shard":1,"of":1},{"project":"phone","shard":1,"of":1}]' || '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1},{"project":"iphone","shard":1,"of":1},{"project":"desktop-safari","shard":1,"of":1},{"project":"desktop-firefox","shard":1,"of":1}]') }}
     # the same browsers and fonts the visual baselines were drawn in (npm run test:visual:update)
     container:
       image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
