@@ -483,18 +483,6 @@ if (gallery && viewer) {
   const act = async (name, a, el) => {
     const piece = new URL(a.dataset.piece, location.href).href;
     track('Piece Action', { action: name, piece: a.dataset.piece });
-    if (name === 'send') {
-      if (menu.matches(':popover-open')) menu.hidePopover();
-      const card = `mailto:?subject=${encodeURIComponent("a postcard from Pearl Monroe's site")}&body=${encodeURIComponent(piece)}`;
-      if (!navigator.share) { location.href = card; return; }
-      try {
-        await navigator.share({ title: 'a piece by Pearl Monroe', url: piece });
-      } catch (err) {
-        if (err.name === 'AbortError') return; // they closed the share sheet
-        console.warn('share failed, sending it by email:', err);
-        location.href = card;
-      }
-    }
     if (name === 'copy') {
       try {
         await navigator.clipboard.writeText(piece);

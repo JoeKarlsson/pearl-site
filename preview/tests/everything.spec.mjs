@@ -108,7 +108,7 @@ test('right-clicking a piece opens her menu; its link opens that piece', async (
   const tile = page.locator('[data-board] a').nth(5);
   await tile.click({ button: 'right' });
   const menu = page.locator('[data-piece-menu]');
-  await expect(menu.locator('[data-act]:visible')).toHaveText(['send it as a postcard', 'see the whole series', await tile.getAttribute('data-shop-label'), 'copy a link to it']);
+  await expect(menu.locator('[data-act]:visible')).toHaveText(['see the whole series', await tile.getAttribute('data-shop-label'), 'copy a link to it']);
   await expect(menu.locator('[data-act="series"]')).toHaveAttribute('href', await tile.getAttribute('data-series'));
   await menu.locator('[data-act="copy"]').click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
@@ -151,7 +151,7 @@ test('a right-click on the open piece opens her menu inside the viewer, and arro
   await page.goto('/work/collages', { waitUntil: 'networkidle' });
   await page.locator('[data-gallery] a').first().click();
   await page.locator('dialog.viewer .plate img').click({ button: 'right' });
-  await expect(page.locator('dialog.viewer [data-piece-menu] [data-act="send"]')).toBeFocused();
+  await expect(page.locator('dialog.viewer [data-piece-menu] [data-act="shop"]')).toBeFocused();
   // on its own series page there's no "see the whole series"
   await expect(page.locator('[data-piece-menu] [data-act="series"]')).toBeHidden();
   await page.keyboard.press('ArrowRight');
