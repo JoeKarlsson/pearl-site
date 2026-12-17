@@ -109,7 +109,10 @@ jobs:
         env:
           STRIPE_READ_KEY: ${{ secrets.STRIPE_READ_KEY }}
         run: node ../scripts/stripe-prices.mjs
+      # Firefox won't run as root with a $HOME another user owns (the container's /github/home is pwuser's)
       - run: npm test -- --project ${{ matrix.project }} --shard ${{ matrix.shard }}/${{ matrix.of }}
+        env:
+          HOME: /root
       - if: github.event_name == 'push' && matrix.project == 'desktop' && matrix.shard == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
