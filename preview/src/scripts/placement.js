@@ -106,6 +106,10 @@ globalThis.placement = {
     const colW = (width - gap * (cols - 1)) / cols;
     const sky = new Array(cols).fill(0);
     const lastWasThing = new Array(cols).fill(false);
+    // how many pieces each column holds; a wide piece counts in both its columns
+    const stacked = new Array(cols).fill(0);
+    // one of her things goes only on a column that holds its opening rows and doesn't end on another of her things
+    const ready = (c) => !lastWasThing[c] && stacked[c] >= openRows;
     const lowest = (span) => {
       let best = 0, top = Infinity;
       for (let c = 0; c <= cols - span; c++) { const y = Math.max(...sky.slice(c, c + span)); if (y < top) { top = y; best = c; } }
@@ -124,10 +128,12 @@ globalThis.placement = {
       // and smaller than the art beside it.
       since++;
       const [least, most] = phone ? [4, 6] : [2, 4];
-      if (things.length && n >= cols * openRows && since >= least && (since >= most || rand() < 0.5) && !lastWasThing[lowest(1)[0]]) {
+      if (things.length && n >= cols * openRows && since >= least && (since >= most || rand() < 0.5) && ready(lowest(1)[0])) {
         since = 0;
         const thing = standing(lowest(1)[1]);
-        const span = fits(thing.ratio < 0.7 && !phone); // the wide ones (scissors, a postcard) take two columns
+        const pair = lowest(2)[0];
+        // the wide ones (scissors, a postcard) take two columns, when both are ready for one
+        const span = fits(thing.ratio < 0.7 && !phone && ready(pair) && ready(pair + 1));
         const [c, top] = lowest(span);
         const room = colW * span + gap * (span - 1);
         const w = Math.min(room * (phone ? between(0.45, 0.62) : between(0.5, 0.7)), (colW * (phone ? 0.62 : 0.8)) / thing.ratio);
@@ -140,7 +146,7 @@ globalThis.placement = {
       const w = colW * span + gap * (span - 1);
       const h = w * p.ratio;
       placed[i] = { x: c * (colW + gap), y: top, w, h };
-      for (let k = c; k < c + span; k++) { sky[k] = top + h + gap; lastWasThing[k] = false; }
+      for (let k = c; k < c + span; k++) { sky[k] = top + h + gap; lastWasThing[k] = false; stacked[k]++; }
     });
 
     // a `last` piece (my work's "see all my art" card) ends the board: two columns wide, in the lower right
