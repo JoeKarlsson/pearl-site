@@ -13,6 +13,13 @@ export { expect };
 // Pearl edits these files in Tina, so a test that checks her words reads them here rather than copying them.
 export const content = (name) => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8'));
 
+// Waits for one of the browser's real rendering steps, which the fake clock doesn't drive: an IntersectionObserver's
+// first callback comes after that step's scroll events and the page's own observers' callbacks.
+export const renderingStep = (page) => page.evaluate(() => new Promise((done) => {
+  const seen = new IntersectionObserver(() => { seen.disconnect(); done(); });
+  seen.observe(document.documentElement);
+}));
+
 // Virtual time: the page's timers, frames, clock and animations all run on one fake clock that only the test
 // moves, so a test sees the same page however fast the machine is. Playwright's clock fakes the timers, frames
 // and Date; animations follow the document's own timeline in real time, so each one is held as it starts and
@@ -28,10 +35,7 @@ export const useVirtualTime = async (page) => {
   page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) loaded = false; });
   const firstFrames = async () => {
     if (loaded) return;
-    await page.evaluate(() => new Promise((done) => {
-      const seen = new IntersectionObserver(() => { seen.disconnect(); done(); });
-      seen.observe(document.documentElement);
-    }));
+    await renderingStep(page);
     loaded = true;
   };
   // installed clocks keep running at the machine's pace until paused, which is the race this is here to end

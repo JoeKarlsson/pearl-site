@@ -1,7 +1,7 @@
 // Round four (DECISIONS.md 2026-12-13, "o, p, t"): everything on one page (P), her piece menu (T), and her name's
 // o's as pearls (O).
 import { readFileSync } from 'node:fs';
-import { test, expect, useVirtualTime } from './fixtures.mjs';
+import { test, expect, useVirtualTime, renderingStep } from './fixtures.mjs';
 
 const { name: herName } = JSON.parse(readFileSync(new URL('../src/content/settings/site.json', import.meta.url)));
 
@@ -41,7 +41,7 @@ test('a lifted piece is set down when the board is laid out again', async ({ pag
   // the scroll's own event comes on the browser's real rendering step, not the fake clock's frames, and the board sets
   // a lifted piece down on scroll: wait for one rendering step (an IntersectionObserver's first callback comes after
   // that step's scroll events) so it can't land after the pointer arrives
-  await page.evaluate(() => new Promise((done) => { const seen = new IntersectionObserver(() => { seen.disconnect(); done(); }); seen.observe(document.body); }));
+  await renderingStep(page);
   // a point on the picture that no jewel lying over it covers
   const pointer = await tile.evaluate((a) => {
     const r = a.getBoundingClientRect();
