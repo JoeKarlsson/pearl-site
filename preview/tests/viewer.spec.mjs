@@ -87,3 +87,17 @@ test('on a phone the piece comes first, then its page, then previous and next, a
   const { over } = await viewer.evaluate(pictureAndCover);
   expect(over, 'text over the piece').toBe(0);
 });
+
+// fixed 2026-12-17: in Firefox her menu opened on the right-click's press and closed again on its release
+test('a right-click opens her piece menu, and it stays open once the button is let go', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'a mouse');
+  await page.goto('/work/collages', { waitUntil: 'networkidle' });
+  const tile = page.locator('[data-gallery] a').first();
+  await tile.scrollIntoViewIfNeeded();
+  const box = await tile.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+  const menu = page.locator('[data-piece-menu]');
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('[data-act]:visible')).toHaveText([await tile.getAttribute('data-shop-label'), 'copy a link to it']);
+  await expect(menu.locator('[data-act="shop"]')).toBeFocused();
+});

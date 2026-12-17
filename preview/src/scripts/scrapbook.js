@@ -523,7 +523,11 @@ if (gallery && viewer) {
   const rightClick = (ev, a, from) => {
     if (ev.shiftKey) return;
     ev.preventDefault();
-    openMenu(a, ev.clientX, ev.clientY, from);
+    const show = () => openMenu(a, ev.clientX, ev.clientY, from);
+    // Firefox sends contextmenu while the button is still down, and letting go then counts as a click outside the
+    // menu, which closes it at once: open it once the button is up
+    if (ev.buttons) addEventListener('pointerup', () => setTimeout(show), { once: true });
+    else show();
   };
   gallery.addEventListener('contextmenu', (ev) => {
     const a = ev.target.closest('a[data-piece]');

@@ -30,6 +30,8 @@ export default defineConfig({
     // paints in software on the page's own thread, and measured on CI's runner (2026-12-14) a home-page frame of
     // the tests' virtual time costs 52 ms against Chrome's 3, so a test there takes about ten times its simulated
     // time. Results don't depend on that (tests/fixtures.mjs), so this budget only lets a slow, right run finish.
+    // Joe's browser: Firefox sends a right-click's contextmenu while the button is still down, unlike Chrome
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }, grep: /right-click/ },
     { name: 'desktop-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } }, testMatch: 'motion.spec.mjs', timeout: 120_000 },
   ],
 });
