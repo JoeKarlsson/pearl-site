@@ -38,6 +38,10 @@ test('a lifted piece is set down when the board is laid out again', async ({ pag
   const tile = page.locator('[data-board] > li:not(.thing, .words, .more) a').nth(3);
   await tile.scrollIntoViewIfNeeded();
   await page.advance(100);
+  // the scroll's own event comes on the browser's real rendering step, not the fake clock's frames, and the board sets
+  // a lifted piece down on scroll: wait for one rendering step (an IntersectionObserver's first callback comes after
+  // that step's scroll events) so it can't land after the pointer arrives
+  await page.evaluate(() => new Promise((done) => { const seen = new IntersectionObserver(() => { seen.disconnect(); done(); }); seen.observe(document.body); }));
   // a point on the picture that no jewel lying over it covers
   const pointer = await tile.evaluate((a) => {
     const r = a.getBoundingClientRect();
