@@ -477,7 +477,19 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
       text('note', 'Note', { description: 'Optional, shown under the title.' }),
       richPage('statement', 'Artist statement', 'Optional: a few words or paragraphs about the series, shown under its title.'),
       { type: 'image', name: 'cover', label: 'Cover', required: true },
-      { type: 'image', name: 'images', label: 'Pictures', list: true },
+      {
+        type: 'image',
+        name: 'images',
+        label: 'Pictures',
+        list: true,
+        ui: {
+          validate: (_v: unknown, all: Record<string, any>, meta: { name?: string }) => {
+            const s = itemOf<SeriesItem>(all, meta);
+            const untold = s ? untoldPictures(s) : [];
+            return untold.length ? `Each picture needs its words (Words in the pictures) or what it shows (What the pictures show): ${untold.join(', ')}` : undefined;
+          },
+        },
+      } as TinaField,
       {
         type: 'object',
         name: 'shop',
@@ -528,6 +540,33 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
   seo,
 ]);
 
+// What the editor asks for before a series or the shop can be saved (Joe, DECISIONS.md 2026-12-17: a save of hers is
+// never held back by CI for something missing, so the editor asks for it while she's there to fill it in). Each check
+// sits on the field that's missing, which keeps Save greyed out until it's filled; a check on a whole list shows its
+// message only after Tina has saved.
+type SeriesItem = { title?: string; images?: string[]; words?: { image?: string }[]; descriptions?: { image?: string }[] };
+type ProductItem = { title?: string; image?: string; imageAlt?: string; action?: string; thanks?: string; digital?: { checkout?: string; thanks?: string } };
+const fileName = (src: string) => src.replace(/^.*\//, '');
+// pictures in a series with neither their words nor a description
+export const untoldPictures = (s: SeriesItem) =>
+  (s.images ?? []).filter((src) => src && ![...(s.words ?? []), ...(s.descriptions ?? [])].some((d) => d.image === src)).map(fileName);
+// what a product still needs before it can go in the shop
+export const productNeeds = (p: ProductItem) => [
+  p.image && !p.imageAlt?.trim() && 'what the photo shows',
+  p.action === 'buy' && !p.thanks?.trim() && 'the “After they pay” note',
+  p.digital?.checkout && !p.digital.thanks?.trim() && 'the digital copy’s “After they pay” note',
+].filter((x): x is string => !!x);
+// the series or product a field belongs to, from the field's name in the form ("products.3.digital.thanks"); the content
+// check that runs a field's own checks has no form, and the nightly tests check the files with the helpers above
+const itemOf = <T>(all: Record<string, any>, meta: { name?: string } | undefined): T | undefined => {
+  const [list, index] = meta?.name?.split('.') ?? [];
+  return all?.[list]?.[Number(index)];
+};
+const needing = (what: string) => (_v: unknown, all: Record<string, any>, meta: { name?: string }) => {
+  const p = itemOf<ProductItem>(all, meta);
+  return p && productNeeds(p).includes(what) ? `Needed: ${what}` : undefined;
+};
+
 const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
   {
     type: 'object',
@@ -542,9 +581,9 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       text('price', 'Price', { description: 'For shoots and commissions, as buyers see it, e.g. $100 or priced per piece. A "Buy now" price comes from its Stripe Payment Link: to change it, make a new link in Stripe and paste it below.' }),
       text('kind', 'Kind', { required: true, options: ['zine', 'download', 'commission', 'shoot', 'gift card'] }),
       { type: 'image', name: 'image', label: 'Photo' },
-      text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.' }),
+      text('imageAlt', 'What the photo shows', { description: 'A sentence for people who can’t see the photo; screen readers read it out.', ui: { validate: needing('what the photo shows') } } as Partial<TinaField>),
       { type: 'image', name: 'examples', label: 'More pictures', list: true, description: 'Optional: more examples, shown as small frames under the photo. Clicking one shows it big.' },
-      paragraph('description', 'Description'),
+      paragraph('description', 'Description', { required: true }),
       text('includes', 'What you get', { description: 'Under "Buy now", e.g. a printed zine, 24 pages, A6. Until it is filled in, the page says it is needed.' }),
       text('shipping', 'Shipping', { description: 'Under "Buy now", for things you post: the cost, and how soon you send it. Until it is filled in, a zine’s page says it is needed.' }),
       text('action', 'Button', {
@@ -555,7 +594,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
           { value: 'ask', label: 'Ask about a commission (contact page)' },
         ],
       }),
-      paragraph('thanks', 'After they pay', { description: 'For "Buy now": shown on the thank-you page buyers land on after paying, e.g. when you send it or what to email you.' }),
+      paragraph('thanks', 'After they pay', { description: 'For "Buy now": shown on the thank-you page buyers land on after paying, e.g. when you send it or what to email you.', ui: { component: 'textarea', validate: needing('the “After they pay” note') } } as Partial<TinaField>),
       link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'For "Buy now": paste the product’s Payment Link from Stripe.' }),
       {
         type: 'object',
@@ -565,7 +604,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
         fields: [
           link('checkout', 'Stripe Payment Link', { prefix: 'https://buy.stripe.com/' }, { description: 'The digital copy’s Payment Link from Stripe.' }),
           text('includes', 'What you get', { description: 'Under "Buy digital", e.g. a PDF of the zine, emailed by me.' }),
-          paragraph('thanks', 'After they pay', { description: 'Shown on the digital copy’s thank-you page.' }),
+          paragraph('thanks', 'After they pay', { description: 'Shown on the digital copy’s thank-you page.', ui: { component: 'textarea', validate: needing('the digital copy’s “After they pay” note') } } as Partial<TinaField>),
         ],
       },
       { type: 'boolean', name: 'soldOut', label: 'Sold out', description: 'Takes it off the shop and the home page. Its page stays up and says sold out, so links to it still work.' },

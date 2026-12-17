@@ -2,7 +2,7 @@
 // names, so a key in a file that the schema lacks would be deleted the first time she clicks Save.
 import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { collections, pageSlug } from '../tina/schema.ts';
+import { collections, pageSlug, untoldPictures, productNeeds } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
 import { socials, shopLink, poBoxLines } from '../src/data/site.ts';
 import { kinds, thinned } from '../src/data/collage.ts';
@@ -185,10 +185,9 @@ test('a cleared PO box gives no address lines', () => {
 // "make sure all art has image descriptions ... and all the poems are transcribed for screen readers" (Joe, 2026-12-14)
 test('every piece of art and product photo has its words or a description, and a screen reader hears it', async ({ page }) => {
   const { series } = JSON.parse(readFileSync('src/content/work/work.json', 'utf8'));
-  const told = (s, src) => [...(s.words ?? []), ...(s.descriptions ?? [])].find((d) => d.image === src)?.text?.trim();
-  expect(series.flatMap((s) => s.images.filter((src) => !told(s, src)).map((src) => `${s.slug}: ${src}`))).toEqual([]);
+  expect(series.flatMap((s) => untoldPictures(s).map((file) => `${s.slug}: ${file}`))).toEqual([]);
   const { products } = JSON.parse(readFileSync('src/content/shop/shop.json', 'utf8'));
-  expect(products.filter((p) => p.image && !p.imageAlt?.trim()).map((p) => `${p.slug}: what the photo shows`)).toEqual([]);
+  expect(products.flatMap((p) => productNeeds(p).map((what) => `${p.slug}: ${what}`))).toEqual([]);
   const s = series.find((x) => x.words?.length && x.descriptions?.length) ?? series.find((x) => x.words?.length);
   await page.goto(`/work/${s.slug}`);
   // words stay behind when she takes their picture out of the series
@@ -201,6 +200,30 @@ test('every piece of art and product photo has its words or a description, and a
   await page.goto('/work/everything');
   const shown = series.find((x) => x.descriptions?.length).descriptions[0];
   await expect(page.locator(`a[href="${shown.image}"] img`).first()).toHaveAttribute('alt', new RegExp(`^${shown.text.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+});
+
+// The editor won't save a picture with neither its words nor a description, or a product missing what its page and
+// thank-you page show (Joe, DECISIONS.md 2026-12-17). Tina runs each field's check with the whole form and the field's
+// name in it, like here.
+test('the editor holds Save until each picture is told and each product has its notes', () => {
+  test.skip(test.info().project.name !== 'desktop', 'pure check');
+  const field = (collection, ...path) =>
+    path.reduce((parent, name) => parent.fields.find((f) => f.name === name), collections.find((c) => c.name === collection));
+  const series = { images: ['/kit/a.jpg', '/kit/b.jpg', '/kit/c.jpg'], words: [{ image: '/kit/a.jpg' }], descriptions: [{ image: '/kit/b.jpg' }] };
+  const images = field('work', 'series', 'images');
+  expect(images.ui.validate(series.images, { series: [{}, series] }, { name: 'series.1.images' })).toMatch(/: c\.jpg$/);
+  expect(images.ui.validate(series.images, { series: [{}, { ...series, images: series.images.slice(0, 2) }] }, { name: 'series.1.images' })).toBeUndefined();
+
+  const ready = { image: '/kit/p.jpg', imageAlt: 'a zine', action: 'buy', thanks: 'I post it Monday.', digital: { checkout: 'https://buy.stripe.com/x', thanks: 'Check your email.' } };
+  expect(productNeeds(ready)).toEqual([]);
+  expect(productNeeds({ ...ready, action: 'contact', thanks: '' })).toEqual([]);
+  expect(productNeeds({ ...ready, imageAlt: ' ', thanks: '', digital: { checkout: 'https://buy.stripe.com/x' } })).toEqual([
+    'what the photo shows', 'the “After they pay” note', 'the digital copy’s “After they pay” note',
+  ]);
+  const thanks = field('shop', 'products', 'thanks');
+  expect(thanks.ui.validate('', { products: [{ ...ready, thanks: '' }] }, { name: 'products.0.thanks' })).toBe('Needed: the “After they pay” note');
+  expect(thanks.ui.validate('', { products: [{ ...ready, imageAlt: '' }] }, { name: 'products.0.thanks' })).toBeUndefined();
+  expect(field('shop', 'products', 'description').required).toBe(true);
 });
 
 // Pearl's design settings (Site details and each page's "Margin collage"), 2026-12-16
