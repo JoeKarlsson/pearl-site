@@ -1,6 +1,6 @@
 // What axe can't see: her pages read with a low-vision reader's spacing, by keyboard, and in Windows' high
 // contrast mode. Hand-placed collage and fixed-size paper shapes are what these break.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, useVirtualTime } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { coveredText, cutText } from './covered-text.mjs';
 import { sectionsRunTogether } from './sections.mjs';
@@ -60,22 +60,30 @@ for (const path of sitemap) {
 
   test(`${path}: every Tab stop shows its focus ring on screen, and Tab gets out the other end`, async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'a keyboard');
-    // every one of its ~100 pieces lifts out as Tab reaches it, and each stop waits out that move (0.22s)
-    test.slow(path === '/work/everything', 'a lift per piece');
+    // each stop waits for the page to come to rest (the notebook turns with the scroll, a piece lifts out as Tab
+    // reaches it), about a second of the page's time at most; on the real clock ~50 of those on the home page ran
+    // into the test's 30 s on a busy runner (2026-12-17), so the waits run on the fake clock
+    await useVirtualTime(page);
     await page.goto(path, { waitUntil: 'networkidle' });
     const stops = await page.evaluate(() => document.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])').length);
     const seen = [];
     for (let i = 0; i <= stops; i++) {
       await page.keyboard.press('Tab');
-      const stop = await page.evaluate(async () => {
+      // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest. The
+      // collage's own moves (the margin, the desk's jewels) never carry a link, and keep coming.
+      let lastY;
+      await page.until(async () => {
+        const { y, moving } = await page.evaluate(() => ({
+          y: scrollY,
+          moving: document.getAnimations().some((a) => !a.effect?.target?.closest?.('.scatter, .deco') && a.playState !== 'finished' && a.playState !== 'idle'),
+        }));
+        const still = y === lastY && !moving;
+        lastY = y;
+        return still;
+      }, `${path}: the page comes to rest after Tab ${i + 1}`);
+      const stop = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body) return null;
-        // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest
-        const frame = () => new Promise(requestAnimationFrame);
-        for (let still = 0, y = scrollY; still < 3; await frame()) still = scrollY === y ? still + 1 : ((y = scrollY), 0);
-        // the collage's own moves (the margin, the desk's jewels) never carry a link, and keep coming
-        const carriesLinks = (a) => !a.effect?.target?.closest?.('.scatter, .deco');
-        await Promise.all(document.getAnimations().filter(carriesLinks).map((a) => a.finished.catch((e) => { if (e.name !== 'AbortError') throw e; })));
         el.dataset.stop ??= String(document.querySelectorAll('[data-stop]').length);
         const style = getComputedStyle(el);
         const r = el.getBoundingClientRect();
