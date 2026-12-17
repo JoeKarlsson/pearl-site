@@ -140,10 +140,10 @@ test('the facing page\'s actions act on the piece shown', async ({ page, context
   const tile = page.locator('[data-gallery] a').nth(1);
   await tile.click();
   const acts = page.locator('dialog.viewer .acts [data-act]');
-  await expect(acts).toHaveText(['send it as a postcard', await tile.getAttribute('data-shop-label'), 'copy a link to it']);
-  await expect(acts.nth(1)).toHaveAttribute('href', await tile.getAttribute('data-shop'));
-  await acts.nth(2).click();
-  await expect(acts.nth(2)).toHaveText('link copied');
+  await expect(acts).toHaveText([await tile.getAttribute('data-shop-label'), 'copy a link to it']);
+  await expect(acts.nth(0)).toHaveAttribute('href', await tile.getAttribute('data-shop'));
+  await acts.nth(1).click();
+  await expect(acts.nth(1)).toHaveText('link copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(await tile.getAttribute('data-piece'), page.url()).href);
 });
 

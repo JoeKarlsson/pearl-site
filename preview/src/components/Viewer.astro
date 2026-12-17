@@ -2,7 +2,8 @@
 // The detail view a page's [data-gallery] tiles open in (scrapbook.js): one piece at a time, as a plate and its facing
 // page on her red table, with the whole series under it as a contact sheet, the piece you're on circled in red grease
 // pencil (Joe's pick "6b", DECISIONS.md 2026-12-17). No numbers anywhere: "no one really gives a fuck about that".
-// The facing page carries her piece menu's actions (PieceMenu.astro, which a right-click on a piece still opens).
+// The facing page carries the way to the shop and copy a link to it, from her piece menu (PieceMenu.astro, which a
+// right-click on a piece still opens); not "send it as a postcard" (Joe, DECISIONS.md 2026-12-17).
 import PieceMenu from './PieceMenu.astro';
 interface Props { label: string }
 const { label } = Astro.props;
@@ -22,7 +23,6 @@ const { label } = Astro.props;
         <p class="about"></p>
         <p class="poem"></p>
         <ul class="acts">
-          <li><button type="button" data-act="send">send it as a postcard</button></li>
           <li><a data-act="shop" href="/shop">commission one like it</a></li>
           <li><button type="button" data-act="copy">copy a link to it</button></li>
         </ul>
