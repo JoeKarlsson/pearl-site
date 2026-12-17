@@ -66,13 +66,27 @@ const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), sha
   { names: ['pearl-heart', 'star-pearl'].map(cut), share: 0.3, steps: [40, 60, 80] }];
 const overlapOf = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-for (const width of [1128, 820, 342]) {
-  const board = moodBoard({ pieces: boardPieces, things: boardThings, kinds: boardKinds, width });
-  const boxes = [...board.pieces.map((p, i) => ({ ...p, kind: 'piece', i })), ...board.things.map((t) => ({ ...t, kind: 'thing' }))];
+// Where a board breaks "two rows of her work first, and never two of her things in a row": one line per thing out of place.
+const boxesOf = (board) => [...board.pieces.map((p, i) => ({ ...p, kind: 'piece', i })), ...board.things.map((t) => ({ ...t, kind: 'thing' }))];
+const thingsOutOfPlace = (board, width) => {
+  const boxes = boxesOf(board);
   // the column a box starts in, and what sits right above it there
   const colW = (width - board.gap * (board.cols - 1)) / board.cols;
   const columnOf = (b) => Math.floor((b.x + 1) / (colW + board.gap));
   const above = (b) => boxes.filter((o) => o !== b && o.y + o.h <= b.y + 1 && columnOf(o) <= columnOf(b) && columnOf(o) + Math.round(o.w / colW) > columnOf(b) - 1 && o.x < b.x + b.w && o.x + o.w > b.x);
+  return boxes.filter((b) => b.kind === 'thing').flatMap((t) => {
+    const over = above(t);
+    if (over.filter((o) => o.kind === 'piece').length < 2) return [`a thing at y ${Math.round(t.y)} has fewer than two pieces above it`];
+    const nearest = over.sort((a, b) => b.y + b.h - (a.y + a.h))[0];
+    return nearest.kind === 'piece' ? [] : [`the thing at y ${Math.round(t.y)} sits under another thing, not a piece`];
+  });
+};
+
+for (const width of [1128, 820, 342]) {
+  const board = moodBoard({ pieces: boardPieces, things: boardThings, kinds: boardKinds, width });
+  const boxes = boxesOf(board);
+  const colW = (width - board.gap * (board.cols - 1)) / board.cols;
+  const columnOf = (b) => Math.floor((b.x + 1) / (colW + board.gap));
 
   test(`the everything board at ${width}px: every piece placed once, square-on, inside the board, nothing on top of another`, () => {
     assert.equal(board.pieces.filter(Boolean).length, boardPieces.length);
@@ -82,12 +96,7 @@ for (const width of [1128, 820, 342]) {
   });
 
   test(`the everything board at ${width}px opens with two rows of her work, and never puts two of her things in a row`, () => {
-    for (const t of board.things.map((x) => boxes.find((b) => b.kind === 'thing' && b.x === x.x && b.y === x.y))) {
-      const over = above(t);
-      assert.ok(over.filter((o) => o.kind === 'piece').length >= 2, `a thing at y ${Math.round(t.y)} has two pieces above it`);
-      const nearest = over.sort((a, b) => b.y + b.h - (a.y + a.h))[0];
-      assert.equal(nearest.kind, 'piece', `the thing at y ${Math.round(t.y)} sits under a piece, not another thing`);
-    }
+    assert.deepEqual(thingsOutOfPlace(board, width), []);
     if (width < 600) for (const t of board.things) assert.ok(t.w <= colW * 0.63 && t.h <= colW * 0.63, `a phone's thing ${t.name} stays small (${Math.round(t.w)}x${Math.round(t.h)})`);
   });
 
@@ -118,6 +127,17 @@ for (const width of [1128, 820, 342]) {
     }
   });
 }
+
+// Pearl taking one picture out of dirty kiss in the CMS (2026-12-17) left a wide piece as a column's only opening piece,
+// and a wide thing landing on a column that ended on one of her things; the board holds its order whatever she removes.
+test('the everything board keeps her things under two pieces whichever picture she takes out', () => {
+  const bad = [];
+  for (const width of [1128, 820]) for (let k = 0; k < boardPieces.length; k++) {
+    const pieces = boardPieces.filter((_, j) => j !== k);
+    bad.push(...thingsOutOfPlace(moodBoard({ pieces, things: boardThings, kinds: boardKinds, width }), width).map((m) => `without picture ${k} at ${width}px: ${m}`));
+  }
+  assert.deepEqual(bad, []);
+});
 
 test('a click in the viewer is on the picture only where the fitted picture is, not the empty band round it', () => {
   // a 1000x500 box holding a tall 400x800 picture: fitted to 250x500, centred from x 375 to 625
