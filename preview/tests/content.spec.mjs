@@ -191,7 +191,8 @@ test('every piece of art and product photo has its words or a description, and a
   expect(products.filter((p) => p.image && !p.imageAlt?.trim()).map((p) => `${p.slug}: what the photo shows`)).toEqual([]);
   const s = series.find((x) => x.words?.length && x.descriptions?.length) ?? series.find((x) => x.words?.length);
   await page.goto(`/work/${s.slug}`);
-  const poem = s.words[0];
+  // words stay behind when she takes their picture out of the series
+  const poem = s.words.find((w) => s.images.includes(w.image));
   const first = poem.text.split('\n').find(Boolean).trim();
   await page.locator(`[data-gallery] a[href="${poem.image}"]`).click();
   // the open poem's words are printed beside it (Pearl: "Show details like ... poem text"), so its picture says they follow

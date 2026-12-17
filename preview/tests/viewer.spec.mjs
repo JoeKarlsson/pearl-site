@@ -37,7 +37,7 @@ test('the viewer shows no count, the piece whole with nothing over it, and circl
 test('a poem reads in full beside its picture', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'the wide layout, where the facing page sits beside the plate');
   const s = series.find((x) => x.words?.length);
-  const poem = s.words.toSorted((a, b) => b.text.length - a.text.length)[0];
+  const poem = s.words.filter((w) => s.images.includes(w.image)).toSorted((a, b) => b.text.length - a.text.length)[0];
   await page.goto(`/work/${s.slug}`, { waitUntil: 'networkidle' });
   await page.locator(`[data-gallery] a[href="${poem.image}"]`).click();
   const facing = page.locator('dialog.viewer .info');
