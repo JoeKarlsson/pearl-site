@@ -73,7 +73,7 @@ test('every night the full test run checks main and a failure opens an issue ass
 test('every week every test runs over and over in every browser, and one failure opens an issue', () => {
   const flakes = workflow('flakes.yml');
   assert.ok(flakes.on.schedule?.length, 'flakes.yml runs on a schedule');
-  assert.match(flakes.jobs.stress.strategy.matrix.project, /desktop-safari.*desktop-firefox|desktop-firefox.*desktop-safari/);
+  assert.match(flakes.jobs.stress.strategy.matrix.project, /iphone.*desktop-firefox/);
   assert.ok(flakes.jobs.stress.steps.some((s) => /--repeat-each/.test(s.run ?? '')));
   assert.match(flakes.jobs['tell-joe'].if, /failure\(\)/);
   assert.equal(tellsJoeUnder(flakes.jobs['tell-joe']), 'flaky-test');

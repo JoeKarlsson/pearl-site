@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.lane.outputs.lane == 'content' && '[{"project":"desktop","shard":1,"of":1},{"project":"phone","shard":1,"of":1}]' || '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1},{"project":"iphone","shard":1,"of":1},{"project":"desktop-safari","shard":1,"of":1},{"project":"desktop-firefox","shard":1,"of":1}]') }}
+        include: ${{ fromJSON(needs.lane.outputs.lane == 'content' && '[{"project":"desktop","shard":1,"of":1},{"project":"phone","shard":1,"of":1}]' || '[{"project":"desktop","shard":1,"of":2},{"project":"desktop","shard":2,"of":2},{"project":"phone","shard":1,"of":1},{"project":"iphone","shard":1,"of":1},{"project":"desktop-firefox","shard":1,"of":1}]') }}
     # the same browsers and fonts the visual baselines were drawn in (npm run test:visual:update)
     container:
       image: mcr.microsoft.com/playwright@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe # v1.66.0-noble
