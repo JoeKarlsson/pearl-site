@@ -1,4 +1,4 @@
-import { test, expect, content } from './fixtures.mjs';
+import { test, expect, content, useVirtualTime } from './fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -114,7 +114,11 @@ for (const path of sitemap) {
     const swapped = (r) => r.resourceType() === 'image' && /ERR_ABORTED|cancelled/i.test(r.failure()?.errorText ?? '');
     page.on('requestfailed', (r) => swapped(r) || problems.push(`failed (${r.failure()?.errorText}): ${r.url()}`));
     page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()}: ${r.url()}`));
+    await useVirtualTime(page);
     await page.goto(path, { waitUntil: 'networkidle' });
+    // the page's own timers (the typewriter, the stamps, the collage pasting in) run on the fake clock: give them
+    // their first seconds, so an error one of them throws is seen
+    await page.advance(3000);
     expect(problems).toEqual([]);
     const broken = await page.$$eval('img', (imgs) => imgs.filter((i) => i.complete && i.currentSrc && !i.naturalWidth).map((i) => i.currentSrc));
     expect(broken, 'pictures that loaded but show nothing').toEqual([]);
@@ -125,6 +129,8 @@ for (const path of sitemap) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll at 320').toBe(0);
       expect(await cutText(page), 'text past the screen edge at 320').toEqual([]);
     }
+    // axe waits on the page's timers between its checks, so the clock runs on its own again
+    await page.clock.resume();
     // best-practice too: it caught the home page's two sticker sheets sharing one name
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(', ')}`)).toEqual([]);
@@ -137,6 +143,7 @@ for (const path of sitemap) {
 for (const path of sitemap) {
   test(`${path}: no decoration sits on text or on her work`, async ({ page }, info) => {
     if (info.project.name === 'desktop') await page.setViewportSize({ width: 740, height: 900 });
+    await useVirtualTime(page);
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(await coveredText(page)).toEqual([]);
     expect(await coveredWork(page)).toEqual([]);
@@ -482,12 +489,12 @@ test('the first Tab offers to skip the header, and it lands on the page', async 
 test('the home page holds still while it loads', async ({ page }, info) => {
   test.skip(info.project.name === 'iphone', 'layout-shift entries are Chromium only');
   await page.goto('/', { waitUntil: 'networkidle' });
-  // the buffered entries arrive in the observer's first callback; a page with no shifts never calls it
-  const cls = await page.evaluate(() => new Promise((done) => {
-    let sum = 0;
-    new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) sum += e.value; })).observe({ type: 'layout-shift', buffered: true });
-    setTimeout(() => done(sum), 500);
-  }));
+  // a buffered observer holds the shifts so far from the moment it observes, so takeRecords hands them over at once
+  const cls = await page.evaluate(() => {
+    const observer = new PerformanceObserver(() => {});
+    observer.observe({ type: 'layout-shift', buffered: true });
+    return observer.takeRecords().filter((e) => !e.hadRecentInput).reduce((sum, e) => sum + e.value, 0);
+  });
   expect(cls).toBeLessThan(0.05);
 });
 

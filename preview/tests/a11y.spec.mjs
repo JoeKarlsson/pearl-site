@@ -35,6 +35,7 @@ const clippedText = (page) => page.evaluate(() => {
 for (const path of sitemap) {
   test(`${path}: reads whole with a reader's own text spacing`, async ({ page }, info) => {
     test.skip(!['desktop', 'phone'].includes(info.project.name), 'layout, desktop and phone');
+    await useVirtualTime(page);
     await page.goto(path, { waitUntil: 'networkidle' });
     await page.addStyleTag({ content: READER_SPACING });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sideways scroll').toBe(0);
