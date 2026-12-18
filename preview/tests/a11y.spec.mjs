@@ -45,12 +45,13 @@ for (const path of sitemap) {
 
   test(`${path}: no section runs into the next, and no margin piece is cut off at the page's end`, async ({ page }, info) => {
     test.skip(!['desktop', 'phone'].includes(info.project.name), 'layout, desktop and phone');
+    await useVirtualTime(page);
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(await sectionsRunTogether(page), 'sections overlapping').toEqual([]);
     // looked at where a reader sees it, at the page's end: a drifting piece's place depends on the scroll
-    const cutPieces = await page.evaluate(async () => {
-      scrollTo(0, document.documentElement.scrollHeight);
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.untilStill(`${path}: the page comes to rest at its end`);
+    const cutPieces = await page.evaluate(() => {
       const field = document.querySelector('.scatter:not(.pinned)');
       const end = field.getBoundingClientRect().bottom;
       return [...field.querySelectorAll('.piece')].filter((el) => el.checkVisibility() && el.querySelector('img').getBoundingClientRect().bottom > end + 1).length;
@@ -69,18 +70,8 @@ for (const path of sitemap) {
     const seen = [];
     for (let i = 0; i <= stops; i++) {
       await page.keyboard.press('Tab');
-      // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest. The
-      // collage's own moves (the margin, the desk's jewels) never carry a link, and keep coming.
-      let lastY;
-      await page.until(async () => {
-        const { y, moving } = await page.evaluate(() => ({
-          y: scrollY,
-          moving: document.getAnimations().some((a) => !a.effect?.target?.closest?.('.scatter, .deco') && a.playState !== 'finished' && a.playState !== 'idle'),
-        }));
-        const still = y === lastY && !moving;
-        lastY = y;
-        return still;
-      }, `${path}: the page comes to rest after Tab ${i + 1}`);
+      // focus scrolls the page and the notebook turns with the scroll: look once both have come to rest
+      await page.untilStill(`${path}: the page comes to rest after Tab ${i + 1}`);
       const stop = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body) return null;

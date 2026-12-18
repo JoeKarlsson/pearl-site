@@ -84,4 +84,18 @@ export const useVirtualTime = async (page) => {
       await page.clock.runFor(SLICE);
     }
   };
+  // moves the fake clock until the page has come to rest: the scroll hasn't moved since the last look and no
+  // animation is still going, but for the collage's own moves (the margin, the desk's jewels), which keep coming
+  page.untilStill = async (message, within) => {
+    let lastY;
+    await page.until(async () => {
+      const { y, moving } = await page.evaluate(() => ({
+        y: scrollY,
+        moving: document.getAnimations().some((a) => !a.effect?.target?.closest?.('.scatter, .deco') && a.playState !== 'finished' && a.playState !== 'idle'),
+      }));
+      const still = y === lastY && !moving;
+      lastY = y;
+      return still;
+    }, message, within);
+  };
 };

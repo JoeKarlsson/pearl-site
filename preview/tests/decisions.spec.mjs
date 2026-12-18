@@ -1,5 +1,5 @@
 // Each test pins a verdict from DECISIONS.md, quoted where it helps. When a verdict changes, change its test.
-import { test, expect, content } from './fixtures.mjs';
+import { test, expect, content, useVirtualTime } from './fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -273,14 +273,17 @@ test('the typewriter shows on phones and stays a sensible size on tablets', asyn
 
 test('with reduced motion the home page stands still and the notebook reads as stacked pages', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await useVirtualTime(page);
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(page.locator('html')).not.toHaveAttribute('data-book-live');
   await expect(page.locator('.stacked').first()).toBeVisible();
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise(requestAnimationFrame); }
-  });
+  for (let y = 0; y < await page.evaluate(() => document.documentElement.scrollHeight); y += 600) {
+    await page.evaluate((to) => scrollTo(0, to), y);
+    await page.advance(100);
+  }
   const moving = await page.evaluate(() => [
-    ...document.getAnimations().filter((a) => a.playState === 'running').map((a) => `${a.constructor.name} on ${a.effect?.target?.className}`),
+    // on the fake clock an animation waits paused for the clock to move it, so any that hasn't ended counts
+    ...document.getAnimations().filter((a) => a.playState !== 'finished' && a.playState !== 'idle').map((a) => `${a.constructor.name} on ${a.effect?.target?.className}`),
     ...[...document.querySelectorAll('[data-drift]')].filter((el) => el.style.translate).map((el) => `drifted: ${el.getAttribute('src')}`),
   ]);
   expect(moving).toEqual([]);
