@@ -7,14 +7,14 @@ export const DECORATION = '.deco, .sticker, .scatter, .field, img.t, img.tape, .
 // Her pieces: series tiles and product photos. Tape may hold an edge, so only the inner 60% counts.
 const WORK = '.tiles img, img.work';
 
-// Every scan here measures the page at rest on the tests' fake clock, so call useVirtualTime (fixtures.mjs) before
-// page.goto: on the real clock a slow machine measured titles mid-stamp and waits ran out (2026-12-17).
+// The decoration scans measure each screen at rest on the tests' fake clock, so call useVirtualTime (fixtures.mjs)
+// before page.goto: on the real clock a slow machine measured titles mid-stamp and waits ran out (2026-12-17).
 
-// text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it
-// (a title being stamped in starts a little big and turned, so it waits for the page to come to rest first)
-export const cutText = async (page) => {
-  await page.untilStill('the page comes to rest before its text is measured');
-  return page.evaluate(() => {
+// text cut off at the screen's edge: html's overflow-x: clip hides it, so scrollWidth can't see it. A title being
+// stamped in starts a little big and turned, so every animation that ends is jumped to its end first: no clock, no wait.
+export const cutText = (page) =>
+  page.evaluate(() => {
+    for (const a of document.getAnimations()) if (Number.isFinite(a.effect?.getComputedTiming().endTime)) a.finish();
     const walker = document.createTreeWalker(document.querySelector('.wrap'), NodeFilter.SHOW_TEXT);
     const cut = [];
     for (let n; (n = walker.nextNode());) {
@@ -26,7 +26,6 @@ export const cutText = async (page) => {
     }
     return [...new Set(cut)];
   });
-};
 
 export const coveredText = (page) => covered(page, 'text');
 export const coveredWork = (page) => covered(page, 'work');
