@@ -131,7 +131,7 @@ test('the cart: added things check out together in one Stripe checkout, and the 
   // the real route, which has no Stripe key in tests: the post reaches it (a page load the 404 page setting once sent
   // to the static files, which answered 405) and it sends the buyer back to say checkout didn't open
   await page.getByRole('button', { name: 'check out' }).click();
-  await page.waitForURL('**/cart?failed=stripe');
+  await page.waitForURL('**/cart?failed=stripe&reason=no_key');
   await expect(page.locator('[data-cart-failed]')).toBeVisible();
 
   let sent;

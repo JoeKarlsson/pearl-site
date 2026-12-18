@@ -66,8 +66,8 @@ test('the cart counts checkouts, removals, returns from Stripe and failures', as
   await page.reload();
   expect(await names(page)).not.toContain('Checkout Abandoned');
 
-  await page.goto('/cart?failed=stripe');
-  expect(await sent(page, 'Checkout Failed')).toEqual([{ why: 'stripe', path: '/cart' }]);
+  await page.goto('/cart?failed=stripe&reason=resource_missing');
+  expect(await sent(page, 'Checkout Failed')).toEqual([{ why: 'stripe', reason: 'resource_missing', path: '/cart' }]);
 });
 
 test('a purchase is counted once, from the cart or a buy now link', async ({ page }) => {

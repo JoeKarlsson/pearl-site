@@ -74,7 +74,7 @@
     const known = () => read().filter((l) => Object.hasOwn(items, l.link));
     if (query.has('failed')) {
       page.querySelector('[data-cart-failed]').hidden = false;
-      track('Checkout Failed', { why: query.get('failed') });
+      track('Checkout Failed', { why: query.get('failed'), reason: query.get('reason') ?? 'unknown' });
     }
     // back from Stripe's checkout without paying; the mark comes off so a reload doesn't count it again
     if (query.has('returned')) {

@@ -2,7 +2,7 @@
 // Stripe checkout it asks for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cartItems, checkoutForm, readCart } from '../../src/lib/cart.js';
+import { cartItems, checkoutForm, readCart, stripeFailureReason } from '../../src/lib/cart.js';
 
 const links = {
   zine: { price: 'price_zine', cents: 500, fields: 0, shipping: ['shr_mail', 'shr_pickup'] },
@@ -49,4 +49,11 @@ test('one checkout for the whole cart, shipping asked only when something printe
   const digital = checkoutForm([{ link: 'pdf', qty: 1 }], items, 'https://shop.test');
   assert.equal(digital.has('shipping_address_collection[allowed_countries][0]'), false);
   assert.equal(digital.has('shipping_options[0][shipping_rate]'), false);
+});
+
+test("a Stripe refusal is reported by its code or type, never its message", () => {
+  assert.equal(stripeFailureReason(400, { type: 'invalid_request_error', code: 'resource_missing', message: 'No such price: price_x' }), 'resource_missing');
+  assert.equal(stripeFailureReason(401, { type: 'invalid_request_error', message: 'Invalid API Key provided: rk_live_****' }), 'invalid_request_error');
+  assert.equal(stripeFailureReason(502, undefined), 'http_502');
+  assert.equal(stripeFailureReason(400, { code: 'Email jane@example.com is invalid' }), 'http_400');
 });

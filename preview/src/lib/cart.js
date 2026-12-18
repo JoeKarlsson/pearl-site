@@ -64,3 +64,10 @@ export function checkoutForm(lines, items, origin) {
   }
   return form;
 }
+
+// What went wrong for the "Checkout Failed" event: Stripe's error code (e.g. "resource_missing"), else its error type,
+// else the HTTP status. Only Stripe's fixed identifiers, never its message, which can quote the buyer's input.
+export function stripeFailureReason(status, error) {
+  const id = error?.code ?? error?.type;
+  return typeof id === 'string' && /^[a-z0-9_]{1,64}$/.test(id) ? id : `http_${status}`;
+}
