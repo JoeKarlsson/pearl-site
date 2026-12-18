@@ -5,7 +5,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { products, stripeLinks } from '../../data/site';
-import { cartItems, checkoutForm, readCart, stripeFailureReason } from '../../lib/cart.js';
+import { cartItems, checkoutForm, openStripeCheckout, readCart } from '../../lib/cart.js';
 
 export const prerender = false;
 
@@ -26,15 +26,7 @@ export const POST: APIRoute = async ({ request }) => {
     console.error('STRIPE_CHECKOUT_KEY is not set');
     return back('stripe', 'no_key');
   }
-  const res = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.STRIPE_CHECKOUT_KEY}` },
-    body: checkoutForm(lines, items, new URL(request.url).origin),
-  });
-  const body = (await res.json()) as { url?: string; error?: { message?: string; code?: string; type?: string } };
-  if (!res.ok || !body.url) {
-    console.error('Stripe refused the checkout:', res.status, body.error?.message);
-    return back('stripe', stripeFailureReason(res.status, body.error));
-  }
-  return Response.redirect(body.url, 303);
+  const opened = await openStripeCheckout(fetch, env.STRIPE_CHECKOUT_KEY, checkoutForm(lines, items, new URL(request.url).origin));
+  if ('reason' in opened) return back('stripe', opened.reason);
+  return Response.redirect(opened.url, 303);
 };

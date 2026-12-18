@@ -71,3 +71,32 @@ export function stripeFailureReason(status, error) {
   const id = error?.code ?? error?.type;
   return typeof id === 'string' && /^[a-z0-9_]{1,64}$/.test(id) ? id : `http_${status}`;
 }
+
+// Asks Stripe for one checkout session. Returns { url } to send the buyer to, or { reason } it didn't open, for the
+// cart's "Checkout Failed" event: a network failure and a reply that isn't JSON come back as reasons too, not throws.
+/** @returns {Promise<{ url: string } | { reason: string }>} */
+export async function openStripeCheckout(fetchStripe, key, form) {
+  let res;
+  try {
+    res = await fetchStripe('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}` },
+      body: form,
+    });
+  } catch (err) {
+    console.error('Stripe unreachable:', err?.message);
+    return { reason: 'stripe_unreachable' };
+  }
+  let body;
+  try {
+    body = await res.json();
+  } catch {
+    console.error('Stripe sent a reply that is not JSON:', res.status);
+    return { reason: 'stripe_bad_reply' };
+  }
+  if (!res.ok || !body?.url) {
+    console.error('Stripe refused the checkout:', res.status, body?.error?.message);
+    return { reason: stripeFailureReason(res.status, body?.error) };
+  }
+  return { url: body.url };
+}

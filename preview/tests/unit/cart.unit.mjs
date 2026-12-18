@@ -2,7 +2,7 @@
 // Stripe checkout it asks for.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cartItems, checkoutForm, readCart, stripeFailureReason } from '../../src/lib/cart.js';
+import { cartItems, checkoutForm, openStripeCheckout, readCart, stripeFailureReason } from '../../src/lib/cart.js';
 
 const links = {
   zine: { price: 'price_zine', cents: 500, fields: 0, shipping: ['shr_mail', 'shr_pickup'] },
@@ -56,4 +56,12 @@ test("a Stripe refusal is reported by its code or type, never its message", () =
   assert.equal(stripeFailureReason(401, { type: 'invalid_request_error', message: 'Invalid API Key provided: rk_live_****' }), 'invalid_request_error');
   assert.equal(stripeFailureReason(502, undefined), 'http_502');
   assert.equal(stripeFailureReason(400, { code: 'Email jane@example.com is invalid' }), 'http_400');
+});
+
+test('a checkout Stripe can\'t open comes back as a reason, never a throw', async () => {
+  const reply = (status, text) => async () => new Response(text, { status });
+  assert.deepEqual(await openStripeCheckout(async () => { throw new TypeError('fetch failed'); }, 'rk', 'x'), { reason: 'stripe_unreachable' });
+  assert.deepEqual(await openStripeCheckout(reply(502, '<html>Bad gateway</html>'), 'rk', 'x'), { reason: 'stripe_bad_reply' });
+  assert.deepEqual(await openStripeCheckout(reply(400, '{"error":{"type":"invalid_request_error","code":"resource_missing"}}'), 'rk', 'x'), { reason: 'resource_missing' });
+  assert.deepEqual(await openStripeCheckout(reply(200, '{"url":"https://checkout.stripe.com/c/pay/cs_1"}'), 'rk', 'x'), { url: 'https://checkout.stripe.com/c/pay/cs_1' });
 });
