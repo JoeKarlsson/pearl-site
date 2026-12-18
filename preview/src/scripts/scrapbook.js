@@ -143,7 +143,7 @@ if (!still && (drifters.length || books.length)) {
       if (fit) root.style.setProperty('--fit', fit);
       centreStages();
     };
-    // pinned for now, and measured once the rest of this script has run, so the sheet's seat is listening
+    // pinned straight away, and measured once the rest of this script has run, so the sheet's seat is listening
     root.setAttribute('data-book-live', '');
     queueMicrotask(pinOrLay);
     addEventListener('resize', pinOrLay);
