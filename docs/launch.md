@@ -1,6 +1,26 @@
 # Launch runbook
 
-The site passes the launch checklist on the preview (pearl-preview.pearlmonroe.workers.dev). It stays there, out of search, until Pearl has her domain (DECISIONS.md, 2026-12-10). This page is everything left, in order. `<domain>` is her domain once she picks it (pearlmonroe.com is registered to someone since 2016; check whether it's hers first, `docs/domain-and-hosting.md`).
+**Launched on pearlmonroe.fyi on 2026-12-19.** `<domain>` below is pearlmonroe.fyi. The steps stay as the record of how; this is where each stands.
+
+Done 2026-12-19:
+
+- The launch commit (section 3) and its deploy; the workers.dev address and preview URLs are off (`preview/wrangler.jsonc`).
+- pearlmonroe.fyi: TLS 1.2 minimum, Always Use HTTPS, HSTS 12 months with No-Sniff (no subdomains, no preload), DNSSEC (Cloudflare Registrar adds the DS itself), a proxied `www` AAAA `100::` and a Redirect Rule `*://www.pearlmonroe.fyi/*` → `https://pearlmonroe.fyi/${2}` (301, query kept), DMARC reject, Email Routing's MX and SPF.
+- ontheshelfstudio.com: the same TLS and HSTS settings, a Redirect Rule `*://*ontheshelfstudio.com/*` → `https://pearlmonroe.fyi/${3}` (301, query kept), `v=spf1 -all` and DMARC reject (it sends no mail).
+- Stripe: all 7 Payment Links return buyers to `https://pearlmonroe.fyi/shop/<slug>/thanks[/digital]`; the business website already read pearlmonroe.fyi.
+- Tina Cloud: `https://pearlmonroe.fyi` added to the project's Site URLs, so her editor signs in there.
+- Plausible: the preview's site renamed to pearlmonroe.fyi (Site settings → Change domain), keeping its history, goals, Pearl's access and the email reports.
+- Search Console: Domain property `sc-domain:pearlmonroe.fyi` (TXT record in Cloudflare; keep it) and the sitemap submitted.
+- Uptime: Gatus checks `Pearl Monroe · public` (200 and cert) and `Pearl Monroe ontheshelfstudio.com · public` (301), in the homelab repo's `opentofu/services/gatus/config/endpoints-sites.yaml`.
+- Section 5's curl checks: every http/https, bare/www variant reaches `https://pearlmonroe.fyi/` in one hop; no X-Robots-Tag; HSTS; TLS 1.1 refused; robots.txt, sitemap and security.txt name the domain; `https://ontheshelfstudio.com/store/p/gift-card` lands on `/shop/gift-card`.
+
+Still open:
+
+- Pearl clicks Cloudflare's "verify your email" message to hellopearlmonroe@gmail.com; then set Email Routing's catch-all (Drop now) to send to it.
+- Bing Webmaster Tools (import from Search Console) and linking Search Console in Plausible: both sign in with Joe's accounts.
+- ontheshelfstudio.com's transfer to Cloudflare Registrar was still pending on 2026-12-19 (Squarespace shows `pendingTransfer`); once it lands, turn on auto-renew and DNSSEC there.
+- Bot settings: Cloudflare's AI bot blocking is off on the zone; robots.txt alone keeps training crawlers out, as DECISIONS.md 2026-12-10 asks.
+- The section 5 checks that need a person: a real iPhone, an iPad sticker drag, desktop Safari's second spread, a test purchase, the Rich Results Test, and a few days later Search Console coverage and Plausible's 404s.
 
 ## 1. From Pearl, before launch
 
@@ -22,7 +42,7 @@ Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowle
 1. Register `<domain>` at Cloudflare Registrar, or move its nameservers to Cloudflare. Turn on DNSSEC.
 2. Serve the Worker on it: in `preview/wrangler.jsonc` add `"routes": [{ "pattern": "<domain>", "custom_domain": true }]`, plus a Redirect Rule `www.<domain>` → `https://<domain>` (301, path kept).
 3. SSL/TLS: minimum TLS 1.2, Always Use HTTPS on, HSTS 12 months with No-Sniff.
-4. Security → Bots: Bot Fight Mode off; AI Crawl Control keeps blocking AI training crawlers (Cloudflare's default on new zones) and allows search crawlers, matching robots.txt (DECISIONS.md 2026-12-10); Cloudflare's managed robots.txt off, so the site's own robots.txt is served.
+4. Security → Bots: Bot Fight Mode off and Cloudflare's managed robots.txt off, so the site's own robots.txt is served; it keeps AI training crawlers out and lets search crawlers in (DECISIONS.md 2026-12-10). Both were already so on pearlmonroe.fyi; its AI bot blocking is off too, which robots.txt covers.
 5. Email: Email Routing catch-all to hellopearlmonroe@gmail.com, SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`, DMARC `v=DMARC1; p=reject; adkim=s; aspf=s` (she sends from Gmail, not from the domain).
 6. ontheshelfstudio.com: move it to Cloudflare (`docs/domain-and-hosting.md`), then a Redirect Rule, all requests, 301, Dynamic `concat("https://<domain>", http.request.uri.path)`. `preview/public/_redirects` already sends every old Squarespace URL to its new page.
 

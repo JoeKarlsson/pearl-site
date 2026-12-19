@@ -20,7 +20,7 @@ The accounts started as Joe's and move to Pearl's one at a time; nothing tied to
 |---|---|
 | GitHub repo | Settings → Transfer ownership; history and Actions come along, the old URL redirects |
 | Tina Cloud | She makes a free account, connects the repo, and the two keys are swapped |
-| Cloudflare | Done 2026-12-16: CI deploys to her account with `CLOUDFLARE_API_TOKEN` (an account-owned Workers token made in her account) and `CLOUDFLARE_ACCOUNT_ID` (GitHub secrets), at pearl-preview.pearlmonroe.workers.dev. Her domain, pearlmonroe.fyi, is in her account too |
+| Cloudflare | Done 2026-12-16: CI deploys to her account with `CLOUDFLARE_API_TOKEN` (an account-owned Workers token made in her account) and `CLOUDFLARE_ACCOUNT_ID` (GitHub secrets), served at her domain, pearlmonroe.fyi (in her account too, live since 2026-12-19; the workers.dev address is off) |
 
 ## Editing it
 
