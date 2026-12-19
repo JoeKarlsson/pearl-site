@@ -32,7 +32,6 @@ If something looks wrong after a save, tell Joe. Every save is kept, so any chan
 ## What's still needed from you
 
 - **Check the poem words.** The words in your poem pictures are typed out as text so screen readers can read them aloud. Look them over in My work → each poem series → "Words in the pictures". One word in "a spell for building your power" couldn't be read, so it's marked `[illegible]`.
-- **Say yes to Cloudflare's email.** Cloudflare sent hellopearlmonroe@gmail.com a "verify your email" message. Once you click it, mail to anything@pearlmonroe.fyi lands in that inbox.
 
 ## Resources
 
