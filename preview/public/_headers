@@ -1,5 +1,4 @@
 /*
-  X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: default-src 'self'; img-src 'self' data: https://assets.tina.io; style-src 'self' 'unsafe-inline'; script-src 'self' https://plausible.joekarlsson.io 'sha256-1NE3WdK7L/TBcQN7RCUDIzi7S8mHuJEjqh4uRwyB7oo=' 'sha256-jj1aBWcI8q4TVaCxhxjjhsLkRKkHXUA1HeRjvUOm7Ow='; font-src 'self'; connect-src 'self' https://plausible.joekarlsson.io; frame-ancestors 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; object-src 'none'; require-trusted-types-for 'script'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

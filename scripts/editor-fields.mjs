@@ -2,7 +2,7 @@
 // each /tina-island/ endpoint a page names) and fails if any region gives none. Run after each deploy and daily
 // (.github/workflows), since a 405 from the Worker or a Tina Cloud failure leaves her editor with no fields
 // (Joe, 2026-12-16: "We cannot have regression here ever").
-// Usage: node scripts/editor-fields.mjs https://pearl-preview.pearlmonroe.workers.dev
+// Usage: node scripts/editor-fields.mjs https://pearlmonroe.fyi
 const base = process.argv[2];
 if (!base) throw new Error('usage: node scripts/editor-fields.mjs <site url>');
 

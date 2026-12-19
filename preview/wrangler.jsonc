@@ -13,5 +13,7 @@
   },
   // keeps the Worker's logs (the checkout route's errors, e.g. a missing key or a refusal from Stripe) to read in
   // the Cloudflare dashboard under Workers → pearl-preview → Logs
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // her domain (DECISIONS.md 2026-12-16); www.pearlmonroe.fyi 301s here through a Redirect Rule in her Cloudflare zone
+  "routes": [{ "pattern": "pearlmonroe.fyi", "custom_domain": true }]
 }
