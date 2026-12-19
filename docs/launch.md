@@ -11,13 +11,13 @@ Done 2026-12-19:
 - Tina Cloud: `https://pearlmonroe.fyi` added to the project's Site URLs, so her editor signs in there.
 - Plausible: the preview's site renamed to pearlmonroe.fyi (Site settings → Change domain), keeping its history, goals, Pearl's access and the email reports.
 - Search Console: Domain property `sc-domain:pearlmonroe.fyi` (TXT record in Cloudflare; keep it) and the sitemap submitted.
+- Bing Webmaster Tools: imported from Search Console (joekarlsson.io left out as a redirect-only host) and the sitemap submitted. Plausible's Search Console integration is linked to `sc-domain:pearlmonroe.fyi` (josephcarlson1).
 - Uptime: Gatus checks `Pearl Monroe · public` (200 and cert) and `Pearl Monroe ontheshelfstudio.com · public` (301), in the homelab repo's `opentofu/services/gatus/config/endpoints-sites.yaml`.
 - Section 5's curl checks: every http/https, bare/www variant reaches `https://pearlmonroe.fyi/` in one hop; no X-Robots-Tag; HSTS; TLS 1.1 refused; robots.txt, sitemap and security.txt name the domain; `https://ontheshelfstudio.com/store/p/gift-card` lands on `/shop/gift-card`.
 
 Still open:
 
 - Pearl clicks Cloudflare's "verify your email" message to hellopearlmonroe@gmail.com; then set Email Routing's catch-all (Drop now) to send to it.
-- Bing Webmaster Tools (import from Search Console) and linking Search Console in Plausible: both sign in with Joe's accounts.
 - ontheshelfstudio.com's transfer to Cloudflare Registrar was still pending on 2026-12-19 (Squarespace shows `pendingTransfer`); once it lands, turn on auto-renew and DNSSEC there.
 - Bot settings: Cloudflare's AI bot blocking is off on the zone; robots.txt alone keeps training crawlers out, as DECISIONS.md 2026-12-10 asks.
 - The section 5 checks that need a person: a real iPhone, an iPad sticker drag, desktop Safari's second spread, a test purchase, the Rich Results Test, and a few days later Search Console coverage and Plausible's 404s.
