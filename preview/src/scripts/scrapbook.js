@@ -189,7 +189,12 @@ if (!still && (drifters.length || books.length)) {
   for (const book of books) {
     const nb = book.querySelector('.nb');
     const turns = book.querySelectorAll('.leaf').length - 1;
-    const pinned = () => root.hasAttribute('data-book-live') && matchMedia('(min-width: 761px)').matches;
+    // only while it's pinned on screen: one peeking in under the desk, or scrolling away, would leap the page to it
+    const pinned = () => {
+      if (!root.hasAttribute('data-book-live') || !matchMedia('(min-width: 761px)').matches) return false;
+      const r = book.getBoundingClientRect();
+      return r.top <= 1 && r.bottom >= innerHeight - 1;
+    };
     const scrollAt = (x) => book.getBoundingClientRect().top + scrollY + placement.spreadProgress(x, turns) * (book.offsetHeight - innerHeight);
     const nearest = () => {
       const r = book.getBoundingClientRect();

@@ -273,13 +273,8 @@ test('a sideways swipe on the home notebook turns its pages', async ({ page }) =
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.until(async () => (await page.locator('html').getAttribute('data-book-live')) !== null, 'the notebook pins');
   const book = page.locator('[data-book]');
-  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
   const spread = () => book.getAttribute('data-spread');
-  await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
-
   // a trackpad swipe as a Mac sends it: speeding up, then a momentum tail with a little up and down in it
-  const nb = await page.locator('[data-book] .nb').boundingBox();
-  await page.mouse.move(nb.x + nb.width * 0.75, nb.y + nb.height / 2);
   const run = [2, 5, 12, 25, 30, 28, 22, 16, 11, 8, 6, 4, 3, 2, 1, 1];
   const trackpad = async (way, deltas = run) => {
     for (const [i, d] of deltas.entries()) {
@@ -287,6 +282,22 @@ test('a sideways swipe on the home notebook turns its pages', async ({ page }) =
       await page.advance(16);
     }
   };
+
+  // not pinned yet, peeking in under the desk: a sideways swipe on it leaves the page where it is
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 300));
+  await page.advance(100);
+  const peek = await page.locator('[data-book] .nb').boundingBox();
+  await page.mouse.move(peek.x + peek.width * 0.75, peek.y + 100);
+  const before = await page.evaluate(() => scrollY);
+  await trackpad(1);
+  await page.advance(500);
+  // (the tail's own up and down, 2px a wheel event, scrolls as any wheel does)
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before), 'the page stays put').toBeLessThan(40);
+
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
+  const nb = await page.locator('[data-book] .nb').boundingBox();
+  await page.mouse.move(nb.x + nb.width * 0.75, nb.y + nb.height / 2);
   await trackpad(1);
   await page.until(async () => (await spread()) === '1', 'a trackpad swipe left turns to the next spread');
   await trackpad(1);
