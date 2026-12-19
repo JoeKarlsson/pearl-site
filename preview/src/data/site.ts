@@ -14,8 +14,13 @@ import stripePrices from './stripe-prices.json' with { type: 'json' };
 const { nav: navItems, notebook, tchotchkes, oracle: oracleLines, ...siteFields } = siteFile;
 
 export const site: typeof siteFields & { poBox?: string } = siteFields;
-// her PO box as the address lines under her name (Site details, one line each: the box, then the town and zip)
-export const poBoxLines = (s: { poBox?: string | null }) => s.poBox?.split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
+// her PO box as the address lines under her name (Site details, one line each: the box, then the town and zip).
+// Every page prints her name above these lines, so a first line that is her name is dropped: she typed it into
+// the field once and the postcards page showed "Pearl Monroe" twice (Joe, 2026-12-19).
+export const poBoxLines = (s: { name?: string; poBox?: string | null }) => {
+  const lines = s.poBox?.split('\n').map((l) => l.trim()).filter(Boolean) ?? [];
+  return s.name && lines[0]?.toLowerCase() === s.name.trim().toLowerCase() ? lines.slice(1) : lines;
+};
 // her social links in the order they show; one she leaves blank in Site details is left out
 const socialFields = ['instagram', 'pinterest', 'threads', 'bluesky'] as const;
 export const socials = (s: Partial<Record<(typeof socialFields)[number], string>>) =>

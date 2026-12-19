@@ -182,6 +182,13 @@ test('a cleared PO box gives no address lines', { tag: '@gate' }, () => {
   for (const cleared of [{ poBox: '' }, { poBox: ' \n ' }, { poBox: null }, {}]) expect(poBoxLines(cleared), JSON.stringify(cleared)).toEqual([]);
 });
 
+// Her name typed into the PO box field showed it twice over the address, since the pages print her name first (Joe asked to
+// fix it, 2026-12-19).
+test('her name typed as the first PO box line is not repeated under her name', { tag: '@gate' }, () => {
+  expect(poBoxLines({ name: 'Pearl Monroe', poBox: 'pearl monroe \nPO box 8091\nSaint Paul, MN 55108' })).toEqual(['PO box 8091', 'Saint Paul, MN 55108']);
+  expect(poBoxLines({ name: 'Pearl Monroe', poBox: 'PO box 8091\nSaint Paul, MN 55108' })).toEqual(['PO box 8091', 'Saint Paul, MN 55108']);
+});
+
 // "make sure all art has image descriptions ... and all the poems are transcribed for screen readers" (Joe, 2026-12-14)
 test('every piece of art and product photo has its words or a description, and a screen reader hears it', async ({ page }) => {
   const { series } = JSON.parse(readFileSync('src/content/work/work.json', 'utf8'));
