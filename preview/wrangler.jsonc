@@ -15,5 +15,9 @@
   // the Cloudflare dashboard under Workers → pearl-preview → Logs
   "observability": { "enabled": true },
   // her domain (DECISIONS.md 2026-12-16); www.pearlmonroe.fyi 301s here through a Redirect Rule in her Cloudflare zone
-  "routes": [{ "pattern": "pearlmonroe.fyi", "custom_domain": true }]
+  "routes": [{ "pattern": "pearlmonroe.fyi", "custom_domain": true }],
+  // the old pearl-preview.pearlmonroe.workers.dev address and per-version preview URLs are off, so the site has one
+  // address and search engines never find a second copy of it
+  "workers_dev": false,
+  "preview_urls": false
 }
