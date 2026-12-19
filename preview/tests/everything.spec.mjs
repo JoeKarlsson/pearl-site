@@ -168,11 +168,12 @@ test('the footer name reads as her name, with its o\'s drawn as pearls', async (
   const name = page.locator('.colophon .name');
   // what a screen reader says: the whole name, not "M o nr o e" broken up by the pearls
   await expect(name).toMatchAriaSnapshot(`- paragraph: ${herName}`);
-  await expect(name.locator('.o-piece img')).toHaveCount(2);
-  for (const img of await name.locator('.o-piece img').all()) {
-    await expect(img).toHaveAttribute('src', /\/kit\/pearl\.webp$/);
-    await expect.poll(() => img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
-  }
+  // two different pearls, not the same one twice ("Use two different pearls", Joe, 2026-12-19)
+  const pearls = name.locator('.o-piece img');
+  await expect(pearls).toHaveCount(2);
+  await expect(pearls.nth(0)).toHaveAttribute('src', /\/kit\/pearl\.webp$/);
+  await expect(pearls.nth(1)).toHaveAttribute('src', /\/kit\/ref\/pearl-blob\.webp$/);
+  for (const img of await pearls.all()) await expect.poll(() => img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
   // and a copy of it pastes as her name ("i want to copy this as plain text", Joe, 2026-12-14)
   const copied = await name.evaluate((el) => { getSelection().selectAllChildren(el); return getSelection().toString().replace(/\s+/g, ' ').trim(); });
   expect(copied).toBe(herName);

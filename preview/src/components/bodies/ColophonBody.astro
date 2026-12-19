@@ -5,8 +5,12 @@ import Cutout from '../Cutout.astro';
 import { socials, stickers, type nav as navData, type site as siteData } from '../../data/site';
 interface Props { site: typeof siteData; nav: typeof navData }
 const { site, nav } = Astro.props;
+// each o in her name gets the next pearl in turn: "Use two different pearls" (Joe, 2026-12-19)
+const oPearls = [{ src: stickers.pearl }, { src: '/kit/ref/pearl-blob.webp', class: 'o-painted' }];
+let oCount = 0;
+const nextPearl = () => oPearls[oCount++ % oPearls.length];
 ---
-<p class="name" data-tina-field={field(site, 'name')}><span class="sr-only said">{site.name}</span><span aria-hidden="true">{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><span class="o-letter">o</span><Cutout src={stickers.pearl} fallback="120px" /></span>}{part}</>)}</span></>)}</span></p>
+<p class="name" data-tina-field={field(site, 'name')}><span class="sr-only said">{site.name}</span><span aria-hidden="true">{site.name.split(' ').map((word, w) => <>{w > 0 && ' '}<span class="word">{word.split('o').map((part, i) => <>{i > 0 && <span class="o-piece"><span class="o-letter">o</span><Cutout {...nextPearl()} fallback="120px" /></span>}{part}</>)}</span></>)}</span></p>
 <div class="foot-cols">
   <ul class="foot-nav">
     <li><a href="/">home</a></li>

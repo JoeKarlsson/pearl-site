@@ -176,6 +176,8 @@ h1.on-red { color: #fff; }
 .colophon .o-letter, .colophon .o-letter::selection { position: absolute; inset: 0; color: transparent; line-height: .46em; text-align: center; }
 /* the pearl fills only the middle 48% of its image; scale it up to the box without growing the line */
 .colophon .o-piece img { width: 100%; height: 100%; object-fit: contain; display: block; transform: scale(2); }
+/* her painted pearl fills its whole image, so it only needs a touch more to match the glossy one beside it */
+.colophon .o-piece img.o-painted { transform: scale(1.04); }
 .colophon .name { font-family: var(--stamp); color: #fff; font-size: clamp(3.75rem, 13vw, 11rem); line-height: .9; margin: 0 0 clamp(28px, 4vw, 48px); }
 .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; font-size: 1rem; }
 .foot-cols ul { list-style: none; margin: 0; padding: 0; }
