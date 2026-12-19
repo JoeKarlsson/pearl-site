@@ -294,7 +294,8 @@ test('a sideways swipe on the home notebook turns its pages', async ({ page }) =
   // (the tail's own up and down, 2px a wheel event, scrolls as any wheel does)
   expect(Math.abs((await page.evaluate(() => scrollY)) - before), 'the page stays put').toBeLessThan(40);
 
-  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  // just pinned, where its stage sticks, a little before its turns begin: a swipe counts there too
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - parseFloat(el.querySelector('.stage').style.top) + 2));
   await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
   const nb = await page.locator('[data-book] .nb').boundingBox();
   await page.mouse.move(nb.x + nb.width * 0.75, nb.y + nb.height / 2);
