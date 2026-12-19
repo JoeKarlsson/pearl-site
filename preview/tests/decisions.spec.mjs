@@ -260,11 +260,12 @@ test('the home notebook turns its pages with the scroll, and opens to a page tab
 });
 
 // "swipe effects for navigating the notebook in addition to scrolling" (Joe, DECISIONS.md 2026-12-19): a sideways
-// trackpad swipe or finger turns one page, back and forth, and lands on a spread lying still
-test('a sideways swipe on the home notebook turns one page', async ({ page }) => {
+// trackpad swipe or finger turns the pages and lands on a spread lying still. One jump per swipe was "kinda finicky"
+// (2026-12-19): two quick trackpad swipes turned one page, the second lost in the first one's momentum.
+test('a sideways swipe on the home notebook turns its pages', async ({ page }) => {
   desktopOnly();
   await useVirtualTime(page);
-  // the swipe's smooth scroll runs on the real clock: here it jumps, so the page under test is the same everywhere
+  // letting go settles with a smooth scroll, which runs on the real clock: here it jumps, so every machine sees the same page
   await page.addInitScript(() => {
     const scroll = window.scrollTo.bind(window);
     window.scrollTo = (...args) => (typeof args[0] === 'object' ? scroll({ ...args[0], behavior: 'instant' }) : scroll(...args));
@@ -276,25 +277,42 @@ test('a sideways swipe on the home notebook turns one page', async ({ page }) =>
   const spread = () => book.getAttribute('data-spread');
   await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
 
+  // a trackpad swipe as a Mac sends it: speeding up, then a momentum tail with a little up and down in it
   const nb = await page.locator('[data-book] .nb').boundingBox();
   await page.mouse.move(nb.x + nb.width * 0.75, nb.y + nb.height / 2);
-  await page.mouse.wheel(120, 0);
+  const run = [2, 5, 12, 25, 30, 28, 22, 16, 11, 8, 6, 4, 3, 2, 1, 1];
+  const trackpad = async (way, deltas = run) => {
+    for (const [i, d] of deltas.entries()) {
+      await page.mouse.wheel(way * d, i > 8 ? 2 : 0);
+      await page.advance(16);
+    }
+  };
+  await trackpad(1);
   await page.until(async () => (await spread()) === '1', 'a trackpad swipe left turns to the next spread');
+  await trackpad(1);
+  await trackpad(1); // in the first one's tail
+  await page.until(async () => (await spread()) === '3', 'two quick swipes turn two pages');
+  await page.advance(500);
+  expect(await spread(), 'and no more').toBe('3');
+  await trackpad(-1, [2, 4, 3, 2]);
+  await page.advance(500);
+  expect(await spread(), 'a nudge falls back').toBe('3');
 
-  // a finger: pointer events as a tablet sends them, from right to left, then back
+  // a finger, as a tablet sends it: down, moving across, up
   const swipe = (from, to) => page.locator('[data-book] .nb').evaluate((el, [a, b]) => {
     const y = el.getBoundingClientRect().top + 200;
     const at = (x) => ({ pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: x, clientY: y, bubbles: true });
     el.dispatchEvent(new PointerEvent('pointerdown', at(a)));
+    for (let i = 1; i <= 10; i++) el.dispatchEvent(new PointerEvent('pointermove', at(a + ((b - a) * i) / 10)));
     el.dispatchEvent(new PointerEvent('pointerup', at(b)));
   }, [from, to]);
   await swipe(nb.x + nb.width * 0.8, nb.x + nb.width * 0.5);
-  await page.until(async () => (await spread()) === '2', 'a finger swipe left turns to the next spread');
+  await page.until(async () => (await spread()) === '4', 'a finger swipe left turns to the next spread');
   await swipe(nb.x + nb.width * 0.5, nb.x + nb.width * 0.8);
-  await page.until(async () => (await spread()) === '1', 'a finger swipe right turns back');
+  await page.until(async () => (await spread()) === '3', 'a finger swipe right turns back');
   await swipe(nb.x + nb.width * 0.5, nb.x + nb.width * 0.52);
   await page.advance(300);
-  expect(await spread(), 'a tap is no swipe').toBe('1');
+  expect(await spread(), 'a tap is no swipe').toBe('3');
 });
 
 // "keep the typewriter and the collage on phones"; "the typewriter stays a sensible size on tablets"

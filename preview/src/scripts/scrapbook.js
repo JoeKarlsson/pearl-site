@@ -182,44 +182,58 @@ if (!still && (drifters.length || books.length)) {
     const p = leaf ? placement.spreadProgress(ev.target.closest('.back') ? k + 1 : k, leaves.length - 1) : 0;
     scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
   });
-  // A sideways swipe across the pinned notebook turns one page, a finger on a tablet or two on a trackpad (Joe,
-  // 2026-12-19): it scrolls to that spread's still point, so the turn is the scroll's own and the two never disagree
+  // A sideways swipe across the pinned notebook turns its pages, a finger on a tablet or two on a trackpad (Joe,
+  // 2026-12-19). The page follows the fingers (the scroll moves with them, so the turn is the scroll's own and the
+  // two never disagree), a page's width of travel for a whole turn; let go, it finishes the turn or falls back.
+  // One jump per swipe was "kinda finicky": a trackpad's momentum ran a second swipe into the first.
   for (const book of books) {
     const nb = book.querySelector('.nb');
     const turns = book.querySelectorAll('.leaf').length - 1;
     const pinned = () => root.hasAttribute('data-book-live') && matchMedia('(min-width: 761px)').matches;
-    const progress = () => {
+    const scrollAt = (x) => book.getBoundingClientRect().top + scrollY + placement.spreadProgress(x, turns) * (book.offsetHeight - innerHeight);
+    const nearest = () => {
       const r = book.getBoundingClientRect();
-      return Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
+      return Math.min(Math.round(Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1) * turns * 1.08), turns);
     };
-    const turnBy = (travel, across) => {
-      const k = placement.swipeSpread(progress(), turns, travel, across);
-      if (k === null) return false;
-      const top = book.getBoundingClientRect().top + scrollY + placement.spreadProgress(k, turns) * (book.offsetHeight - innerHeight);
-      scrollTo({ top, behavior: 'smooth' });
-      return true;
+    let drag = null; // { k: the spread it started from, travel: px toward the next page }
+    const follow = (travel) => {
+      drag.travel = travel;
+      scrollTo({ top: scrollAt(placement.dragTurn(drag.k, turns, travel, nb.getBoundingClientRect().width / 2)), behavior: 'instant' });
     };
+    const letGo = () => {
+      if (!drag) return;
+      scrollTo({ top: scrollAt(placement.dragEnd(drag.k, turns, drag.travel)), behavior: 'smooth' });
+      drag = null;
+    };
+    // a finger: sideways is the notebook's (touch-action: pan-y, book.css); up and down the browser takes as a scroll
     // the sticker sheet's jewels are dragged off it, so a drag that starts there is theirs
-    const onSheet = (ev) => ev.target.closest('.sticker-sheet');
-    let start = null;
+    let touch = null;
     nb.addEventListener('pointerdown', (ev) => {
-      start = ev.pointerType === 'touch' && ev.isPrimary && pinned() && !onSheet(ev) ? { x: ev.clientX, y: ev.clientY } : null;
+      if (!ev.isPrimary) { touch = null; letGo(); return; } // a second finger: a pinch, not a swipe
+      touch = ev.pointerType === 'touch' && pinned() && !ev.target.closest('.sticker-sheet') ? { x: ev.clientX, y: ev.clientY } : null;
     });
-    nb.addEventListener('pointercancel', () => { start = null; }); // the browser took it as a scroll
-    nb.addEventListener('pointerup', (ev) => {
-      if (start && ev.isPrimary) turnBy(start.x - ev.clientX, start.y - ev.clientY);
-      start = null;
+    nb.addEventListener('pointermove', (ev) => {
+      if (!touch || !ev.isPrimary) return;
+      const travel = touch.x - ev.clientX;
+      if (!drag && Math.abs(travel) > 10 && Math.abs(travel) > 1.5 * Math.abs(touch.y - ev.clientY)) drag = { k: nearest(), travel: 0 };
+      if (drag) follow(travel);
     });
-    // a trackpad swipe comes as a run of wheel events, its momentum trailing on: one turn per run, a new run after
-    // a 200ms pause. Sideways wheel is kept from the browser, which would take it as Back or Forward.
-    let travel = 0, last = -Infinity, spent = false;
+    const lift = () => { touch = null; letGo(); };
+    nb.addEventListener('pointerup', lift);
+    nb.addEventListener('pointercancel', lift); // the browser took it as a scroll
+    // a trackpad: a swipe comes as a run of wheel events, its momentum trailing off after the fingers lift; the run
+    // ends after 150ms without one. A swipe in the tail shows as a jump in speed and turns the next page. While the
+    // run lasts, its wheel is the notebook's: kept from the browser, which would take sideways as Back or Forward.
+    let quiet, last = 0;
     nb.addEventListener('wheel', (ev) => {
-      if (!pinned() || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+      if (!pinned() || (!drag && Math.abs(ev.deltaX) <= Math.abs(ev.deltaY))) return;
       ev.preventDefault();
-      if (ev.timeStamp - last > 200) { travel = 0; spent = false; }
-      last = ev.timeStamp;
-      travel += ev.deltaX;
-      if (!spent && turnBy(travel, 0)) spent = true;
+      if (!drag) drag = { k: nearest(), travel: 0 };
+      else if (placement.freshSwipe(last, ev.deltaX)) drag = { k: placement.dragEnd(drag.k, turns, drag.travel), travel: 0 };
+      last = ev.deltaX;
+      follow(drag.travel + ev.deltaX);
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { last = 0; letGo(); }, 150);
     }, { passive: false });
   }
   frame();

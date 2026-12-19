@@ -234,20 +234,37 @@ test('moodBoard: no jewel lands near its twin, even when a bag runs low', () => 
   }
 });
 
-// "swipe effects for navigating the notebook in addition to scrolling" (Joe, DECISIONS.md 2026-12-19)
-test('a sideways swipe turns the notebook one page, and only a swipe does', () => {
-  const { spreadProgress, swipeSpread } = globalThis.placement;
-  const turns = 6;
-  const at = (k) => spreadProgress(k, turns);
-  assert.equal(at(0), 0, 'the first spread is the start');
-  assert.equal(swipeSpread(at(0), turns, 60, 0), 1, 'forward from the first spread');
-  assert.equal(swipeSpread(at(3), turns, -60, 5), 2, 'back one');
-  assert.equal(swipeSpread(at(0), turns, -60, 0), null, 'nothing before the first spread');
-  assert.equal(swipeSpread(at(turns), turns, 60, 0), null, 'nothing after the last');
-  assert.equal(swipeSpread(1, turns, -60, 0), turns - 1, 'past the last turn the last spread is open: back goes one before it');
-  assert.equal(swipeSpread(at(2), turns, 30, 0), null, 'too short');
-  assert.equal(swipeSpread(at(2), turns, 60, 50), null, 'more up and down than sideways is a scroll');
-  // mid-turn, a swipe goes on from the spread it's nearer
-  assert.equal(swipeSpread((at(2) + at(3)) / 2 + 0.01, turns, 60, 0), 4);
-  for (let k = 0; k <= turns; k++) assert.equal(Math.round(at(k) * turns * 1.08), k, `spread ${k} reads back as itself`);
+// "swipe effects for navigating the notebook in addition to scrolling" (Joe, DECISIONS.md 2026-12-19); one jump per
+// swipe was "kinda finicky", so the page follows the fingers and a swipe in a trackpad's momentum is a new one
+test('a sideways swipe turns the notebook with the fingers, one page at a time', () => {
+  const { spreadProgress, dragTurn, dragEnd } = globalThis.placement;
+  const turns = 6, page = 500;
+  for (let k = 0; k <= turns; k++) assert.equal(Math.round(spreadProgress(k, turns) * turns * 1.08), k, `spread ${k} reads back as itself`);
+  assert.equal(spreadProgress(turns + 2, turns), 1, 'never past the end');
+  assert.equal(dragTurn(2, turns, 0, page), 2, 'not moved: lies still');
+  assert.ok(dragTurn(2, turns, 1, page) > 2.2 - 1e-9, 'the first pixel lifts the page past the still stretch');
+  assert.equal(dragTurn(2, turns, 250, page), 2.5, 'half a page across: half turned');
+  assert.equal(dragTurn(2, turns, 5000, page), 2.8, 'never more than one page');
+  assert.equal(dragTurn(2, turns, -250, page), 1.5, 'back the other way');
+  assert.equal(dragTurn(0, turns, -250, page), 0, 'nothing before the first spread');
+  assert.equal(dragTurn(turns, turns, 250, page), turns, 'nothing after the last');
+  assert.equal(dragEnd(2, turns, 40), 3, 'let go past 40px: the turn finishes');
+  assert.equal(dragEnd(2, turns, -60), 1);
+  assert.equal(dragEnd(2, turns, 39), 2, 'short of it: falls back');
+  assert.equal(dragEnd(turns, turns, 300), turns, 'no page after the last');
+});
+
+test("a new swipe is told from a trackpad's momentum", () => {
+  const { freshSwipe } = globalThis.placement;
+  // a real swipe's run: speeding up, then the momentum tail
+  const run = [2, 5, 12, 25, 30, 28, 22, 16, 11, 8, 6, 4, 3, 2, 1, 1];
+  run.slice(1).forEach((now, i) => {
+    const fresh = freshSwipe(run[i], now);
+    // 5 -> 12 at the start reads as fresh; harmless, the drag is under 40px so it carries on from the same spread
+    if (i !== 1) assert.equal(fresh, false, `${run[i]} -> ${now} is the same swipe`);
+  });
+  assert.equal(freshSwipe(3, 14), true, 'a new swipe in the tail');
+  assert.equal(freshSwipe(2, -12), true, 'a swipe back in the tail');
+  assert.equal(freshSwipe(20, -12), false, 'reversed mid-stroke: the same swipe, going back');
+  assert.equal(freshSwipe(0, 9), true, 'after a still moment');
 });

@@ -200,3 +200,4 @@
 - 2026-12-19: The footer name's two o's are two different pearls: "Use two different pearls." Joe.
 - 2026-12-19: Her name shows once over the PO box on the postcards and contact pages: Joe asked to fix her name being listed twice there, in both parts (the address and the postcard back). Joe.
 - 2026-12-19: The home notebook turns with a sideways swipe as well as the scroll: "is it possible to put swipe effects for navigating the notebook in addition to scrolling?", then "yes, build it" to one page per swipe, a finger on a tablet or two on a trackpad, desktop and tablet only (phones show stacked spreads). Joe.
+- 2026-12-19: The notebook swipe as one jump per swipe was "kinda finicky - it locks up and then zooms and only occasionally works": the page follows the fingers instead and finishes or falls back on letting go. Joe.
