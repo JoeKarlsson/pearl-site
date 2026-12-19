@@ -61,7 +61,7 @@ const boardPieces = JSON.parse(readFileSync(new URL('./board-pieces.json', impor
 const kitSizes = JSON.parse(readFileSync(new URL('../../src/data/kit-sizes.json', import.meta.url)));
 const shape = (src) => kitSizes[src].height / kitSizes[src].width;
 const cut = (name) => ({ name, ratio: shape(`/kit/ref/${name}.webp`) });
-const boardThings = ['typewriter', 'camera-super8', 'scissors', 'rose', 'shell', 'bow-satin-black', 'notepad', 'postcard-back-1'].map(cut);
+const boardThings = ['typewriter', 'camera-super8', 'scissors', 'rose', 'shell', 'bow-satin-black', 'lips', 'postcard-back-1'].map(cut);
 const boardKinds = [{ names: ['bow-velvet-red', 'bow-velvet-wine'].map(cut), share: 0.15, steps: [110, 140, 170] },
   { names: ['gem-ruby', 'heart-gem-yellow', 'flower-crystal'].map(cut), share: 0.55, steps: [50, 70, 90] },
   { names: ['pearl-heart', 'star-pearl'].map(cut), share: 0.3, steps: [40, 60, 80] }];

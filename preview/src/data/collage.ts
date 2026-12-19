@@ -20,9 +20,10 @@ export const thinned = <T extends { row: number }>(pieces: T[], density?: Densit
 
 // Her bigger things, which get a spot of their own on the everything board, as the typewriter, scissors and camera do on
 // her vision board. Paths under public/kit. The rose, black satin bow and red tape are cut from her board (licensed, Joe, 2026-12-15).
+// No blank notepads or notebooks: Joe took them off on 2026-12-19 (DECISIONS.md).
 export const boardThings = ['ref/typewriter', 'ref/camera-super8', 'ref/scissors', 'ref/rose', 'ref/shell', 'oyster', 'ref/bow-satin-black',
-  'ref/lips', 'ref/notepad', 'ref/postcard-back-1', 'ref/postcard-back-2', 'collage-flower-bw', 'garden-flower', 'envelope',
-  'ref/notebook-spread', 'ref/tape-red-square',
+  'ref/lips', 'ref/postcard-back-1', 'ref/postcard-back-2', 'collage-flower-bw', 'garden-flower', 'envelope',
+  'ref/tape-red-square',
   'ref/blob-05', 'ref/blob-14', 'ref/blob-25', 'ref/blob-36', 'ref/blob-44'];
 
 // A band of stickers (StickerField) or a few on a sheet's corner, picked by a seed (the page's path), so each page has its
