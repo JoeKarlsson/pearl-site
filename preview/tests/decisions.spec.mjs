@@ -259,6 +259,44 @@ test('the home notebook turns its pages with the scroll, and opens to a page tab
   }), 'the tabbed-to link is face up on screen').toBe(true);
 });
 
+// "swipe effects for navigating the notebook in addition to scrolling" (Joe, DECISIONS.md 2026-12-19): a sideways
+// trackpad swipe or finger turns one page, back and forth, and lands on a spread lying still
+test('a sideways swipe on the home notebook turns one page', async ({ page }) => {
+  desktopOnly();
+  await useVirtualTime(page);
+  // the swipe's smooth scroll runs on the real clock: here it jumps, so the page under test is the same everywhere
+  await page.addInitScript(() => {
+    const scroll = window.scrollTo.bind(window);
+    window.scrollTo = (...args) => (typeof args[0] === 'object' ? scroll({ ...args[0], behavior: 'instant' }) : scroll(...args));
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.until(async () => (await page.locator('html').getAttribute('data-book-live')) !== null, 'the notebook pins');
+  const book = page.locator('[data-book]');
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  const spread = () => book.getAttribute('data-spread');
+  await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
+
+  const nb = await page.locator('[data-book] .nb').boundingBox();
+  await page.mouse.move(nb.x + nb.width * 0.75, nb.y + nb.height / 2);
+  await page.mouse.wheel(120, 0);
+  await page.until(async () => (await spread()) === '1', 'a trackpad swipe left turns to the next spread');
+
+  // a finger: pointer events as a tablet sends them, from right to left, then back
+  const swipe = (from, to) => page.locator('[data-book] .nb').evaluate((el, [a, b]) => {
+    const y = el.getBoundingClientRect().top + 200;
+    const at = (x) => ({ pointerType: 'touch', isPrimary: true, pointerId: 7, clientX: x, clientY: y, bubbles: true });
+    el.dispatchEvent(new PointerEvent('pointerdown', at(a)));
+    el.dispatchEvent(new PointerEvent('pointerup', at(b)));
+  }, [from, to]);
+  await swipe(nb.x + nb.width * 0.8, nb.x + nb.width * 0.5);
+  await page.until(async () => (await spread()) === '2', 'a finger swipe left turns to the next spread');
+  await swipe(nb.x + nb.width * 0.5, nb.x + nb.width * 0.8);
+  await page.until(async () => (await spread()) === '1', 'a finger swipe right turns back');
+  await swipe(nb.x + nb.width * 0.5, nb.x + nb.width * 0.52);
+  await page.advance(300);
+  expect(await spread(), 'a tap is no swipe').toBe('1');
+});
+
 // "keep the typewriter and the collage on phones"; "the typewriter stays a sensible size on tablets"
 test('the typewriter shows on phones and stays a sensible size on tablets', async ({ page }, info) => {
   const sizes = info.project.name === 'phone' ? [null] : [{ width: 740, height: 900 }, { width: 1024, height: 768 }];

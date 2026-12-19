@@ -11,6 +11,23 @@ globalThis.placement = {
     return fit < 1 ? fit.toFixed(3) : '';
   },
 
+  // The home notebook turns with its scroll progress p (0-1): with `turns` turns, spread k (k pages turned) lies
+  // still around p = k / (turns * 1.08), the stretch scrapbook.js leaves between turns. Where spread k lies open:
+  spreadProgress(k, turns) {
+    return turns > 0 ? Math.min(Math.max(k, 0) / (turns * 1.08), 1) : 0;
+  },
+
+  // A sideways swipe across the notebook turns one page ("swipe effects for navigating the notebook in addition to
+  // scrolling", Joe, 2026-12-19): `travel` px toward the next page (a finger moving left, a trackpad's deltaX), `across`
+  // px the other way. The spread it lands on, or null when it isn't a swipe (too short, more up-and-down than sideways,
+  // which is a scroll) or there's no page that way.
+  swipeSpread(p, turns, travel, across, min = 40) {
+    if (!(Math.abs(travel) >= min && Math.abs(travel) > 1.5 * Math.abs(across))) return null;
+    // past the last turn the scroll runs on with the last spread open: that's still the last spread
+    const k = Math.min(Math.round(p * turns * 1.08), turns) + Math.sign(travel);
+    return k < 0 || k > turns ? null : k;
+  },
+
   // A spot in the margin beside the page for a jewel clicked off the sheet: a random side, somewhere across that
   // side's room, between 15% and 85% of the way down the screen, always whole on screen. `random` returns [0, 1).
   marginSpot(page, screen, size, random = Math.random) {

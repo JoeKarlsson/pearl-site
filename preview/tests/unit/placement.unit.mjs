@@ -233,3 +233,21 @@ test('moodBoard: no jewel lands near its twin, even when a bag runs low', () => 
     assert.deepEqual(twins, [], `width ${width}`);
   }
 });
+
+// "swipe effects for navigating the notebook in addition to scrolling" (Joe, DECISIONS.md 2026-12-19)
+test('a sideways swipe turns the notebook one page, and only a swipe does', () => {
+  const { spreadProgress, swipeSpread } = globalThis.placement;
+  const turns = 6;
+  const at = (k) => spreadProgress(k, turns);
+  assert.equal(at(0), 0, 'the first spread is the start');
+  assert.equal(swipeSpread(at(0), turns, 60, 0), 1, 'forward from the first spread');
+  assert.equal(swipeSpread(at(3), turns, -60, 5), 2, 'back one');
+  assert.equal(swipeSpread(at(0), turns, -60, 0), null, 'nothing before the first spread');
+  assert.equal(swipeSpread(at(turns), turns, 60, 0), null, 'nothing after the last');
+  assert.equal(swipeSpread(1, turns, -60, 0), turns - 1, 'past the last turn the last spread is open: back goes one before it');
+  assert.equal(swipeSpread(at(2), turns, 30, 0), null, 'too short');
+  assert.equal(swipeSpread(at(2), turns, 60, 50), null, 'more up and down than sideways is a scroll');
+  // mid-turn, a swipe goes on from the spread it's nearer
+  assert.equal(swipeSpread((at(2) + at(3)) / 2 + 0.01, turns, 60, 0), 4);
+  for (let k = 0; k <= turns; k++) assert.equal(Math.round(at(k) * turns * 1.08), k, `spread ${k} reads back as itself`);
+});

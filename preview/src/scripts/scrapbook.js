@@ -179,9 +179,49 @@ if (!still && (drifters.length || books.length)) {
     // the left page (no leaf) only shows before the first turn, so go back to the start. A leaf's
     // back lies open after its turn and its front before it; aim at the still spread in between turns.
     const k = leaves.indexOf(leaf);
-    const p = leaf ? Math.min((ev.target.closest('.back') ? k + 1 : k) / ((leaves.length - 1) * 1.08), 1) : 0;
+    const p = leaf ? placement.spreadProgress(ev.target.closest('.back') ? k + 1 : k, leaves.length - 1) : 0;
     scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
   });
+  // A sideways swipe across the pinned notebook turns one page, a finger on a tablet or two on a trackpad (Joe,
+  // 2026-12-19): it scrolls to that spread's still point, so the turn is the scroll's own and the two never disagree
+  for (const book of books) {
+    const nb = book.querySelector('.nb');
+    const turns = book.querySelectorAll('.leaf').length - 1;
+    const pinned = () => root.hasAttribute('data-book-live') && matchMedia('(min-width: 761px)').matches;
+    const progress = () => {
+      const r = book.getBoundingClientRect();
+      return Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1);
+    };
+    const turnBy = (travel, across) => {
+      const k = placement.swipeSpread(progress(), turns, travel, across);
+      if (k === null) return false;
+      const top = book.getBoundingClientRect().top + scrollY + placement.spreadProgress(k, turns) * (book.offsetHeight - innerHeight);
+      scrollTo({ top, behavior: 'smooth' });
+      return true;
+    };
+    // the sticker sheet's jewels are dragged off it, so a drag that starts there is theirs
+    const onSheet = (ev) => ev.target.closest('.sticker-sheet');
+    let start = null;
+    nb.addEventListener('pointerdown', (ev) => {
+      start = ev.pointerType === 'touch' && ev.isPrimary && pinned() && !onSheet(ev) ? { x: ev.clientX, y: ev.clientY } : null;
+    });
+    nb.addEventListener('pointercancel', () => { start = null; }); // the browser took it as a scroll
+    nb.addEventListener('pointerup', (ev) => {
+      if (start && ev.isPrimary) turnBy(start.x - ev.clientX, start.y - ev.clientY);
+      start = null;
+    });
+    // a trackpad swipe comes as a run of wheel events, its momentum trailing on: one turn per run, a new run after
+    // a 200ms pause. Sideways wheel is kept from the browser, which would take it as Back or Forward.
+    let travel = 0, last = -Infinity, spent = false;
+    nb.addEventListener('wheel', (ev) => {
+      if (!pinned() || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+      ev.preventDefault();
+      if (ev.timeStamp - last > 200) { travel = 0; spent = false; }
+      last = ev.timeStamp;
+      travel += ev.deltaX;
+      if (!spent && turnBy(travel, 0)) spent = true;
+    }, { passive: false });
+  }
   frame();
 }
 
