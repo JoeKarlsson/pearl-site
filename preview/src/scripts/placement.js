@@ -17,30 +17,6 @@ globalThis.placement = {
     return turns > 0 ? Math.min(Math.max(k, 0) / (turns * 1.08), 1) : 0;
   },
 
-  // A sideways swipe across the notebook turns its pages ("swipe effects for navigating the notebook in addition to
-  // scrolling", Joe, 2026-12-19). Dragged `travel` px toward the next page (a finger moving left, a trackpad's
-  // deltaX) from spread k, with a page `page` px wide: where the notebook lies, in spreads. A whole page's width is a
-  // whole turn, one page at most; the first sliver goes straight past the stretch where the spread lies still, so
-  // the page lifts as soon as the fingers move. No page that way: it stays.
-  dragTurn(k, turns, travel, page) {
-    const way = Math.sign(travel);
-    if (!way || k + way < 0 || k + way > turns) return k;
-    return k + way * (0.2 + 0.6 * Math.min(Math.abs(travel) / page, 1));
-  },
-
-  // Let go: the spread it lands on. `min` px or more turns the page; less falls back.
-  dragEnd(k, turns, travel, min = 40) {
-    const to = k + Math.sign(travel);
-    return Math.abs(travel) >= min && to >= 0 && to <= turns ? to : k;
-  },
-
-  // A trackpad's momentum only slows. Once it has slowed to a crawl (6px a wheel event or less), a sideways delta of
-  // 8px or more, over twice the one before it or the other way, is a new swipe; a swipe still speeding up, or
-  // reversed mid-stroke, is the same one.
-  freshSwipe(before, now) {
-    if (!(Math.abs(before) <= 6 && Math.abs(now) >= 8)) return false;
-    return Math.sign(now) * Math.sign(before) < 0 || Math.abs(now) > 2 * Math.abs(before);
-  },
 
   // A spot in the margin beside the page for a jewel clicked off the sheet: a random side, somewhere across that
   // side's room, between 15% and 85% of the way down the screen, always whole on screen. `random` returns [0, 1).
