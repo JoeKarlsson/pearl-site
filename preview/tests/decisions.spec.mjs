@@ -286,8 +286,8 @@ test('a page of the home notebook can be grabbed and dragged over', async ({ pag
   await page.mouse.down();
   await page.mouse.move(spine + nb.width * 0.2, y, { steps: 4 });
   await page.mouse.move(spine, y, { steps: 4 });
-  await settle();
-  expect(Math.abs(await lean()), 'standing up, under the pointer at the spine').toBeLessThan(0.15);
+  // the page is drawn from the scroll, whose event comes on the browser's own rendering step: wait for it, not a time
+  await page.until(async () => Math.abs(await lean()) < 0.15, 'standing up, under the pointer at the spine');
   // held still, it stays put
   await page.advance(1000);
   expect(Math.abs(await lean()), 'holds still while the pointer does').toBeLessThan(0.15);
@@ -295,9 +295,8 @@ test('a page of the home notebook can be grabbed and dragged over', async ({ pag
   await page.mouse.move(spine + nb.width * 0.3, y, { steps: 6 });
   await page.advance(200);
   await page.mouse.up();
-  await settle();
-  expect(await spread(), 'let go short of halfway: falls back').toBe('0');
-  expect(await lean()).toBeCloseTo(1, 1);
+  await page.until(async () => (await lean()) > 0.99, 'let go short of halfway: falls back flat');
+  expect(await spread(), 'and the first spread lies open').toBe('0');
 
   // dragged past halfway and let go: it turns over
   await page.mouse.move(spine + nb.width * 0.375, y);
@@ -366,15 +365,15 @@ test('a press let go off the home notebook never turns a page on a later hover',
   await page.advance(300);
   const nb = await page.locator('[data-book] .nb').boundingBox();
   const spine = nb.x + nb.width / 2, y = nb.y + nb.height * 0.4;
+  // a grab turns the page by moving the scroll, at once: read that, not the page drawn from it a frame later
+  const before = await page.evaluate(() => scrollY);
   await page.mouse.move(spine + nb.width * 0.375, y);
   await page.mouse.down();
   await page.mouse.move(spine + nb.width * 0.375 + 2, nb.y - 30, { steps: 5 }); // up and off the notebook
   await page.mouse.up();
   await page.mouse.move(spine + nb.width * 0.375, y, { steps: 5 }); // back over the page, no button held
   await page.mouse.move(spine, y, { steps: 8 });
-  await page.advance(100);
-  const lean = await page.locator('[data-book] .leaf').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11);
-  expect(lean, 'the page lies flat').toBeCloseTo(1, 1);
+  expect(await page.evaluate(() => scrollY), 'the page lies where it was').toBe(before);
 });
 
 // the same with a finger on a tablet: across is the notebook's (touch-action: pan-y), up and down still scrolls
