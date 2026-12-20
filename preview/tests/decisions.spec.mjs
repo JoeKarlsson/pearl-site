@@ -341,6 +341,29 @@ test('a page of the home notebook can be grabbed and dragged over', async ({ pag
   await page.until(async () => new URL(page.url()).pathname === new URL(href, page.url()).pathname, 'a click follows the link');
 });
 
+// a press dragged up off the notebook (selecting her words, say) and let go there ended no grab, and the next
+// hover across the notebook turned the page with no button held (review, 2026-12-20)
+test('a press let go off the home notebook never turns a page on a later hover', async ({ page }) => {
+  desktopOnly();
+  await useVirtualTime(page);
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.until(async () => (await page.locator('html').getAttribute('data-book-live')) !== null, 'pin');
+  const book = page.locator('[data-book]');
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.advance(300);
+  const nb = await page.locator('[data-book] .nb').boundingBox();
+  const spine = nb.x + nb.width / 2, y = nb.y + nb.height * 0.4;
+  await page.mouse.move(spine + nb.width * 0.375, y);
+  await page.mouse.down();
+  await page.mouse.move(spine + nb.width * 0.375 + 2, nb.y - 30, { steps: 5 }); // up and off the notebook
+  await page.mouse.up();
+  await page.mouse.move(spine + nb.width * 0.375, y, { steps: 5 }); // back over the page, no button held
+  await page.mouse.move(spine, y, { steps: 8 });
+  await page.advance(100);
+  const lean = await page.locator('[data-book] .leaf').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11);
+  expect(lean, 'the page lies flat').toBeCloseTo(1, 1);
+});
+
 // the same with a finger on a tablet: across is the notebook's (touch-action: pan-y), up and down still scrolls
 test('a finger drags a page of the home notebook over on a tablet', async ({ browser, baseURL }) => {
   desktopOnly();

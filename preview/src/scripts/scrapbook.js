@@ -212,6 +212,8 @@ if (!still && (drifters.length || books.length)) {
     });
     const move = (ev) => {
       if (!press || ev.pointerId !== press.id) return;
+      // a mouse let go outside the window sends no pointerup: no button held, no grab
+      if (ev.pointerType === 'mouse' && !(ev.buttons & 1)) { letGo(ev); return; }
       const r = nb.getBoundingClientRect(), spine = r.left + r.width / 2;
       if (!grab) {
         const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
@@ -244,8 +246,9 @@ if (!still && (drifters.length || books.length)) {
       root.classList.remove('grabbing');
     };
     nb.addEventListener('pointermove', move);
-    nb.addEventListener('pointerup', letGo);
-    nb.addEventListener('pointercancel', letGo);
+    // let go anywhere: a press dragged off the notebook before it became a grab ends off it too
+    addEventListener('pointerup', letGo);
+    addEventListener('pointercancel', letGo);
     // the click that ends a drag isn't a click on the link it started on
     nb.addEventListener('click', (ev) => { if (dragged) { ev.preventDefault(); ev.stopPropagation(); dragged = false; } }, true);
   }
