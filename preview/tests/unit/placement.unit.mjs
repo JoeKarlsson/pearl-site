@@ -242,3 +242,23 @@ test('each spread lies open at its own still point', () => {
   assert.equal(spreadProgress(turns + 2, turns), 1, 'never past the end');
   assert.equal(spreadProgress(-1, turns), 0, 'never before the start');
 });
+
+// "I want to be able to control it as it swipes around" (Joe, DECISIONS.md 2026-12-20): a page grabbed and dragged
+test('a grabbed page turns so the spot grabbed stays under the pointer', () => {
+  const { grabTurn, grabEnd, leafAt } = globalThis.placement;
+  const page = 600;
+  assert.equal(grabTurn(450, 450, page, false), 0, 'not moved: lies flat');
+  assert.equal(grabTurn(450, 0, page, false), 0.5, 'the spot at the spine: standing up');
+  assert.equal(grabTurn(450, -450, page, false), 1, 'mirrored across: turned over');
+  assert.equal(grabTurn(450, -900, page, false), 1, 'never past turned over');
+  assert.equal(grabTurn(-450, -450, page, true), 1, 'a turned leaf grabbed on the left page starts turned');
+  assert.equal(grabTurn(-450, 0, page, true), 0.5);
+  assert.ok(grabTurn(20, 10, page, false) < 0.11, 'grabbed by the spine, a 10px twitch barely moves it (it would stand up with no floor)');
+  assert.equal(grabEnd(0.4, 0), 0, 'let go short of halfway: falls back');
+  assert.equal(grabEnd(0.6, 0), 1, 'past halfway: turns over');
+  assert.equal(grabEnd(0.1, 0.5), 1, 'a flick toward turning turns it');
+  assert.equal(grabEnd(0.9, -0.5), 0, 'a flick back lays it back');
+  // leafAt inverts the scroll's own turn (scrapbook.js frame): put the spread there and the leaf lies at e
+  const turnAt = (x, i) => { const t = Math.min(Math.max((x - i - 0.2) / 0.6, 0), 1); return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; };
+  for (const e of [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1]) assert.ok(Math.abs(turnAt(leafAt(3, e), 3) - e) < 1e-9, `e ${e} round-trips`);
+});

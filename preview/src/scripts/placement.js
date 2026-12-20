@@ -17,6 +17,31 @@ globalThis.placement = {
     return turns > 0 ? Math.min(Math.max(k, 0) / (turns * 1.08), 1) : 0;
   },
 
+  // Where the notebook lies, in spreads, with leaf i turned over by e (0 lying right, 1 turned left): the inverse of
+  // the scroll's own turn (scrapbook.js), which takes the middle 60% of each stretch with an ease-in-out.
+  leafAt(i, e) {
+    const t = e < 0.5 ? Math.sqrt(Math.max(e, 0) / 2) : 1 - Math.sqrt(2 * (1 - Math.min(e, 1))) / 2;
+    return i + 0.2 + 0.6 * t;
+  },
+
+  // A page grabbed and dragged (Joe, 2026-12-20: "I want to be able to control it as it swipes around"): how far over
+  // its leaf is, so the spot grabbed stays under the pointer as the leaf swings round the spine. `from` and `to` are
+  // the pointer's px across from the spine (right +) at the grab and now; `turned`, grabbed on the left page, a leaf
+  // already over. The spot swings at its own distance from the spine, never under a third of a page, so a grab by
+  // the spine doesn't turn the page on a twitch.
+  grabTurn(from, to, page, turned) {
+    const r = Math.max(Math.abs(from), page / 3);
+    const x = (turned ? -r : r) + (to - from);
+    return Math.acos(Math.min(Math.max(x / r, -1), 1)) / Math.PI;
+  },
+
+  // Let go: turned over (1) or lying back (0). A flick (`speed` px/ms toward turning over, left +) settles it its way;
+  // otherwise it falls the way it leans.
+  grabEnd(e, speed) {
+    if (Math.abs(speed) >= 0.4) return speed > 0 ? 1 : 0;
+    return e > 0.5 ? 1 : 0;
+  },
+
 
   // A spot in the margin beside the page for a jewel clicked off the sheet: a random side, somewhere across that
   // side's room, between 15% and 85% of the way down the screen, always whole on screen. `random` returns [0, 1).

@@ -55,6 +55,11 @@ a.taped { display: block; }
   [data-book-live] .scatter.pinned { display: block; }
   /* --fit (scrapbook.js) shrinks a notebook a little taller than the screen so all of it shows */
   [data-book-live] .nb { z-index: 1; zoom: calc(var(--big, 1) * var(--fit, 1)); }
+  /* a page is grabbed and dragged over (scrapbook.js): sideways is the notebook's, on a touch screen too; up and down
+     still scrolls. The hand says so on a pointer that hovers; links keep theirs */
+  [data-book-live] .nb { touch-action: pan-y pinch-zoom; }
+  @media (hover: hover) { [data-book-live] .nb .half { cursor: grab; } }
+  [data-book-live].grabbing, [data-book-live].grabbing * { cursor: grabbing; user-select: none; }
   [data-book-live] .hint { display: block; }
   /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
   [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }

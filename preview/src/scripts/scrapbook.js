@@ -182,6 +182,73 @@ if (!still && (drifters.length || books.length)) {
     const p = leaf ? placement.spreadProgress(ev.target.closest('.back') ? k + 1 : k, leaves.length - 1) : 0;
     scrollTo(0, book.getBoundingClientRect().top + scrollY + p * (book.offsetHeight - innerHeight));
   });
+  // Grab a page and drag it over (Joe's pick A, 2026-12-20: "I want to be able to control it as it swipes around"),
+  // by mouse, trackpad click or finger: the spot grabbed stays under the pointer as the leaf swings round the spine,
+  // holds still when the pointer does, and lands only on letting go. It sets the scroll the turn reads, so scrolling
+  // on afterwards carries on from the page it lies at. A two-finger swipe was tried first and kept drifting: a page
+  // can't tell fingers from the momentum after them.
+  for (const book of books) {
+    const nb = book.querySelector('.nb');
+    const turns = book.querySelectorAll('.leaf').length - 1;
+    const span = () => book.offsetHeight - innerHeight;
+    const scrollAt = (x) => book.getBoundingClientRect().top + scrollY + placement.spreadProgress(x, turns) * span();
+    // the spread lying still, or null while a page is mid-turn (the scroll is turning it)
+    const stillSpread = () => {
+      const r = book.getBoundingClientRect();
+      if (!root.hasAttribute('data-book-live') || !matchMedia('(min-width: 761px)').matches) return null;
+      const stageTop = parseFloat(book.querySelector('.stage').style.top) || 0;
+      if (r.top > stageTop + 1 || r.bottom < innerHeight - 1) return null; // not pinned on screen
+      const x = Math.min(Math.max(-r.top / span(), 0), 1) * turns * 1.08;
+      const k = Math.min(Math.round(x), turns);
+      return Math.abs(x - k) <= 0.2 || k === turns ? k : null;
+    };
+    let press = null, grab = null, dragged = false;
+    // the browser's own picture and link drag would cancel the grab as soon as the page moves
+    nb.addEventListener('dragstart', (ev) => { if (press || stillSpread() !== null) ev.preventDefault(); });
+    nb.addEventListener('pointerdown', (ev) => {
+      dragged = false;
+      if (!ev.isPrimary || ev.button || ev.target.closest('.sticker-sheet') || stillSpread() === null) { press = null; return; }
+      press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
+    });
+    const move = (ev) => {
+      if (!press || ev.pointerId !== press.id) return;
+      const r = nb.getBoundingClientRect(), spine = r.left + r.width / 2;
+      if (!grab) {
+        const dx = ev.clientX - press.x, dy = ev.clientY - press.y;
+        if (Math.abs(dx) < 6) return;
+        // more up and down than across is no grab (on a touch screen, the browser has it as a scroll)
+        if (Math.abs(dy) > Math.abs(dx)) { press = null; return; }
+        const k = stillSpread(), turned = press.x < spine;
+        const leaf = turned ? k - 1 : k;
+        if (k === null || leaf < 0 || leaf >= turns) { press = null; return; }
+        grab = { leaf, turned, from: press.x - spine, e: turned ? 1 : 0, at: ev.timeStamp, x: ev.clientX, speed: 0 };
+        nb.setPointerCapture(ev.pointerId);
+        getSelection()?.removeAllRanges();
+        root.classList.add('grabbing');
+      }
+      const e = placement.grabTurn(grab.from, ev.clientX - spine, r.width / 2, grab.turned);
+      // px/ms toward turning over (leftward), over the last move
+      if (ev.timeStamp > grab.at) grab.speed = (grab.x - ev.clientX) / (ev.timeStamp - grab.at);
+      Object.assign(grab, { e, at: ev.timeStamp, x: ev.clientX });
+      scrollTo({ top: scrollAt(placement.leafAt(grab.leaf, e)), behavior: 'instant' });
+    };
+    const letGo = (ev) => {
+      if (!press || ev.pointerId !== press.id) return;
+      press = null;
+      if (!grab) return;
+      // a pause before letting go is no flick
+      const speed = ev.timeStamp - grab.at > 80 ? 0 : grab.speed;
+      scrollTo({ top: scrollAt(grab.leaf + placement.grabEnd(grab.e, speed)), behavior: 'smooth' });
+      grab = null;
+      dragged = true;
+      root.classList.remove('grabbing');
+    };
+    nb.addEventListener('pointermove', move);
+    nb.addEventListener('pointerup', letGo);
+    nb.addEventListener('pointercancel', letGo);
+    // the click that ends a drag isn't a click on the link it started on
+    nb.addEventListener('click', (ev) => { if (dragged) { ev.preventDefault(); ev.stopPropagation(); dragged = false; } }, true);
+  }
   frame();
 }
 

@@ -259,6 +259,119 @@ test('the home notebook turns its pages with the scroll, and opens to a page tab
   }), 'the tabbed-to link is face up on screen').toBe(true);
 });
 
+// "I want to be able to control it as it swipes around" (Joe, DECISIONS.md 2026-12-20, pick A): a page grabbed and
+// dragged follows the pointer, holds still when it does, and lands only on letting go, past halfway or flicked
+test('a page of the home notebook can be grabbed and dragged over', async ({ page }) => {
+  desktopOnly();
+  await useVirtualTime(page);
+  // letting go settles with a smooth scroll, which runs on the real clock: here it jumps, so every machine sees the same page
+  await page.addInitScript(() => {
+    const scroll = window.scrollTo.bind(window);
+    window.scrollTo = (...args) => (typeof args[0] === 'object' ? scroll({ ...args[0], behavior: 'instant' }) : scroll(...args));
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.until(async () => (await page.locator('html').getAttribute('data-book-live')) !== null, 'the notebook pins');
+  const book = page.locator('[data-book]');
+  const spread = () => book.getAttribute('data-spread');
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.until(async () => (await spread()) === '0', 'the notebook lies open at its first spread');
+  const nb = await page.locator('[data-book] .nb').boundingBox();
+  const spine = nb.x + nb.width / 2, y = nb.y + nb.height * 0.4;
+  // how far over the first leaf is: 1 lying flat, -1 turned over, 0 standing up at the spine
+  const lean = () => page.locator('[data-book] .leaf').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m11);
+  const settle = () => page.advance(100);
+
+  // grab the right page three quarters out and drag the spot grabbed to the spine: the page stands up there
+  await page.mouse.move(spine + nb.width * 0.375, y);
+  await page.mouse.down();
+  await page.mouse.move(spine + nb.width * 0.2, y, { steps: 4 });
+  await page.mouse.move(spine, y, { steps: 4 });
+  await settle();
+  expect(Math.abs(await lean()), 'standing up, under the pointer at the spine').toBeLessThan(0.15);
+  // held still, it stays put
+  await page.advance(1000);
+  expect(Math.abs(await lean()), 'holds still while the pointer does').toBeLessThan(0.15);
+  // back where it was grabbed, it lies back down; and let go short of halfway, it stays there
+  await page.mouse.move(spine + nb.width * 0.3, y, { steps: 6 });
+  await page.advance(200);
+  await page.mouse.up();
+  await settle();
+  expect(await spread(), 'let go short of halfway: falls back').toBe('0');
+  expect(await lean()).toBeCloseTo(1, 1);
+
+  // dragged past halfway and let go: it turns over
+  await page.mouse.move(spine + nb.width * 0.375, y);
+  await page.mouse.down();
+  await page.mouse.move(spine - nb.width * 0.15, y, { steps: 10 });
+  await page.advance(200);
+  await page.mouse.up();
+  await page.until(async () => (await spread()) === '1', 'let go past halfway: the page turns over');
+
+  // the left page grabbed and dragged right brings it back
+  await page.mouse.move(spine - nb.width * 0.375, y);
+  await page.mouse.down();
+  await page.mouse.move(spine + nb.width * 0.2, y, { steps: 10 });
+  await page.advance(200);
+  await page.mouse.up();
+  await page.until(async () => (await spread()) === '0', 'dragged back: the page lies back');
+
+  // a quick flick a little way over turns it
+  await page.mouse.move(spine + nb.width * 0.375, y);
+  await page.mouse.down();
+  for (const at of [0.34, 0.3, 0.25]) {
+    await page.advance(16);
+    await page.mouse.move(spine + nb.width * at, y);
+  }
+  await page.mouse.up();
+  await page.until(async () => (await spread()) === '1', 'a flick turns the page');
+
+  // a drag that starts on a link doesn't follow it; a plain click on one still does
+  const link = page.locator('[data-book] .leaf .back a[href]').first();
+  const box = await link.boundingBox();
+  const href = await link.getAttribute('href');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 6 });
+  await page.advance(200);
+  await page.mouse.up();
+  await settle();
+  expect(new URL(page.url()).pathname, 'a drag is no click').toBe('/');
+  await link.click();
+  await page.until(async () => new URL(page.url()).pathname === new URL(href, page.url()).pathname, 'a click follows the link');
+});
+
+// the same with a finger on a tablet: across is the notebook's (touch-action: pan-y), up and down still scrolls
+test('a finger drags a page of the home notebook over on a tablet', async ({ browser, baseURL }) => {
+  desktopOnly();
+  const context = await browser.newContext({ baseURL, viewport: { width: 1180, height: 820 }, hasTouch: true });
+  const page = await context.newPage();
+  await useVirtualTime(page);
+  await page.addInitScript(() => {
+    const scroll = window.scrollTo.bind(window);
+    window.scrollTo = (...args) => (typeof args[0] === 'object' ? scroll({ ...args[0], behavior: 'instant' }) : scroll(...args));
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.until(async () => (await page.locator('html').getAttribute('data-book-live')) !== null, 'the notebook pins');
+  const book = page.locator('[data-book]');
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.until(async () => (await book.getAttribute('data-spread')) === '0', 'the notebook lies open at its first spread');
+  const nb = await page.locator('[data-book] .nb').boundingBox();
+  const spine = nb.x + nb.width / 2, y = nb.y + nb.height * 0.4;
+  // a real finger, through the browser's own touch input
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await touch('touchStart', spine + nb.width * 0.375);
+  for (let i = 1; i <= 12; i++) {
+    await touch('touchMove', spine + nb.width * (0.375 - 0.5 * (i / 12)));
+    await page.advance(16);
+  }
+  await page.advance(200);
+  await touch('touchEnd');
+  await page.until(async () => (await book.getAttribute('data-spread')) === '1', 'a finger drag turns the page');
+  await context.close();
+});
+
 // "keep the typewriter and the collage on phones"; "the typewriter stays a sensible size on tablets"
 test('the typewriter shows on phones and stays a sensible size on tablets', async ({ page }, info) => {
   const sizes = info.project.name === 'phone' ? [null] : [{ width: 740, height: 900 }, { width: 1024, height: 768 }];
