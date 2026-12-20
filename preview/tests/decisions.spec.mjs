@@ -325,6 +325,29 @@ test('a sideways swipe on the home notebook turns its pages', async ({ page }) =
   await swipe(nb.x + nb.width * 0.5, nb.x + nb.width * 0.52);
   await page.advance(300);
   expect(await spread(), 'a tap is no swipe').toBe('3');
+
+  // up and down straight after a swipe scrolls as always: a Mac's wheel hardly pauses, and a swipe that held on
+  // to it until it did swallowed the scroll ("it hangs", Joe, 2026-12-19)
+  // an event keeps its defaultPrevented after it's dispatched: read the last one's once all its listeners have run
+  await page.evaluate(() => { window.wheels = []; addEventListener('wheel', (e) => window.wheels.push(e)); });
+  await trackpad(1, [5, 20, 30]);
+  await page.mouse.wheel(0, 100);
+  await page.advance(16);
+  expect(await page.evaluate(() => window.wheels.at(-1).defaultPrevented), 'the scroll after a swipe goes through').toBe(false);
+  await page.advance(500);
+
+  // past the last page a swipe carries on below the notebook, and before the first one above it, so its ends are plain
+  // ("isnt clear it's done")
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) / 1.08));
+  await page.until(async () => (await spread()) === String((await page.locator('[data-book] .leaf').count()) - 1), 'the last spread lies open');
+  await trackpad(1);
+  await page.advance(500);
+  expect(await book.evaluate((el) => innerHeight - el.getBoundingClientRect().bottom), 'carried on past the notebook').toBeGreaterThan(100);
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.until(async () => (await spread()) === '0', 'back at the first spread');
+  await trackpad(-1);
+  await page.advance(500);
+  expect(await book.evaluate((el) => el.getBoundingClientRect().top), 'carried on above the notebook').toBeGreaterThan(100);
 });
 
 // "keep the typewriter and the collage on phones"; "the typewriter stays a sensible size on tablets"

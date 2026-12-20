@@ -201,15 +201,27 @@ if (!still && (drifters.length || books.length)) {
       const r = book.getBoundingClientRect();
       return Math.min(Math.round(Math.min(Math.max(-r.top / (r.height - innerHeight), 0), 1) * turns * 1.08), turns);
     };
-    let drag = null; // { k: the spread it started from, travel: px toward the next page }
+    // where it stops being pinned, at its end (way 1) or its start (way -1), so a swipe past it moves it at once
+    const edge = (way) => {
+      const r = book.getBoundingClientRect();
+      return way > 0 ? r.bottom + scrollY - innerHeight : r.top + scrollY - (parseFloat(book.querySelector('.stage').style.top) || 0);
+    };
+    // { k: the spread it started from, travel: px toward the next page, past: carried on past its first or last page }
+    let drag = null;
     const follow = (travel) => {
+      const way = Math.sign(travel);
       drag.travel = travel;
-      scrollTo({ top: scrollAt(placement.dragTurn(drag.k, turns, travel, nb.getBoundingClientRect().width / 2)), behavior: 'instant' });
+      // no page that way: the swipe carries on past the notebook, to the page above or below it, so its end is
+      // plain (Joe, 2026-12-19: on the last page it "hangs ... and isnt clear it's done")
+      drag.past = way !== 0 && (drag.k + way < 0 || drag.k + way > turns);
+      const top = drag.past ? edge(way) + travel : scrollAt(placement.dragTurn(drag.k, turns, travel, nb.getBoundingClientRect().width / 2));
+      scrollTo({ top, behavior: 'instant' });
     };
     const letGo = () => {
       if (!drag) return;
-      scrollTo({ top: scrollAt(placement.dragEnd(drag.k, turns, drag.travel)), behavior: 'smooth' });
+      if (!drag.past) scrollTo({ top: scrollAt(placement.dragEnd(drag.k, turns, drag.travel)), behavior: 'smooth' });
       drag = null;
+      endRun();
     };
     // a finger: sideways is the notebook's (touch-action: pan-y, book.css); up and down the browser takes as a scroll
     // the sticker sheet's jewels are dragged off it, so a drag that starts there is theirs
@@ -228,19 +240,27 @@ if (!still && (drifters.length || books.length)) {
     nb.addEventListener('pointerup', lift);
     nb.addEventListener('pointercancel', lift); // the browser took it as a scroll
     // a trackpad: a swipe comes as a run of wheel events, its momentum trailing off after the fingers lift; the run
-    // ends after 150ms without one. A swipe in the tail shows as a jump in speed and turns the next page. While the
-    // run lasts, its wheel is the notebook's: kept from the browser, which would take sideways as Back or Forward.
+    // ends after 150ms without one, or at the first up-and-down one, which scrolls as always: a Mac's wheel rarely
+    // stops for 150ms, and a run that held on to it swallowed the scroll after a swipe. A swipe in the tail shows as
+    // a jump in speed and turns the next page. While the run lasts, its sideways wheel is the notebook's, wherever
+    // the pointer goes: kept from the browser, which would take it as Back or Forward.
     let quiet, last = 0;
-    nb.addEventListener('wheel', (ev) => {
-      if (!pinned() || (!drag && Math.abs(ev.deltaX) <= Math.abs(ev.deltaY))) return;
+    function endRun() { clearTimeout(quiet); last = 0; removeEventListener('wheel', onRun); }
+    function onRun(ev) {
+      if (Math.abs(ev.deltaY) >= 4 && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { letGo(); return; }
       ev.preventDefault();
-      if (!drag) drag = { k: nearest(), travel: 0 };
-      else if (placement.freshSwipe(last, ev.deltaX)) drag = { k: placement.dragEnd(drag.k, turns, drag.travel), travel: 0 };
+      if (!drag.past && placement.freshSwipe(last, ev.deltaX)) drag = { k: placement.dragEnd(drag.k, turns, drag.travel), travel: 0 };
       last = ev.deltaX;
       follow(drag.travel + ev.deltaX);
       clearTimeout(quiet);
-      quiet = setTimeout(() => { last = 0; letGo(); }, 150);
-    }, { passive: false });
+      quiet = setTimeout(letGo, 150);
+    }
+    // the run starts on the notebook; its listener on the window then takes this first event too, as it bubbles up
+    nb.addEventListener('wheel', (ev) => {
+      if (drag || !pinned() || Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+      drag = { k: nearest(), travel: 0 };
+      addEventListener('wheel', onRun, { passive: false });
+    });
   }
   frame();
 }
