@@ -336,9 +336,11 @@ test('every product shows its description', async ({ page }) => {
 // Joe: "I need to have like something peeking up so it's clear that you scroll down and you see more on
 // the site". The notebook shows above the fold on short, tall and huge screens alike. Not on a window under 768px tall:
 // there the header and typewriter fill it, and the gap below the desk ("on all size it overlaps", Joe, 2026-12-12) wins
-test('the home notebook peeks up above the fold', async ({ page }) => {
-  desktopOnly();
-  for (const size of [{ width: 1250, height: 765 }, { width: 1366, height: 768 }, { width: 1512, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
+// One test per window: each loads the image-heavy home page, and eight loads in one test used most of its 30 s
+// on a quiet runner and all of it on a busy one (the nightly of 2026-12-20).
+for (const size of [{ width: 1250, height: 765 }, { width: 1366, height: 768 }, { width: 1512, height: 800 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 1258, height: 1360 }, { width: 1512, height: 1600 }, { width: 2560, height: 1440 }]) {
+  test(`the home notebook peeks up above the fold at ${size.width}x${size.height}`, async ({ page }) => {
+    desktopOnly();
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
     const { peek, clear } = await page.evaluate(() => {
@@ -346,18 +348,19 @@ test('the home notebook peeks up above the fold', async ({ page }) => {
       const lowest = Math.max(...[...document.querySelectorAll('.desk .obj, .desk .machine')].map((el) => el.getBoundingClientRect().bottom));
       return { peek: innerHeight - top, clear: document.querySelector('.book').getBoundingClientRect().top - lowest };
     });
-    expect(peek, `${size.width}x${size.height}`).toBeGreaterThanOrEqual(40);
+    expect(peek, 'the notebook above the fold').toBeGreaterThanOrEqual(40);
     // and clear red between the desk's lowest piece and the notebook ("can you add more of a seperation here?", Joe, 2026-12-12)
-    expect(clear, `${size.width}x${size.height}: red between the desk and the notebook`).toBeGreaterThanOrEqual(24);
-  }
-});
+    expect(clear, 'red between the desk and the notebook').toBeGreaterThanOrEqual(24);
+  });
+}
 
 // "the above the fold section to take up the full width of the page", on plain red with die-cut stickers,
 // spread out over the whole width; the rest stays in the column. Every link and its label whole on screen,
 // uncovered, and never behind the nav's words
-test('the home desk runs wall to wall with every link and label on screen and clear', async ({ page }) => {
-  desktopOnly();
-  for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 }, { width: 1470, height: 830 }, { width: 1320, height: 850 }, { width: 1280, height: 800 }, { width: 1220, height: 800 }]) {
+// one test per window, for the same reason as the peek test above
+for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 }, { width: 1470, height: 830 }, { width: 1320, height: 850 }, { width: 1280, height: 800 }, { width: 1220, height: 800 }]) {
+  test(`the home desk runs wall to wall with every link and label on screen and clear at ${size.width}x${size.height}`, async ({ page }) => {
+    desktopOnly();
     await page.setViewportSize(size);
     await page.goto('/', { waitUntil: 'networkidle' });
     const problems = await page.evaluate(() => {
@@ -386,9 +389,9 @@ test('the home desk runs wall to wall with every link and label on screen and cl
       if (next && (box(next).left < column.left - 1 || box(next).right > column.right + 1)) out.push('the page under the desk leaves the column');
       return out;
     });
-    expect(problems, `${size.width}x${size.height}`).toEqual([]);
-  }
-});
+    expect(problems).toEqual([]);
+  });
+}
 
 // "a": her digital garden is /about's last spread, her notes and poems linking out in a new tab, and old links land on it
 test('the digital garden is the last spread on /about', async ({ page, request }) => {
