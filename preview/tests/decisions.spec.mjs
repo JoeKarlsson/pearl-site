@@ -315,6 +315,19 @@ test('a page of the home notebook can be grabbed and dragged over', async ({ pag
   await page.mouse.up();
   await page.until(async () => (await spread()) === '0', 'dragged back: the page lies back');
 
+  // where a scroll stops: the moment a page lands, at the very edge of the still stretch. A press there picks up the
+  // next page ("Nothing's happening", Joe, 2026-12-20: every drag there was refused)
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY + (0.7997 / ((el.querySelectorAll('.leaf').length - 1) * 1.08)) * (el.offsetHeight - innerHeight)));
+  await settle();
+  await page.mouse.move(spine + nb.width * 0.375, y);
+  await page.mouse.down();
+  await page.mouse.move(spine - nb.width * 0.15, y, { steps: 10 });
+  await page.advance(200);
+  await page.mouse.up();
+  await page.until(async () => (await spread()) === '2', 'dragged from where a scroll stops: the next page turns');
+  await book.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await page.until(async () => (await spread()) === '0', 'back at the first spread');
+
   // a quick flick a little way over turns it
   await page.mouse.move(spine + nb.width * 0.375, y);
   await page.mouse.down();

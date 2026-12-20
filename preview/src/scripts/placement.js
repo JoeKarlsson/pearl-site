@@ -17,21 +17,45 @@ globalThis.placement = {
     return turns > 0 ? Math.min(Math.max(k, 0) / (turns * 1.08), 1) : 0;
   },
 
-  // Where the notebook lies, in spreads, with leaf i turned over by e (0 lying right, 1 turned left): the inverse of
-  // the scroll's own turn (scrapbook.js), which takes the middle 60% of each stretch with an ease-in-out.
+  // How far over leaf i lies (0 lying right, 1 turned left) with the notebook at x spreads (its scroll progress times
+  // turns * 1.08): each turn takes the middle 60% of its stretch, with an ease-in-out, so a page lifts, travels and
+  // lands and the spread lies still between turns.
+  leafTurn(x, i) {
+    const t = Math.min(Math.max((x - i - 0.2) / 0.6, 0), 1);
+    return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  },
+
+  // Where the notebook lies, in spreads, with leaf i turned over by e: leafTurn's inverse.
   leafAt(i, e) {
     const t = e < 0.5 ? Math.sqrt(Math.max(e, 0) / 2) : 1 - Math.sqrt(2 * (1 - Math.min(e, 1))) / 2;
     return i + 0.2 + 0.6 * t;
   },
 
+  // The leaf a press picks up with the notebook at x spreads, and how far over it lies now, or null with no page that
+  // way. A leaf partway over is the one picked up, wherever it's pressed; lying still, the right page is the next leaf
+  // over and the left page the last one back. Anywhere the notebook lies, a press picks up a page: a still stretch
+  // with a cutoff missed the spot a scroll stops at, the moment a page lands ("Nothing's happening", Joe, 2026-12-20).
+  grabLeaf(x, turns, right) {
+    // a leaf all but landed (2% of a turn) counts as landed, so the press takes the page that shows there
+    let k = Math.min(Math.max(Math.floor(x + 0.2), 0), turns);
+    const moving = Math.floor(x - 0.2);
+    if (moving >= 0 && moving < turns && x < moving + 0.8) {
+      const e = globalThis.placement.leafTurn(x, moving);
+      if (e > 0.02 && e < 0.98) return { leaf: moving, e };
+      k = e >= 0.98 ? moving + 1 : moving;
+    }
+    const leaf = right ? k : k - 1;
+    return leaf < 0 || leaf >= turns ? null : { leaf, e: right ? 0 : 1 };
+  },
+
   // A page grabbed and dragged (Joe, 2026-12-20: "I want to be able to control it as it swipes around"): how far over
   // its leaf is, so the spot grabbed stays under the pointer as the leaf swings round the spine. `from` and `to` are
-  // the pointer's px across from the spine (right +) at the grab and now; `turned`, grabbed on the left page, a leaf
-  // already over. The spot swings at its own distance from the spine, never under a third of a page, so a grab by
-  // the spine doesn't turn the page on a twitch.
-  grabTurn(from, to, page, turned) {
+  // the pointer's px across from the spine (right +) at the grab and now; `e0`, how far over the leaf was then. The
+  // spot swings at its own distance from the spine, never under a third of a page, so a grab by the spine doesn't
+  // turn the page on a twitch.
+  grabTurn(from, to, page, e0) {
     const r = Math.max(Math.abs(from), page / 3);
-    const x = (turned ? -r : r) + (to - from);
+    const x = r * Math.cos(Math.PI * e0) + (to - from);
     return Math.acos(Math.min(Math.max(x / r, -1), 1)) / Math.PI;
   },
 

@@ -96,10 +96,8 @@ if (!still && (drifters.length || books.length)) {
       const turns = leaves.length - 1;
       const landed = leaves.map(() => 0);
       leaves.forEach((leaf, i) => {
-        // each turn takes the middle 60% of its stretch of scroll, so the spread lies still between turns
-        const t = i < turns ? Math.min(Math.max((p * turns * 1.08 - i - .2) / .6, 0), 1) : 0;
-        // ease-in-out on each turn, so a page lifts, travels and lands
-        const e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        // each turn takes the middle 60% of its stretch of scroll, eased, so the spread lies still between turns
+        const e = i < turns ? placement.leafTurn(p * turns * 1.08, i) : 0;
         landed[i] = e;
         leaf.style.transform = `rotateY(${(-180 * e).toFixed(2)}deg)`;
         leaf.style.zIndex = e > .5 ? 10 + i : 10 + leaves.length - i;
@@ -192,22 +190,20 @@ if (!still && (drifters.length || books.length)) {
     const turns = book.querySelectorAll('.leaf').length - 1;
     const span = () => book.offsetHeight - innerHeight;
     const scrollAt = (x) => book.getBoundingClientRect().top + scrollY + placement.spreadProgress(x, turns) * span();
-    // the spread lying still, or null while a page is mid-turn (the scroll is turning it)
-    const stillSpread = () => {
-      const r = book.getBoundingClientRect();
+    // where the notebook lies, in spreads, or null unless it's turning and pinned on screen
+    const lies = () => {
       if (!root.hasAttribute('data-book-live') || !matchMedia('(min-width: 761px)').matches) return null;
+      const r = book.getBoundingClientRect();
       const stageTop = parseFloat(book.querySelector('.stage').style.top) || 0;
-      if (r.top > stageTop + 1 || r.bottom < innerHeight - 1) return null; // not pinned on screen
-      const x = Math.min(Math.max(-r.top / span(), 0), 1) * turns * 1.08;
-      const k = Math.min(Math.round(x), turns);
-      return Math.abs(x - k) <= 0.2 || k === turns ? k : null;
+      if (r.top > stageTop + 1 || r.bottom < innerHeight - 1) return null;
+      return Math.min(Math.max(-r.top / span(), 0), 1) * turns * 1.08;
     };
     let press = null, grab = null, dragged = false;
     // the browser's own picture and link drag would cancel the grab as soon as the page moves
-    nb.addEventListener('dragstart', (ev) => { if (press || stillSpread() !== null) ev.preventDefault(); });
+    nb.addEventListener('dragstart', (ev) => { if (press || lies() !== null) ev.preventDefault(); });
     nb.addEventListener('pointerdown', (ev) => {
       dragged = false;
-      if (!ev.isPrimary || ev.button || ev.target.closest('.sticker-sheet') || stillSpread() === null) { press = null; return; }
+      if (!ev.isPrimary || ev.button || ev.target.closest('.sticker-sheet') || lies() === null) { press = null; return; }
       press = { x: ev.clientX, y: ev.clientY, id: ev.pointerId };
     });
     const move = (ev) => {
@@ -220,15 +216,14 @@ if (!still && (drifters.length || books.length)) {
         if (Math.abs(dx) < 6) return;
         // more up and down than across is no grab (on a touch screen, the browser has it as a scroll)
         if (Math.abs(dy) > Math.abs(dx)) { press = null; return; }
-        const k = stillSpread(), turned = press.x < spine;
-        const leaf = turned ? k - 1 : k;
-        if (k === null || leaf < 0 || leaf >= turns) { press = null; return; }
-        grab = { leaf, turned, from: press.x - spine, e: turned ? 1 : 0, at: ev.timeStamp, x: ev.clientX, speed: 0 };
+        const x = lies(), picked = x === null ? null : placement.grabLeaf(x, turns, press.x >= spine);
+        if (!picked) { press = null; return; }
+        grab = { ...picked, e0: picked.e, from: press.x - spine, at: ev.timeStamp, x: ev.clientX, speed: 0 };
         nb.setPointerCapture(ev.pointerId);
         getSelection()?.removeAllRanges();
         root.classList.add('grabbing');
       }
-      const e = placement.grabTurn(grab.from, ev.clientX - spine, r.width / 2, grab.turned);
+      const e = placement.grabTurn(grab.from, ev.clientX - spine, r.width / 2, grab.e0);
       // px/ms toward turning over (leftward), over the last move
       if (ev.timeStamp > grab.at) grab.speed = (grab.x - ev.clientX) / (ev.timeStamp - grab.at);
       Object.assign(grab, { e, at: ev.timeStamp, x: ev.clientX });
