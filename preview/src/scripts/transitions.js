@@ -7,6 +7,11 @@
   let held = false;
   try { held = localStorage.getItem('pearl-still') === '1'; } catch (err) { console.warn('hold still not read:', err); }
   if (held) document.documentElement.dataset.still = '';
+  // set before the first paint, so most pages paint without waiting for scrapbook.js (Layout.astro): the margin
+  // pieces stay out until it has dropped the ones the page's end would cut and the rest wait to paste in
+  // (Scatter.astro), and "copy" shows where the browser can copy
+  document.documentElement.dataset.paste = '';
+  if (navigator.clipboard) document.documentElement.dataset.clip = '';
   // a page put back from the back-forward cache was set up before "hold still" changed elsewhere
   addEventListener('pageshow', (ev) => {
     if (!ev.persisted) return;

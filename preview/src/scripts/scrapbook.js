@@ -35,6 +35,8 @@ const dropClippedPieces = () => {
 };
 // checked again whenever the page's height changes (a mood board laying itself out, a font arriving), not only on resize
 if (field) { dropClippedPieces(); new ResizeObserver(dropClippedPieces).observe(document.body); }
+// standing still, the pieces are there from here on (transitions.js kept them out until now); moving, they paste in
+if (still || !('IntersectionObserver' in window)) delete root.dataset.paste;
 
 // [data-settle]: stickers and tape press onto the page as they scroll in, on twos, each its own way: lifted a little
 // bigger, turned either way, then pressed down with a snap of its own.
@@ -1326,6 +1328,7 @@ if (!still && 'IntersectionObserver' in window) {
     setTimeout(pump, 90 + Math.random() * 220);
   };
   pieces.forEach((el) => el.classList.add('wait'));
+  delete root.dataset.paste; // the pieces' wait takes over from transitions.js's
   const arrive = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
       .forEach((e) => { arrive.unobserve(e.target); queue.push(e.target); });
@@ -1716,10 +1719,10 @@ if (hold && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 
 // "copy" beside her email: copies it and stamps a postmark on the button, the day and her town in it
+// (shown before the first paint where the browser can copy: html[data-clip], transitions.js)
 for (const btn of document.querySelectorAll('[data-copy]')) {
   if (!navigator.clipboard) continue;
   const said = btn.parentElement.querySelector('.sr-only');
-  btn.hidden = false;
   btn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(btn.dataset.copy);

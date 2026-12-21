@@ -199,6 +199,8 @@ h1.on-red { color: #fff; }
 /* "copy" beside her email (CopyEmail.astro): copied, it's stamped over with a round postmark that stays, the
    day and her town in it (Joe's pick, DECISIONS.md 2026-12-13); the mark sits on the button, never on her words */
 .copy-mail { position: relative; display: inline-block; margin-left: 6px; }
+/* only where the browser can copy (html[data-clip], set by transitions.js before the first paint) */
+html:not([data-clip]) .copy { display: none; }
 .copy { padding: 2px 9px; min-height: 32px; border: 2px solid var(--ink); background: none; color: var(--ink); font: inherit; font-family: var(--type); font-size: .875rem; cursor: pointer; }
 .copy.stamped { color: transparent; border-color: transparent; }
 .copy:not(.stamped) + .postmark { display: none; }

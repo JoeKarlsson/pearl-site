@@ -37,6 +37,13 @@ const fullTitle = seo?.title || (title === site.name ? site.name : `${title} / $
 // prefetch only, not prerender: a prerendered page would run Plausible and count a visit nobody made
 const speculationRules = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/admin/*', '/tina-island/*', '/*.xml', '/*.txt'] } }] }, eagerness: 'moderate' }] });
 const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
+// The page's own content, rendered first so the head knows whether first paint waits for scrapbook.js: only where it
+// changes the first screen (the notebook and sticker sheet, mood boards, the contents' peek, a blackout poem, the 404's
+// guesses). Elsewhere the page paints straight away; margin pieces and "copy" wait in CSS (transitions.js), and
+// tests/site.spec.mjs checks every such page's first frame is its settled look.
+const content = await Astro.slots.render('default');
+const holdFirstPaint = /\sdata-(book|board|stickers|peek|blackout|closest|typewriter)[\s=>]/.test(content);
+const holdRender = holdFirstPaint ? { blocking: 'render' } : {};
 ---
 <!doctype html>
 <html lang="en">
@@ -51,10 +58,10 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
   <!-- Plausible on Joe's server, counted under the site's own host: the first deferred script, so track() is there
        for the ones after it and an error while they set the page up is caught (analytics.js) -->
   <script is:inline src="/analytics.js" defer></script>
-  <!-- runs after parsing like any deferred script, but holds first paint (Chromium) until the collage is
-       placed and the notebook is set up, so nothing jumps on load -->
-  <script is:inline src={placementUrl} defer {...{ blocking: 'render' }}></script>
-  <script is:inline src={scrapbookUrl} defer {...{ blocking: 'render' }}></script>
+  <!-- runs after parsing like any deferred script; where it changes the first screen it holds first paint
+       (Chromium) until the notebook or board is set up, so nothing jumps on load -->
+  <script is:inline src={placementUrl} defer {...holdRender}></script>
+  <script is:inline src={scrapbookUrl} defer {...holdRender}></script>
   <!-- not deferred: its pagereveal listener must be in place before the page's first paint (transitions.js) -->
   <script is:inline src={transitionsUrl}></script>
   <!-- not deferred: flags a full cart before the first paint, so the menu's "cart" doesn't pop in (cart.js) -->
@@ -107,7 +114,7 @@ const shareImage = new URL(seo?.image || `/og/${card}.jpg`, siteUrl);
       </nav>
     </header>
     <main id="main">
-      <slot />
+      <Fragment set:html={content} />
     </main>
     <footer class="colophon">
       <Island name="colophon"><ColophonBody site={site} nav={nav} /></Island>

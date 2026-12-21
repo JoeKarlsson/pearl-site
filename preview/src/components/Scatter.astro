@@ -82,8 +82,12 @@ const HEAD = 200;
   @media (max-width: 760px) {
     .scatter { display: none; }
   }
-  /* waiting to be pasted in (scrapbook.js) */
+  /* waiting to be pasted in (scrapbook.js). Until that script runs, html[data-paste] (set by transitions.js before
+     the first paint) keeps them all out, so the page paints without waiting for it and no piece shows, then hides
+     or jumps. If the script never arrives, the pieces are there 8 s later, standing still. */
   .scatter .piece.wait { visibility: hidden; }
+  html[data-paste] .scatter:not(.pinned) .piece { visibility: hidden; animation: paste-fallback 0s 8s forwards; }
+  @keyframes paste-fallback { to { visibility: visible; } }
   /* would be cut off at the page's end (scrapbook.js) */
   .scatter .piece.past-end { display: none; }
 </style>
