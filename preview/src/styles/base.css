@@ -7,18 +7,20 @@
 @font-face { font-family: "Lora"; src: url(/fonts/Lora-700-italic.woff2) format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "Lora"; src: url(/fonts/Lora-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Courier Prime"; src: url(/fonts/CourierPrime-400.woff2) format("woff2"); font-display: swap; }
-/* Fallbacks sized to match her fonts (capsize's formulas on each file's own metrics; Lora's from measured line widths, since
-   Georgia Bold Italic runs far wider than its average glyph says), so text doesn't jump when a font
-   arrives after first paint. Each covers only the characters its font has (fontace's unicode-range): her stamp has no
-   digits, and those keep falling through to the typewriter. */
+/* Fallbacks sized to match her fonts (capsize's formulas on each file's own metrics), so text doesn't jump when a font
+   arrives after first paint. Lora's come from the width of the nav names and a line of shop copy set in Lora and in
+   Georgia, since Georgia's average glyph misleads, and the ascent and descent overrides are Lora's own divided by that
+   size-adjust (the browser scales the overrides by it too). tests/site.spec.mjs measures every fallback against its font.
+   Each covers only the characters its font has (fontace's unicode-range): her stamp has no digits, and those keep
+   falling through to the typewriter. */
 @font-face { font-family: "Pearl Typewriter fallback"; src: local("Courier New"); size-adjust: 94.82%; ascent-override: 100.19%; descent-override: 36.91%; line-gap-override: 0%;
   unicode-range: U+20-3B, U+3D, U+3F-5A, U+5F, U+61-7A, U+A0, U+A2, U+2013-2014, U+2018-2019, U+201C-201D, U+2212; }
 @font-face { font-family: "Pearl Stamp fallback"; src: local("Arial"); size-adjust: 111.46%; ascent-override: 85.23%; descent-override: 31.40%; line-gap-override: 0%;
   unicode-range: U+20-21, U+23, U+2E, U+40-5A, U+61-7A, U+A0; }
 @font-face { font-family: "Lora fallback"; src: local("Georgia Bold Italic"), local("Georgia-BoldItalic"); font-weight: 700; font-style: italic;
-  size-adjust: 77.3%; ascent-override: 119.3%; descent-override: 31.65%; line-gap-override: 0%; }
+  size-adjust: 86.93%; ascent-override: 118.83%; descent-override: 31.52%; line-gap-override: 0%; }
 @font-face { font-family: "Lora fallback"; src: local("Georgia"); font-weight: 400; font-style: normal;
-  size-adjust: 90.95%; ascent-override: 101.4%; descent-override: 26.9%; line-gap-override: 0%; }
+  size-adjust: 105.47%; ascent-override: 95.38%; descent-override: 25.98%; line-gap-override: 0%; }
 
 :root {
   color-scheme: only light;

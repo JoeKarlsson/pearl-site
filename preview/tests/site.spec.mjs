@@ -492,6 +492,59 @@ test('the home page holds still while it loads', async ({ page }, info) => {
   expect(cls).toBeLessThan(0.05);
 });
 
+// A product photo with no strip under it had no box until it loaded, so on a slow phone the copy under it jumped
+// down when it arrived (CLS 0.15 on the commission page; fixed 2026-12-21). Pictures are held back here, so every
+// product photo is measured as a slow phone first paints it.
+test('every product photo holds its place before it loads', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'layout, one size');
+  const xml = await (await page.request.get('/sitemap.xml')).text();
+  const paths = [...xml.matchAll(/<loc>https?:\/\/[^/]+(\/shop\/[^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(0);
+  await page.route(/\/kit\/.*\.(webp|jpe?g|png)$/, () => {});
+  const flat = [];
+  for (const path of paths) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const box = await page.locator('.product img.work').first().evaluate((img) => {
+      const r = img.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    });
+    if (box.height < box.width / 4) flat.push(`${path}: ${Math.round(box.width)}x${Math.round(box.height)}`);
+  }
+  expect(flat).toEqual([]);
+});
+
+// A fallback that runs narrower or shorter than its font makes text jump when the font arrives: Lora's were 9-14%
+// off, so the nav reflowed on every page of a slow phone ("bibliography" wrapped to the next line; fixed 2026-12-21).
+// The faces are measured where each is used: the nav's bold italic, and copy in the others.
+test('every web font fallback takes the same room as its font', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'font metrics, one engine');
+  await page.goto('/about');
+  const off = await page.evaluate(async () => {
+    const sample = 'about my work postcards contact bibliography shop cart Want something made just for you? I take custom commissions';
+    const faces = [['italic 700', 'Lora'], ['normal 400', 'Lora'], ['normal 400', 'Pearl Typewriter'], ['normal 400', 'Pearl Stamp']];
+    const box = (font) => {
+      const s = document.createElement('span');
+      s.textContent = sample;
+      s.style.cssText = `font: ${font}; position: absolute; white-space: nowrap; line-height: normal`;
+      document.body.append(s);
+      const r = s.getBoundingClientRect();
+      s.remove();
+      return r;
+    };
+    const out = [];
+    for (const [style, family] of faces) {
+      await document.fonts.load(`${style} 24px "${family}"`);
+      const real = box(`${style} 24px "${family}"`);
+      const stand = box(`${style} 24px "${family} fallback"`);
+      const width = stand.width / real.width;
+      const height = stand.height / real.height;
+      if (Math.abs(width - 1) > 0.02 || Math.abs(height - 1) > 0.02) out.push(`${style} ${family}: width ${width.toFixed(3)}, height ${height.toFixed(3)}`);
+    }
+    return out;
+  });
+  expect(off).toEqual([]);
+});
+
 // "the space between the top header and the top of that section differs between pages ... We need to make sure we
 // have internal consistency" (Joe, 2026-12-14): every page starts the same distance under the header, and its last
 // section stops the same distance above the footer (a row of loose stickers, .field, counts as part of the table)

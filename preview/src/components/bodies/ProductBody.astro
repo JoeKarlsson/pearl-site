@@ -28,8 +28,10 @@ const frames = p?.image && p.examples?.length ? [p.image, ...p.examples] : [];
 // what a screen reader hears for each picture: her sentence for the photo, and for an example from her art, the
 // description written on its series
 // the big frame keeps one shape for all of them, the tallest picture's, so stepping through never moves the strip
-// (Joe, 2026-12-15: "it keeps changing its height")
-const tallest = frames.map((src) => sizeOf(kitPath(src), { required: false })).filter((s) => s).reduce((a, s) => (s!.height / s!.width > a.height / a.width ? s! : a), { width: 1, height: 0 });
+// (Joe, 2026-12-15: "it keeps changing its height"). A photo with no strip gets its own shape the same way: the product
+// rule's uncropped `aspect-ratio: auto` drops the box its width and height attributes reserve, so without it the copy
+// below jumped down when the photo arrived after first paint (fixed 2026-12-21).
+const tallest = (frames.length ? frames : p?.image ? [p.image] : []).map((src) => sizeOf(kitPath(src), { required: false })).filter((s) => s).reduce((a, s) => (s!.height / s!.width > a.height / a.width ? s! : a), { width: 1, height: 0 });
 const frameShape = tallest.height ? `--frame:${tallest.width}/${tallest.height}` : undefined;
 const altOf = (src: string, i: number) => (i === 0 ? p.imageAlt : shows(src)) ?? `${p.title}, picture ${i + 1}`;
 // the row below: the product's own shelf, as the shop sorts them (buy things, shoots); the other shelf if it's alone there
