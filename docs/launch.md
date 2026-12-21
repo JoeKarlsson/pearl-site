@@ -22,6 +22,13 @@ Still open:
 - Bot settings: Cloudflare's AI bot blocking is off on the zone; robots.txt alone keeps training crawlers out, as DECISIONS.md 2026-12-10 asks.
 - The section 5 checks that need a person: a real iPhone, an iPad sticker drag, desktop Safari's second spread, a test purchase, the Rich Results Test, and a few days later Search Console coverage and Plausible's 404s.
 
+Checked 2026-12-21 (SEO audit):
+
+- Google: the home page is indexed (crawled 2026-12-19); `/shop` and `/work/blackout-poems` read "Discovered - currently not indexed"; the page indexing report is still processing. Google and Bing both read the sitemap, 29 pages, no errors. No search impressions yet.
+- Plausible's only 404 is our own test (`/analytics-check-404`, 2026-12-16), and its 3 Checkout Failed events are from 2026-12-16 too, before launch.
+- Plausible's Asset Failed events since launch are Cloudflare Web Analytics: Cloudflare adds `static.cloudflareinsights.com/beacon.min.js` to every page and the CSP blocks it. It is a dashboard setting on the pearlmonroe.fyi zone, not in this repo.
+- Old ontheshelfstudio.com paths reach their new page in two 301s (domain, then path); only its home page takes one.
+
 ## 1. From Pearl, before launch
 
 She can type most of these into the editor herself (TinaCMS, `npm run cms` in `preview/`).
