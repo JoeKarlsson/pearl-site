@@ -31,13 +31,14 @@ test.describe('pages that paint before the collage script', () => {
 
   for (const path of sitemap) {
     test(`${path}: its first frame is the settled page`, async ({ page }) => {
+      await useVirtualTime(page);
       await page.route(collageScripts, (route) => route.abort());
       const response = await page.goto(path, { waitUntil: 'load' });
       test.skip((await response.text()).includes('blocking="render"'), 'this page holds its first paint for the script');
       const before = await page.evaluate(onScreen);
       await page.unroute(collageScripts);
       await page.goto(path, { waitUntil: 'load' });
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await page.advance(100); // scrapbook.js runs on the first frame after it loads
       expect(await page.evaluate(onScreen)).toEqual(before);
     });
   }
