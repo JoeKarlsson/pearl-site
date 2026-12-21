@@ -206,3 +206,4 @@
 - 2026-12-21: Most pages paint without waiting for the collage script (only the notebook, sticker sheet, mood boards, contents peek, blackout poem and 404 hold first paint); margin pieces stay out until they paste in, and with "hold still" they appear a moment after the page. Joe approved after the local preview ("y").
 - 2026-12-21: The home page's search title is "Pearl Monroe / artist in Saint Paul, Minnesota" ("yes, change the homepage search title, please"); Pearl can edit it in Site details, Search & sharing. Joe.
 - 2026-12-21: Pearl is still working on linking the new site from her own profiles; "It's fine", don't remind Joe. Joe.
+- 2026-12-21: Cloudflare Web Analytics is off for pearlmonroe.fyi ("y"): the CSP blocked its script, so it counted nothing and logged false Asset Failed events; Plausible stays the one counter. Joe.

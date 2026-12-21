@@ -26,7 +26,7 @@ Checked 2026-12-21 (SEO audit):
 
 - Google: the home page is indexed (crawled 2026-12-19); `/shop` and `/work/blackout-poems` read "Discovered - currently not indexed"; the page indexing report is still processing. Google and Bing both read the sitemap, 29 pages, no errors. No search impressions yet.
 - Plausible's only 404 is our own test (`/analytics-check-404`, 2026-12-16), and its 3 Checkout Failed events are from 2026-12-16 too, before launch.
-- Plausible's Asset Failed events since launch are Cloudflare Web Analytics: Cloudflare adds `static.cloudflareinsights.com/beacon.min.js` to every page and the CSP blocks it. It is a dashboard setting on the pearlmonroe.fyi zone, not in this repo.
+- Plausible's Asset Failed events since launch are Cloudflare Web Analytics: Cloudflare adds `static.cloudflareinsights.com/beacon.min.js` to every page and the CSP blocks it. Turned off 2026-12-21 in Pearl's account (Analytics → Web analytics → pearlmonroe.fyi → Manage site → Disable), so an Asset Failed event after that is a real one.
 - Old ontheshelfstudio.com paths reach their new page in two 301s (domain, then path); only its home page takes one.
 
 ## 1. From Pearl, before launch
