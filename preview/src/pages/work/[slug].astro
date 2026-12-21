@@ -5,12 +5,12 @@
 import Layout from '../../components/Layout.astro';
 import SeriesBody from '../../components/bodies/SeriesBody.astro';
 import Island from '../../components/Island.astro';
-import { series } from '../../data/site';
+import { series, site } from '../../data/site';
 export function getStaticPaths() {
   return series.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props;
 ---
-<Layout title={s.title} current="work" description={`${s.title}${s.note ? `, ${s.note}` : ''}: ${s.images.length} pieces by Pearl Monroe.`}>
+<Layout title={s.title} current="work" description={`${s.title}${s.note ? `, ${s.note}` : ''}: ${s.images.length} pieces by ${site.name}, an artist in ${site.place}.`}>
   <Island name="series" params={{ slug: s.slug }} primary><SeriesBody series={series} slug={s.slug} /></Island>
 </Layout>

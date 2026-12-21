@@ -14,9 +14,12 @@ import WishCard from '../components/WishCard.astro';
 import OpenPage from '../components/OpenPage.astro';
 import Oracle from '../components/Oracle.astro';
 import { site, seo, collage } from '../data/site';
+// the name Google shows above her pages in results; it reads this from the home page only
+const websiteLd = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: Astro.site!.href };
 ---
 <Layout seo={seo.home} title={site.name} collageRows={67} collage={collage.home}>
   <PersonLd />
+  <script type="application/ld+json" set:html={JSON.stringify(websiteLd).replaceAll('<', '\\u003c')} />
   <Desk />
 
   <FlipBook>
