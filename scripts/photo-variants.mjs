@@ -27,9 +27,10 @@ let made = 0;
 for (const file of readdirSync(kit).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))) {
   const name = file.replace(/\.\w+$/, '');
   const { width } = await sharp(kit + file).metadata();
-  // 160 for the everything wall's tiles and contents thumbnails, 480 and 960 for phones and columns, and one at
-  // full size so no screen falls back to the original
-  for (const w of [...[160, 480, 960].filter((x) => x < width), width]) {
+  // 160 for contents thumbnails; 320, 480 and 640 for the everything wall's tiles (120-400 px wide, at 1.75-3x a phone
+  // without them picked 480 or 960); 960 for columns; and one at full size so no screen falls back to the original.
+  // components/Photo.astro lists the same widths.
+  for (const w of [...[160, 320, 480, 640, 960].filter((x) => x < width), width]) {
     const dest = `${out}${name}-${w}.webp`;
     if (fresh(file, dest)) continue;
     await sharp(kit + file).resize({ width: w }).webp({ quality: 78 }).toFile(dest);

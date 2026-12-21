@@ -17,8 +17,12 @@ import { sizeOf } from '../data/imageSize';
 // phoneFirsts: on a phone, only the first this many of each series (a shorter board)
 interface Props { pieces: { s: Series; src: string; i: number; n: number }[]; small?: 'gallery' | 'series'; openRows?: number; more?: { href: string; text: string }; phoneFirsts?: number }
 const { pieces, small, openRows, more, phoneFirsts } = Astro.props;
-// a small board shows a piece at a third to a half of its everything size: about a column of 190px, shrunk
-const SMALL_SIZES = '(max-width: 600px) 90px, 140px';
+// The widest piece each board draws, measured at 320-2560 px (2026-12-21): with sizes too big, phones and Retina
+// screens fetched the 960 px copies for every tile, 2.8 MB on an iPhone. A small board shows a piece at a third to a
+// half of its everything size, up to 165 px on phones and 210 px wider up. The everything board's widest piece is about
+// 41vw on phones, 56vw from 600 px, where it lays out fewer columns, and at most 400 px from about 1000 px.
+const SMALL_SIZES = '(max-width: 600px) 165px, 210px';
+const BIG_SIZES = '(max-width: 580px) 42vw, (max-width: 760px) 57vw, (max-width: 960px) 42vw, 400px';
 // on a board that opens its pieces in the page's viewer (everything, my work's top) a link goes to the picture itself
 const hrefOf = (s: Series, src: string, i: number) => (small === 'series' ? `/work/${s.slug}#${i + 1}` : src);
 // her words: poems, blackout pages and her hand-lettered sketchbook, which nothing is ever laid over
@@ -43,7 +47,7 @@ const cutouts = [...new Set([...kit.things, ...kit.kinds.flatMap((k) => k.names)
       <li class:list={{ words: WORDS.has(s.slug), 'not-on-phone': phoneFirsts != null && i >= phoneFirsts }} aria-hidden={small && more ? 'true' : undefined}>
         <a href={hrefOf(s, src, i)} tabindex={small ? -1 : undefined} data-piece={`/work/${s.slug}#${i + 1}`} {...pieceInfo(s, src)} data-caption={s.title}
           data-name={`${s.title}, ${i + 1} of ${s.images.length}`} aria-label={`${altFor(s, src)}, open`}>
-          <Photo src={src} alt={altFor(s, src)} sizes={small ? SMALL_SIZES : "(max-width: 600px) 45vw, 420px"} eager={small === 'gallery' || (!small && at < 12)} />
+          <Photo src={src} alt={altFor(s, src)} sizes={small ? SMALL_SIZES : BIG_SIZES} eager={small === 'gallery' || (!small && at < 12)} />
         </a>
       </li>
     ))}

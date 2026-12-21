@@ -25,7 +25,7 @@ test('a photo she uploads in any format the editor accepts gets its sized copies
     }
     execFileSync('node', [script], { stdio: 'pipe' });
     for (const type of accepted) {
-      for (const w of [160, 480, 600]) assert.ok(existsSync(`${kit}w/${prefix}${extension[type]}-${w}.webp`), `${type}: no ${w}px copy`);
+      for (const w of [160, 320, 480, 600]) assert.ok(existsSync(`${kit}w/${prefix}${extension[type]}-${w}.webp`), `${type}: no ${w}px copy`);
     }
   } finally {
     for (const dir of [kit, `${kit}w/`]) for (const f of readdirSync(dir)) if (f.startsWith(prefix)) rmSync(dir + f);
