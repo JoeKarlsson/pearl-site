@@ -134,6 +134,8 @@ for (const path of sitemap) {
 // Joe: "Some of the collage elements are covering up important text", and tape never covers the work;
 // Pearl: no collage over the pieces. Desktop and phone come from
 // the projects; 740 is a tablet, or a laptop at 130% zoom, where the desk switches layout.
+// One test per window: each scrolls the whole page, and the home page's two desktop windows in one test took 12 s of
+// its 30 s on a quiet runner and ran out on a slow one (CI, 2026-12-21).
 for (const path of sitemap) {
   test(`${path}: no decoration sits on text or on her work`, async ({ page }, info) => {
     if (info.project.name === 'desktop') await page.setViewportSize({ width: 740, height: 900 });
@@ -141,15 +143,16 @@ for (const path of sitemap) {
     await page.goto(path, { waitUntil: 'networkidle' });
     expect(await coveredText(page)).toEqual([]);
     expect(await coveredWork(page)).toEqual([]);
-    if (info.project.name === 'desktop') {
-      await page.setViewportSize({ width: 1440, height: 900 });
-      expect(await coveredText(page)).toEqual([]);
-      expect(await coveredWork(page)).toEqual([]);
-    }
-    if (info.project.name === 'phone') {
-      await page.setViewportSize({ width: 320, height: 640 });
-      expect(await coveredText(page), 'at 320').toEqual([]);
-    }
+  });
+  // desktop at 1440; a phone at 320, its words only
+  test(`${path}: no decoration sits on text or on her work in the second window`, async ({ page }, info) => {
+    const desktop = info.project.name === 'desktop';
+    test.skip(!desktop && info.project.name !== 'phone', 'desktop and phone have a second window');
+    await page.setViewportSize(desktop ? { width: 1440, height: 900 } : { width: 320, height: 640 });
+    await useVirtualTime(page);
+    await page.goto(path, { waitUntil: 'networkidle' });
+    expect(await coveredText(page)).toEqual([]);
+    if (desktop) expect(await coveredWork(page)).toEqual([]);
   });
 }
 
