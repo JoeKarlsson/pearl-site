@@ -83,6 +83,8 @@ for (const [name, path, selector, follow] of [
       for (const img of photos) {
         img.removeAttribute('srcset');
         Object.assign(img, { loading: 'eager', src: '/kit/oyster-176.webp', width: 176, height: 176 });
+        // the box keeps her photo's shape (--frame, ProductBody.astro); the stand-in takes its own
+        img.closest('[data-strip-main]')?.style.removeProperty('--frame');
       }
       await Promise.all(photos.map((img) => img.decode()));
     });

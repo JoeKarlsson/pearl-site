@@ -515,10 +515,20 @@ test('every product photo holds its place before it loads', async ({ page }, inf
 
 // A fallback that runs narrower or shorter than its font makes text jump when the font arrives: Lora's were 9-14%
 // off, so the nav reflowed on every page of a slow phone ("bibliography" wrapped to the next line; fixed 2026-12-21).
-// The faces are measured where each is used: the nav's bold italic, and copy in the others.
+// The faces are measured where each is used: the nav's bold italic, and copy in the others. Each fallback is a
+// system font (Georgia, Courier New, Arial) that Macs, iPhones and Windows have and CI's Linux image doesn't, so it
+// runs where they're installed.
 test('every web font fallback takes the same room as its font', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'font metrics, one engine');
   await page.goto('/about');
+  const missing = await page.evaluate(async () => {
+    const sources = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
+      .filter((rule) => rule instanceof CSSFontFaceRule && rule.style.getPropertyValue('font-family').includes('fallback'))
+      .map((rule) => rule.style.getPropertyValue('src'));
+    const found = await Promise.all(sources.map((src) => new FontFace('probe', src).load().then(() => true, () => false)));
+    return sources.filter((_, i) => !found[i]);
+  });
+  test.skip(missing.length > 0, `the fallbacks' system fonts aren't installed here: ${missing.join(', ')}`);
   const off = await page.evaluate(async () => {
     const sample = 'about my work postcards contact bibliography shop cart Want something made just for you? I take custom commissions';
     const faces = [['italic 700', 'Lora'], ['normal 400', 'Lora'], ['normal 400', 'Pearl Typewriter'], ['normal 400', 'Pearl Stamp']];
