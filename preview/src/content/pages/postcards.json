@@ -12,7 +12,7 @@
     },
     {
       "left": "## step one / the front\n\nPostcards are measured 4x6 inches.\n\nCreate a piece of art about what your heart wants in 2027. Make it a wish- a feeling- use whatever medium or combination of things that feels good to you.\n\nMy advice: make sure the art can get processed in the mail- it needs to be relatively flat and secure so that parts are not lost in processing.\n\n<insert show=\"front\" />\n\nHere is a template for postcards if you need it: [postalmuseum.si.edu/make-your-own-postcard](https://postalmuseum.si.edu/make-your-own-postcard)\n\nSome ideas I have: collage / poetry / drawing / painting / a printed photo / a block print / etc.\n",
-      "right": "## step two / the back\n\nAddress and stamp the card.\n\nYou will send your art/wish to me!\n\n<insert show=\"address\" />\n\n<insert show=\"back\" />\n\nIf you want your name connected to the art in future sharings, please feel free to share your name and where people can find your work.\n",
+      "right": "## step two / the back\n\nAddress and stamp the card.\n\nYou will send your art/wish to me!\n\n<insert show=\"address\" />\n\n<insert show=\"back\" />\n\nIf you want your name connected to the art in future sharings, please feel free to share your name and where people can find your work.\n\nIf you want a piece of art in return, add your mailing address on the left.\n",
       "rightSticker": "pushpin",
       "_template": "twoPages"
     }
