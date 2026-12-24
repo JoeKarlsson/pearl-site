@@ -14,24 +14,24 @@
     "test:visual:update": "docker run --rm -v \"$PWD/..\":/repo -v /repo/preview/node_modules -w /repo/preview -e CI= -e NODE_OPTIONS=--dns-result-order=ipv4first mcr.microsoft.com/playwright:v1.66.0-noble bash -c \"npm ci --no-audit --no-fund && npx tinacms build --local --skip-cloud-checks --skip-search-index --noTelemetry && npm run build && npx playwright test tests/visual.spec.mjs --project desktop --project phone --update-snapshots\""
   },
   "dependencies": {
-    "astro": "^7.5.0",
-    "wrangler": "^4.173.1"
+    "astro": "^7.5.2",
+    "wrangler": "^4.175.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/cloudflare": "^14.4.11",
-    "@astrojs/node": "^11.2.0",
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/node": "^11.2.1",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tinacms/astro": "^0.8.0",
     "@tinacms/cli": "^4.0.5",
     "@tinacms/mdx": "^2.4.2",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tinacms": "^3.15.2",
     "typescript": "^6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "yaml": "^2.9.1"
   },
   "overrides": {
