@@ -7,6 +7,8 @@ assets/
 dist/
 .astro/
 .wrangler/
+# the build `cf deploy` uploads, and the types `cf` writes
+.cloudflare/
 test-results/
 playwright-report/
 # TinaCMS: the built editor and its generated client

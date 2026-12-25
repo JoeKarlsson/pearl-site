@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Each worktree serves its own build: reusing a server already on the port would test another checkout.
 const port = process.env.PORT ?? 8799;
 
-// Runs against `wrangler dev` on the built site (`npm test` builds first: the specs read dist/ as they load), so the Worker's real headers, redirects and 404s are tested.
+// Runs against `astro preview` on the built site (`npm test` builds first: the specs read its files as they load), which runs the Worker in Cloudflare's own runtime, so its real headers, redirects and 404s are tested.
 export default defineConfig({
   testDir: 'tests',
   // CI's content lane (a push that only changes Pearl's words and lists, so a Tina save) runs only the tests tagged
@@ -21,7 +21,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   // a failure leaves a trace (DOM, network, screenshots) in test-results/; CI uploads it
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
-  webServer: { command: `npx wrangler dev --port ${port}`, url: `http://localhost:${port}/`, reuseExistingServer: false, timeout: 120_000 },
+  webServer: { command: `npx astro preview --port ${port} --ignore-lock`, url: `http://localhost:${port}/`, reuseExistingServer: false, timeout: 120_000 },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

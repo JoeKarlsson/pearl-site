@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-const dir = new URL('../../dist/client/_astro/', import.meta.url);
+const dir = new URL('../../.cloudflare/output/v1/workers/default/assets/_astro/', import.meta.url);
 const scripts = readdirSync(dir).filter((f) => f.endsWith('.js'));
 
 test('every script the pages load ships minified', () => {

@@ -2,7 +2,7 @@
 // (DECISIONS.md, 2026-12-14). Reads every saved version of the shop from git history,
 // and appends a redirect to the built _redirects for each product address that's gone.
 // Runs in the deploy job, which has the full history; a shallow clone is an error.
-//   node scripts/shop-redirects.mjs preview/dist/client/_redirects
+//   node scripts/shop-redirects.mjs preview/.cloudflare/output/v1/workers/default/assets/_redirects
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

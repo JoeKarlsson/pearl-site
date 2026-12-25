@@ -4,7 +4,7 @@
 
 Done 2026-12-19:
 
-- The launch commit (section 3) and its deploy; the workers.dev address and preview URLs are off (`preview/wrangler.jsonc`).
+- The launch commit (section 3) and its deploy; the workers.dev address and preview URLs are off (`preview/cloudflare.config.ts`).
 - pearlmonroe.fyi: TLS 1.2 minimum, Always Use HTTPS, HSTS 12 months with No-Sniff (no subdomains, no preload), DNSSEC (Cloudflare Registrar adds the DS itself), a proxied `www` AAAA `100::` and a Redirect Rule `*://www.pearlmonroe.fyi/*` → `https://pearlmonroe.fyi/${2}` (301, query kept), DMARC reject, Email Routing's MX and SPF.
 - ontheshelfstudio.com: the same TLS and HSTS settings, a Redirect Rule `*://*ontheshelfstudio.com/*` → `https://pearlmonroe.fyi/${3}` (301, query kept), `v=spf1 -all` and DMARC reject (it sends no mail).
 - Stripe: all 7 Payment Links return buyers to `https://pearlmonroe.fyi/shop/<slug>/thanks[/digital]`; the business website already read pearlmonroe.fyi.
@@ -47,7 +47,7 @@ The Worker runs in Pearl's Cloudflare account since 2026-12-16 (Joe is an Admini
 Follow the launch checklist's "Domain, DNS and email" section (`~/.claude/knowledge/site-launch-checklist.md`). For this site:
 
 1. Register `<domain>` at Cloudflare Registrar, or move its nameservers to Cloudflare. Turn on DNSSEC.
-2. Serve the Worker on it: in `preview/wrangler.jsonc` add `"routes": [{ "pattern": "<domain>", "custom_domain": true }]`, plus a Redirect Rule `www.<domain>` → `https://<domain>` (301, path kept).
+2. Serve the Worker on it: in `preview/cloudflare.config.ts` set `domains: ['<domain>']`, plus a Redirect Rule `www.<domain>` → `https://<domain>` (301, path kept).
 3. SSL/TLS: minimum TLS 1.2, Always Use HTTPS on, HSTS 12 months with No-Sniff.
 4. Security → Bots: Bot Fight Mode off and Cloudflare's managed robots.txt off, so the site's own robots.txt is served; it keeps AI training crawlers out and lets search crawlers in (DECISIONS.md 2026-12-10). Both were already so on pearlmonroe.fyi; its AI bot blocking is off too, which robots.txt covers.
 5. Email: Email Routing catch-all to hellopearlmonroe@gmail.com, SPF `v=spf1 include:_spf.mx.cloudflare.net ~all`, DMARC `v=DMARC1; p=reject; adkim=s; aspf=s` (she sends from Gmail, not from the domain).
