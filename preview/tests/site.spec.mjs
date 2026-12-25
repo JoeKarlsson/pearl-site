@@ -1,4 +1,4 @@
-import { test, expect, content, useVirtualTime } from './fixtures.mjs';
+import { test, expect, content, useVirtualTime, dist } from './fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -6,8 +6,7 @@ import { createHash } from 'node:crypto';
 import { coveredText, coveredWork, cutText } from './covered-text.mjs';
 import { scale, kindOf, PHONE } from '../src/data/scale.ts';
 
-const dist = new URL('../dist/client/', import.meta.url).pathname;
-// dist/admin is Tina's editor, not one of Pearl's pages
+// admin/ is Tina's editor, not one of Pearl's pages
 const htmlFiles = (dir) => readdirSync(dir).filter((f) => !(dir === dist && f === 'admin')).flatMap((f) => {
   const p = join(dir, f);
   return statSync(p).isDirectory() ? htmlFiles(p) : p.endsWith('.html') ? [p] : [];

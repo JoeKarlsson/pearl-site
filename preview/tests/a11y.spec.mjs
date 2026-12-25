@@ -1,11 +1,10 @@
 // What axe can't see: her pages read with a low-vision reader's spacing, by keyboard, and in Windows' high
 // contrast mode. Hand-placed collage and fixed-size paper shapes are what these break.
-import { test, expect, useVirtualTime } from './fixtures.mjs';
+import { test, expect, useVirtualTime, dist } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { coveredText, cutText } from './covered-text.mjs';
 import { sectionsRunTogether } from './sections.mjs';
 
-const dist = new URL('../dist/client/', import.meta.url).pathname;
 const sitemap = [...readFileSync(`${dist}sitemap.xml`, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 
 // WCAG 2.2 SC 1.4.12: nothing is lost with this spacing set by the reader

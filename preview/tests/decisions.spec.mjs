@@ -1,9 +1,8 @@
 // Each test pins a verdict from DECISIONS.md, quoted where it helps. When a verdict changes, change its test.
-import { test, expect, content, useVirtualTime } from './fixtures.mjs';
+import { test, expect, content, useVirtualTime, dist } from './fixtures.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dist = new URL('../dist/client/', import.meta.url).pathname;
 const builtFiles = readdirSync(dist, { recursive: true }).filter((f) => /\.(html|css)$/.test(f));
 const stripeLinks = JSON.parse(readFileSync(new URL('../src/data/stripe-prices.json', import.meta.url), 'utf8'));
 // a link the cart holds is an add button; one that asks the buyer something stays buy now (src/lib/cart.js)

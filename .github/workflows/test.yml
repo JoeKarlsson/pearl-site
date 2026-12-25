@@ -66,7 +66,7 @@ jobs:
       run:
         working-directory: preview
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
       # read by playwright.config.mjs
       CONTENT_ONLY: ${{ needs.lane.outputs.lane == 'content' && '1' || '' }}
     steps:
@@ -117,11 +117,15 @@ jobs:
       - run: npm test -- --project ${{ matrix.project }} --shard ${{ matrix.shard }}/${{ matrix.of }}
         env:
           HOME: /root
+      # reads the build and cloudflare.config.ts as a deploy would, without a key or an upload, so a pull request that
+      # breaks the deploy fails here
+      - if: matrix.project == 'desktop' && matrix.shard == 1
+        run: npx cf deploy --prebuilt --dry-run
       - if: github.event_name == 'push' && matrix.project == 'desktop' && matrix.shard == 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
-          path: preview/dist
+          path: preview/.cloudflare/output
           include-hidden-files: true
           retention-days: 1
       - if: failure()
@@ -144,7 +148,7 @@ jobs:
       run:
         working-directory: preview
     env:
-      WRANGLER_SEND_METRICS: 'false'
+      CF_SEND_TELEMETRY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -174,20 +178,20 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: preview/package-lock.json
-      # wrangler is the one dependency a deploy needs (the build is done), so it skips the editor's and tests' packages
+      # cf (Cloudflare's CLI) is the one dependency a deploy needs (the build is done), so it skips the editor's and tests' packages
       - if: steps.newest.outputs.deploy == 'true'
         run: npm ci --omit=dev --no-audit --no-fund
       - if: steps.newest.outputs.deploy == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
-          path: preview/dist
+          path: preview/.cloudflare/output
       # products Pearl deleted in the editor forward to the shop; needs this job's full history
       - if: steps.newest.outputs.deploy == 'true'
-        run: node ../scripts/shop-redirects.mjs dist/client/_redirects
-      # the Worker config the build wrote (the .wrangler redirect to it stays behind in the site job)
+        run: node ../scripts/shop-redirects.mjs .cloudflare/output/v1/workers/default/assets/_redirects
+      # the Worker and its settings (cloudflare.config.ts) as the build wrote them; secrets set on the Worker stay
       - if: steps.newest.outputs.deploy == 'true'
-        run: npx wrangler deploy --config dist/server/wrangler.json
+        run: npx cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -46,7 +46,7 @@ test('a push by someone else that fails its tests or its deploy opens an issue a
 
 test('every deploy checks the live editor gets its form fields, and so does a daily run', () => {
   const steps = testRun.jobs.deploy.steps.map((s) => s.run ?? '');
-  const deployAt = steps.findIndex((r) => r.includes('wrangler deploy'));
+  const deployAt = steps.findIndex((r) => r.includes('cf deploy --prebuilt'));
   const checkAt = steps.findIndex((r) => r.includes('scripts/editor-fields.mjs'));
   assert.ok(deployAt >= 0 && checkAt > deployAt, 'the editor check runs after the deploy');
   const daily = workflow('editor.yml');

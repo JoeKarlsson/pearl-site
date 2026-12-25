@@ -37,6 +37,6 @@ jobs:
       - run: npm run build
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --config preview/.lychee.toml --root-dir ${{ github.workspace }}/preview/dist/client preview/dist/client
+          args: --no-progress --config preview/.lychee.toml --root-dir ${{ github.workspace }}/preview/.cloudflare/output/v1/workers/default/assets preview/.cloudflare/output/v1/workers/default/assets
           # unauthenticated github.com checks get 503s
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -10,6 +10,9 @@ export const test = base.extend({
 });
 export { expect };
 
+// the built site's files, where `astro build` writes what `cf deploy` uploads
+export const dist = new URL('../.cloudflare/output/v1/workers/default/assets/', import.meta.url).pathname;
+
 // Pearl edits these files in Tina, so a test that checks her words reads them here rather than copying them.
 export const content = (name) => JSON.parse(readFileSync(new URL(`../src/content/${name}.json`, import.meta.url), 'utf8'));
 

@@ -33,7 +33,7 @@ Every push to `main` deploys on its own once CI's tests pass (`.github/workflows
 ```sh
 cd preview
 npm install
-npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx wrangler login` once, and `TINA_CLIENT_ID` and `TINA_TOKEN` in a gitignored `preview/.env.cloud`, which a new worktree doesn't have: push to main instead)
+npm run deploy   # by hand: builds the editor and site, tests, uploads to Cloudflare Workers (needs `npx cf auth login` once, and `TINA_CLIENT_ID` and `TINA_TOKEN` in a gitignored `preview/.env.cloud`, which a new worktree doesn't have: push to main instead)
 ```
 
 ## Edit the content
@@ -51,7 +51,7 @@ See `docs/stack.md` for the schema, the accounts and how they move to Pearl.
 
 ```sh
 cd preview
-npm test   # builds, serves it with wrangler dev, and runs Playwright at desktop and phone sizes
+npm test   # builds, serves it with astro preview, and runs Playwright at desktop and phone sizes
 ```
 
 `tests/site.spec.mjs` checks every page: metadata, axe, no sideways scroll, nothing decorative over text or Pearl's work, image weight. `tests/decisions.spec.mjs` pins the verdicts in `DECISIONS.md`; when a verdict changes, change its test. GitHub Actions runs both on every push and pull request, and keeps a trace of any failure as the `test-results` artifact.

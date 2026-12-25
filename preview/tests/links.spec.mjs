@@ -2,9 +2,8 @@
 // underlined, or a button or tile with its own edge or fill. The header's nav reads as navigation by its place.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { test, expect } from './fixtures.mjs';
+import { test, expect, dist } from './fixtures.mjs';
 
-const dist = new URL('../dist/client/', import.meta.url).pathname;
 const sitemap = [...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 
 test.beforeEach(({}, info) => test.skip(!['desktop', 'phone'].includes(info.project.name), 'Chromium, desktop and phone'));

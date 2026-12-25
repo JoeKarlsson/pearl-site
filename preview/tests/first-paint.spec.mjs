@@ -1,10 +1,9 @@
-import { test, expect, useVirtualTime } from './fixtures.mjs';
+import { test, expect, useVirtualTime, dist } from './fixtures.mjs';
 import { readFileSync } from 'node:fs';
 
 // Most pages paint without waiting for scrapbook.js (Layout.astro holds first paint only where it changes the first
 // screen), so on those pages the first frame must already be the settled page: nothing on screen moves, appears,
 // hides or changes its words when the script arrives.
-const dist = new URL('../dist/client/', import.meta.url).pathname;
 const sitemap = [...readFileSync(`${dist}sitemap.xml`, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 const collageScripts = /\/_astro\/(scrapbook|placement)\..*\.js$/;
 
