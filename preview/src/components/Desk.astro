@@ -75,6 +75,9 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
   /* only what you see is a link: a cutout's transparent corners let clicks through, an oval over its body
      takes them, and the typewriter never blocks a piece tucked under it (only the paper takes clicks) */
   @media (min-width: 1181px) {
+    /* a flex child is only as wide as its content: without this the photo at the right edge has no width until its
+       picture arrives, and its label sits on the postcard's */
+    .obj.end .photo { align-self: stretch; }
     .machine { pointer-events: none; }
     .sheet-in { pointer-events: auto; }
     .obj:not(.print) > img { pointer-events: none; }

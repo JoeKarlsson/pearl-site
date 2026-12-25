@@ -541,6 +541,17 @@ for (const size of [{ width: 2560, height: 1400 }, { width: 1440, height: 900 },
   });
 }
 
+// A picture still on its way holds its place on the desk: at the window's right edge an unloaded photo had no width, so
+// its label sat on "the postcard project" until the photo came (the nightly of 2026-12-25 caught it in between)
+test('every desk piece takes up its full size before its picture arrives', async ({ page }) => {
+  desktopOnly();
+  await page.route('**/kit/**', (route) => (route.request().resourceType() === 'image' ? route.abort() : route.continue()));
+  await page.goto('/');
+  const short = await page.evaluate(() => [...document.querySelectorAll('.desk .obj')]
+    .filter((el) => el.querySelector(':scope > img, .photo').offsetWidth !== el.offsetWidth).map((el) => el.textContent.trim()));
+  expect(short).toEqual([]);
+});
+
 // "a": her digital garden is /about's last spread, her notes and poems linking out in a new tab, and old links land on it
 test('the digital garden is the last spread on /about', async ({ page, request }) => {
   desktopOnly();
