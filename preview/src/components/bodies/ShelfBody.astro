@@ -1,22 +1,24 @@
 ---
-// The shop shelf's goods on the home page: three things she sells and a shoot to book, from the shop's products.
+// The shop shelf's goods on the home page: a shoot to book, a commission and things to buy that
+// the notebook's shop page doesn't already show. Each photo whole, as wide as its shape asks, so the row reads as things
+// laid on the table.
 import Cutout from '../Cutout.astro';
 import Photo from '../Photo.astro';
 import { field } from '../../lib/tina';
-import { listed, type products as productsData } from '../../data/site';
+import { ratioStyle, shelfProducts, type products as productsData } from '../../data/site';
 interface Props { products: typeof productsData }
 const { products } = Astro.props;
-const onSale = products.filter(listed);
-const goods = [...onSale.filter((p) => p.action === 'buy' && p.image).slice(0, 3), ...onSale.filter((p) => p.action === 'book').slice(0, 1)];
+const goods = shelfProducts(products);
+const verbs = { book: 'book a shoot', ask: 'commission one', buy: 'take a look' };
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust'];
 ---
 <ul>
   {goods.map((p, i) => (
-    <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg`}>
+    <li style={`--tilt:${[-2, 1.5, -1, 2][i]}deg;${ratioStyle(p.image!)}`}>
       <a href={`/shop/${p.slug}`}>
         <span class="mat" data-tina-field={field(p, 'image')}><Cutout class="t" src={`/kit/ref/${tapes[i]}.webp`} fallback="200px" /><Photo src={p.image!} sizes="(max-width: 600px) 45vw, 25vw" /></span>
         <span class="name" data-tina-field={field(p, 'title')}>{p.title}</span>
-        <span class="verb">take a look</span>
+        <span class="verb">{verbs[p.action]}</span>
       </a>
     </li>
   ))}

@@ -4,7 +4,8 @@
 // can edit these?", Joe, 2026-12-12).
 // x, y: % of the desk, which runs from the top of the page under the header; w: % of the window's
 // width (deskWidth). Order is the phone order, two by two; tc, tr: the piece's column and row on a tablet, two by
-// two each side of the typewriter.
+// two each side of the typewriter; lx, ly: where its label starts on the full-width desk, from the piece's left and
+// bottom edges as shares of its width, so a label only ever touches its own piece and never crosses a face.
 import Photo from '../Photo.astro';
 import Cutout from '../Cutout.astro';
 import { field } from '../../lib/tina';
@@ -13,22 +14,22 @@ import type { site as siteData } from '../../data/site';
 interface Props { site: typeof siteData }
 const { site } = Astro.props;
 type Slot = keyof typeof site.desk;
-type Place = { slot: Slot; x: number; y: number; w: number; r: number; tc: number; tr: number } & ({ tool: string } | { tape: string });
+type Place = { slot: Slot; x: number; y: number; w: number; r: number; tc: number; tr: number; lx: number; ly: number } & ({ tool: string } | { tape: string });
 const places: Place[] = [
-  { slot: 'scissors', tool: 'scissors', x: 0, y: 17, w: 24, r: -14, tc: 1, tr: 1 },
-  { slot: 'postcard', tool: 'postcard-back-1', x: 75, y: 13, w: 24, r: 5, tc: 5, tr: 1 },
-  { slot: 'camera', tool: 'camera-super8', x: 16, y: 60, w: 22, r: 8, tc: 2, tr: 2 },
-  { slot: 'photoBottomRight', tape: 'tape-glitter-gold', x: 71, y: 60, w: 12, r: -5, tc: 4, tr: 2 },
-  { slot: 'photoTopLeft', tape: 'tape-grid', x: 23, y: 25, w: 12, r: -6, tc: 2, tr: 1 },
-  { slot: 'photoTopRight', tape: 'tape-polka-black', x: 62, y: 26, w: 12, r: 6, tc: 4, tr: 1 },
-  { slot: 'photoFarLeft', tape: 'tape-cream', x: 2, y: 50, w: 12, r: 4, tc: 1, tr: 2 },
-  { slot: 'photoFarRight', tape: 'tape-pink', x: 85, y: 52, w: 12, r: -5, tc: 5, tr: 2 },
+  { slot: 'scissors', tool: 'scissors', x: 1, y: 15, w: 20, r: -14, tc: 1, tr: 1, lx: 62, ly: -6 },
+  { slot: 'postcard', tool: 'postcard-back-1', x: 76, y: 13, w: 21, r: 5, tc: 5, tr: 1, lx: 0, ly: -44 },
+  { slot: 'camera', tool: 'camera-super8', x: 15, y: 67, w: 17, r: 8, tc: 2, tr: 2, lx: 10, ly: 4 },
+  { slot: 'photoBottomRight', tape: 'tape-glitter-gold', x: 71, y: 57, w: 14, r: -5, tc: 4, tr: 2, lx: 10, ly: 6 },
+  { slot: 'photoTopLeft', tape: 'tape-grid', x: 23, y: 23, w: 14, r: -6, tc: 2, tr: 1, lx: 24, ly: 6 },
+  { slot: 'photoTopRight', tape: 'tape-polka-black', x: 60, y: 24, w: 14, r: 6, tc: 4, tr: 1, lx: -7, ly: 6 },
+  { slot: 'photoFarLeft', tape: 'tape-cream', x: 2, y: 53, w: 14, r: 4, tc: 1, tr: 2, lx: 10, ly: 6 },
+  { slot: 'photoFarRight', tape: 'tape-pink', x: 85, y: 50, w: 14, r: -5, tc: 5, tr: 2, lx: 0, ly: 6 },
 ];
 ---
 {places.map((p, i) => {
   const piece = site.desk[p.slot] as { label: string; href: string; picture?: string };
   return (
-    <a class:list={['obj', { print: 'tape' in p, end: p.x + p.w > 90 }]} href={piece.href} data-tina-field={field(piece, 'href')} style={`--x:${p.x}%;--y:${p.y}%;--w:${deskWidth(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr}`}>
+    <a class:list={['obj', { print: 'tape' in p, end: p.x + p.w > 90 }]} href={piece.href} data-tina-field={field(piece, 'href')} style={`--x:${p.x}%;--y:${p.y}%;--w:${deskWidth(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr};--lx:${p.lx}%;--ly:${p.ly}%`}>
       {'tool' in p
         ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" loading="eager" />
         : <span class="photo" data-tina-field={field(piece, 'picture')}><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={piece.picture!} sizes="(max-width: 760px) 40vw, 10vw" /></span>}

@@ -64,7 +64,7 @@ img { max-width: 100%; height: auto; display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Windows' high contrast mode drops fills, so a button drawn by its fill alone would read as loose words (the viewer's buttons set their own) */
 @media (forced-colors: active) {
-  :is(.skip, .buy, .act, .shop-link a, a.shop-link, .gallery-nav a, .hold, .copy) { border: 1px solid ButtonText; }
+  :is(.skip, .buy, .act, .notes .offer, .shop-link a, a.shop-link, .gallery-nav a, .hold, .copy) { border: 1px solid ButtonText; }
   /* "hold still" shows it's pressed by its ink fill, which this mode drops */
   .hold[aria-pressed="true"] { border-width: 3px; }
 }

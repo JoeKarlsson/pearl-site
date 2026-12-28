@@ -75,7 +75,13 @@
           "text": "One clear star\nwatched\nme\n\nI grow up,\nnaturally good\nothers say I'm full of original\nsin.\n\ntrying so hard\nto try very hard to know"
         }
       ],
-      "blackout": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning."
+      "blackout": "I've transformed many times- from a shy teenager that loved to read, to a high school English teacher at the public school that I attended, to a divorcee, and now I am stepping into my role as a creatrix- someone that uses creativity to bring my life meaning.",
+      "notebook": {
+        "layout": "paper",
+        "beside": [
+          "/kit/blackout-poems-4.jpg"
+        ]
+      }
     },
     {
       "title": "dirty kiss",
@@ -186,7 +192,14 @@
           "image": "/kit/portraits-10.jpg",
           "text": "A black-and-white photo: a person in a white shirt laughs with their head tipped back, one arm swinging, beside a panelled white wall."
         }
-      ]
+      ],
+      "notebook": {
+        "layout": "full",
+        "beside": [
+          "/kit/portraits-6.jpg",
+          "/kit/portraits-2.jpg"
+        ]
+      }
     },
     {
       "title": "black and white film photos from 2019-2022",
@@ -422,7 +435,14 @@
           "image": "/kit/illustration-pug.jpg",
           "text": "A black-ink digital drawing of a pug lying down with its paws in front, looking straight ahead."
         }
-      ]
+      ],
+      "notebook": {
+        "layout": "paper",
+        "beside": [
+          "/kit/digital-illustrations-10.jpg",
+          "/kit/digital-illustrations-5.jpg"
+        ]
+      }
     },
     {
       "title": "sketchbook",
@@ -490,7 +510,13 @@
           "image": "/kit/sketchbook-10.jpg",
           "text": "A sketchbook page: the outline of a hand with a long ribbon bow tied at the wrist, the word bondage in cut-out letters across the wrist, and handwritten notes around it: splayed, a crossed-out word, fetish, gag, decorative ties, and the/tease: tell me you want me need me. maybe I can give up control."
         }
-      ]
+      ],
+      "notebook": {
+        "layout": "spreads",
+        "beside": [
+          "/kit/sketchbook-red-figure.jpg"
+        ]
+      }
     },
     {
       "title": "self/shelf exhibit",
@@ -623,7 +649,13 @@
           "image": "/kit/upcycled-10.jpg",
           "text": "A smiling person in glasses wearing a white T-shirt and a black vest fastened with safety pins, against a pink glow."
         }
-      ]
+      ],
+      "notebook": {
+        "layout": "closeup",
+        "beside": [
+          "/kit/upcycled-7.jpg"
+        ]
+      }
     }
   ]
 }

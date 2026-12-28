@@ -1,0 +1,20 @@
+---
+// A series' right-hand page in the home notebook, laid out to suit the work (Pearl picks the layout in the editor, On the
+// home notebook's page): taped prints, one photo filling the page, a scan laid straight on the paper, or two open
+// sketchbooks. FlipBook uses it for the turning notebook and for a phone's stacked spreads.
+import Cutout from './Cutout.astro';
+import Photo from './Photo.astro';
+import Snapshot from './Snapshot.astro';
+import { notebookLayout, ratioStyle, widePictures, type Series } from '../data/site';
+interface Props { s: Series; i: number }
+const { s, i } = Astro.props;
+const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
+const layout = notebookLayout(s);
+const link = { href: `/work/${s.slug}`, tabindex: -1, 'aria-hidden': 'true' } as const;
+const half = '(max-width: 760px) 100vw, 50vw';
+---
+{layout === 'full' && <div class="full-page"><a class="cover-link" {...link}><Photo src={s.cover} sizes={half} /></a></div>}
+{layout === 'paper' && <div class="paper-page"><a class="cover-link" {...link}><Photo src={s.cover} sizes={half} /></a></div>}
+{layout === 'spreads' && <div class="spreads-page">{widePictures(s).map((src) => <a class="cover-link" {...link}><Photo src={src} sizes={half} /></a>)}</div>}
+{layout === 'closeup' && <div class="taped-page big graph"><a class="taped cover-link" style={ratioStyle(s.cover)} {...link}><Cutout class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 40vw" /></a></div>}
+{layout === 'prints' && <div class="cut-page big graph"><a class="cover-link" style={ratioStyle(s.cover)} {...link}><Snapshot src={s.cover} /></a></div>}

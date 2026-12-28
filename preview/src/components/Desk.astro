@@ -15,10 +15,10 @@ import { sizeOf } from '../data/imageSize';
 // Sizes from the site's one scale (src/data/scale.ts), like every other tchotchke, not the desk's share of the window.
 const jewels = [
   { name: 'bow-velvet-wine', x: 16, y: 38, w: 96, r: -20 }, { name: 'pearl-blob', x: 37, y: 45, w: 40, r: 0 },
-  { name: 'gem-pink-oval', x: 60.5, y: 21, w: 48, r: -18 }, { name: 'star-gold-big', x: 11, y: 91, w: 64, r: 18 },
+  { name: 'gem-pink-oval', x: 64, y: 82, w: 48, r: -18 }, { name: 'star-gold-big', x: 11, y: 91, w: 64, r: 18 },
   { name: 'heart-gem-yellow', x: 37.5, y: 79, w: 48, r: 0 }, { name: 'stars-pearl-pair', x: 57, y: 88, w: 56, r: 10 },
-  { name: 'flower-crystal', x: 12, y: 40, w: 48, r: 12 }, { name: 'gem-ruby', x: 88, y: 41, w: 48, r: -8 },
-  { name: 'sequin', x: 89, y: 86, w: 48, r: 0 }, { name: 'flower-crystal-pink', x: 12, y: 66, w: 48, r: -10 },
+  { name: 'flower-crystal', x: 35, y: 95, w: 48, r: 12 }, { name: 'gem-ruby', x: 93.5, y: 27, w: 48, r: -8 },
+  { name: 'sequin', x: 83, y: 93, w: 48, r: 0 }, { name: 'flower-crystal-pink', x: 2, y: 89, w: 48, r: -10 },
 ];
 const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
 ---
@@ -78,6 +78,8 @@ const typewriter = sizeOf('/kit/ref/typewriter.webp', { required: true })!;
     /* a flex child is only as wide as its content: without this the photo at the right edge has no width until its
        picture arrives, and its label sits on the postcard's */
     .obj.end .photo { align-self: stretch; }
+    .obj .slip { margin: var(--ly) 0 0 var(--lx); }
+    .obj.end .slip { margin: var(--ly) var(--lx) 0 0; }
     .machine { pointer-events: none; }
     .sheet-in { pointer-events: auto; }
     .obj:not(.print) > img { pointer-events: none; }

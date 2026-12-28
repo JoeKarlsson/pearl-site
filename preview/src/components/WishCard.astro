@@ -4,7 +4,13 @@ import Deco from './Deco.astro';
 import Cutout from './Cutout.astro';
 import Island from './Island.astro';
 import WishNoteBody from './bodies/WishNoteBody.astro';
-import { site } from '../data/site';
+import Photo from './Photo.astro';
+import { field } from '../lib/tina';
+import { poBoxLines, series, site } from '../data/site';
+// a collage that isn't one of the flowers on the notebook and shop row, while it's in the series
+const collages = series.find((s) => s.slug === 'collages')?.images ?? [];
+const stamp = collages.find((src) => src === '/kit/collages-4.jpg') ?? collages[0];
+const to = [site.name, ...poBoxLines(site)];
 ---
 <section class="card-big project">
   <Cutout class="back" src="/kit/ref/postcard-back-2.webp" fallback="600px" aria-hidden="true" />
@@ -12,8 +18,10 @@ import { site } from '../data/site';
     <Island name="wish"><WishNoteBody site={site} /></Island>
     <a class="more" href="/postcards">how to send yours</a>
   </div>
-  <Deco name="bow-orange" x="72%" y="10%" w="160px" r={-10} />
-  <Deco name="star-gold-big" class="star" x="86%" y="58%" w="88px" r={14} />
+  {stamp && <span class="stamp-in" aria-hidden="true"><Photo src={stamp} sizes="140px" /></span>}
+  {to.length > 1 && <p class="to" data-tina-field={field(site, 'poBox')}>{to.map((l) => <span>{l}</span>)}</p>}
+  <Deco name="bow-orange" class="bow" x="46%" y="6%" w="160px" r={-10} />
+  <Deco name="star-gold-big" class="star" x="46%" y="80%" w="88px" r={14} />
 </section>
 <style is:global>
   .card-big { position: relative; margin: 0 auto var(--gap-section); max-width: 1100px; container-type: inline-size; rotate: -1deg; }
@@ -25,6 +33,12 @@ import { site } from '../data/site';
   .msg p { font-size: 2.1cqi; line-height: 1.5; margin: 0; }
   .msg .more { font-size: 2cqi; }
   .card-big.project { rotate: 1deg; }
+  /* one of her collages as the stamp, in the card's printed box, and her PO box typed on its four printed lines:
+     shares of the scan (1231x811) */
+  .stamp-in { position: absolute; left: 83.2%; top: 9.2%; width: 9.8%; rotate: 2deg; background: #fff; padding: .5cqi; }
+  .stamp-in img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .to { position: absolute; left: 60%; top: 42.4%; width: 34%; margin: 0; font-size: 1.9cqi; line-height: 1; }
+  .card-big.project .to span { display: flex; align-items: flex-end; height: 6.53cqi; padding-bottom: .5cqi; }
   .card-big.project .msg { top: 25%; width: 46%; }
   .card-big.project .msg h2 { font-size: 7cqi; }
   /* below 900px the printed postcard is too short to hold the message at a readable size, so it grows taller: its
@@ -37,8 +51,10 @@ import { site } from '../data/site';
       /* design-ok: the one shadow; the postcard lies on the table */
       filter: drop-shadow(0 8px 10px rgb(0 0 0 / .25)); }
     .card-big.project > .back { display: none; }
-    /* the star goes to the corner, clear of her words */
-    .card-big .star { top: auto !important; bottom: 4%; }
+    .card-big.project .to { position: relative; z-index: 3; left: auto; top: auto; width: auto; margin: 6% 8% 2%; font-size: 1.0625rem; }
+    .card-big.project .to span { height: auto; padding: 10px 0 4px; line-height: 1.3; border-bottom: 1.5px solid var(--ink); }
+    .stamp-in { top: calc(75 / 1231 * 100cqi); }
+    .card-big .star, .card-big .bow { display: none; }
     .card-big.project .msg { position: relative; z-index: 3; width: auto; top: auto; left: auto; padding: 4% 8% 2%; }
     .msg h1, .msg h2, .card-big.project .msg h2 { font-size: 2.5rem; margin-bottom: 14px; }
     .msg p, .msg .more { font-size: 1.0625rem; }

@@ -13,8 +13,8 @@
 .half.left { background: var(--paper) var(--grain); border-radius: 14px 3px 3px 14px; padding: var(--pad-paper) var(--pad-spine) var(--pad-paper) var(--pad-paper); }
 .face { background: var(--paper) var(--grain); border-radius: 3px 14px 14px 3px; overflow: hidden; position: relative; }
 .face.back { padding: var(--pad-paper) var(--pad-spine) var(--pad-paper) var(--pad-paper); }
-.title-page { position: relative; height: 100%; min-height: 420px; display: grid; place-content: center; text-align: center; padding: 30px; }
-.title-page h2 { margin: 30% 0 8px; }
+.title-page { position: relative; height: 100%; min-height: 420px; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 30px; }
+.title-page h2 { margin: 0 0 8px; }
 .deco.mid { translate: -50% 0; }
 .kicker { margin: 0 0 4px; font-size: 0.9375rem; }
 .hint { display: none; margin: 18px 0 0; font-size: 0.875rem; }
@@ -32,6 +32,39 @@ a.taped { display: block; }
 .taped { position: relative; width: 74%; background: #fff; padding: 10% 12px 40px; rotate: 3deg; }
 .taped > img:not(.t) { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .taped .t { position: absolute; left: 50%; top: 0; width: 44%; translate: -50% -50%; rotate: -5deg; z-index: 2; }
+
+/* a series' page by its layout (CoverPage) */
+.cut-page.big, .taped-page.big { padding: 5%; }
+/* a cover shows whole, in its own shape: as wide as the page allows, or narrower when it's tall */
+.cut-page.big > .cover-link { width: min(88%, 480px, calc(540px * var(--ratio))); aspect-ratio: auto; }
+.taped-page.big > .taped { width: min(82%, 440px, calc(500px * var(--ratio) + 24px)); padding-top: 40px; rotate: 2deg; }
+.big > .cover-link > .snapshot { height: auto; }
+/* its shape from the build, so its place is kept before the picture loads */
+.big > .cover-link img:not(.t) { height: auto; aspect-ratio: var(--ratio); }
+/* one photo, edge to edge */
+.full-page { position: relative; height: 100%; min-height: 420px; overflow: hidden; }
+.full-page > .cover-link { position: absolute; inset: 0; }
+.full-page img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+/* a scan on white: multiplied into the paper, so the white around it is the page. On the link, not the picture: a
+   lift gives the link its own layer, which would cut the picture off from the paper */
+.paper-page, .spreads-page { position: relative; height: 100%; min-height: 420px; overflow: hidden; background: var(--paper) var(--grain); isolation: isolate; }
+.paper-page > .cover-link, .spreads-page > .cover-link { display: block; mix-blend-mode: multiply; }
+.paper-page > .cover-link { height: 100%; }
+.paper-page img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.spreads-page { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.spreads-page > .cover-link { width: 112%; flex: none; rotate: -2deg; }
+.spreads-page > .cover-link + .cover-link { margin-top: -5%; rotate: 1.5deg; }
+.spreads-page img { display: block; width: 100%; height: auto; }
+/* stacked: the layout is the whole page, to its edges */
+.stacked .page.cover { padding: 0; overflow: hidden; }
+.stacked .paper-page, .stacked .full-page { height: auto; min-height: 0; aspect-ratio: 4 / 5; }
+/* the title page: its words over a few pieces from the series the notebook leaves out */
+.title-page .rest { display: flex; justify-content: center; margin-top: 34px; }
+.title-page .rest > * { flex: var(--ratio) 1 0; rotate: -5deg; }
+.title-page .rest img { height: auto; }
+.title-page .more { align-self: center; margin-top: 30px; padding-block: 10px; }
+.title-page .rest > * + * { margin-left: 2%; rotate: 3deg; translate: 0 14px; }
+.title-page .rest > * + * + * { rotate: -2deg; translate: 0 -4px; }
 
 .scatter.pinned { display: none; }
 
@@ -61,6 +94,8 @@ a.taped { display: block; }
   @media (hover: hover) { [data-book-live] .nb .half { cursor: grab; } }
   [data-book-live].grabbing, [data-book-live].grabbing * { cursor: grabbing; user-select: none; }
   [data-book-live] .hint { display: block; }
+  /* a full-page photo starts past the rings, whose scan has paper round it */
+  [data-book-live] .full-page > .cover-link { left: 40px; }
   /* the perspective sits below .nb, whose drop-shadow filter would flatten the turn */
   [data-book-live] .half.right { display: block; position: relative; transform-style: preserve-3d; perspective: 2400px; }
   [data-book-live] .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; }

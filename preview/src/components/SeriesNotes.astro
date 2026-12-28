@@ -7,11 +7,13 @@ import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Snapshot from './Snapshot.astro';
 import { field } from '../lib/tina';
-import type { series } from '../data/site';
-interface Props { s: (typeof series)[number]; i: number; heading?: 'h2' | 'h3' }
+import { besidePictures, notebookLayout, ratioStyle, shopLink, type Series } from '../data/site';
+interface Props { s: Series; i: number; heading?: 'h2' | 'h3' }
 const { s, i, heading = 'h3' } = Astro.props;
 const H = heading;
-const [cutSrc, tapedSrc] = s.images.filter((src) => src !== s.cover);
+const layout = notebookLayout(s);
+const [cutSrc, tapedSrc] = besidePictures(s);
+const shop = shopLink(s.shop);
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
 // three fabric blobs and a pearl, heaped where the two pictures meet. Eighteen different blobs, none of them
 // FlipBook's page-backing blobs or the margin's, so no blob sits beside its twin (Joe, 2026-12-15: "repeats of
@@ -27,19 +29,24 @@ const flip = i % 2 === 1;
   <p class="kicker">{s.group}</p>
   <H class="notes-title" data-tina-field={field(s, 'title')}>{s.title}</H>
   {s.note && <p class="notes-note" data-tina-field={field(s, 'note')}>{s.note}</p>}
-  <a class="more" href={`/work/${s.slug}`}>see all {s.images.length} {s.title}</a>
-  <div class:list={['mini', { flip }]} aria-hidden="true">
+  <p class="ways">
+    {shop && <a class="offer" href={shop.href} data-tina-field={field(s, 'shop')}>{shop.label}</a>}
+    <a class="more" href={`/work/${s.slug}`}>see all {s.images.length}<span class="sr-only"> pictures in {s.title}</span></a>
+  </p>
+  <div class:list={['mini', layout, { flip, one: !tapedSrc }]} aria-hidden="true">
     {/* the pictures are links too, for the pointer; the keyboard has "see all" above */}
-    {cutSrc && <a class="mini-cut" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={cutSrc} sizes="(max-width: 760px) 45vw, 22vw" /></a>}
+    {cutSrc && <a class="mini-cut" style={ratioStyle(cutSrc)} href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={cutSrc} sizes="(max-width: 760px) 45vw, 22vw" /></a>}
     {tapedSrc && (
-      <a class="mini-print" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true">
+      <a class="mini-print" style={ratioStyle(tapedSrc)} href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true">
         <Cutout class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} fallback="200px" />
         <Photo src={tapedSrc} sizes="(max-width: 760px) 45vw, 22vw" />
       </a>
     )}
-    <Deco name={heap[0]} x={flip ? '58%' : '30%'} y="48%" w="100px" r={i * 31} settle={false} z={1} />
-    <Deco name={heap[1]} x={flip ? '70%' : '18%'} y="64%" w="48px" r={-i * 17} settle={false} z={1} />
-    <Deco name={heap[2]} x={flip ? '52%' : '40%'} y="80%" w="48px" settle={false} z={1} />
+    {layout === 'prints' && <>
+    <Deco name={heap[0]} x={flip ? '40%' : '46%'} y="-6%" w="100px" r={i * 31} settle={false} z={1} />
+    <Deco name={heap[1]} x={flip ? '58%' : '66%'} y="-2%" w="48px" r={-i * 17} settle={false} z={1} />
+    <Deco name={heap[2]} x={flip ? '50%' : '58%'} y="90%" w="48px" settle={false} z={1} />
+    </>}
   </div>
 </div>
 
@@ -48,15 +55,26 @@ const flip = i % 2 === 1;
   .notes .notes-title { font-family: var(--stamp); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3.125rem); line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
   .notes .notes-note { margin: 0 0 10px; }
   .notes .more { align-self: flex-start; padding-block: 10px; }
+  .notes .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin: 0; }
+  /* the way to book or order work like this (her Shop button), the stronger of the two: the site's ink button */
+  .notes .offer { display: inline-block; padding: 10px 18px; background: var(--ink); color: #fff; border-radius: 4px; text-decoration: none; }
+  .notes .offer:hover { background: var(--red-ink); }
   /* the pasted pictures take whatever height the words leave */
-  .mini { position: relative; flex: 1; min-height: 0; margin-top: 8px; }
-  /* sized by height, so a long title or note shrinks the pictures instead of pushing them off the page */
-  .mini-cut { position: absolute; left: 0; top: 4%; height: 90%; max-width: 58%; aspect-ratio: 4 / 5; rotate: -5deg; }
-  .mini-cut > .snapshot { width: 100%; height: 100%; }
+  .mini { position: relative; flex: 1; min-height: 0; margin: 8px 0 34px; container-type: size; }
+  /* each picture whole, in its own shape: as wide as its share of the page, or narrower when a long title or note
+     leaves less height */
+  .mini-cut { position: absolute; left: 0; top: 4%; width: min(58cqw, calc(86cqh * var(--ratio))); rotate: -5deg; }
+  .mini-cut img { height: auto; }
   .mini-cut, .mini-print { display: block; z-index: 2; }
-  .mini-print { position: absolute; right: 0; top: 18%; height: 74%; max-width: 44%; aspect-ratio: 4 / 5.8; rotate: 5deg; background: #fff; padding: 12% 8px 26px; }
-  .mini-print > img:not(.t) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mini-print { position: absolute; right: 0; top: 18%; width: min(44cqw, calc(56cqh * var(--ratio))); rotate: 5deg; background: #fff; padding: 30px 8px 20px; }
+  .mini-print > img:not(.t) { display: block; width: 100%; height: auto; }
   .mini-print .t { position: absolute; left: 50%; top: 0; width: 56%; translate: -50% -50%; rotate: -4deg; z-index: 2; }
+  /* one picture beside the cover: it takes the page, whole */
+  .mini.one .mini-cut, .mini.one.flip .mini-cut { left: auto; right: 14%; top: 2%; width: min(74cqw, calc(92cqh * var(--ratio))); rotate: 3deg; }
+  /* a scan on white lies straight on the paper, like its cover (CoverPage) */
+  .mini.paper .mini-cut, .mini.paper .mini-print { mix-blend-mode: multiply; }
+  .mini.paper .snapshot, .mini.paper .mini-print { background: none; padding: 0; }
+  .mini.paper .mini-print .t { display: none; }
   .mini.flip .mini-cut { left: auto; right: 0; rotate: 6deg; }
   .mini.flip .mini-print { right: auto; left: 2%; rotate: -4deg; }
   /* pointing at a picture lifts it off the page and straightens it; a blob turns over */

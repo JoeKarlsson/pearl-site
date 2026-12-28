@@ -621,7 +621,8 @@ test('the header and the home notebook follow her Site details', { tag: '@gate' 
   const site = content('settings/site');
   await page.goto('/');
   await expect(page.locator('.site-head .name')).toHaveText(site.name.toUpperCase());
-  const hrefs = await page.locator('.book a.cover-link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  const hrefs = await page.locator('.book a.cover-link:not(.title-page *)').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  // (the title page's few pieces are from the series she left out)
   const shop = site.notebookShop ? [`/shop/${site.notebookShop}`] : [];
   expect([...new Set(hrefs)]).toEqual([...site.notebook.map((slug) => `/work/${slug}`), ...shop]);
   await expect(page.locator('.book .notes .kicker', { hasText: 'new in the shop' })).toHaveCount(shop.length);

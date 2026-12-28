@@ -499,6 +499,24 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
       },
       {
         type: 'object',
+        name: 'notebook',
+        label: 'On the home page’s notebook',
+        description: 'How its page looks when the notebook on the home page turns to it.',
+        fields: [
+          text('layout', 'Layout', {
+            options: [
+              { value: 'prints', label: 'Prints: the cover and two more' },
+              { value: 'full', label: 'Full page: the cover fills the right-hand page (upright photos only)' },
+              { value: 'paper', label: 'On the paper: a scan or drawing on white, laid straight on the page' },
+              { value: 'spreads', label: 'Open sketchbooks: the first two scans of an open book, one above the other' },
+              { value: 'closeup', label: 'Close-up: a big cover and one big detail' },
+            ],
+          }),
+          { type: 'image', name: 'beside', label: 'Pictures on the left-hand page', list: true, description: 'One or two of this series’ pictures. Empty uses its first two.' } as TinaField,
+        ],
+      },
+      {
+        type: 'object',
         name: 'words',
         label: 'Words in the pictures',
         list: true,

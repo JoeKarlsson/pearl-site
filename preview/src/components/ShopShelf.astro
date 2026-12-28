@@ -17,20 +17,23 @@ import { products } from '../data/site';
 <style is:global>
   .shelf { position: relative; margin: 0 0 var(--gap-section); }
   .shelf h2 { color: #fff; }
-  .shelf ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 50px 34px; }
+  .shelf ul { list-style: none; margin: 0 0 18px; padding: 0; display: flex; align-items: flex-start; gap: 50px 34px; }
+  /* each as wide as its photo's shape, so the photos stand equally tall, none trimmed */
+  .shelf li { flex: var(--ratio) 1 0; min-width: 0; }
   .shelf li { rotate: var(--tilt); }
+  @media (max-width: 1100px) { .shelf ul { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 40px 34px; } }
   @media (max-width: 600px) {
-    .shelf ul { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
+    .shelf ul { gap: 40px 16px; }
     .shelf .name { font-size: 0.9375rem; }
     .shelf > .deco:first-of-type { translate: 0 -40px; }
   }
   /* the product tiles only: "everything in the shop" below them keeps its underline ("its not clear this is a clickable link", Joe, 2026-12-14) */
   .shelf li a { position: relative; display: block; text-decoration: none; }
   /* each piece on its own white border; the tape is centred on the border's top edge, never on the art */
-  .shelf .mat { position: relative; display: block; background: #fff; rotate: 0deg; padding: 14% 10px 10px; }
-  .shelf .mat > img:not(.t) { width: 100%; max-height: none; aspect-ratio: 4 / 5; object-fit: cover; }
+  .shelf .mat { position: relative; display: block; background: #fff; rotate: 0deg; padding: 34px 10px 10px; }
+  .shelf .mat > img:not(.t) { width: 100%; height: auto; max-height: none; }
   .shelf .mat .t { position: absolute; left: 50%; top: 0; width: 56%; translate: -50% -50%; rotate: 4deg; z-index: 2; }
   .shelf .name { display: block; margin: 14px 0 2px; font-size: 1.125rem; line-height: 1.35; color: var(--ink); }
-  .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 1rem; }
+  .shelf .verb { display: inline-block; padding: 6px 14px; background: var(--ink); color: #fff; font-size: 1rem; white-space: nowrap; }
   .shelf li a:hover .verb, .shelf li a:focus-visible .verb { text-decoration: underline; text-underline-offset: 3px; }
 </style>

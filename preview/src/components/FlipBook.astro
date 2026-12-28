@@ -1,17 +1,18 @@
 ---
 // Her notebook lying open; scrolling turns one page per series (src/scripts/scrapbook.js, [data-book]).
 // The left page is the slot; after that each left page is SeriesNotes, a collage of the series.
-// Covers alternate: a white-bordered print on a fabric blob, then taped down whole; every photo a rectangle
-// (Joe, 2026-12-11: "all the photos are rectangles and not blobs").
+// Each series' right-hand page has the layout that suits it (CoverPage); every photo a rectangle (Joe, 2026-12-11:
+// "all the photos are rectangles and not blobs").
 // Phones and reduced motion get the same series as stacked spreads.
 import Cutout from './Cutout.astro';
 import Photo from './Photo.astro';
 import Deco from './Deco.astro';
 import Snapshot from './Snapshot.astro';
+import CoverPage from './CoverPage.astro';
 import SeriesNotes from './SeriesNotes.astro';
 import ShopNotes from './ShopNotes.astro';
 import Island from './Island.astro';
-import { notebookSeries, notebookProduct, pickedTchotchkes } from '../data/site';
+import { notebookSeries, notebookProduct, pickedTchotchkes, ratioStyle, restOfWork } from '../data/site';
 import '../styles/book.css';
 // the series she picked for it, in her order (Site details)
 const shown = notebookSeries();
@@ -20,7 +21,6 @@ const product = notebookProduct();
 // leaf i: front = cover of series i-1 (leaf 0's front is the "my work" title page), back = notes for series i;
 // with a product, the last series leaf's back is its notes and one more leaf's front its photo
 const leaves = [null, ...shown, ...(product ? ['product' as const] : [])];
-const behind = ['blob-10', 'blob-38', 'blob-19', 'blob-11', 'blob-36', 'blob-22'];
 // the notebook's own margin jewels: pinned with it, so that screen holds still while you scroll; they move
 // only when a page turns (scrapbook.js). Joe: margins moving "while the rest of the page doesn't move ... looks weird".
 // side, slot, edge, top %, name, width, turn
@@ -28,7 +28,8 @@ const pinned = ([
   ['l', 'out', 60, 16, 'bow-velvet-red', 130, -12], ['l', 'in', 14, 46, 'pearl-heart', 58, 8], ['l', 'out', 52, 78, 'gem-pink-oval', 56, -20],
   ['r', 'in', 10, 22, 'flower-crystal', 76, 14], ['r', 'out', 58, 52, 'bow-velvet-wine', 120, 16], ['r', 'in', 20, 84, 'star-pearl', 60, -6],
 ] as const).filter(([, , , , name]) => pickedTchotchkes.includes(name)); // less any she unticked under Site details
-const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape-polka-rust', 'tape-glitter-gold'];
+// a few pieces from the series the notebook leaves out, so the title page shows work too
+const rest = restOfWork().slice(0, 3);
 ---
 <section class="book" data-book style={`--turns:${leaves.length - 1}`}>
   <div class="stage">
@@ -46,26 +47,20 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
           <div class="leaf" style={`z-index:${10 + leaves.length - i}`}>
             <div class="face front">
               {s === 'product' ? (
-                <div class="taped-page graph">
-                  <a class="taped cover-link" href={`/shop/${product!.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product!.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a>
+                <div class="taped-page big graph">
+                  <a class="taped cover-link" style={ratioStyle(product!.image!)} href={`/shop/${product!.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product!.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a>
                 </div>
               ) : s === null ? (
                 <div class="title-page graph">
-                  <Deco name="bow-velvet-red" x="50%" y="8%" w="160px" r={-6} settle={false} class="mid" />
                   <h2>my work</h2>
                   <p>{shown.length} of my series, one page each</p>
-                  <Deco name="flower-crystal-pink" x="10%" y="70%" w="88px" r={14} settle={false} />
-                  <Deco name="gem-ruby" x="72%" y="74%" w="64px" r={-10} settle={false} />
-                </div>
-              ) : (i - 1) % 2 === 0 ? (
-                <div class="cut-page graph">
-                  <Deco name={behind[(i - 1) % behind.length]} x="52%" y="54%" w="160px" r={i * 23} settle={false} z={0} />
-                  <a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={s.cover} /></a>
+                  <div class="rest">
+                    {rest.map((r) => <a class="cover-link" style={ratioStyle(r.cover)} href={`/work/${r.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={r.cover} sizes="(max-width: 760px) 40vw, 18vw" /></a>)}
+                  </div>
+                  <a class="more" href="/work">see the rest</a>
                 </div>
               ) : (
-                <div class="taped-page graph">
-                  <a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src={`/kit/ref/${tapes[(i - 1) % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 35vw" /></a>
-                </div>
+                <CoverPage s={s} i={i - 1} />
               )}
             </div>
             {i < shown.length && <div class="face back"><Island name="seriesNotes" params={{ slug: shown[i].slug, i: String(i) }}><SeriesNotes s={shown[i]} i={i} /></Island></div>}
@@ -81,17 +76,13 @@ const tapes = ['tape-polka-black', 'tape-cream', 'tape-grid', 'tape-pink', 'tape
   {shown.map((s, i) => (
     <section class="spread">
       <div class="page"><Island name="seriesNotes" params={{ slug: s.slug, i: String(i), heading: 'h2' }}><SeriesNotes s={s} i={i} heading="h2" /></Island></div>
-      {i % 2 === 0 ? (
-        <div class="page graph cut-page"><a class="cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Snapshot src={s.cover} /></a></div>
-      ) : (
-        <div class="page graph taped-page"><a class="taped cover-link" href={`/work/${s.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src={`/kit/ref/${tapes[i % tapes.length]}.webp`} fallback="200px" /><Photo src={s.cover} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
-      )}
+      <div class="page graph cover"><CoverPage s={s} i={i} /></div>
     </section>
   ))}
   {product && (
     <section class="spread">
       <div class="page"><ShopNotes p={product} heading="h2" /></div>
-      <div class="page graph taped-page"><a class="taped cover-link" href={`/shop/${product.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
+      <div class="page graph taped-page big"><a class="taped cover-link" style={ratioStyle(product.image!)} href={`/shop/${product.slug}`} tabindex="-1" aria-hidden="true"><Cutout class="t" src="/kit/ref/tape-pink.webp" fallback="200px" /><Photo src={product.image!} sizes="(max-width: 760px) 80vw, 35vw" /></a></div>
     </section>
   )}
 </div>

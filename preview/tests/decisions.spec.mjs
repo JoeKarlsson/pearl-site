@@ -629,3 +629,32 @@ test('every desk link opens a page', { tag: '@gate' }, async ({ page, request })
   for (const href of await page.locator('.desk .obj').evaluateAll((els) => els.map((a) => a.getAttribute('href'))))
     expect((await request.get(href)).status(), href).toBe(200);
 });
+
+// The picky review Joe approved ("y", DECISIONS.md 2026-12-28): a label on the home desk never lies on another piece's
+// picture ("the postcard project" hid her face), and the notebook shows prints and covers whole (a zine lost the foot of its g)
+for (const width of [1200, 1512, 1920]) {
+  test(`at ${width}px no desk label covers another piece's picture`, async ({ page }) => {
+    desktopOnly();
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const covered = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const meet = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+      const pieces = [...document.querySelectorAll('.desk .obj')];
+      return pieces.flatMap((a) => pieces.filter((b) => b !== a && b.matches('.print') && meet(box(a.querySelector('.slip')), box(b.querySelector('.photo > img:not(.t)'))))
+        .map((b) => `${a.innerText.trim()} covers ${b.innerText.trim()}`));
+    });
+    expect(covered).toEqual([]);
+  });
+}
+test('the home notebook’s prints and covers show whole, on a tablet too', async ({ page }) => {
+  desktopOnly();
+  for (const size of [{ width: 1512, height: 800 }, { width: 820, height: 1180 }]) {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.book :is(.mini-cut, .mini-print, .big .cover-link, .rest .cover-link) img:not(.t)')]
+      .filter((img) => Math.abs(img.offsetWidth / img.offsetHeight / (img.getAttribute('width') / img.getAttribute('height')) - 1) > 0.04)
+      .map((img) => img.getAttribute('src')));
+    expect(cut, `${size.width}px`).toEqual([]);
+  }
+});

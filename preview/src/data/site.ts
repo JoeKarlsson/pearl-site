@@ -4,6 +4,7 @@
 // have yet, and the page says it's needed.
 import type { Seo, Density } from './pages';
 import type { RichContent } from '../lib/richText';
+import { kitPath, sizeOf } from './imageSize.ts';
 import siteFile from '../content/settings/site.json' with { type: 'json' };
 import bibliographyFile from '../content/pages/bibliography.json' with { type: 'json' };
 import notFoundFile from '../content/pages/not-found.json' with { type: 'json' };
@@ -57,6 +58,8 @@ export type Series = {
   images: string[];
   // where to buy or commission work like this, shown on the series page and in its detail view
   shop?: { href: string; label: string };
+  // its page in the home notebook: how it's laid out, and the pictures on the left-hand page
+  notebook?: { layout?: string | null; beside?: (string | null)[] | null } | null;
   // text a visitor makes their own blackout poem from, above the tiles
   blackout?: string;
   // the words in a picture of words (a typed or blackout poem), shown under its tile for screen readers and search
@@ -68,6 +71,24 @@ export type Series = {
 };
 
 export const series = workFile.series as Series[];
+// a picture's own shape, for a frame that shows it whole; one just uploaded has no size until the next build
+const ratioOf = (src: string) => { const size = sizeOf(kitPath(src), { required: false }); return size ? size.width / size.height : 0.8; };
+export const ratioStyle = (src: string) => `--ratio:${ratioOf(src).toFixed(3)}`;
+// how a series' page in the home notebook is laid out (CoverPage, SeriesNotes); prints until she picks one
+const notebookLayouts = ['prints', 'full', 'paper', 'spreads', 'closeup'] as const;
+export const notebookLayout = (s: Series) => {
+  const asked = notebookLayouts.find((l) => l === s.notebook?.layout) ?? 'prints';
+  return asked === 'spreads' && widePictures(s).length < 2 ? 'prints' : asked;
+};
+// the first two pictures as wide as an open sketchbook; two ordinary wide photos would be too tall for one page
+export const widePictures = (s: Series) => s.images.filter((src) => { const size = sizeOf(kitPath(src), { required: false }); return size && size.width / size.height >= 1.7; }).slice(0, 2);
+// the pictures on its left-hand page: the ones she picked, else the first two that aren't the cover
+export const besidePictures = (s: Series) => {
+  const picked = s.notebook?.beside?.filter((src): src is string => !!src) ?? [];
+  return (picked.length ? picked : s.images.filter((src) => src !== s.cover)).slice(0, 2);
+};
+// one cover from each series the home notebook leaves out, for its "my work" page
+export const restOfWork = () => series.filter((s) => !notebook.includes(s.slug));
 // her optional words under each section's title in the contents, by section id
 export const sectionNotes: Partial<Record<(typeof groups)[number]['id'], string | null>> = (workFile as { sections?: Record<string, string | null> }).sections ?? {};
 
@@ -151,6 +172,17 @@ const commissionHref = () => (products.some((p) => p.slug === 'custom-commission
 export const shelfOf = (p: Product) => (p.action === 'book' ? 'book' : 'buy');
 // her pick for the home notebook's "New in the shop" page (Site details): none when unset, sold out, hidden or without a photo
 export const notebookProduct = () => products.find((p) => p.slug === (site as { notebookShop?: string }).notebookShop && listed(p) && p.image);
+// the two other things on that page (ShopNotes)
+export const notebookExtras = () => products.filter((o) => listed(o) && o.slug !== notebookProduct()?.slug && o.image).slice(0, 2);
+// the home page's shop row: a shoot, a commission and things to buy that the notebook's shop page doesn't already show
+export const shelfProducts = (all: Product[]) => {
+  const page = notebookProduct();
+  const shown = page ? [page, ...notebookExtras()].map((p) => p.slug) : [];
+  const rest = all.filter((p) => listed(p) && p.image && !shown.includes(p.slug));
+  const of = (action: Product['action'], n: number) => rest.filter((p) => p.action === action).slice(0, n);
+  const [buy = [], ask = []] = [of('buy', 2), of('ask', 1)];
+  return [...of('book', 1), ...buy.slice(0, 1), ...ask, ...buy.slice(1)];
+};
 // what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it
 export const shows = (src: string): string | undefined => series.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
 
