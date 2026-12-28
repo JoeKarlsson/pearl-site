@@ -609,6 +609,7 @@ const shop = page('shop', 'Shop', 'src/content/shop', 'shop', '/shop', [
       },
       { type: 'boolean', name: 'soldOut', label: 'Sold out', description: 'Takes it off the shop and the home page. Its page stays up and says sold out, so links to it still work.' },
       { type: 'boolean', name: 'hidden', label: 'Hide from the shop', description: 'Takes it off the shop and the home page. Its page stays up as it is, so links to it still work. Untick to bring it back.' },
+      seo,
     ],
   },
   collage,

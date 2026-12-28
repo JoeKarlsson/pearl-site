@@ -207,3 +207,4 @@
 - 2026-12-21: The home page's search title is "Pearl Monroe / artist in Saint Paul, Minnesota" ("yes, change the homepage search title, please"); Pearl can edit it in Site details, Search & sharing. Joe.
 - 2026-12-21: Pearl is still working on linking the new site from her own profiles; "It's fine", don't remind Joe. Joe.
 - 2026-12-21: Cloudflare Web Analytics is off for pearlmonroe.fyi ("y"): the CSP blocked its script, so it counted nothing and logged false Asset Failed events; Plausible stays the one counter. Joe.
+- 2026-12-28: The three shoot pages say where she is in their search titles ("boudoir portraits in Saint Paul, MN / Pearl Monroe"), and each product gets the Search & sharing fields in the editor: "you can change Pearl's booking pages". What the pages themselves say stays hers. Joe.

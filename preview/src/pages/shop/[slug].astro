@@ -29,7 +29,7 @@ const productLd = amount && {
     : { '@type': 'Offer', price: amount, ...offerFields },
 };
 ---
-<Layout title={p.title} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>
+<Layout title={p.title} seo={p.seo} current="shop" description={paragraphs[0] ?? `${p.title}, from Pearl Monroe.`}>
   {productLd && <script type="application/ld+json" set:html={JSON.stringify(productLd).replaceAll('<', '\\u003c')} />}
   <Island name="product" params={{ slug: p.slug }} primary><ProductBody products={products} slug={p.slug} /></Island>
 </Layout>

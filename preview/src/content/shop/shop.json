@@ -99,7 +99,10 @@
         "/kit/portraits-10.jpg"
       ],
       "action": "book",
-      "description": "We’ll shoot for 30 minutes and get you a set of ten edited headshots for your own use. We can span the dreamy- professional spectrum and get multiple shots for your multiple selves."
+      "description": "We’ll shoot for 30 minutes and get you a set of ten edited headshots for your own use. We can span the dreamy- professional spectrum and get multiple shots for your multiple selves.",
+      "seo": {
+        "title": "dreamy headshots in Saint Paul, MN / Pearl Monroe"
+      }
     },
     {
       "title": "artist at work portraits",
@@ -109,7 +112,10 @@
       "image": "/kit/product-artist-at-work.jpg",
       "imageAlt": "A tattooed arm reaching across a loom strung with red and pink threads, in a warm red glow.",
       "action": "book",
-      "description": "This is a package for artists looking to have a record of their creative processes, spaces, and products.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. Then we’ll spend a couple hours shooting you at work. For these, I prefer to shoot dreamy and colorful portraits in situ.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting."
+      "description": "This is a package for artists looking to have a record of their creative processes, spaces, and products.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. Then we’ll spend a couple hours shooting you at work. For these, I prefer to shoot dreamy and colorful portraits in situ.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting.",
+      "seo": {
+        "title": "artist at work portraits in Saint Paul, MN / Pearl Monroe"
+      }
     },
     {
       "title": "boudoir portraits",
@@ -119,7 +125,10 @@
       "image": "/kit/product-boudoir.jpg",
       "imageAlt": "A warm, soft-focus photo of a tattooed person kneeling on an orange stool, pulling a black top up over their head.",
       "action": "book",
-      "description": "This is a package for individuals or partners looking to capture desire and authenticity.\n\nI’m body neutral, anti-racist, sex-positive, and queer. I’ll work my hardest to make you feel comfortable and respected.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. We’ll discuss how you want to be seen, and go over our expectations for this kind of shoot.\n\nThen we’ll spend a couple hours shooting. For these, I can shoot you at my studio, or come to you and bring all the lighting needed.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting.\n\n*must be 18 or older"
+      "description": "This is a package for individuals or partners looking to capture desire and authenticity.\n\nI’m body neutral, anti-racist, sex-positive, and queer. I’ll work my hardest to make you feel comfortable and respected.\n\nWe’ll work together to make a list of what you want to capture and talk moodboards on a zoom call or over coffee. We’ll discuss how you want to be seen, and go over our expectations for this kind of shoot.\n\nThen we’ll spend a couple hours shooting. For these, I can shoot you at my studio, or come to you and bring all the lighting needed.\n\nYou’ll receive high quality edited digital images for your use within a week of shooting.\n\n*must be 18 or older",
+      "seo": {
+        "title": "boudoir portraits in Saint Paul, MN / Pearl Monroe"
+      }
     },
     {
       "title": "gift card",

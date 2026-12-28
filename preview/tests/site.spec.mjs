@@ -99,6 +99,12 @@ test.describe('every built page', () => {
     for (const { path, html } of indexable) expect(html, path).toContain('<link rel="canonical"');
     const titles = indexable.map((p) => p.html.match(/<title>([^<]+)/)[1]);
     expect(new Set(titles).size, 'titles are unique').toBe(titles.length);
+    // a product's "Search & sharing" title, when she's set one, is its whole search title
+    const { products } = JSON.parse(readFileSync('src/content/shop/shop.json', 'utf8'));
+    for (const { slug, seo } of products.filter((p) => p.seo?.title)) {
+      const { html } = pages.find((p) => p.path === `/shop/${slug}`);
+      expect(html.match(/<title>([^<]+)/)[1], slug).toBe(seo.title);
+    }
   });
 });
 

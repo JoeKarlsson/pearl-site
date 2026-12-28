@@ -131,6 +131,7 @@ export type Product = {
   soldOut?: boolean;
   // off the shop and the home page; the page stays as it is
   hidden?: boolean;
+  seo?: Seo;
 };
 
 // one price, Stripe's: scripts/stripe-prices.mjs reads each Payment Link's price before the build (Joe, 2026-12-16:
