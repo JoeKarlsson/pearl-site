@@ -5,7 +5,6 @@ import Cutout from './Cutout.astro';
 import Island from './Island.astro';
 import WishNoteBody from './bodies/WishNoteBody.astro';
 import Photo from './Photo.astro';
-import { field } from '../lib/tina';
 import { poBoxLines, series, site } from '../data/site';
 // a collage that isn't one of the flowers on the notebook and shop row, while it's in the series
 const collages = series.find((s) => s.slug === 'collages')?.images ?? [];
@@ -19,7 +18,7 @@ const to = [site.name, ...poBoxLines(site)];
     <a class="more" href="/postcards">how to send yours</a>
   </div>
   {stamp && <span class="stamp-in" aria-hidden="true"><Photo src={stamp} sizes="140px" /></span>}
-  {to.length > 1 && <p class="to" data-tina-field={field(site, 'poBox')}>{to.map((l) => <span>{l}</span>)}</p>}
+  {to.length > 1 && <p class="to">{to.map((l) => <span>{l}</span>)}</p>}
   <Deco name="bow-orange" class="bow" x="46%" y="6%" w="160px" r={-10} />
   <Deco name="star-gold-big" class="star" x="46%" y="80%" w="88px" r={14} />
 </section>

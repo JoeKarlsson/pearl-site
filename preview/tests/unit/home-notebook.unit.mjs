@@ -29,5 +29,7 @@ test('the shop row leads with a shoot and never repeats the notebook’s shop pa
   if (products.some((p) => p.action === 'book' && !p.hidden && !p.soldOut && p.image)) assert.equal(row[0].action, 'book');
   const page = [notebookProduct(), ...notebookExtras()].map((p) => p?.slug);
   assert.deepEqual(row.filter((p) => page.includes(p.slug)), []);
+  // nothing in the shop but what the notebook shows: the row repeats it instead of standing empty
+  assert.ok(shelfProducts(products.filter((p) => page.includes(p.slug))).length > 0);
   assert.deepEqual(shelfProducts(products.map((p) => ({ ...p, hidden: true }))), []);
 });

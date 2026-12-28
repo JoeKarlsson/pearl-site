@@ -178,7 +178,10 @@ export const notebookExtras = () => products.filter((o) => listed(o) && o.slug !
 export const shelfProducts = (all: Product[]) => {
   const page = notebookProduct();
   const shown = page ? [page, ...notebookExtras()].map((p) => p.slug) : [];
-  const rest = all.filter((p) => listed(p) && p.image && !shown.includes(p.slug));
+  const pictured = all.filter((p) => listed(p) && p.image);
+  const unseen = pictured.filter((p) => !shown.includes(p.slug));
+  // a shop with nothing else in it repeats the notebook's rather than showing an empty row
+  const rest = unseen.length ? unseen : pictured;
   const of = (action: Product['action'], n: number) => rest.filter((p) => p.action === action).slice(0, n);
   const [buy = [], ask = []] = [of('buy', 2), of('ask', 1)];
   return [...of('book', 1), ...buy.slice(0, 1), ...ask, ...buy.slice(1)];
