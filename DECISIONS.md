@@ -208,3 +208,4 @@
 - 2026-12-21: Pearl is still working on linking the new site from her own profiles; "It's fine", don't remind Joe. Joe.
 - 2026-12-21: Cloudflare Web Analytics is off for pearlmonroe.fyi ("y"): the CSP blocked its script, so it counted nothing and logged false Asset Failed events; Plausible stays the one counter. Joe.
 - 2026-12-28: The three shoot pages say where she is in their search titles ("boudoir portraits in Saint Paul, MN / Pearl Monroe"), and each product gets the Search & sharing fields in the editor: "you can change Pearl's booking pages". What the pages themselves say stays hers. Joe.
+- 2026-12-28: The footer credits Joe under the font credit on every page, "Site made by Joe Karlsson.", his name linking to joekarlsson.com: "y" to the mockup (.mockups/made-by-joe). Joe.
