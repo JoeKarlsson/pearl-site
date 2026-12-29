@@ -4,7 +4,7 @@ import { test, expect } from './fixtures.mjs';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { collections, pageSlug, untoldPictures, productNeeds } from '../tina/schema.ts';
 import { kitPath } from '../src/data/imageSize.ts';
-import { socials, shopLink, poBoxLines } from '../src/data/site.ts';
+import { socials, shopLink, poBoxLines, withImages } from '../src/data/site.ts';
 import { kinds, thinned } from '../src/data/collage.ts';
 import { tchotchkeLabel } from '../src/data/tchotchkes.ts';
 
@@ -220,6 +220,12 @@ test('the editor holds Save until each picture is told and each product has its 
   const images = field('work', 'series', 'images');
   expect(images.ui.validate(series.images, { series: [{}, series] }, { name: 'series.1.images' })).toMatch(/: c\.jpg$/);
   expect(images.ui.validate(series.images, { series: [{}, { ...series, images: series.images.slice(0, 2) }] }, { name: 'series.1.images' })).toBeUndefined();
+  // a hidden series saves half done, or empty; it needs its pictures told once it's shown (Joe, 2026-12-29)
+  const save = (s) => images.ui.validate(s.images, { series: [s] }, { name: 'series.0.images' });
+  expect(save({ ...series, hidden: true })).toBeUndefined();
+  expect(save({ hidden: true })).toBeUndefined();
+  expect(save({ hidden: false })).toMatch(/Add a picture/);
+  expect(withImages([{ slug: 'boudoir', hidden: true }])[0].images, 'its last picture taken out').toEqual([]);
 
   const ready = { image: '/kit/p.jpg', imageAlt: 'a zine', action: 'buy', thanks: 'I post it Monday.', digital: { checkout: 'https://buy.stripe.com/x', thanks: 'Check your email.' } };
   expect(productNeeds(ready)).toEqual([]);

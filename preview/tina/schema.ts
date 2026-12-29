@@ -486,6 +486,7 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
         ui: {
           validate: (_v: unknown, all: Record<string, any>, meta: { name?: string }) => {
             const s = itemOf<SeriesItem>(all, meta);
+            if (s && !s.hidden && !s.images?.length) return 'Add a picture, or turn on Hide from the site until there is one';
             const untold = s ? untoldPictures(s) : [];
             return untold.length ? `Describe each picture under What the pictures show, or type its words under Words in the pictures if it's a poem: ${untold.join(', ')}` : undefined;
           },

@@ -435,7 +435,8 @@ test('a hidden series has a page, but no link, no place in the sitemap and a noi
     expect(own, `${path} is built`).toBeTruthy();
     expect(own.html.includes('name="robots" content="noindex"'), `${path} noindex`).toBe(!!hidden);
     expect(sitemap.includes(path), `${path} in the sitemap`).toBe(!hidden);
-    const linking = pages.filter((p) => p !== own && new RegExp(`"${path}["#]`).test(p.html)).map((p) => p.path);
+    // the pages that list her work; a link she types into her own words is hers to make
+    const linking = pages.filter((p) => p !== own && /^\/($|work)/.test(p.path) && new RegExp(`"${path}["#]`).test(p.html)).map((p) => p.path);
     if (hidden) expect(linking, `${path} linked from`).toEqual([]);
     else expect(linking, `${path} linked from`).toContain('/work');
   }

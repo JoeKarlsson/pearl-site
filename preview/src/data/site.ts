@@ -74,7 +74,9 @@ export type Series = {
 };
 
 // allSeries is for building each one's page; everything that shows or links to her work reads `series`
-export const allSeries = workFile.series as Series[];
+// the editor leaves `images` out of the file once she takes the last picture out
+export const withImages = (list: Series[]) => list.map((s) => ({ ...s, images: s.images ?? [] }));
+export const allSeries = withImages(workFile.series as Series[]);
 export const shownSeries = (list: Series[]) => list.filter((s) => !s.hidden);
 export const series = shownSeries(allSeries);
 // a picture's own shape, for a frame that shows it whole; one just uploaded has no size until the next build
