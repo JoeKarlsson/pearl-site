@@ -24,12 +24,13 @@ for (const page of pages) {
 }
 if (endpoints.size === 0) throw new Error('no page names an editable region');
 
-const failures = [];
 // the script the pages load inside the editor (@tinacms/astro's TinaIsland)
 const bridge = await fetch(new URL('/admin/bridge.js', base));
 await bridge.arrayBuffer();
 if (bridge.status !== 200 || !bridge.headers.get('content-type')?.includes('javascript'))
   throw new Error(`/admin/bridge.js answered ${bridge.status} ${bridge.headers.get('content-type')}: no page can reach the editor, so every form is empty`);
+
+const failures = [];
 for (const endpoint of endpoints) {
   const { status, body } = await text(new URL(endpoint, base), {
     method: 'POST',
