@@ -1,3 +1,5 @@
+import { copyFile, mkdir } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import cloudflare from '@astrojs/cloudflare';
@@ -15,6 +17,20 @@ const islandRoute = {
   hooks: {
     'astro:config:setup': ({ injectRoute }) =>
       injectRoute({ pattern: '/tina-island/[name]', entrypoint: './src/lib/island-route.ts', prerender: false }),
+  },
+};
+
+// The editor's pages load /admin/bridge.js to send it their form fields. Tina copies that file to dist/client, but the
+// Cloudflare adapter (15 on) deploys the folder it hands this hook, so without this the editor shows no fields
+// (github.com/tinacms/tinacms/issues/8247; delete this once that ships). A failed copy fails the build.
+const editorBridge = {
+  name: 'editor-bridge',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const tinaAstro = createRequire(import.meta.url).resolve('@tinacms/astro/integration');
+      await mkdir(new URL('admin/', dir), { recursive: true });
+      await copyFile(createRequire(tinaAstro).resolve('@tinacms/bridge'), new URL('admin/bridge.js', dir));
+    },
   },
 };
 
@@ -43,7 +59,7 @@ export default defineConfig({
   // no sessions and no image service: the site has neither, so the Worker needs no KV store or Images binding
   adapter: editing ? node({ mode: 'standalone' }) : cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }),
   session: false,
-  integrations: [tina(), islandRoute],
+  integrations: [tina(), islandRoute, editorBridge],
   vite: {
     plugins: editing ? [tinaAdminDevRedirect()] : [minifyPageScripts],
     ssr: { noExternal: ['@tinacms/astro', '@tinacms/bridge'] },

@@ -1,5 +1,6 @@
 // Asks the live site for every page's editor form fields the way Pearl's editor does (@tinacms/bridge posts to
-// each /tina-island/ endpoint a page names) and fails if any region gives none. Run after each deploy and daily
+// each /tina-island/ endpoint a page names) and fails if any region gives none, or if the bridge itself isn't there:
+// on 2026-12-25 an update stopped it being deployed and every form was empty for four days. Run after each deploy and daily
 // (.github/workflows), since a 405 from the Worker or a Tina Cloud failure leaves her editor with no fields
 // (Joe, 2026-12-16: "We cannot have regression here ever").
 // Usage: node scripts/editor-fields.mjs https://pearlmonroe.fyi
@@ -24,6 +25,11 @@ for (const page of pages) {
 if (endpoints.size === 0) throw new Error('no page names an editable region');
 
 const failures = [];
+// the script the pages load inside the editor (@tinacms/astro's TinaIsland)
+const bridge = await fetch(new URL('/admin/bridge.js', base));
+await bridge.arrayBuffer();
+if (bridge.status !== 200 || !bridge.headers.get('content-type')?.includes('javascript'))
+  throw new Error(`/admin/bridge.js answered ${bridge.status} ${bridge.headers.get('content-type')}: no page can reach the editor, so every form is empty`);
 for (const endpoint of endpoints) {
   const { status, body } = await text(new URL(endpoint, base), {
     method: 'POST',

@@ -72,6 +72,30 @@ test.describe('every built page', () => {
     }
   });
 
+  // Joe, 2026-12-29: "Tina SMS is now missing a bunch of form fields ... We should have tests in place to make sure that
+  // those never get disconnected". A page tells the editor its fields through /admin/bridge.js; an update stopped that file
+  // being deployed, so every form was empty while the endpoints above still answered. This opens each page in a frame under
+  // /admin, as the editor does (which needs a sign-in), and waits for it to offer a form.
+  test('the editor connects to every editable page and gets its fields', { tag: '@gate' }, async ({ page }) => {
+    test.skip(!test.info().project.name.startsWith('desktop'), 'the editor is used on a computer');
+    const editable = htmlFiles(dist).filter((f) => readFileSync(f, 'utf8').includes('data-tina-island=')).map(pathOf);
+    expect(editable.length).toBeGreaterThan(20);
+    await page.route('**/admin/stand-in*', (route) => route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><script>addEventListener("message", (e) => { if (e.data?.type === "open") document.title = "form offered"; })</script>',
+    }));
+    // stands in for Tina Cloud, which this build has no keys for
+    await page.route('**/tina-island/**', (route) => route.fulfill({
+      contentType: 'text/html',
+      body: `<div data-tina-form='${JSON.stringify({ id: 'form', query: 'query', variables: {}, data: {} })}'></div>`,
+    }));
+    for (const path of editable) {
+      await page.goto('/admin/stand-in');
+      await page.evaluate((src) => { document.body.append(Object.assign(document.createElement('iframe'), { src })); }, path);
+      await expect(page, `${path} offers the editor its form`).toHaveTitle('form offered');
+    }
+  });
+
   test('has its metadata, one h1, and is in the sitemap if indexable', { tag: '@gate' }, () => {
     test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
     const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));

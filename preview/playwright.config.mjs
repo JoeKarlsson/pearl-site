@@ -29,6 +29,6 @@ export default defineConfig({
     // since a full second phone run doubles CI's time
     { name: 'iphone', use: { ...devices['iPhone 15'] }, grep: /loads clean|sticker sheet|typewriter/ },
     // Joe's browser: Firefox sends a right-click's contextmenu while the button is still down, unlike Chrome
-    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }, grep: /right-click/ },
+    { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }, grep: /right-click|the editor connects/ },
   ],
 });
