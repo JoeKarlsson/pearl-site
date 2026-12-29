@@ -8,8 +8,9 @@ import MoodBoard from '../MoodBoard.astro';
 import Viewer from '../Viewer.astro';
 import { field } from '../../lib/tina';
 import { groups, site, type Series } from '../../data/site';
-interface Props { series: Series[] }
-const { series } = Astro.props;
+// hidden: series off the site, listed only when the editor renders this page (lib/islands.ts), so she can open them
+interface Props { series: Series[]; hidden?: Series[] }
+const { series, hidden = [] } = Astro.props;
 const tapes = ['tape-pink', 'tape-grid', 'tape-cream', 'tape-polka-rust', 'tape-glitter-gold', 'tape-clear'];
 const marks = ['bow-velvet-wine', 'star-gold-big', 'shell', 'flower-crystal-pink'];
 // the top of my work: the everything board in miniature (Pearl: "small notebook contained preview of the everything
@@ -19,6 +20,9 @@ const all = series.flatMap((s) => s.images.map((src, i) => ({ s, src, i }))).map
 const firsts = all.filter((p) => p.i < 3);
 ---
 <h1 class="page-title on-red">my work</h1>
+{hidden.length > 0 && (
+  <p class="hidden-series">hidden from the site, only you see this list: {hidden.map((s, i) => <>{i > 0 && ', '}<a href={`/work/${s.slug}`}>{s.title}</a></>)}</p>
+)}
 <section class="spread single everything-peek" aria-labelledby="peek-h">
   <div class="page">
     <h2 id="peek-h">everything</h2>
@@ -32,6 +36,7 @@ const firsts = all.filter((p) => p.i < 3);
 {groups.map((g, gi) => {
   const items = series.filter((s) => s.group === g.id);
   const [first, ...rest] = items;
+  if (!first) return null; // every series in it is hidden
   return (
     <section class="spread work-spread">
       <div class="page">
@@ -55,6 +60,7 @@ const firsts = all.filter((p) => p.i < 3);
   );
 })}
 <style>
+  .hidden-series { width: fit-content; margin: 0 0 24px; padding: 12px 18px; background: var(--paper); color: var(--ink); border-radius: 4px; }
   /* underlined at rest like every other link ("make sure everything looks like a link", Joe, 2026-12-14; tests/links.spec.mjs) */
   .section-link { display: block; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .section-link::after { content: ""; position: absolute; inset: 0; }

@@ -20,7 +20,7 @@ import WishNoteBody from '../components/bodies/WishNoteBody.astro';
 import WorkBody from '../components/bodies/WorkBody.astro';
 import SeriesNotes from '../components/SeriesNotes.astro';
 import { islandWrapper } from './tina';
-import { withStripePrices } from '../data/site';
+import { shownSeries, withStripePrices, type Series } from '../data/site';
 
 type Docs = { data: Record<string, any> }[];
 // requestWithMetadata types each document's data as unknown; each body reads its own shape from it.
@@ -52,7 +52,10 @@ export const islands: IslandRegistry = {
     ([b]) => ({ bibliography: b.data.bibliography })),
   notFound: island(() => load(q.notFound({ relativePath: 'not-found.json' }), site(), shop()), NotFoundBody,
     ([n, s, sh]) => ({ notFound: n.data.notFound, site: s.data.site, products: withStripePrices(sh.data.shop.products) })),
-  work: island(() => load(work()), WorkBody, ([w]) => ({ series: w.data.work.series })),
+  work: island(() => load(work()), WorkBody, ([w]) => ({
+    series: shownSeries(w.data.work.series),
+    hidden: w.data.work.series.filter((s: Series) => s.hidden),
+  })),
   series: island(() => load(work()), SeriesBody, ([w], params) => ({ series: w.data.work.series, slug: params.get('slug') })),
   shop: island(() => load(shop()), ShopBody, ([s]) => ({ products: withStripePrices(s.data.shop.products) })),
   product: island(() => load(shop()), ProductBody, ([s], params) => ({ products: withStripePrices(s.data.shop.products), slug: params.get('slug') })),

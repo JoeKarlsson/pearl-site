@@ -29,6 +29,15 @@ You can change every word, photo, link, price and list on the site without touch
 
 If something looks wrong after a save, tell Joe. Every save is kept, so any change can be undone.
 
+### Your boudoir page
+
+It's ready for you to fill at **https://pearlmonroe.fyi/work/boudoir**. It's hidden: nothing on the site links to it and Google is told to leave it out. It isn't locked, so anyone you give the address to can open it.
+
+- **To work on it:** My work → Series → boudoir (hidden). The box at the top of My work in the editor opens its page.
+- **To put it on the site:** switch off **Hide from the site** and save. It joins My work, everything and Google. Every picture needs a line under "What the pictures show" first.
+
+Every series has the same switch.
+
 ## What's still needed from you
 
 - **Check the poem words.** The words in your poem pictures are typed out as text so screen readers can read them aloud. Look them over in My work → each poem series → "Words in the pictures". One word in "a spell for building your power" couldn't be read, so it's marked `[illegible]`.

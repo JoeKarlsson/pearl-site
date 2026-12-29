@@ -7,10 +7,12 @@ import RichText from '../RichText.astro';
 import { groups, altFor, pieceInfo, shopLink, type Series } from '../../data/site';
 interface Props { series: Series[]; slug: string }
 const { series, slug } = Astro.props;
-const at = series.findIndex((x) => x.slug === slug);
-const s = series[at];
-const prev = series[(at - 1 + series.length) % series.length];
-const next = series[(at + 1) % series.length];
+// previous and next pass over hidden series; a hidden one's own page keeps its place among the rest
+const row = series.filter((x) => !x.hidden || x.slug === slug);
+const at = row.findIndex((x) => x.slug === slug);
+const s = row[at];
+const prev = row[(at - 1 + row.length) % row.length];
+const next = row[(at + 1) % row.length];
 const wordsOf = new Map((s?.words ?? []).map((w) => [w.image, w.text]));
 // in the editor, a slug she has just edited matches nothing until she saves
 const group = s && groups.find((g) => g.id === s.group)!;

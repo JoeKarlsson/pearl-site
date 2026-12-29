@@ -3,8 +3,8 @@
 // there's nothing on it for her to edit.
 import Layout from '../../components/Layout.astro';
 import EverythingBody from '../../components/bodies/EverythingBody.astro';
-import { series } from '../../data/site';
-if (series.some((s) => s.slug === 'everything')) throw new Error('A series named "everything" would sit where the everything page is: rename it');
+import { allSeries, series } from '../../data/site';
+if (allSeries.some((s) => s.slug === 'everything')) throw new Error('A series named "everything" would sit where the everything page is: rename it');
 ---
 <Layout title="everything" current="work" description={`Every piece by Pearl Monroe on one page: ${series.reduce((n, s) => n + s.images.length, 0)} pieces of poetry, photography, collage, drawing, illustration and upcycled clothing.`}>
   <EverythingBody series={series} />

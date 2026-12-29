@@ -68,9 +68,15 @@ export type Series = {
   descriptions?: { image: string; text: string }[];
   // her own words about a piece (title, materials, a story), beside it in the detail view
   about?: { image: string; text: string }[];
+  // off the site: nothing links to it or lists it, and search engines are told to skip it; its page still opens by its
+  // address, for her to build (Joe, DECISIONS.md 2026-12-29)
+  hidden?: boolean | null;
 };
 
-export const series = workFile.series as Series[];
+// allSeries is for building each one's page; everything that shows or links to her work reads `series`
+export const allSeries = workFile.series as Series[];
+export const shownSeries = (list: Series[]) => list.filter((s) => !s.hidden);
+export const series = shownSeries(allSeries);
 // a picture's own shape, for a frame that shows it whole; one just uploaded has no size until the next build
 const ratioOf = (src: string) => { const size = sizeOf(kitPath(src), { required: false }); return size ? size.width / size.height : 0.8; };
 export const ratioStyle = (src: string) => `--ratio:${ratioOf(src).toFixed(3)}`;
@@ -187,7 +193,7 @@ export const shelfProducts = (all: Product[]) => {
   return [...of('book', 1), ...buy.slice(0, 1), ...ask, ...buy.slice(1)];
 };
 // what a picture of her art shows, written once on its series (descriptions), for a product page that reuses it
-export const shows = (src: string): string | undefined => series.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
+export const shows = (src: string): string | undefined => allSeries.flatMap((s) => s.descriptions ?? []).find((d) => d.image === src)?.text;
 
 // The oracle draw on the home page: a card turns over to one of her collages and one of these lines, which she edits under
 // Site details (the first ones word for word from the public-domain books on her syllabus, checked against the Project

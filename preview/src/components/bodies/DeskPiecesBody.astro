@@ -10,9 +10,11 @@ import Photo from '../Photo.astro';
 import Cutout from '../Cutout.astro';
 import { field } from '../../lib/tina';
 import { deskWidth } from '../../data/desk';
-import type { site as siteData } from '../../data/site';
+import { allSeries, type site as siteData } from '../../data/site';
 interface Props { site: typeof siteData }
 const { site } = Astro.props;
+// a piece that goes to a series she has hidden opens My work instead
+const open = (href: string) => (allSeries.some((s) => s.hidden && href.split('#')[0] === `/work/${s.slug}`) ? '/work' : href);
 type Slot = keyof typeof site.desk;
 type Place = { slot: Slot; x: number; y: number; w: number; r: number; tc: number; tr: number; lx: number; ly: number } & ({ tool: string } | { tape: string });
 const places: Place[] = [
@@ -29,7 +31,7 @@ const places: Place[] = [
 {places.map((p, i) => {
   const piece = site.desk[p.slot] as { label: string; href: string; picture?: string };
   return (
-    <a class:list={['obj', { print: 'tape' in p, end: p.x + p.w > 90 }]} href={piece.href} data-tina-field={field(piece, 'href')} style={`--x:${p.x}%;--y:${p.y}%;--w:${deskWidth(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr};--lx:${p.lx}%;--ly:${p.ly}%`}>
+    <a class:list={['obj', { print: 'tape' in p, end: p.x + p.w > 90 }]} href={open(piece.href)} data-tina-field={field(piece, 'href')} style={`--x:${p.x}%;--y:${p.y}%;--w:${deskWidth(p.w)};--r:${p.r}deg;--sr:${i % 2 ? 2 : -3}deg;--tc:${p.tc};--tr:${p.tr};--lx:${p.lx}%;--ly:${p.ly}%`}>
       {'tool' in p
         ? <Cutout src={`/kit/ref/${p.tool}.webp`} fallback="400px" loading="eager" />
         : <span class="photo" data-tina-field={field(piece, 'picture')}><Cutout class="t" src={`/kit/ref/${p.tape}.webp`} fallback="200px" aria-hidden="true" /><Photo src={piece.picture!} sizes="(max-width: 760px) 40vw, 10vw" /></span>}

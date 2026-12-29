@@ -302,6 +302,26 @@
       ]
     },
     {
+      "title": "boudoir",
+      "hidden": true,
+      "slug": "boudoir",
+      "group": "photography",
+      "cover": "/kit/product-boudoir.jpg",
+      "images": [
+        "/kit/product-boudoir.jpg"
+      ],
+      "shop": {
+        "label": "book a shoot",
+        "href": "/shop/boudoir-portraits"
+      },
+      "descriptions": [
+        {
+          "image": "/kit/product-boudoir.jpg",
+          "text": "A warm, soft-focus photo of a tattooed person kneeling on an orange stool, pulling a black top up over their head."
+        }
+      ]
+    },
+    {
       "title": "collages",
       "slug": "collages",
       "group": "art",

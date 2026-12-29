@@ -461,9 +461,10 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
     label: 'Series',
     list: true,
     description: 'Drag to change the order they appear in.',
-    ui: { itemProps: (item: { title?: string }) => ({ label: item?.title }) },
+    ui: { itemProps: (item: { title?: string; hidden?: boolean }) => ({ label: `${item?.title ?? ''}${item?.hidden ? ' (hidden)' : ''}` }) },
     fields: [
       text('title', 'Title', { required: true }),
+      { type: 'boolean', name: 'hidden', label: 'Hide from the site', description: 'On: nothing on the site links to this series and Google is told to leave it out, but its page opens for anyone who has its address (/work/ and its web address below). Off: it joins My work, everything and Google.' },
       slugField,
       text('group', 'Section', {
         required: true,
@@ -562,12 +563,12 @@ const work = page('work', 'My work', 'src/content/work', 'work', '/work', [
 // never held back by CI for something missing, so the editor asks for it while she's there to fill it in). Each check
 // sits on the field that's missing, which keeps Save greyed out until it's filled; a check on a whole list shows its
 // message only after Tina has saved.
-type SeriesItem = { title?: string; images?: string[]; words?: { image?: string }[]; descriptions?: { image?: string }[] };
+type SeriesItem = { title?: string; hidden?: boolean; images?: string[]; words?: { image?: string }[]; descriptions?: { image?: string }[] };
 type ProductItem = { title?: string; image?: string; imageAlt?: string; action?: string; thanks?: string; digital?: { checkout?: string; thanks?: string } };
 const fileName = (src: string) => src.replace(/^.*\//, '');
-// pictures in a series with neither their words nor a description
+// pictures in a series with neither their words nor a description; a hidden series can wait until she shows it
 export const untoldPictures = (s: SeriesItem) =>
-  (s.images ?? []).filter((src) => src && ![...(s.words ?? []), ...(s.descriptions ?? [])].some((d) => d.image === src)).map(fileName);
+  (s.hidden ? [] : s.images ?? []).filter((src) => src && ![...(s.words ?? []), ...(s.descriptions ?? [])].some((d) => d.image === src)).map(fileName);
 // what a product still needs before it can go in the shop
 export const productNeeds = (p: ProductItem) => [
   p.image && !p.imageAlt?.trim() && 'what the photo shows',

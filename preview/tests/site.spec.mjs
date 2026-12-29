@@ -424,6 +424,23 @@ test('visits are counted under the site\'s own host, and the 404 reports itself'
   expect(await page.evaluate(() => window.plausible.q?.map((a) => a[0]))).toEqual(['404']);
 });
 
+// "a URL where she can kind of like play around ... it's not linked on there, it doesn't show, and it doesn't get indexed
+// on Google" until she turns it on (Joe, DECISIONS.md 2026-12-29)
+test('a hidden series has a page, but no link, no place in the sitemap and a noindex; a shown one has all three', { tag: '@gate' }, () => {
+  test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  const pages = htmlFiles(dist).map((f) => ({ path: pathOf(f), html: readFileSync(f, 'utf8') }));
+  for (const { slug, hidden } of JSON.parse(readFileSync('src/content/work/work.json', 'utf8')).series) {
+    const path = `/work/${slug}`;
+    const own = pages.find((p) => p.path === path);
+    expect(own, `${path} is built`).toBeTruthy();
+    expect(own.html.includes('name="robots" content="noindex"'), `${path} noindex`).toBe(!!hidden);
+    expect(sitemap.includes(path), `${path} in the sitemap`).toBe(!hidden);
+    const linking = pages.filter((p) => p !== own && new RegExp(`"${path}["#]`).test(p.html)).map((p) => p.path);
+    if (hidden) expect(linking, `${path} linked from`).toEqual([]);
+    else expect(linking, `${path} linked from`).toContain('/work');
+  }
+});
+
 test('robots.txt keeps AI training crawlers out and lets search crawlers in', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads a file, once is enough');
   // RFC 9309: a crawler obeys only the group naming it, else the * group
@@ -473,8 +490,10 @@ test('at 2560 wide every page stays in the centered column', async ({ page }, in
 
 test('every redirect lands on a real page', { tag: '@gate' }, () => {
   test.skip(test.info().project.name !== 'desktop', 'reads files, once is enough');
+  // the built pages, not the sitemap: an old link to a series she hides still opens it
+  const built = htmlFiles(dist).map(pathOf);
   const targets = readFileSync(join(dist, '_redirects'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/)[1]);
-  expect(targets.map((t) => t.split('#')[0]).filter((t) => !t.includes(':splat') && !sitemap.includes(t))).toEqual([]);
+  expect(targets.map((t) => t.split('#')[0]).filter((t) => !t.includes(':splat') && !built.includes(t))).toEqual([]);
 });
 
 test('the first Tab offers to skip the header, and it lands on the page', async ({ page }, info) => {
@@ -619,12 +638,13 @@ test('a press clipping on /about says it features Pearl and credits her quote to
 // notebook turns through the series she picked, in her order, then her "New in the shop" pick ("1b", Joe, 2026-12-16)
 test('the header and the home notebook follow her Site details', { tag: '@gate' }, async ({ page }) => {
   const site = content('settings/site');
+  const hidden = new Set(content('work/work').series.filter((s) => s.hidden).map((s) => s.slug));
   await page.goto('/');
   await expect(page.locator('.site-head .name')).toHaveText(site.name.toUpperCase());
   const hrefs = await page.locator('.book a.cover-link:not(.title-page *)').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   // (the title page's few pieces are from the series she left out)
   const shop = site.notebookShop ? [`/shop/${site.notebookShop}`] : [];
-  expect([...new Set(hrefs)]).toEqual([...site.notebook.map((slug) => `/work/${slug}`), ...shop]);
+  expect([...new Set(hrefs)]).toEqual([...site.notebook.filter((slug) => !hidden.has(slug)).map((slug) => `/work/${slug}`), ...shop]);
   await expect(page.locator('.book .notes .kicker', { hasText: 'new in the shop' })).toHaveCount(shop.length);
 });
 

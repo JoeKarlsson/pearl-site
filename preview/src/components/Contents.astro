@@ -7,14 +7,14 @@
 import Photo from './Photo.astro';
 import MoodBoard from './MoodBoard.astro';
 import { series, groups, sectionNotes } from '../data/site';
-const first = series.find((s) => s.group === groups[0].id)!;
+const first = series[0];
 const total = series.reduce((n, s) => n + s.images.length, 0);
 ---
 <section class="spread single contents" data-peek aria-labelledby="contents-h">
   <div class="page">
     <div class="list">
       <h2 id="contents-h">contents</h2>
-      {groups.map((g) => (
+      {groups.filter((g) => series.some((s) => s.group === g.id)).map((g) => (
         <>
           <h3>{g.title}</h3>
           {sectionNotes[g.id]?.trim() && <p class="section-note">{sectionNotes[g.id]}</p>}
